@@ -40,7 +40,7 @@ const plans = [
 
 const benefits = [
   "Realtime signal snapshots and tone tracking",
-  "Benchmarks across 10k+ brands and categories",
+  "Benchmarks across 1,000+ brands and categories",
   "API-ready data for automation and analysis",
   "Zero scraping guesswork - direct notification graph",
 ];

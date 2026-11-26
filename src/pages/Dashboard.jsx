@@ -38,6 +38,11 @@ function Dashboard() {
   const [selectedFilter, setSelectedFilter] = useState("Emotional Tone");
   const [currentPage, setCurrentPage] = useState(1);
 
+  // Brand claim follows the live counter (rounded down to the hundred) so the hero, stat strip and counter agree.
+  const liveBrands = Number(totalStats?.total_brands) || 0;
+  const liveMarkets = Number(totalStats?.total_markets) || 0;
+  const brandsLabel = liveBrands >= 100 ? `${(Math.floor(liveBrands / 100) * 100).toLocaleString("en-GB")}+` : "1,000+";
+
   const { isAuthenticated, user } = useAuth0();
   const navigate = useNavigate();
 
@@ -120,7 +125,7 @@ function Dashboard() {
                     See the next surge <span className="bg-gradient-to-r from-pink-500 to-gold-500 bg-clip-text text-transparent">before</span> it lands in your inbox.
                   </h1>
                   <p className="text-lg sm:text-xl text-slate-800 max-w-2xl">
-                    Track 10,000+ brands, spot creative spikes, and act on cadence shifts faster than competitors. NotiFlow turns the notification graph into your early-warning system.
+                    Track {brandsLabel} brands{liveMarkets > 0 ? ` across ${liveMarkets} markets` : ""}, spot creative spikes, and act on cadence shifts faster than competitors. NotiFlow turns the notification graph into your early-warning system.
                   </p>
                   <div className="flex gap-3 flex-wrap">
                     <button
@@ -139,7 +144,7 @@ function Dashboard() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-slate-700">
                     {[
                       { label: "Signals monitored", value: "2.4M+" },
-                      { label: "Brands tracked", value: "1.3k" },
+                      { label: "Brands tracked", value: brandsLabel },
                       { label: "Daily pushes", value: "15k+" },
                     ].map((item) => (
                       <div key={item.label} className="rounded-xl border border-white/90 bg-white/90 p-4 shadow-sm backdrop-blur-md">
