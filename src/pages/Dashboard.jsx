@@ -125,7 +125,7 @@ function Dashboard() {
                     See the next surge <span className="bg-gradient-to-r from-pink-500 to-gold-500 bg-clip-text text-transparent">before</span> it lands in your inbox.
                   </h1>
                   <p className="text-lg sm:text-xl text-slate-800 max-w-2xl">
-                    {STANDARD_LINE} Search an archive of {archive.pushes} pushes from {archive.brands} brands across {archive.markets} markets ({ARCHIVE_PERIOD}) to compare timing, cadence and copy.
+                    {STANDARD_LINE} Search an archive of {archive.pushes} pushes from {archive.brands} brands across {archive.markets} app categories ({ARCHIVE_PERIOD}) to compare timing, cadence and copy.
                   </p>
                   {FEATURE_PUSH_PAGES && (
                     <a href="/this-week" className="inline-block text-pink-700 font-semibold hover:underline">
@@ -150,7 +150,7 @@ function Dashboard() {
                     {[
                       { label: `Pushes in the ${ARCHIVE_YEARS} archive`, value: archive.pushes },
                       { label: `Brands in the ${ARCHIVE_YEARS} archive`, value: archive.brands },
-                      { label: `Markets in the ${ARCHIVE_YEARS} archive`, value: archive.markets },
+                      { label: `App categories in the ${ARCHIVE_YEARS} archive`, value: archive.markets },
                     ].map((item) => (
                       <div key={item.label} className="rounded-xl border border-white/90 bg-white/90 p-4 shadow-sm backdrop-blur-md">
                         <p className="text-2xl font-semibold text-slate-900">{item.value}</p>
@@ -189,7 +189,7 @@ function Dashboard() {
                       autoIncrease={false}
                     />
                     <NotificationStatCard
-                      stat={"Markets"}
+                      stat={"App categories"}
                       initialQuantity={(totalStats || ARCHIVE_FALLBACK)["total_markets"]}
                       autoIncrease={false}
                     />

@@ -180,7 +180,7 @@ function About() {
                 {[
                   { label: `Pushes in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().pushes },
                   { label: `Brands in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().brands },
-                  { label: `Markets in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().markets },
+                  { label: `App categories in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().markets },
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm">
                     <p className="text-2xl font-semibold text-slate-900">{item.value}</p>
