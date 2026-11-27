@@ -6,8 +6,8 @@
           <div className="col-span-1 md:col-span-2">
             <h3 className="text-2xl font-bold text-slate-900 mb-4">NotiFlow</h3>
             <p className="text-slate-600 mb-4 max-w-md">
-              Discover notification trends 12+ months before everyone else.
-              Track 1,000+ brands and stay ahead of the curve.
+              NotiFlow tracks the push notifications retail apps send to their opted-in customers,
+              with an archive of 1,000+ brands from 2020 to 2026.
             </p>
             <div className="flex space-x-4">
               <a

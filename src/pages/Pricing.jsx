@@ -39,10 +39,10 @@ const plans = [
 ];
 
 const benefits = [
-  "Realtime signal snapshots and tone tracking",
-  "Benchmarks across 1,000+ brands and categories",
+  "Signal snapshots and tone tracking",
+  "Benchmarks from an archive of 1,000+ brands (2020–2026)",
   "API-ready data for automation and analysis",
-  "Zero scraping guesswork - direct notification graph",
+  "Real pushes, word for word, not estimates",
 ];
 
 function Pricing() {
@@ -144,7 +144,7 @@ function Pricing() {
                 <div className="space-y-2 text-xs text-slate-500">
                   <div className="inline-flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    Live signal snapshots
+                    Signal snapshots
                   </div>
                   <div className="inline-flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-pink-400" />

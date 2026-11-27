@@ -11,6 +11,7 @@ import EmotionalToneTrends from "../partials/dashboard/NotificationToneCard";
 import Loader from "../partials/dashboard/Loader";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
+import { ARCHIVE_PERIOD, ARCHIVE_YEARS, COUNTS_CAVEAT, STANDARD_LINE, archiveLabels } from "../utils/siteNumbers";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
 const API_KEY = import.meta.env.VITE_NOTIFLOW_API_KEY;
@@ -38,10 +39,8 @@ function Dashboard() {
   const [selectedFilter, setSelectedFilter] = useState("Emotional Tone");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Brand claim follows the live counter (rounded down to the hundred) so the hero, stat strip and counter agree.
-  const liveBrands = Number(totalStats?.total_brands) || 0;
-  const liveMarkets = Number(totalStats?.total_markets) || 0;
-  const brandsLabel = liveBrands >= 100 ? `${(Math.floor(liveBrands / 100) * 100).toLocaleString("en-GB")}+` : "1,000+";
+  // Hero, stat strip and counter all come from the archive counter (rounded down), labelled as the archive.
+  const archive = archiveLabels(totalStats);
 
   const { isAuthenticated, user } = useAuth0();
   const navigate = useNavigate();
@@ -119,13 +118,13 @@ function Dashboard() {
                 <div className="space-y-5">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-pink-100 text-xs font-semibold tracking-wide text-slate-700">
                     <span className="h-2 w-2 rounded-full bg-pink-500 animate-pulse" />
-                    Real-time notification radar
+                    Retail push notification intelligence
                   </div>
                   <h1 className="font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-tight text-slate-950">
                     See the next surge <span className="bg-gradient-to-r from-pink-500 to-gold-500 bg-clip-text text-transparent">before</span> it lands in your inbox.
                   </h1>
                   <p className="text-lg sm:text-xl text-slate-800 max-w-2xl">
-                    Track {brandsLabel} brands{liveMarkets > 0 ? ` across ${liveMarkets} markets` : ""}, spot creative spikes, and act on cadence shifts faster than competitors. NotiFlow turns the notification graph into your early-warning system.
+                    {STANDARD_LINE} Search an archive of {archive.pushes} pushes from {archive.brands} brands across {archive.markets} markets ({ARCHIVE_PERIOD}) to compare timing, cadence and copy.
                   </p>
                   <div className="flex gap-3 flex-wrap">
                     <button
@@ -143,9 +142,9 @@ function Dashboard() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-slate-700">
                     {[
-                      { label: "Signals monitored", value: "2.4M+" },
-                      { label: "Brands tracked", value: brandsLabel },
-                      { label: "Daily pushes", value: "15k+" },
+                      { label: `Pushes in the ${ARCHIVE_YEARS} archive`, value: archive.pushes },
+                      { label: `Brands in the ${ARCHIVE_YEARS} archive`, value: archive.brands },
+                      { label: `Markets in the ${ARCHIVE_YEARS} archive`, value: archive.markets },
                     ].map((item) => (
                       <div key={item.label} className="rounded-xl border border-white/90 bg-white/90 p-4 shadow-sm backdrop-blur-md">
                         <p className="text-2xl font-semibold text-slate-900">{item.value}</p>
@@ -161,16 +160,10 @@ function Dashboard() {
             <div className="w-full max-w-7xl mx-auto mb-16 px-4 sm:px-6 lg:px-8 rounded-2xl border border-white/85 bg-white/86 backdrop-blur-sm py-5">
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <p className="text-sm font-semibold text-pink-600">Live totals</p>
-                  <h3 className="text-2xl font-semibold text-slate-900">Signals across the graph</h3>
-                  <p className="text-sm text-slate-600">Auto-refreshing snapshots from the last crawl.</p>
+                  <p className="text-sm font-semibold text-pink-600">Archive totals</p>
+                  <h3 className="text-2xl font-semibold text-slate-900">The NotiFlow archive</h3>
+                  <p className="text-sm text-slate-600">Push notifications NotiFlow recorded from {ARCHIVE_PERIOD}.</p>
                 </div>
-                {!loadingStats && (
-                  <div className="flex items-center gap-2 text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-full">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Live
-                  </div>
-                )}
               </div>
               <div className="grid grid-cols-3 gap-4">
                 {loadingStats ? (
@@ -182,7 +175,7 @@ function Dashboard() {
                     <NotificationStatCard
                       stat={"Notifications"}
                       initialQuantity={totalStats["total_notifications"]}
-                      autoIncrease={true}
+                      autoIncrease={false}
                     />
                     <NotificationStatCard
                       stat={"Brands"}
@@ -199,6 +192,7 @@ function Dashboard() {
                   <div className="col-span-3 text-center text-slate-500 text-sm">No stats available.</div>
                 )}
               </div>
+              <p className="mt-4 text-xs text-slate-500">{COUNTS_CAVEAT}</p>
             </div>
 
             {/* Filters container with lock overlay */}

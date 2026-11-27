@@ -177,7 +177,7 @@ function Newsletter() {
               <p className="text-sm font-semibold text-pink-600">Inside the newsletter</p>
               <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900">Actionable, scannable, every week.</h2>
               <p className="text-slate-600 text-base max-w-2xl mx-auto">
-                Teardowns, timing benchmarks, and copy patterns pulled from thousands of live notifications.
+                Teardowns, timing benchmarks, and copy patterns pulled from thousands of real notifications.
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

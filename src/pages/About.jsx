@@ -2,6 +2,7 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import Header from "../partials/Header";
 import Footer from "../partials/Footer";
+import { ARCHIVE_YEARS, COUNTS_CAVEAT, archiveLabels } from "../utils/siteNumbers";
 import KieranImage from "../images/kieran_image.jpg";
 
 const whoFor = [
@@ -177,9 +178,9 @@ function About() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-slate-700">
                 {[
-                  { label: "Signals monitored", value: "2.4M+" },
-                  { label: "Brands tracked", value: "18k" },
-                  { label: "Fresh pushes daily", value: "15k+" },
+                  { label: `Pushes in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().pushes },
+                  { label: `Brands in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().brands },
+                  { label: `Markets in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().markets },
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm">
                     <p className="text-2xl font-semibold text-slate-900">{item.value}</p>
@@ -187,16 +188,16 @@ function About() {
                   </div>
                 ))}
               </div>
+              <p className="text-xs text-slate-500">{COUNTS_CAVEAT}</p>
             </div>
 
             <div className="relative">
               <div className="rounded-2xl bg-white/95 backdrop-blur border border-white/40 shadow-2xl overflow-hidden">
                 <div className="p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-slate-800">Live snapshot</p>
+                    <p className="text-sm font-semibold text-slate-800">Example snapshot</p>
                     <span className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-full">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                      Fresh data
+                      Illustrative
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-sm">
