@@ -11,7 +11,8 @@ import EmotionalToneTrends from "../partials/dashboard/NotificationToneCard";
 import Loader from "../partials/dashboard/Loader";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
-import { ARCHIVE_PERIOD, ARCHIVE_YEARS, COUNTS_CAVEAT, STANDARD_LINE, archiveLabels } from "../utils/siteNumbers";
+import { ARCHIVE_FALLBACK, ARCHIVE_PERIOD, ARCHIVE_YEARS, COUNTS_CAVEAT, STANDARD_LINE, archiveLabels } from "../utils/siteNumbers";
+import { FEATURE_PUSH_PAGES } from "../utils/pushSnapshot";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
 const API_KEY = import.meta.env.VITE_NOTIFLOW_API_KEY;
@@ -126,6 +127,11 @@ function Dashboard() {
                   <p className="text-lg sm:text-xl text-slate-800 max-w-2xl">
                     {STANDARD_LINE} Search an archive of {archive.pushes} pushes from {archive.brands} brands across {archive.markets} markets ({ARCHIVE_PERIOD}) to compare timing, cadence and copy.
                   </p>
+                  {FEATURE_PUSH_PAGES && (
+                    <a href="/this-week" className="inline-block text-pink-700 font-semibold hover:underline">
+                      See what retail apps pushed this week →
+                    </a>
+                  )}
                   <div className="flex gap-3 flex-wrap">
                     <button
                       onClick={() => (window.location.href = "/auth")}
@@ -170,21 +176,21 @@ function Dashboard() {
                   <div className="col-span-3 flex justify-center">
                     <Loader />
                   </div>
-                ) : totalStats ? (
+                ) : (totalStats || ARCHIVE_FALLBACK) ? (
                   <>
                     <NotificationStatCard
                       stat={"Notifications"}
-                      initialQuantity={totalStats["total_notifications"]}
+                      initialQuantity={(totalStats || ARCHIVE_FALLBACK)["total_notifications"]}
                       autoIncrease={false}
                     />
                     <NotificationStatCard
                       stat={"Brands"}
-                      initialQuantity={totalStats["total_brands"]}
+                      initialQuantity={(totalStats || ARCHIVE_FALLBACK)["total_brands"]}
                       autoIncrease={false}
                     />
                     <NotificationStatCard
                       stat={"Markets"}
-                      initialQuantity={totalStats["total_markets"]}
+                      initialQuantity={(totalStats || ARCHIVE_FALLBACK)["total_markets"]}
                       autoIncrease={false}
                     />
                   </>

@@ -80,6 +80,10 @@ import Newsletter from "./pages/Newsletter";
 import CampaignInsights from "./pages/CampaignInsights";
 import BrandInsights from "./pages/BrandInsights";
 import Pricing from "./pages/Pricing";
+import ThisWeek from "./pages/push/ThisWeek";
+import BrandPushes from "./pages/push/BrandPushes";
+import Alerts from "./pages/push/Alerts";
+import { FEATURE_PUSH_ALERTS, FEATURE_PUSH_PAGES } from "./utils/pushSnapshot";
 
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -118,6 +122,10 @@ function App() {
         <Route exact path="/about" element={<About />} />
         <Route exact path="/newsletter" element={<Newsletter />} />
         <Route exact path="/pricing" element={<Pricing />} />
+        {/* Public push pages, off unless VITE_FEATURE_PUSH_PAGES / VITE_FEATURE_PUSH_ALERTS = 1 */}
+        {FEATURE_PUSH_PAGES && <Route exact path="/this-week" element={<ThisWeek />} />}
+        {FEATURE_PUSH_PAGES && <Route path="/brand/:slug" element={<BrandPushes />} />}
+        {FEATURE_PUSH_ALERTS && <Route exact path="/alerts" element={<Alerts />} />}
 
         {/* Protected routes */}
         <Route
