@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote, RecapCta } from "../../components/push/PushParts";
 import { FEATURE_PUSH_ALERTS, fmtDay, fmtHour, useSnapshot } from "../../utils/pushSnapshot";
+import { maxPctOff } from "../../utils/trackerDigest";
 
 function Stat({ value, label }) {
   return (
@@ -17,7 +18,9 @@ function Stat({ value, label }) {
 function BrandPushes() {
   const { slug } = useParams();
   const { data: snap, error } = useSnapshot();
-  const page = snap?.brand_pages?.[slug];
+  const entry = snap?.brand_pages?.[slug];
+  // Entries below the public 20-push bar exist only for the signed-in tracker (public_page: false).
+  const page = entry && entry.public_page !== false ? entry : null;
 
   useEffect(() => {
     if (page) document.title = `${page.name} push notifications, last 30 days | NotiFlow`;
@@ -66,7 +69,7 @@ function BrandPushes() {
         <Stat value={page.pushes} label="Pushes in 30 days" />
         <Stat value={perWeek} label="Pushes per week" />
         <Stat value={page.busiest_hours.length ? fmtHour(page.busiest_hours[0]) : "–"} label="Busiest hour (Dublin)" />
-        <Stat value={o.top_pct_off.length ? `${Math.max(...o.top_pct_off.map((x) => x.pct))}%` : "–"} label="Biggest % off named" />
+        <Stat value={maxPctOff(o) != null ? `${maxPctOff(o)}%` : "–"} label="Biggest % off named" />
       </div>
 
       <Panel kicker="Pushes per day" title={`${fmtDay(page.days[0], { day: "numeric", month: "short" })} to ${fmtDay(page.days[page.days.length - 1], { day: "numeric", month: "short" })}`}>
@@ -99,7 +102,7 @@ function BrandPushes() {
 
       <Panel kicker="Word for word" title={`${page.name}'s latest pushes`}>
         <ul className="grid gap-3">
-          {page.recent.map((q, i) => (
+          {page.recent.slice(0, 5).map((q, i) => (
             <PushQuote key={i} q={q} showBrand={false} />
           ))}
         </ul>

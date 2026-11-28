@@ -84,6 +84,9 @@ import ThisWeek from "./pages/push/ThisWeek";
 import BrandPushes from "./pages/push/BrandPushes";
 import Alerts from "./pages/push/Alerts";
 import { FEATURE_PUSH_ALERTS, FEATURE_PUSH_PAGES } from "./utils/pushSnapshot";
+import Tracker from "./pages/push/Tracker";
+import TrackerDigest from "./pages/push/TrackerDigest";
+import { FEATURE_TRACKER } from "./utils/tracker";
 
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -99,6 +102,7 @@ function App() {
     "/brand-insights",
     "/brand_insights",
     "/settings",
+    "/tracker",
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
     location.pathname.startsWith(prefix)
@@ -126,6 +130,9 @@ function App() {
         {FEATURE_PUSH_PAGES && <Route exact path="/this-week" element={<ThisWeek />} />}
         {FEATURE_PUSH_PAGES && <Route path="/brand/:slug" element={<BrandPushes />} />}
         {FEATURE_PUSH_ALERTS && <Route exact path="/alerts" element={<Alerts />} />}
+        {/* Competitor tracker (sign-in + API allowlist), off unless VITE_FEATURE_TRACKER = 1 */}
+        {FEATURE_TRACKER && <Route exact path="/tracker" element={<Tracker />} />}
+        {FEATURE_TRACKER && <Route exact path="/tracker/digest" element={<TrackerDigest />} />}
 
         {/* Protected routes */}
         <Route

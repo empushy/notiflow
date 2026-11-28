@@ -27,7 +27,7 @@ function ThisWeek() {
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-600">This week in retail push</p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">
-          {w.pushes} pushes from {w.brands.length} retail apps, {fmtDay(w.from, { day: "numeric", month: "short" })} to{" "}
+          {w.pushes} retail pushes, {fmtDay(w.from, { day: "numeric", month: "short" })} to{" "}
           {fmtDay(w.to, { day: "numeric", month: "short" })}
         </h1>
         <p className="text-slate-700">Who sent what in the last 7 days, word for word, and when. Updated every morning.</p>
@@ -38,7 +38,7 @@ function ThisWeek() {
           {w.brands.map((b) => (
             <li key={b.slug} className="grid grid-cols-[8rem_1fr_2.5rem] sm:grid-cols-[11rem_1fr_3rem] items-center gap-3">
               <span className="text-sm font-medium text-slate-800 truncate">
-                {pages[b.slug] ? (
+                {pages[b.slug] && pages[b.slug].public_page !== false ? (
                   <Link to={`/brand/${b.slug}`} className="text-pink-700 hover:underline">
                     {b.name}
                   </Link>
