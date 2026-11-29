@@ -1,0 +1,98 @@
+/* Styles for the free tools (/tools). Layout and type use Tailwind; this file holds what Tailwind can't say
+   neatly: the strong focus ring, reduced motion, the bars, the heatmap and the phone mockups. */
+.nf-tools {
+  --t-ink: #0f172a;
+  --t-muted: #475569;
+  --t-line: #e2e8f0;
+  --t-pink: #f53f85;
+  --t-pink-dark: #d10b57; /* 5.6:1 on white; the lighter brand pink is only used for large or decorative things */
+  --t-pink-soft: #fdd9e7;
+  --t-gold: #fdc12a;
+  --t-sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, Inter, "Segoe UI", sans-serif;
+  color: var(--t-ink);
+}
+
+/* A focus ring you can see on every background (the site default is a faint pink). */
+.nf-tools :focus-visible {
+  outline: 3px solid var(--t-ink);
+  outline-offset: 2px;
+}
+/* Results and <main> get focus from script (so screen readers land there); they are not in the tab order. */
+.nf-tools [tabindex="-1"]:not(button):focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-tools *,
+  .nf-tools *::before,
+  .nf-tools *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Bars: fill = share, mark = where this push sits. */
+.nf-bar { position: relative; height: 10px; border-radius: 999px; background: #f1f5f9; margin: 10px 0 4px; }
+.nf-bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--t-pink), var(--t-gold)); }
+.nf-bar .mark { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--t-ink); }
+.nf-lead-bar { position: relative; height: 8px; border-radius: 999px; background: #f1f5f9; margin: 8px 0 2px; max-width: 360px; }
+.nf-lead-bar .fill { position: absolute; right: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--t-gold), var(--t-pink)); }
+
+/* Heading accent, as on the original tools; both ends pass 4.5:1 on white (the gold of the original did not). */
+.nf-grad { background: linear-gradient(90deg, var(--t-pink-dark), #c2410c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---- Send-times heatmap ---- */
+.nf-hm { display: grid; gap: 2px; margin-top: 12px; user-select: none; }
+.nf-hm .ax { font-size: 12px; color: var(--t-muted); display: flex; align-items: center; justify-content: center; }
+.nf-hm .ax.row { justify-content: flex-end; padding-right: 6px; }
+.nf-hm button.c { border: 0; padding: 0; margin: 0; border-radius: 4px; min-height: 18px; cursor: pointer; position: relative; }
+.nf-hm button.c.quiet::after { content: ""; position: absolute; inset: 0; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--t-ink); }
+.nf-hm button.c.sel { outline: 3px solid var(--t-ink); outline-offset: 1px; z-index: 1; }
+.nf-hm button.c:focus-visible { outline: 3px solid var(--t-ink); outline-offset: 1px; z-index: 2; }
+.nf-qk { display: inline-block; width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--t-ink); background: #fff5f8; vertical-align: -2px; }
+table.nf-num { border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+table.nf-num th, table.nf-num td { border: 1px solid var(--t-line); padding: 2px 6px; text-align: right; }
+
+/* ---- Emoji ---- */
+.nf-glyph { font-size: 40px; line-height: 1; text-align: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.nf-topemo { font-size: 26px; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; letter-spacing: 4px; }
+
+/* ---- Preview: phone mockups (approximate). Fixed natural widths, scaled down to the column with zoom. ---- */
+.nf-devices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 8px; }
+.nf-devices .dev { min-width: 0; }
+.nf-fitbox { width: 100%; overflow: hidden; }
+.nf-screen { width: 390px; border-radius: 28px; overflow: hidden; position: relative; font-family: var(--t-sys); }
+/* iOS lock screen (iPhone 14-class width 390 pt) */
+.nf-ios { height: 330px; background: linear-gradient(160deg, #3b2a6b 0%, #c2477a 55%, #f2a65a 100%); color: #fff; padding: 18px 8px 0; }
+.nf-ios .clock { text-align: center; font-size: 76px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; margin-top: 24px; }
+.nf-ios .date { text-align: center; font-size: 18px; font-weight: 500; opacity: .95; margin-top: 4px; }
+.nf-ios .note { margin-top: 26px; background: rgba(245,245,245,.78); color: #000; border-radius: 22px; padding: 12px 14px; display: flex; gap: 10px; }
+.nf-ios .ic { flex: 0 0 38px; height: 38px; border-radius: 9px; background: linear-gradient(135deg, var(--t-pink), var(--t-gold)); }
+.nf-ios .tx { width: 298px; }
+.nf-ios .row1 { display: flex; justify-content: space-between; gap: 8px; }
+.nf-ios .t { width: 258px; font-size: 15px; font-weight: 600; line-height: 20px; }
+.nf-ios .when { font-size: 13px; color: #3c3c43; }
+.nf-ios .b { font-size: 15px; line-height: 20px; }
+/* Android (Pixel-class width 412 dp, Android 12+ template) */
+.nf-and { width: 412px; }
+.nf-and .ncard { margin: 0; padding: 14px 16px; border-radius: 24px; background: #fff; color: #1b1b1f; display: flex; gap: 12px; }
+.nf-and .ic { flex: 0 0 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--t-pink), var(--t-gold)); }
+.nf-and .tx { width: 312px; }
+.nf-and .hdr { font-size: 12px; color: #44474f; line-height: 16px; }
+.nf-and .t { font-size: 15px; font-weight: 500; line-height: 20px; margin-top: 2px; }
+.nf-and .b { font-size: 14px; line-height: 20px; color: #44474f; }
+.nf-and .status { display: flex; justify-content: space-between; font-size: 13px; color: #1b1b1f; padding: 0 12px 8px; font-weight: 500; }
+.nf-headsup { height: 230px; background: #f3edf7; padding: 10px 8px 0; }
+.nf-headsup .ncard { box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.nf-headsup .app { margin: 14px 8px 0; display: grid; gap: 10px; }
+.nf-headsup .app div { height: 34px; border-radius: 10px; background: #e6dfeb; }
+.nf-shade { background: #dcd6e3; padding: 10px 8px 12px; }
+.nf-shade .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 4px 12px; }
+.nf-shade .tiles div { height: 46px; border-radius: 18px; background: #ece6f0; }
+.nf-cutview { font-size: 15px; background: #f8fafc; border: 1px solid var(--t-line); border-radius: 10px; padding: 8px 10px; margin-top: 6px; overflow-wrap: anywhere; }
+.nf-cutview .gone { color: #64748b; text-decoration: line-through; }
+.nf-cutview .snip { display: inline-block; width: 3px; height: 1.1em; background: var(--t-pink-dark); vertical-align: text-bottom; margin: 0 2px; }
+@media (min-width: 900px) {
+  .nf-devices { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

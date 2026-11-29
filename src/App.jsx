@@ -87,6 +87,13 @@ import { FEATURE_PUSH_ALERTS, FEATURE_PUSH_PAGES } from "./utils/pushSnapshot";
 import Tracker from "./pages/push/Tracker";
 import TrackerDigest from "./pages/push/TrackerDigest";
 import { FEATURE_TRACKER } from "./utils/tracker";
+import ToolsHub from "./pages/tools/ToolsHub";
+import ToolDecoder from "./pages/tools/Decoder";
+import ToolPreview from "./pages/tools/Preview";
+import ToolGrade from "./pages/tools/Grade";
+import ToolSendTimes from "./pages/tools/SendTimes";
+import ToolRetailCalendar from "./pages/tools/RetailCalendar";
+import ToolEmojiCheck from "./pages/tools/EmojiCheck";
 
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -103,6 +110,7 @@ function App() {
     "/brand_insights",
     "/settings",
     "/tracker",
+    "/tools",
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
     location.pathname.startsWith(prefix)
@@ -133,6 +141,15 @@ function App() {
         {/* Competitor tracker (sign-in + API allowlist), off unless VITE_FEATURE_TRACKER = 1 */}
         {FEATURE_TRACKER && <Route exact path="/tracker" element={<Tracker />} />}
         {FEATURE_TRACKER && <Route exact path="/tracker/digest" element={<TrackerDigest />} />}
+
+        {/* Free tools (public, no sign-in) */}
+        <Route exact path="/tools" element={<ToolsHub />} />
+        <Route exact path="/tools/decoder" element={<ToolDecoder />} />
+        <Route exact path="/tools/preview" element={<ToolPreview />} />
+        <Route exact path="/tools/grade" element={<ToolGrade />} />
+        <Route exact path="/tools/send-times" element={<ToolSendTimes />} />
+        <Route exact path="/tools/calendar" element={<ToolRetailCalendar />} />
+        <Route exact path="/tools/emoji" element={<ToolEmojiCheck />} />
 
         {/* Protected routes */}
         <Route

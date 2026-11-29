@@ -59,6 +59,11 @@
                 </a>
               </li>
               <li>
+                <a href="/tools" className="text-slate-600 hover:text-pink-500">
+                  Free tools
+                </a>
+              </li>
+              <li>
                 <a
                   href="https://docs.notiflow.empushy.com/"
                   target="_blank"

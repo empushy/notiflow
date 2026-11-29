@@ -21,6 +21,9 @@ function Header({ variant = "default", extraContent = null }) {
           <NavLink end to="/pricing" className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
             Pricing
           </NavLink>
+          <NavLink to="/tools" className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
+            Free tools
+          </NavLink>
           <a
             target="_blank"
             rel="noopener noreferrer"
