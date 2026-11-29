@@ -1,4 +1,5 @@
-// Weekly tracker digest: subject + plain text + HTML email for one user's picked brands, from the push snapshot.
+// Weekly tracker digest: subject + plain text + HTML email for one user's picked brands, from the tracker data
+// (GET /web/tracker/data; never a public file).
 // Pure (no React, no Vite env), so the browser preview (/tracker/digest) and the Node CLI
 // (scripts/tracker_digest/preview.mjs) produce the same email. Nothing here sends anything.
 //
@@ -14,7 +15,7 @@ const day = (iso) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-// Biggest % off named in 30 days (schema 2 has max_pct_off; older snapshots only the 3 most used).
+// Biggest % off named in 30 days (max_pct_off; older data only has the 3 most used).
 export function maxPctOff(o = {}) {
   if (o.max_pct_off != null) return o.max_pct_off;
   return (o.top_pct_off || []).length ? Math.max(...o.top_pct_off.map((x) => x.pct)) : null;
@@ -67,15 +68,38 @@ function offersText(b) {
 }
 
 /**
- * @param snap   push snapshot (schema 2)
- * @param slugs  the user's picked brand slugs (max 4); unknown or ineligible slugs are skipped
+ * Turn a tracker data document ({rule, max_brands, brands: {slug: page}}, the private document the API reads)
+ * into the shape GET /web/tracker/data returns: brand list (name, slug, category; A to Z) + pages for the picks only.
+ * The API does this server-side; this copy serves the dev-only preview and the digest CLI.
+ */
+export function trackerView(doc, picks = []) {
+  const pages = doc?.brands || {};
+  const brands = Object.values(pages)
+    .map((p) => ({ slug: p.slug, name: p.name, category: p.category }))
+    .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+  const max = doc?.max_brands || 4;
+  const mine = (picks || []).filter((s) => pages[s]).slice(0, max);
+  return {
+    access: true,
+    generated_utc: doc?.generated_utc,
+    data_to: doc?.data_to,
+    caveat: doc?.caveat,
+    demo: !!doc?.demo,
+    tracker: { brands, categories: [...new Set(brands.map((b) => b.category).filter(Boolean))].sort(), rule: doc?.rule, max_brands: max },
+    brand_pages: Object.fromEntries(mine.map((s) => [s, pages[s]])),
+  };
+}
+
+/**
+ * @param data   tracker data as served by GET /web/tracker/data (brand_pages holds only the user's picks)
+ * @param slugs  the user's picked brand slugs (max 4); slugs without data are skipped
  * @param opts   { appUrl } link back to the tracker
  * @returns { subject, text, html, brands } or null when none of the picks has data
  */
-export function buildDigest(snap, slugs, { appUrl = "https://notiflow.empushy.com/tracker" } = {}) {
-  const eligible = new Set(snap?.tracker?.brands || []);
-  const pages = snap?.brand_pages || {};
-  const brands = (slugs || []).filter((s) => eligible.has(s) && pages[s]).slice(0, 4).map((s) => brandWeek(pages[s]));
+export function buildDigest(data, slugs, { appUrl = "https://notiflow.empushy.com/tracker" } = {}) {
+  const snap = data;
+  const pages = data?.brand_pages || {};
+  const brands = (slugs || []).filter((s) => pages[s]).slice(0, 4).map((s) => brandWeek(pages[s]));
   if (!brands.length) return null;
 
   const { from, to } = brands[0];

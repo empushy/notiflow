@@ -1,24 +1,28 @@
 // Self-serve competitor tracker (/tracker, /tracker/digest). Off unless VITE_FEATURE_TRACKER=1 at build time.
-// Access (allowlist of verified emails) and saved picks live in the API: GET /web/tracker/me, PUT /web/tracker/brands,
-// both 404 unless the API has TRACKER_ENABLED=1. Push data comes from the same daily snapshot as /this-week
-// (useSnapshot in pushSnapshot.js); which brands are offered is decided by the snapshot's "tracker" block.
-// See docs/tracker.md.
+// Everything comes from the API, which serves it only to signed-in users whose verified email is allowlisted:
+//   GET /web/tracker/me      access + saved picks
+//   PUT /web/tracker/brands  save picks (max 4)
+//   GET /web/tracker/data    brand list (A to Z) + per-brand data for the user's own picks
+// All 404 unless the API has TRACKER_ENABLED=1. No tracker data is in any public file. See docs/tracker.md.
+import { useEffect, useState } from "react";
+import { trackerView } from "./trackerDigest";
 
 export const FEATURE_TRACKER = import.meta.env.VITE_FEATURE_TRACKER === "1";
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
 
 // `npm run dev` only (import.meta.env.DEV is false in every build): /tracker?preview=1 skips sign-in and the
-// API and keeps picks in this browser, so the layout can be reviewed against the demo snapshot.
+// API and keeps picks in this browser, so the layout can be reviewed against synthetic demo data.
 export const DEV_PREVIEW =
   import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("preview");
 const PREVIEW_KEY = "tracker-preview-brands";
 
 export const DEFAULT_RULE = { days: 30, min_pushes: 10, min_active_days: 7, max_silent_days: 7 };
 
-// Brands the tracker may offer, in name order (never ranked by volume).
-export function trackerBrands(snap) {
-  const pages = snap?.brand_pages || {};
-  return (snap?.tracker?.brands || []).map((slug) => pages[slug]).filter(Boolean);
+const DEMO_DATA_URL = "/data/tracker-data.sample.json"; // synthetic, dev preview only
+
+// Brands the tracker may offer ({slug, name, category}), in name order (never ranked by volume).
+export function trackerBrands(data) {
+  return [...(data?.tracker?.brands || [])].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 }
 
 export function maxBrands(snap) {
@@ -70,6 +74,35 @@ export async function fetchTrackerMe(getToken) {
   if (status === 403) return { access: false, reason: body.reason, email: body.email };
   if (status === 404) return { access: false, reason: "disabled" };
   throw new Error(`HTTP ${status}`);
+}
+
+// -> GET /web/tracker/data body: { data_to, caveat, demo, tracker: {brands, categories, rule, max_brands}, brand_pages }
+export async function fetchTrackerData(getToken, picks) {
+  if (DEV_PREVIEW) {
+    const res = await fetch(DEMO_DATA_URL, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return trackerView(await res.json(), picks);
+  }
+  const { status, body } = await call(getToken, "/data");
+  if (status !== 200) throw new Error(body.error || `HTTP ${status}`);
+  return body;
+}
+
+// Loads the tracker data once access is confirmed, and again whenever the saved picks change.
+export function useTrackerData(getToken, me) {
+  const [state, setState] = useState({ data: null, error: null });
+  const key = me?.access ? (me.brands || []).join(",") : null;
+  useEffect(() => {
+    if (key === null) return undefined;
+    let alive = true;
+    fetchTrackerData(getToken, key ? key.split(",") : [])
+      .then((data) => alive && setState({ data, error: null }))
+      .catch((error) => alive && setState((s) => ({ data: s.data, error })));
+    return () => {
+      alive = false;
+    };
+  }, [key, getToken]);
+  return state;
 }
 
 export async function saveTrackerBrands(getToken, brands) {

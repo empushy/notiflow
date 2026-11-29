@@ -1,9 +1,9 @@
 // Every number shown on the public site comes from here: the archive counter (/web/total-stats) or,
 // behind a feature flag, the live push snapshot (see src/utils/pushSnapshot.js).
 //
-// Archive = pushes NotiFlow recorded from Oct 2020 to Apr 2026 (archive CSV 2020-10-24..2024-10-08 plus
-// MongoDB 2025-01-27..2026-04-24). Newest total_stats snapshot, 2026-05-01: 680,147 pushes, 1,170 brands,
-// 47 app categories (total_markets is android_apps.genre.nunique(), not countries). Used as the fallback when the counter can't be reached.
+// Archive = pushes NotiFlow recorded from Oct 2020 to Apr 2026. Newest counter value, 2026-05-01: 680,147 pushes,
+// 1,170 brands, 47 app categories (total_markets counts app categories, not countries). Used as the fallback when
+// the counter can't be reached.
 
 export const ARCHIVE_PERIOD = "Oct 2020 to Apr 2026";
 export const ARCHIVE_YEARS = "2020–2026";

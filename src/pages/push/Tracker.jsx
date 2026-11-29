@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { maxPctOff } from "../../utils/trackerDigest";
 import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
-import { FEATURE_PUSH_PAGES, fmtDay, fmtHour, useSnapshot } from "../../utils/pushSnapshot";
+import { FEATURE_PUSH_PAGES, fmtDay, fmtHour } from "../../utils/pushSnapshot";
 import {
   DEV_PREVIEW,
   categoryText,
@@ -15,6 +15,7 @@ import {
   ruleText,
   saveTrackerBrands,
   trackerBrands,
+  useTrackerData,
 } from "../../utils/tracker";
 
 const CONTACT = "kieran@empushy.com";
@@ -46,7 +47,7 @@ export function useTrackerAccess() {
   );
 
   const login = (returnTo) => loginWithRedirect({ appState: { returnTo } });
-  return { loading: !DEV_PREVIEW && isLoading, signedIn, me, error, save, login };
+  return { loading: !DEV_PREVIEW && isLoading, signedIn, me, error, save, login, getToken: getAccessTokenSilently };
 }
 
 // Renders the sign-in / no-access states; returns null when the user may use the tracker.
@@ -251,7 +252,7 @@ function BrandTimeline({ page }) {
 
 function Tracker() {
   const access = useTrackerAccess();
-  const { data: snap, error } = useSnapshot();
+  const { data: snap, error } = useTrackerData(access.getToken, access.me);
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
@@ -270,11 +271,14 @@ function Tracker() {
 
   const eligible = trackerBrands(snap);
   const pages = snap.brand_pages || {};
-  const picks = (access.me.brands || []).filter((s) => eligible.some((b) => b.slug === s));
+  const nameOf = Object.fromEntries(eligible.map((b) => [b.slug, b.name]));
+  const picks = (access.me.brands || []).filter((s) => nameOf[s]);
   const dropped = (access.me.brands || []).filter((s) => !picks.includes(s));
   const choosing = editing || !picks.length;
+  const pending = picks.some((s) => !pages[s]); // just saved new picks; their data is on its way
 
   const feed = picks
+    .filter((s) => pages[s])
     .flatMap((s) => (pages[s].recent || []).map((q) => ({ ...q, brand: pages[s].name })))
     .sort((a, b) => (b.at || "").localeCompare(a.at || ""))
     .slice(0, 8);
@@ -284,7 +288,7 @@ function Tracker() {
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-600">Competitor tracker · early access</p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">
-          {picks.length ? `Your tracker: ${picks.map((s) => pages[s].name).join(", ")}` : "Your competitor tracker"}
+          {picks.length ? `Your tracker: ${picks.map((s) => nameOf[s]).join(", ")}` : "Your competitor tracker"}
         </h1>
         <p className="text-slate-700">
           What each brand pushed, when, and with which offers, updated every morning.
@@ -319,6 +323,8 @@ function Tracker() {
           }}
           onCancel={picks.length ? () => setEditing(false) : null}
         />
+      ) : pending ? (
+        <Loading error={error} />
       ) : (
         <>
           <Panel kicker="Live timeline" title="Latest pushes, word for word">

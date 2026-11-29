@@ -3,14 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { DataNote, Loading, Panel, PushPageShell } from "../../components/push/PushParts";
-import { useSnapshot } from "../../utils/pushSnapshot";
-import { DEV_PREVIEW } from "../../utils/tracker";
+import { DEV_PREVIEW, useTrackerData } from "../../utils/tracker";
 import { buildDigest } from "../../utils/trackerDigest";
 import { TrackerGate, useTrackerAccess } from "./Tracker";
 
 function TrackerDigest() {
   const access = useTrackerAccess();
-  const { data: snap, error } = useSnapshot();
+  const { data: snap, error } = useTrackerData(access.getToken, access.me);
   const [showText, setShowText] = useState(false);
   const back = `/tracker${DEV_PREVIEW ? "?preview=1" : ""}`;
 

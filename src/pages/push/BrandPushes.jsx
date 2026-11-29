@@ -19,7 +19,7 @@ function BrandPushes() {
   const { slug } = useParams();
   const { data: snap, error } = useSnapshot();
   const entry = snap?.brand_pages?.[slug];
-  // Entries below the public 20-push bar exist only for the signed-in tracker (public_page: false).
+  // The public snapshot only holds brands over the 20-push bar; public_page: false is a schema-2 leftover.
   const page = entry && entry.public_page !== false ? entry : null;
 
   useEffect(() => {

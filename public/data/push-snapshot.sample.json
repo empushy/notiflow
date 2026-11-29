@@ -1,5 +1,5 @@
 {
- "schema": 2,
+ "schema": 3,
  "generated_utc": "2026-11-27T06:00Z",
  "data_to": "2026-11-27 05:59 Dublin",
  "caveat": "Counts are pushes observed by NotiFlow. Brands segment and personalise sends, so treat volumes as directional, not a brand's total output.",
@@ -19,34 +19,6 @@
   "pushes": 63,
   "brands": [
    {
-    "name": "Demo Fashion",
-    "slug": "demo-fashion",
-    "pushes": 34,
-    "per_day": [
-     11,
-     4,
-     2,
-     4,
-     8,
-     3,
-     2
-    ]
-   },
-   {
-    "name": "Demo Marketplace",
-    "slug": "demo-marketplace",
-    "pushes": 21,
-    "per_day": [
-     1,
-     3,
-     4,
-     0,
-     5,
-     3,
-     5
-    ]
-   },
-   {
     "name": "Demo Beauty",
     "slug": "demo-beauty",
     "pushes": 6,
@@ -61,6 +33,20 @@
     ]
    },
    {
+    "name": "Demo Fashion",
+    "slug": "demo-fashion",
+    "pushes": 34,
+    "per_day": [
+     11,
+     4,
+     2,
+     4,
+     8,
+     3,
+     2
+    ]
+   },
+   {
     "name": "Demo Home",
     "slug": "demo-home",
     "pushes": 2,
@@ -72,6 +58,20 @@
      0,
      0,
      1
+    ]
+   },
+   {
+    "name": "Demo Marketplace",
+    "slug": "demo-marketplace",
+    "pushes": 21,
+    "per_day": [
+     1,
+     3,
+     4,
+     0,
+     5,
+     3,
+     5
     ]
    }
   ],
@@ -142,325 +142,9 @@
   "personalised_not_quoted": 9
  },
  "brand_pages": {
-  "demo-fashion": {
-   "name": "Demo Fashion",
-   "slug": "demo-fashion",
-   "category": "Fashion",
-   "public_page": true,
-   "pushes": 161,
-   "days": [
-    "2026-10-29",
-    "2026-10-30",
-    "2026-10-31",
-    "2026-11-01",
-    "2026-11-02",
-    "2026-11-03",
-    "2026-11-04",
-    "2026-11-05",
-    "2026-11-06",
-    "2026-11-07",
-    "2026-11-08",
-    "2026-11-09",
-    "2026-11-10",
-    "2026-11-11",
-    "2026-11-12",
-    "2026-11-13",
-    "2026-11-14",
-    "2026-11-15",
-    "2026-11-16",
-    "2026-11-17",
-    "2026-11-18",
-    "2026-11-19",
-    "2026-11-20",
-    "2026-11-21",
-    "2026-11-22",
-    "2026-11-23",
-    "2026-11-24",
-    "2026-11-25",
-    "2026-11-26",
-    "2026-11-27"
-   ],
-   "per_day": [
-    8,
-    2,
-    4,
-    6,
-    2,
-    8,
-    1,
-    9,
-    4,
-    8,
-    2,
-    1,
-    9,
-    9,
-    3,
-    5,
-    1,
-    8,
-    1,
-    9,
-    0,
-    9,
-    3,
-    7,
-    8,
-    6,
-    5,
-    7,
-    9,
-    7
-   ],
-   "busiest_hours": [
-    9,
-    19,
-    17
-   ],
-   "hours": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    13,
-    39,
-    0,
-    0,
-    11,
-    15,
-    0,
-    0,
-    0,
-    17,
-    0,
-    37,
-    13,
-    16,
-    0,
-    0
-   ],
-   "active_days": 29,
-   "last_push": "2026-11-27T09:00",
-   "offers": {
-    "with_pct_off": 18,
-    "free_delivery": 7,
-    "promo_code": 4,
-    "max_pct_off": 60,
-    "top_pct_off": [
-     {
-      "pct": 50,
-      "pushes": 6
-     },
-     {
-      "pct": 30,
-      "pushes": 4
-     },
-     {
-      "pct": 20,
-      "pushes": 3
-     }
-    ]
-   },
-   "recent": [
-    {
-     "when": "Fri 27 Nov 09:00",
-     "at": "2026-11-27T09:00",
-     "title": "Weekend edit",
-     "body": "New arrivals just landed. Shop the edit."
-    },
-    {
-     "when": "Wed 25 Nov 09:00",
-     "at": "2026-11-25T09:00",
-     "title": "Up to 50% off",
-     "body": "Our biggest sale of the season is on now."
-    },
-    {
-     "when": "Mon 23 Nov 09:00",
-     "at": "2026-11-23T09:00",
-     "title": "Free delivery today",
-     "body": "No minimum spend, today only."
-    },
-    {
-     "when": "Sat 21 Nov 09:00",
-     "at": "2026-11-21T09:00",
-     "title": "Gift ideas under 20",
-     "body": "Wrapped and ready for Christmas."
-    },
-    {
-     "when": "Thu 19 Nov 09:00",
-     "at": "2026-11-19T09:00",
-     "title": "Extra 10% with code",
-     "body": "Use code DEMO10 at checkout."
-    }
-   ],
-   "personalised_not_quoted": 5
-  },
-  "demo-marketplace": {
-   "name": "Demo Marketplace",
-   "slug": "demo-marketplace",
-   "category": "Marketplaces",
-   "public_page": true,
-   "pushes": 136,
-   "days": [
-    "2026-10-29",
-    "2026-10-30",
-    "2026-10-31",
-    "2026-11-01",
-    "2026-11-02",
-    "2026-11-03",
-    "2026-11-04",
-    "2026-11-05",
-    "2026-11-06",
-    "2026-11-07",
-    "2026-11-08",
-    "2026-11-09",
-    "2026-11-10",
-    "2026-11-11",
-    "2026-11-12",
-    "2026-11-13",
-    "2026-11-14",
-    "2026-11-15",
-    "2026-11-16",
-    "2026-11-17",
-    "2026-11-18",
-    "2026-11-19",
-    "2026-11-20",
-    "2026-11-21",
-    "2026-11-22",
-    "2026-11-23",
-    "2026-11-24",
-    "2026-11-25",
-    "2026-11-26",
-    "2026-11-27"
-   ],
-   "per_day": [
-    3,
-    6,
-    3,
-    3,
-    8,
-    7,
-    5,
-    0,
-    0,
-    4,
-    7,
-    4,
-    3,
-    9,
-    5,
-    7,
-    5,
-    5,
-    1,
-    3,
-    1,
-    3,
-    7,
-    3,
-    5,
-    3,
-    7,
-    9,
-    9,
-    1
-   ],
-   "busiest_hours": [
-    9,
-    21,
-    19
-   ],
-   "hours": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    25,
-    0,
-    0,
-    22,
-    15,
-    0,
-    0,
-    0,
-    8,
-    0,
-    24,
-    17,
-    25,
-    0,
-    0
-   ],
-   "active_days": 28,
-   "last_push": "2026-11-27T09:01",
-   "offers": {
-    "with_pct_off": 18,
-    "free_delivery": 7,
-    "promo_code": 4,
-    "max_pct_off": 60,
-    "top_pct_off": [
-     {
-      "pct": 50,
-      "pushes": 6
-     },
-     {
-      "pct": 30,
-      "pushes": 4
-     },
-     {
-      "pct": 20,
-      "pushes": 3
-     }
-    ]
-   },
-   "recent": [
-    {
-     "when": "Fri 27 Nov 09:01",
-     "at": "2026-11-27T09:01",
-     "title": "Up to 50% off",
-     "body": "Our biggest sale of the season is on now."
-    },
-    {
-     "when": "Wed 25 Nov 09:01",
-     "at": "2026-11-25T09:01",
-     "title": "Free delivery today",
-     "body": "No minimum spend, today only."
-    },
-    {
-     "when": "Mon 23 Nov 09:01",
-     "at": "2026-11-23T09:01",
-     "title": "Gift ideas under 20",
-     "body": "Wrapped and ready for Christmas."
-    },
-    {
-     "when": "Sat 21 Nov 09:01",
-     "at": "2026-11-21T09:01",
-     "title": "Extra 10% with code",
-     "body": "Use code DEMO10 at checkout."
-    },
-    {
-     "when": "Thu 19 Nov 09:01",
-     "at": "2026-11-19T09:01",
-     "title": "Weekend edit",
-     "body": "New arrivals just landed. Shop the edit."
-    }
-   ],
-   "personalised_not_quoted": 5
-  },
   "demo-beauty": {
    "name": "Demo Beauty",
    "slug": "demo-beauty",
-   "category": "Beauty and health",
-   "public_page": true,
    "pushes": 124,
    "days": [
     "2026-10-29",
@@ -531,34 +215,6 @@
     9,
     13
    ],
-   "hours": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    22,
-    0,
-    0,
-    15,
-    17,
-    0,
-    0,
-    0,
-    16,
-    0,
-    33,
-    12,
-    9,
-    0,
-    0
-   ],
-   "active_days": 28,
-   "last_push": "2026-11-27T09:02",
    "offers": {
     "with_pct_off": 18,
     "free_delivery": 7,
@@ -612,26 +268,261 @@
     }
    ],
    "personalised_not_quoted": 5
-  }
- },
- "tracker": {
-  "brands": [
-   "demo-beauty",
-   "demo-fashion",
-   "demo-marketplace"
-  ],
-  "categories": [
-   "Beauty and health",
-   "Fashion",
-   "Marketplaces"
-  ],
-  "rule": {
-   "days": 30,
-   "min_pushes": 10,
-   "min_active_days": 7,
-   "max_silent_days": 7
   },
-  "max_brands": 4
+  "demo-fashion": {
+   "name": "Demo Fashion",
+   "slug": "demo-fashion",
+   "pushes": 161,
+   "days": [
+    "2026-10-29",
+    "2026-10-30",
+    "2026-10-31",
+    "2026-11-01",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+   ],
+   "per_day": [
+    8,
+    2,
+    4,
+    6,
+    2,
+    8,
+    1,
+    9,
+    4,
+    8,
+    2,
+    1,
+    9,
+    9,
+    3,
+    5,
+    1,
+    8,
+    1,
+    9,
+    0,
+    9,
+    3,
+    7,
+    8,
+    6,
+    5,
+    7,
+    9,
+    7
+   ],
+   "busiest_hours": [
+    9,
+    19,
+    17
+   ],
+   "offers": {
+    "with_pct_off": 18,
+    "free_delivery": 7,
+    "promo_code": 4,
+    "max_pct_off": 60,
+    "top_pct_off": [
+     {
+      "pct": 50,
+      "pushes": 6
+     },
+     {
+      "pct": 30,
+      "pushes": 4
+     },
+     {
+      "pct": 20,
+      "pushes": 3
+     }
+    ]
+   },
+   "recent": [
+    {
+     "when": "Fri 27 Nov 09:00",
+     "at": "2026-11-27T09:00",
+     "title": "Weekend edit",
+     "body": "New arrivals just landed. Shop the edit."
+    },
+    {
+     "when": "Wed 25 Nov 09:00",
+     "at": "2026-11-25T09:00",
+     "title": "Up to 50% off",
+     "body": "Our biggest sale of the season is on now."
+    },
+    {
+     "when": "Mon 23 Nov 09:00",
+     "at": "2026-11-23T09:00",
+     "title": "Free delivery today",
+     "body": "No minimum spend, today only."
+    },
+    {
+     "when": "Sat 21 Nov 09:00",
+     "at": "2026-11-21T09:00",
+     "title": "Gift ideas under 20",
+     "body": "Wrapped and ready for Christmas."
+    },
+    {
+     "when": "Thu 19 Nov 09:00",
+     "at": "2026-11-19T09:00",
+     "title": "Extra 10% with code",
+     "body": "Use code DEMO10 at checkout."
+    }
+   ],
+   "personalised_not_quoted": 5
+  },
+  "demo-marketplace": {
+   "name": "Demo Marketplace",
+   "slug": "demo-marketplace",
+   "pushes": 136,
+   "days": [
+    "2026-10-29",
+    "2026-10-30",
+    "2026-10-31",
+    "2026-11-01",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+   ],
+   "per_day": [
+    3,
+    6,
+    3,
+    3,
+    8,
+    7,
+    5,
+    0,
+    0,
+    4,
+    7,
+    4,
+    3,
+    9,
+    5,
+    7,
+    5,
+    5,
+    1,
+    3,
+    1,
+    3,
+    7,
+    3,
+    5,
+    3,
+    7,
+    9,
+    9,
+    1
+   ],
+   "busiest_hours": [
+    9,
+    21,
+    19
+   ],
+   "offers": {
+    "with_pct_off": 18,
+    "free_delivery": 7,
+    "promo_code": 4,
+    "max_pct_off": 60,
+    "top_pct_off": [
+     {
+      "pct": 50,
+      "pushes": 6
+     },
+     {
+      "pct": 30,
+      "pushes": 4
+     },
+     {
+      "pct": 20,
+      "pushes": 3
+     }
+    ]
+   },
+   "recent": [
+    {
+     "when": "Fri 27 Nov 09:01",
+     "at": "2026-11-27T09:01",
+     "title": "Up to 50% off",
+     "body": "Our biggest sale of the season is on now."
+    },
+    {
+     "when": "Wed 25 Nov 09:01",
+     "at": "2026-11-25T09:01",
+     "title": "Free delivery today",
+     "body": "No minimum spend, today only."
+    },
+    {
+     "when": "Mon 23 Nov 09:01",
+     "at": "2026-11-23T09:01",
+     "title": "Gift ideas under 20",
+     "body": "Wrapped and ready for Christmas."
+    },
+    {
+     "when": "Sat 21 Nov 09:01",
+     "at": "2026-11-21T09:01",
+     "title": "Extra 10% with code",
+     "body": "Use code DEMO10 at checkout."
+    },
+    {
+     "when": "Thu 19 Nov 09:01",
+     "at": "2026-11-19T09:01",
+     "title": "Weekend edit",
+     "body": "New arrivals just landed. Shop the edit."
+    }
+   ],
+   "personalised_not_quoted": 5
+  }
  },
  "alert_brands": [
   "Demo Beauty",
