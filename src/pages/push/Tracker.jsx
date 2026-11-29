@@ -1,12 +1,15 @@
 // /tracker: self-serve competitor tracker. Sign in, pick up to 4 brands, see their pushes per day, send hours,
-// offers and latest pushes word for word. Behind VITE_FEATURE_TRACKER; access = API allowlist (docs/tracker.md).
+// offers and latest pushes word for word. Behind VITE_FEATURE_TRACKER; access = a paid subscription (with
+// VITE_FEATURE_TRACKER_BILLING) or the API allowlist for free testers (docs/tracker.md).
 // Each brand is shown on its own timeline; brands are never ranked against each other.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { maxPctOff } from "../../utils/trackerDigest";
 import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
 import { FEATURE_PUSH_PAGES, fmtDay, fmtHour } from "../../utils/pushSnapshot";
+import BrandRequestForm from "../../components/tracker/BrandRequestForm";
+import { FEATURE_TRACKER_BILLING, openPortal } from "../../utils/billing";
 import {
   DEV_PREVIEW,
   categoryText,
@@ -26,17 +29,27 @@ export function useTrackerAccess() {
   const signedIn = DEV_PREVIEW || isAuthenticated;
   const [me, setMe] = useState(null);
   const [error, setError] = useState(null);
+  const [params] = useSearchParams();
+  // Back from Stripe Checkout: the webhook may land a few seconds after the redirect, so ask again for ~30 s.
+  const paid = FEATURE_TRACKER_BILLING && params.get("checkout") === "success";
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!signedIn) return undefined;
     let alive = true;
+    let timer;
     fetchTrackerMe(getAccessTokenSilently)
-      .then((m) => alive && setMe(m))
+      .then((m) => {
+        if (!alive) return;
+        setMe(m);
+        if (paid && !m.access && tries < 10) timer = setTimeout(() => alive && setTries((t) => t + 1), 3000);
+      })
       .catch((e) => alive && setError(e));
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
-  }, [signedIn, getAccessTokenSilently]);
+  }, [signedIn, getAccessTokenSilently, paid, tries]);
 
   const save = useCallback(
     async (brands) => {
@@ -47,13 +60,36 @@ export function useTrackerAccess() {
   );
 
   const login = (returnTo) => loginWithRedirect({ appState: { returnTo } });
-  return { loading: !DEV_PREVIEW && isLoading, signedIn, me, error, save, login, getToken: getAccessTokenSilently };
+  const activating = paid && me && !me.access ? (tries < 10 ? "waiting" : "slow") : null;
+  return { loading: !DEV_PREVIEW && isLoading, signedIn, me, error, save, login, getToken: getAccessTokenSilently, activating };
 }
 
 // Renders the sign-in / no-access states; returns null when the user may use the tracker.
 export function TrackerGate({ access, returnTo }) {
-  const { loading, signedIn, me, error, login } = access;
+  const { loading, signedIn, me, error, login, activating } = access;
   if (loading) return <Loading />;
+  if (!signedIn && FEATURE_TRACKER_BILLING) {
+    return (
+      <Panel kicker="Competitor tracker" title="Track up to 4 competitor apps">
+        <p className="text-slate-700">
+          Pushes per day, send hours, offers and the latest pushes word for word, for the brands you choose. €99 a month, or
+          €990 a year.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => login(returnTo)}
+            className="px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition"
+          >
+            Sign in
+          </button>
+          <Link to="/pricing" className="px-5 py-3 rounded-xl font-semibold border border-slate-900 text-slate-900 hover:bg-slate-50">
+            See plans
+          </Link>
+        </div>
+      </Panel>
+    );
+  }
   if (!signedIn) {
     return (
       <Panel kicker="Competitor tracker · early access" title="Track up to 4 competitor apps">
@@ -74,6 +110,41 @@ export function TrackerGate({ access, returnTo }) {
   if (error) return <Loading error={error} />;
   if (!me) return <Loading />;
   if (me.access) return null;
+  if (activating) {
+    return (
+      <Panel kicker="Competitor tracker" title={activating === "waiting" ? "Payment received" : "Almost there"}>
+        <p className="text-slate-700" role="status">
+          {activating === "waiting" ? (
+            "Thanks. We're switching on your tracker; this takes a few seconds."
+          ) : (
+            <>
+              Your payment went through but the tracker isn't switched on yet. Reload this page in a minute, or email{" "}
+              <a className="text-pink-700 font-semibold hover:underline" href={`mailto:${CONTACT}?subject=NotiFlow tracker access`}>
+                {CONTACT}
+              </a>
+              .
+            </>
+          )}
+        </p>
+      </Panel>
+    );
+  }
+  if (me.reason === "not_on_allowlist" && me.can_subscribe && FEATURE_TRACKER_BILLING) {
+    return (
+      <Panel kicker="Competitor tracker" title="Start your tracker">
+        <p className="text-slate-700">
+          {me.email ? <>{me.email} doesn't</> : <>This account doesn't</>} have the tracker yet. It's €99 a month, or €990 a
+          year, and you pick your brands straight after paying.
+        </p>
+        <Link
+          to="/pricing"
+          className="inline-block mt-4 px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition"
+        >
+          See plans
+        </Link>
+      </Panel>
+    );
+  }
   const msg = {
     not_on_allowlist: (
       <>
@@ -183,6 +254,11 @@ function Picker({ snap, initial, onSave, onCancel }) {
         </span>
       </div>
       {state.error && <p className="mt-3 text-sm text-red-700">Couldn't save your brands. Please try again.</p>}
+      {FEATURE_TRACKER_BILLING && (
+        <div className="mt-6 pt-5 border-t border-slate-200">
+          <BrandRequestForm page="tracker" compact />
+        </div>
+      )}
     </Panel>
   );
 }
@@ -250,6 +326,27 @@ function BrandTimeline({ page }) {
   );
 }
 
+function ManageBilling({ getToken }) {
+  const [state, setState] = useState("idle");
+  return (
+    <button
+      type="button"
+      disabled={state === "opening"}
+      onClick={async () => {
+        setState("opening");
+        try {
+          await openPortal(getToken);
+        } catch {
+          setState("error");
+        }
+      }}
+      className="font-semibold text-pink-700 hover:underline disabled:opacity-60"
+    >
+      {state === "opening" ? "Opening billing…" : state === "error" ? "Billing portal unavailable, try again" : "Manage billing"}
+    </button>
+  );
+}
+
 function Tracker() {
   const access = useTrackerAccess();
   const { data: snap, error } = useTrackerData(access.getToken, access.me);
@@ -286,7 +383,9 @@ function Tracker() {
   return (
     <PushPageShell>
       <header className="space-y-2">
-        <p className="text-sm font-semibold text-pink-600">Competitor tracker · early access</p>
+        <p className="text-sm font-semibold text-pink-600">
+          {access.me.billing?.source === "stripe" ? "Competitor tracker" : "Competitor tracker · early access"}
+        </p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">
           {picks.length ? `Your tracker: ${picks.map((s) => nameOf[s]).join(", ")}` : "Your competitor tracker"}
         </h1>
@@ -302,7 +401,19 @@ function Tracker() {
             <Link to={`/tracker/digest${DEV_PREVIEW ? "?preview=1" : ""}`} className="font-semibold text-pink-700 hover:underline">
               Preview the weekly email
             </Link>
+            {FEATURE_TRACKER_BILLING && access.me.billing?.can_manage && <ManageBilling getToken={access.getToken} />}
           </div>
+        )}
+        {access.me.billing?.cancel_at_period_end && access.me.billing.current_period_end && (
+          <p className="text-sm text-slate-600">
+            Your plan ends on{" "}
+            {new Date(access.me.billing.current_period_end * 1000).toLocaleDateString("en-IE", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+            . You can restart it from the billing portal.
+          </p>
         )}
       </header>
 

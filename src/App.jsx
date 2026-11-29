@@ -87,6 +87,8 @@ import { FEATURE_PUSH_ALERTS, FEATURE_PUSH_PAGES } from "./utils/pushSnapshot";
 import Tracker from "./pages/push/Tracker";
 import TrackerDigest from "./pages/push/TrackerDigest";
 import { FEATURE_TRACKER } from "./utils/tracker";
+import { FEATURE_TRACKER_BILLING } from "./utils/billing";
+import TrackerPricing from "./pages/TrackerPricing";
 import ToolsHub from "./pages/tools/ToolsHub";
 import ToolDecoder from "./pages/tools/Decoder";
 import ToolPreview from "./pages/tools/Preview";
@@ -111,6 +113,7 @@ function App() {
     "/settings",
     "/tracker",
     "/tools",
+    ...(FEATURE_TRACKER_BILLING ? ["/pricing"] : []),
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
     location.pathname.startsWith(prefix)
@@ -133,7 +136,8 @@ function App() {
         <Route exact path="/auth" element={<Auth />} />
         <Route exact path="/about" element={<About />} />
         <Route exact path="/newsletter" element={<Newsletter />} />
-        <Route exact path="/pricing" element={<Pricing />} />
+        {/* Paid tracker pricing replaces the old page only when VITE_FEATURE_TRACKER_BILLING = 1 */}
+        <Route exact path="/pricing" element={FEATURE_TRACKER_BILLING ? <TrackerPricing /> : <Pricing />} />
         {/* Public push pages, off unless VITE_FEATURE_PUSH_PAGES / VITE_FEATURE_PUSH_ALERTS = 1 */}
         {FEATURE_PUSH_PAGES && <Route exact path="/this-week" element={<ThisWeek />} />}
         {FEATURE_PUSH_PAGES && <Route path="/brand/:slug" element={<BrandPushes />} />}

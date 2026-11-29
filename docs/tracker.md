@@ -37,7 +37,7 @@ The per-brand tracker data is **not** in the public push snapshot or any other p
 It returns 503 `no_data` until the private daily build has written the data. How that build works and where it
 runs is documented in the private ops repo, not here.
 
-## Access: flag + allowlist (no Stripe yet)
+## Access: flag + allowlist (free testers)
 | Where | Name | Value |
 |---|---|---|
 | Vercel (notiflow web, build time) | `VITE_FEATURE_TRACKER` | `1` adds the /tracker and /tracker/digest routes |
@@ -58,6 +58,47 @@ Access needs the email to be on the list **and verified** in Auth0 (from the tok
 **Add a tester:** Render → notiflow-api → Environment → edit `TRACKER_ALLOWLIST`, append `,their@email`, Save
 (Render restarts the service, about a minute). They sign in at notiflow.empushy.com/tracker with that email
 (Google sign-in or a verified email/password account). Remove someone by deleting their address.
+
+## Paid plan: pricing page, Stripe Checkout, request a brand (added 2026-11-29, off by default)
+Tracker: **€99/month** or **€990/year** (2 months free). Not VAT-registered, so prices are final: no tax is added at
+checkout. Free = the tools + weekly snapshot email. Custom = "talk to us" (mailto).
+
+| Where | Name | Value |
+|---|---|---|
+| Vercel (build time) | `VITE_FEATURE_TRACKER_BILLING` | `1` (with `VITE_FEATURE_TRACKER=1`) swaps /pricing to the new page and shows subscribe/billing links on /tracker |
+| Vercel | `RECAP_SHEET_WEBHOOK_URL`, `RECAP_SHEET_SECRET` | already set; the free plan's weekly email sign-up (`api/weekly-signup.js`) writes to the "weekly" tab |
+| API | `TRACKER_BILLING_ENABLED` | `1` (with `TRACKER_ENABLED=1`) turns on `/web/billing/*` (404 otherwise) |
+| API | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe secret key and the webhook signing secret |
+| API | `STRIPE_PRICE_TRACKER_MONTHLY`, `STRIPE_PRICE_TRACKER_ANNUAL` | the two Stripe price ids |
+| API | `TRACKER_WEB_URL` | optional, default `https://notiflow.empushy.com` (Checkout/portal return here) |
+| API | `STRIPE_ALLOW_LIVE` | must be `1` before a live key (`sk_live_...`) or live webhook events are accepted |
+
+With the web flag off, /pricing shows the old page and nothing below is linked.
+
+**Flow:** /pricing → "Start tracking" (signs in first if needed, then comes back and continues) →
+`POST /web/billing/checkout {plan}` → Stripe Checkout → back to `/tracker?checkout=success`, which waits a few
+seconds for the webhook, then shows the brand picker. Cancelled checkouts return to `/pricing?checkout=cancelled`.
+
+**API** (`api/app/routes/billing.py`, Auth0 Bearer except the webhook):
+- `POST /web/billing/checkout` `{plan: "monthly"|"annual"}` → `{url}`. 409 `already_subscribed`, 503 `billing_not_configured`.
+- `POST /web/billing/portal` → `{url}` of the Stripe customer portal (cancel, change card, invoices). 404 if no subscription.
+- `POST /web/billing/webhook`: signature checked with `STRIPE_WEBHOOK_SECRET`. Handles `checkout.session.completed`,
+  `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`; sets
+  `tracker_access.active` on the user (on: paid checkout, subscription `active`/`trialing`; off: any other status,
+  deleted, payment failed). Older events never overwrite newer ones. Everything else gets 200 and is ignored.
+
+**Access** = active paid subscription **or** verified allowlisted email (free testers keep working). `GET /web/tracker/me`
+now also returns `billing` (`{source: "stripe", plan, status, current_period_end, cancel_at_period_end, can_manage}` or
+`{source: "allowlist"}`); 403s carry `can_subscribe`.
+
+**Brands:** only brands that meet the rule can be picked (`PUT /brands` returns 400 `brand_not_tracked` otherwise).
+`GET /web/tracker/catalogue` (public) lists them, names and categories only, A to Z, so buyers can check before paying.
+**Request a brand:** `POST /web/tracker/requests` `{brand, store_url?}`, public, 10 per hour per IP, honeypot field; the
+email is stored only for signed-in users. Counts for Kieran: `GET /admin/brand-requests` with header `X-Admin-API-Key`
+(add `?emails=1` for requesters' emails).
+
+Review locally: `VITE_FEATURE_TRACKER=1 VITE_FEATURE_TRACKER_BILLING=1 npm run dev`, then `/pricing?preview=1`
+(demo catalogue; "Start tracking" shows the opening-checkout state and goes nowhere) or `/pricing?preview=checkout&plan=annual`.
 
 ## Weekly digest (generator + preview only)
 `src/utils/trackerDigest.js` → `buildDigest(data, slugs)` → `{subject, text, html}`. Per brand: pushes this
@@ -84,5 +125,4 @@ API tests: `cd api && python -m pytest tests -q` (no network or database needed)
 4. Sending the digest: a weekly job that reads users with `tracker.brands` and an allowlisted email, calls
    `buildDigest`, and sends via the existing SMTP settings; needs an unsubscribe link and a consent line at pick
    time before it sends.
-5. Paid: Stripe Checkout sets `tracker_access` on the user (replace or extend the allowlist check in `_access()`);
-   `/data` already serves only signed-in, allowed users.
+5. Paid: see "Paid plan" above. The Stripe setup steps (products, prices, webhook, portal) are in the private ops repo.
