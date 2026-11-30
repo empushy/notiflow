@@ -11,6 +11,15 @@ import { FEATURE_PUSH_PAGES, fmtDay, fmtHour } from "../../utils/pushSnapshot";
 import BrandRequestForm from "../../components/tracker/BrandRequestForm";
 import { FEATURE_TRACKER_BILLING, openPortal } from "../../utils/billing";
 import {
+  FEATURE_MARKET_TRACKER,
+  SAMPLE,
+  cadenceText,
+  marketByKey,
+  openMarkets,
+  previewMarkets,
+  saveTrackerMarket,
+} from "../../utils/markets";
+import {
   DEV_PREVIEW,
   categoryText,
   fetchTrackerMe,
@@ -41,6 +50,7 @@ export function useTrackerAccess() {
     fetchTrackerMe(getAccessTokenSilently)
       .then((m) => {
         if (!alive) return;
+        if (DEV_PREVIEW && FEATURE_MARKET_TRACKER) m = { ...m, markets: previewMarkets() };
         setMe(m);
         if (paid && !m.access && tries < 10) timer = setTimeout(() => alive && setTries((t) => t + 1), 3000);
       })
@@ -59,9 +69,27 @@ export function useTrackerAccess() {
     [getAccessTokenSilently]
   );
 
+  const saveMarket = useCallback(
+    async (key) => {
+      const r = await saveTrackerMarket(getAccessTokenSilently, key);
+      setMe((m) => ({ ...m, markets: r.markets }));
+    },
+    [getAccessTokenSilently]
+  );
+
   const login = (returnTo) => loginWithRedirect({ appState: { returnTo } });
   const activating = paid && me && !me.access ? (tries < 10 ? "waiting" : "slow") : null;
-  return { loading: !DEV_PREVIEW && isLoading, signedIn, me, error, save, login, getToken: getAccessTokenSilently, activating };
+  return {
+    loading: !DEV_PREVIEW && isLoading,
+    signedIn,
+    me,
+    error,
+    save,
+    saveMarket,
+    login,
+    getToken: getAccessTokenSilently,
+    activating,
+  };
 }
 
 // Renders the sign-in / no-access states; returns null when the user may use the tracker.
@@ -70,10 +98,15 @@ export function TrackerGate({ access, returnTo }) {
   if (loading) return <Loading />;
   if (!signedIn && FEATURE_TRACKER_BILLING) {
     return (
-      <Panel kicker="Competitor tracker" title="Track up to 4 competitor apps">
+      <Panel
+        kicker={FEATURE_MARKET_TRACKER ? "Market tracker" : "Competitor tracker"}
+        title={FEATURE_MARKET_TRACKER ? "Track what your market pushes" : "Track up to 4 competitor apps"}
+      >
         <p className="text-slate-700">
-          Pushes per day, send hours, offers and the latest pushes word for word, for the brands you choose. €99 a month, or
-          €990 a year.
+          {FEATURE_MARKET_TRACKER
+            ? "A market digest by email, with alerts when volume, themes, offers or send times move. "
+            : "Pushes per day, send hours, offers and the latest pushes word for word, for the brands you choose. "}
+          €99 a month, or €990 a year.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <button
@@ -134,7 +167,8 @@ export function TrackerGate({ access, returnTo }) {
       <Panel kicker="Competitor tracker" title="Start your tracker">
         <p className="text-slate-700">
           {me.email ? <>{me.email} doesn't</> : <>This account doesn't</>} have the tracker yet. It's €99 a month, or €990 a
-          year, and you pick your brands straight after paying.
+          year,{" "}
+          {FEATURE_MARKET_TRACKER ? "and you pick your market on the plans page." : "and you pick your brands straight after paying."}
         </p>
         <Link
           to="/pricing"
@@ -326,6 +360,98 @@ function BrandTimeline({ page }) {
   );
 }
 
+// Market tracker (VITE_FEATURE_MARKET_TRACKER): the subscriber's market and a way to switch it. Market-wide only.
+function MarketPanel({ me, onSave }) {
+  const current = marketByKey((me.markets || [])[0]);
+  const options = openMarkets(me);
+  const [editing, setEditing] = useState(!current);
+  const [choice, setChoice] = useState(current?.key || options[0]?.key);
+  const [state, setState] = useState({ saving: false, error: null });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setState({ saving: true, error: null });
+    try {
+      await onSave(choice);
+      setState({ saving: false, error: null });
+      setEditing(false);
+    } catch (err) {
+      setState({ saving: false, error: err });
+    }
+  };
+
+  if (!editing && current) {
+    return (
+      <Panel kicker="Your market" title={current.label}>
+        <p className="text-slate-700">
+          {current.cadence === "monthly"
+            ? "Your market digest arrives by email once a month, covering the month before."
+            : "Your market digest arrives by email every Monday, covering the Monday to Sunday before."}{" "}
+          Each one flags what moved: volume spikes or quiet days, rising themes, offers and send times.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-4 text-sm">
+          <button type="button" onClick={() => setEditing(true)} className="font-semibold text-pink-700 hover:underline">
+            Change market
+          </button>
+          <a href={SAMPLE.src} target="_blank" rel="noreferrer" className="font-semibold text-pink-700 hover:underline">
+            See a sample digest
+          </a>
+        </div>
+      </Panel>
+    );
+  }
+
+  return (
+    <Panel kicker="Market tracker" title={current ? "Change your market" : "Pick your market"}>
+      <form onSubmit={submit}>
+        <fieldset>
+          <legend className="sr-only">Market</legend>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {options.map((m) => (
+              <label
+                key={m.key}
+                className={`min-w-0 flex gap-3 items-start rounded-xl border p-3 cursor-pointer transition ${
+                  choice === m.key ? "border-pink-700 bg-pink-50" : "border-slate-300 bg-white hover:border-slate-500"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="tracker-market"
+                  value={m.key}
+                  checked={choice === m.key}
+                  onChange={() => setChoice(m.key)}
+                  className="mt-0.5 text-pink-700 focus:ring-pink-700"
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-slate-900">{m.label}</span>
+                  <span className="block text-xs text-slate-600">{cadenceText(m)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={!choice || state.saving}
+            className="px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition disabled:opacity-50"
+          >
+            {state.saving ? "Saving…" : "Save market"}
+          </button>
+          {current && (
+            <button type="button" onClick={() => setEditing(false)} className="text-sm font-semibold text-slate-600 hover:underline">
+              Cancel
+            </button>
+          )}
+        </div>
+        <p role="status" aria-live="polite" className="mt-3 text-sm text-red-700">
+          {state.error ? "Couldn't save your market. Please try again." : ""}
+        </p>
+      </form>
+    </Panel>
+  );
+}
+
 function ManageBilling({ getToken }) {
   const [state, setState] = useState("idle");
   return (
@@ -358,6 +484,47 @@ function Tracker() {
 
   const gate = <TrackerGate access={access} returnTo="/tracker" />;
   if (!access.me?.access) return <PushPageShell>{gate}</PushPageShell>;
+
+  // Market tracker: a subscriber without brand picks sees only their market (no brand data needed).
+  // Allowlisted testers can still open the brand picker from here.
+  if (FEATURE_MARKET_TRACKER && !(access.me.brands || []).length && !editing) {
+    const billing = access.me.billing;
+    return (
+      <PushPageShell>
+        <header className="space-y-2">
+          <p className="text-sm font-semibold text-pink-700">
+            {billing?.source === "stripe" ? "Market tracker" : "Market tracker · early access"}
+          </p>
+          <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">Your market tracker</h1>
+          <p className="text-slate-700">
+            What your market pushed, when, and what changed, market-wide.
+            {DEV_PREVIEW && <span className="ml-2 font-semibold text-amber-700">Local preview: no sign-in, market kept in this browser.</span>}
+          </p>
+          {FEATURE_TRACKER_BILLING && billing?.can_manage && (
+            <p className="text-sm">
+              <ManageBilling getToken={access.getToken} />
+            </p>
+          )}
+          {billing?.cancel_at_period_end && billing.current_period_end && (
+            <p className="text-sm text-slate-600">
+              Your plan ends on{" "}
+              {new Date(billing.current_period_end * 1000).toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" })}
+              . You can restart it from the billing portal.
+            </p>
+          )}
+        </header>
+        <MarketPanel me={access.me} onSave={access.saveMarket} />
+        {billing?.source !== "stripe" && (
+          <p className="text-sm">
+            <button type="button" onClick={() => setEditing(true)} className="font-semibold text-pink-700 hover:underline">
+              Track named brands as well
+            </button>
+          </p>
+        )}
+      </PushPageShell>
+    );
+  }
+
   if (!snap) {
     return (
       <PushPageShell>
@@ -417,6 +584,8 @@ function Tracker() {
         )}
       </header>
 
+      {FEATURE_MARKET_TRACKER && <MarketPanel me={access.me} onSave={access.saveMarket} />}
+
       {dropped.length > 0 && !choosing && (
         <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
           {dropped.length === 1 ? "One brand you picked doesn't" : `${dropped.length} brands you picked don't`} have enough
@@ -432,7 +601,7 @@ function Tracker() {
             await access.save(b);
             setEditing(false);
           }}
-          onCancel={picks.length ? () => setEditing(false) : null}
+          onCancel={picks.length || FEATURE_MARKET_TRACKER ? () => setEditing(false) : null}
         />
       ) : pending ? (
         <Loading error={error} />

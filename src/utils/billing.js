@@ -1,7 +1,7 @@
 // Paid competitor tracker: pricing page, Stripe Checkout and the billing portal.
 // Off unless VITE_FEATURE_TRACKER_BILLING=1 AND VITE_FEATURE_TRACKER=1 at build time; with it off, /pricing shows
 // the old page and nothing here is reachable. The API side is off unless TRACKER_BILLING_ENABLED=1 (docs/tracker.md).
-//   POST /web/billing/checkout {plan}  -> {url} (Stripe Checkout)    signed in
+//   POST /web/billing/checkout {plan, market?}  -> {url} (Stripe Checkout)    signed in
 //   POST /web/billing/portal           -> {url} (Stripe portal)      signed in, has a subscription
 //   GET  /web/tracker/catalogue        -> brands a subscriber can pick today (names only, A to Z)
 //   POST /web/tracker/requests         -> "request a brand" (email recorded only when signed in)
@@ -42,9 +42,10 @@ async function post(path, { getToken, body } = {}) {
 }
 
 // Creates a Checkout session and leaves the page for Stripe. Resolves only on error (it throws then).
-export async function startCheckout(getToken, plan) {
+// `market` (market tracker only) goes into the Checkout metadata; the brand tracker sends none.
+export async function startCheckout(getToken, plan, market) {
   if (DEV_PREVIEW) return new Promise(() => {}); // dev screenshots of the "opening checkout" state
-  const { url } = await post("/web/billing/checkout", { getToken, body: { plan } });
+  const { url } = await post("/web/billing/checkout", { getToken, body: market ? { plan, market } : { plan } });
   if (!url || !/^https:\/\/(checkout|billing)\.stripe\.com\//.test(url)) throw new BillingError("bad_url");
   window.location.assign(url);
   return new Promise(() => {});
@@ -88,6 +89,8 @@ export function checkoutErrorText(code) {
       not_open: "Checkout isn't open yet.",
       billing_not_configured: "Checkout isn't open yet.",
       email_unavailable: "We couldn't read the email address on this account. Please sign out and sign in again.",
+      unknown_market: "That market isn't open right now. Please pick another.",
+      market_tracker_disabled: "Checkout isn't open yet.",
     }[code] || "Something went wrong opening checkout. Please try again."
   );
 }

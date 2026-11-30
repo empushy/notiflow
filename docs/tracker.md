@@ -100,6 +100,35 @@ email is stored only for signed-in users. Counts for Kieran: `GET /admin/brand-r
 Review locally: `VITE_FEATURE_TRACKER=1 VITE_FEATURE_TRACKER_BILLING=1 npm run dev`, then `/pricing?preview=1`
 (demo catalogue; "Start tracking" shows the opening-checkout state and goes nowhere) or `/pricing?preview=checkout&plan=annual`.
 
+## Market tracker: pick a market, not brands (added 2026-11-30, off by default)
+Same price, same Stripe product, same checkout and webhook as the paid plan above. The buyer picks one market instead
+of brands and gets a market-wide digest; nothing names, counts or ranks the apps in a market.
+
+| Where | Name | Value |
+|---|---|---|
+| Vercel (build time) | `VITE_FEATURE_MARKET_TRACKER` | `1` (with `VITE_FEATURE_TRACKER=1`; the /pricing card also needs `VITE_FEATURE_TRACKER_BILLING=1`) |
+| API | `MARKET_TRACKER_ENABLED` | `1` (with `TRACKER_ENABLED=1`) turns on `/web/tracker/markets` and `market` at checkout |
+| API | `MARKET_TRACKER_MARKETS` | optional, comma-separated keys on sale; default `news,streaming,games` |
+
+Markets: `news` (News & weather, weekly), `streaming` (Entertainment & video, weekly), `games` (Mobile games,
+monthly). `retail` and `health` exist but are not on sale until they are busy enough.
+
+- /pricing: the paid card becomes "Market tracker" with a market choice; the brand list is replaced by a real sample
+  digest page (`public/market-tracker/sample-entertainment-video-p1.png`, page 1 only).
+- `POST /web/billing/checkout {plan, market}`: `market` must be on sale (400 `unknown_market`; 400
+  `market_tracker_disabled` with the API flag off). It goes into the Checkout and subscription metadata.
+- Webhook: `checkout.session.completed` saves it on the user as `tracker_markets: {markets: [key], source, updated_at}`;
+  subscription events only fill it in when the user has none (a picker change is never undone).
+- `GET /web/tracker/markets` (public) → `{markets: [{key, label, cadence}], max_markets: 1}`.
+  `PUT /web/tracker/markets {markets: [key]}` (signed in, with access) switches market. `/me` adds `markets`,
+  `open_markets`, `max_markets`.
+- /tracker: a subscriber without brand picks sees their market and can switch it. Allowlisted testers can still open
+  the brand picker. A checkout without `market` still sells the brand tracker.
+- The digest itself is not sent by this repo.
+
+Review locally: `VITE_FEATURE_TRACKER=1 VITE_FEATURE_TRACKER_BILLING=1 VITE_FEATURE_MARKET_TRACKER=1 npm run dev`, then
+`/pricing?preview=1` or `/tracker?preview=1&market=news`.
+
 ## Weekly digest (generator + preview only)
 `src/utils/trackerDigest.js` → `buildDigest(data, slugs)` → `{subject, text, html}`. Per brand: pushes this
 week vs its own previous week, days with a push, usual send hours, 30-day offers, up to 3 of this week's pushes
