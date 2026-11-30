@@ -96,6 +96,8 @@ import ToolGrade from "./pages/tools/Grade";
 import ToolSendTimes from "./pages/tools/SendTimes";
 import ToolRetailCalendar from "./pages/tools/RetailCalendar";
 import ToolEmojiCheck from "./pages/tools/EmojiCheck";
+import StateOfPush from "./pages/StateOfPush";
+import { FEATURE_STATE_OF_PUSH } from "./utils/stateOfPush";
 
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -113,6 +115,7 @@ function App() {
     "/settings",
     "/tracker",
     "/tools",
+    ...(FEATURE_STATE_OF_PUSH ? ["/state-of-push"] : []),
     ...(FEATURE_TRACKER_BILLING ? ["/pricing"] : []),
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
@@ -154,6 +157,8 @@ function App() {
         <Route exact path="/tools/send-times" element={<ToolSendTimes />} />
         <Route exact path="/tools/calendar" element={<ToolRetailCalendar />} />
         <Route exact path="/tools/emoji" element={<ToolEmojiCheck />} />
+        {/* State of App Push 2026 report landing page, off unless VITE_FEATURE_STATE_OF_PUSH = 1 */}
+        {FEATURE_STATE_OF_PUSH && <Route exact path="/state-of-push" element={<StateOfPush />} />}
 
         {/* Protected routes */}
         <Route
