@@ -21,12 +21,15 @@ import {
 } from "../../utils/markets";
 import {
   DEV_PREVIEW,
+  FEATURE_TRACKER_ALERTS,
+  NO_ALERTS_TEXT,
   categoryText,
   fetchTrackerMe,
   maxBrands,
   ruleText,
   saveTrackerBrands,
   trackerBrands,
+  useTrackerAlerts,
   useTrackerData,
 } from "../../utils/tracker";
 
@@ -297,6 +300,70 @@ function Picker({ snap, initial, onSave, onCancel }) {
   );
 }
 
+const pct = (v) => (v == null ? "–" : `${Math.round(v * 100)}%`);
+
+// "Offers this brand named this week" (P1 panel, built daily): the brand's own offers over the last 7 days and its
+// own previous 7 days. Never compared with other brands; promo codes are flagged, never shown.
+function OffersWeek({ o }) {
+  const lw = o.vs_last_week || {};
+  return (
+    <>
+      <h3 className="mt-6 mb-2 text-sm font-semibold text-slate-800">Offers named in the last 7 days</h3>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Stat value={pct(o.offer_share)} label={`Pushes naming an offer (the 7 days before: ${pct(lw.offer_share)})`} />
+        <Stat value={`${o.days_with_offer} of 7`} label="Days with an offer" />
+        <Stat
+          value={o.depth_median != null ? `${o.depth_median}%` : "–"}
+          label={`Median % off named (before: ${lw.depth_median != null ? `${lw.depth_median}%` : "–"})`}
+        />
+      </div>
+      {o.offers?.length ? (
+        <ul className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+          {o.offers.map((x) => (
+            <li key={x.label} className="min-w-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2 text-sm">
+              <span className="min-w-0 font-semibold text-slate-900">{x.label}</span>
+              <span className="text-slate-600">
+                first seen {x.first_seen}, named on {x.days_named} of 7 days{x.end_text ? `, ends ${x.end_text}` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 text-sm text-slate-700">No offers named in the last 7 days.</p>
+      )}
+      <p className="mt-2 text-xs text-slate-600">
+        Read from the push text. A promo code is noted when a push asks for one; the code itself is never stored.
+      </p>
+    </>
+  );
+}
+
+// Cadence alerts for the picked brands, in the API's order (pick order, then type). Each brand against itself only.
+function AlertsPanel({ state }) {
+  const body = state.data;
+  if (!body && !state.error) return null;
+  const quality = body?.alerts?.find((a) => a.data_quality?.line)?.data_quality?.line;
+  return (
+    <Panel kicker="Alerts" title="Changes in how your brands send">
+      {state.error ? (
+        <p className="text-sm text-slate-700">Alerts are unavailable right now. Please try again later.</p>
+      ) : body.alerts.length ? (
+        <ul className="grid gap-2">
+          {body.alerts.map((a) => (
+            <li key={a.alert_id} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800">
+              {a.headline}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-slate-700">{NO_ALERTS_TEXT}</p>
+      )}
+      {quality && <p className="mt-3 text-xs text-slate-600">{quality}</p>}
+      {body?.caveat && <p className="mt-1 text-xs text-slate-600">{body.caveat}</p>}
+    </Panel>
+  );
+}
+
 function BrandTimeline({ page }) {
   const o = page.offers;
   const weeks = page.days.length / 7;
@@ -349,6 +416,7 @@ function BrandTimeline({ page }) {
           `. Most used: ${o.top_pct_off.map((x) => `${x.pct}% off (${x.pushes})`).join(", ")}`}
         .
       </p>
+      {page.offers_week && <OffersWeek o={page.offers_week} />}
       {FEATURE_PUSH_PAGES && page.public_page !== false && (
         <p className="mt-3 text-sm">
           <Link to={`/brand/${page.slug}`} className="text-pink-700 font-semibold hover:underline">
@@ -476,6 +544,7 @@ function ManageBilling({ getToken }) {
 function Tracker() {
   const access = useTrackerAccess();
   const { data: snap, error } = useTrackerData(access.getToken, access.me);
+  const alerts = useTrackerAlerts(access.getToken, access.me);
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
@@ -607,6 +676,7 @@ function Tracker() {
         <Loading error={error} />
       ) : (
         <>
+          {FEATURE_TRACKER_ALERTS && <AlertsPanel state={alerts} />}
           <Panel kicker="Live timeline" title="Latest pushes, word for word">
             {feed.length ? (
               <ul className="grid gap-3">

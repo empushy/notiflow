@@ -105,6 +105,60 @@ export function useTrackerData(getToken, me) {
   return state;
 }
 
+// Cadence alerts (GET /web/tracker/alerts): changes in how each picked brand sends, judged against its own
+// previous 28 days. Off unless VITE_FEATURE_TRACKER_ALERTS=1 here and TRACKER_ALERTS_ENABLED=1 on the API.
+// The API orders them by the user's pick order, then type; never by size. Shown as the API words them.
+export const FEATURE_TRACKER_ALERTS = FEATURE_TRACKER && import.meta.env.VITE_FEATURE_TRACKER_ALERTS === "1";
+export const NO_ALERTS_TEXT = "No changes in how these brands send this week.";
+
+function previewAlerts(picks) {
+  // Invented example for the dev preview only (demo brands, made-up numbers).
+  const slug = picks[0];
+  if (!slug) return { alerts: [], brands: [], caveat: "" };
+  const name = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return {
+    brands: picks,
+    caveat: "Counts are pushes observed by NotiFlow. Brands segment and personalise sends, so treat volumes as directional, not a brand's total output.",
+    alerts: [
+      {
+        alert_id: "preview00001",
+        brand: name,
+        brand_slug: slug,
+        type: "volume_up",
+        confidence: "medium",
+        detected_at: "2026-11-27T06:00:00+00:00",
+        headline: `${name} is sending more since Mon 23 Nov: about 2.1x its usual daily rate (2.5 a day, usually 1.2).`,
+        data_quality: { label: "partial", skewed: true, line: "Coverage: partial, skewed (Shopping & beauty, preview data)" },
+      },
+    ],
+  };
+}
+
+// -> { alerts: [...], brands: [slug], caveat } (alerts already in the API's order)
+export async function fetchTrackerAlerts(getToken, picks) {
+  if (DEV_PREVIEW) return previewAlerts(picks);
+  const { status, body } = await call(getToken, "/alerts");
+  if (status === 404) return null; // alerts switched off on the API
+  if (status !== 200) throw new Error(body.error || `HTTP ${status}`);
+  return body;
+}
+
+export function useTrackerAlerts(getToken, me) {
+  const [state, setState] = useState({ data: null, error: null });
+  const key = FEATURE_TRACKER_ALERTS && me?.access ? (me.brands || []).join(",") : null;
+  useEffect(() => {
+    if (!key) return undefined;
+    let alive = true;
+    fetchTrackerAlerts(getToken, key.split(","))
+      .then((data) => alive && setState({ data, error: null }))
+      .catch((error) => alive && setState({ data: null, error }));
+    return () => {
+      alive = false;
+    };
+  }, [key, getToken]);
+  return state;
+}
+
 export async function saveTrackerBrands(getToken, brands) {
   if (DEV_PREVIEW) {
     try {

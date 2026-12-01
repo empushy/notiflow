@@ -166,7 +166,41 @@
      "body": "Our biggest sale of the season is on now."
     }
    ],
-   "personalised_not_quoted": 5
+   "personalised_not_quoted": 5,
+   "offers_week": {
+    "brand": "Demo Beauty",
+    "week": "Sat 21 Nov - Fri 27 Nov 2026",
+    "window": "last 7 days",
+    "days_with_push": 4,
+    "days_with_offer": 2,
+    "offer_share": 0.1,
+    "type_mix": {
+     "percent_off": 0.1,
+     "money_off": 0.0,
+     "bogo": 0.0,
+     "free_delivery": 0.0,
+     "gift": 0.0,
+     "price_point": 0.05
+    },
+    "offers": [
+     {
+      "label": "Up to 50% off",
+      "offer_type": "percent_off",
+      "value": 50.0,
+      "currency": null,
+      "threshold": null,
+      "code": false,
+      "end_text": "Sun",
+      "first_seen": "Sun 22 Nov",
+      "days_named": 3
+     }
+    ],
+    "depth_median": null,
+    "vs_last_week": {
+     "offer_share": 0.0,
+     "depth_median": null
+    }
+   }
   },
   "demo-fashion": {
    "name": "Demo Fashion",
@@ -322,7 +356,63 @@
      "body": "Use code DEMO10 at checkout."
     }
    ],
-   "personalised_not_quoted": 5
+   "personalised_not_quoted": 5,
+   "offers_week": {
+    "brand": "Demo Fashion",
+    "week": "Sat 21 Nov - Fri 27 Nov 2026",
+    "window": "last 7 days",
+    "days_with_push": 6,
+    "days_with_offer": 4,
+    "offer_share": 0.42,
+    "type_mix": {
+     "percent_off": 0.3,
+     "money_off": 0.0,
+     "bogo": 0.0,
+     "free_delivery": 0.1,
+     "gift": 0.0,
+     "price_point": 0.05
+    },
+    "offers": [
+     {
+      "label": "Up to 50% off",
+      "offer_type": "percent_off",
+      "value": 50.0,
+      "currency": null,
+      "threshold": null,
+      "code": false,
+      "end_text": "Sun",
+      "first_seen": "Sun 22 Nov",
+      "days_named": 3
+     },
+     {
+      "label": "20% off · code",
+      "offer_type": "percent_off",
+      "value": 20.0,
+      "currency": null,
+      "threshold": null,
+      "code": true,
+      "end_text": null,
+      "first_seen": "Wed 25 Nov",
+      "days_named": 1
+     },
+     {
+      "label": "Free delivery · over €30",
+      "offer_type": "free_delivery",
+      "value": null,
+      "currency": null,
+      "threshold": 30.0,
+      "code": false,
+      "end_text": null,
+      "first_seen": "Thu 26 Nov",
+      "days_named": 2
+     }
+    ],
+    "depth_median": 35.0,
+    "vs_last_week": {
+     "offer_share": 0.3,
+     "depth_median": 30.0
+    }
+   }
   },
   "demo-marketplace": {
    "name": "Demo Marketplace",
@@ -478,7 +568,52 @@
      "body": "New arrivals just landed. Shop the edit."
     }
    ],
-   "personalised_not_quoted": 5
+   "personalised_not_quoted": 5,
+   "offers_week": {
+    "brand": "Demo Marketplace",
+    "week": "Sat 21 Nov - Fri 27 Nov 2026",
+    "window": "last 7 days",
+    "days_with_push": 5,
+    "days_with_offer": 3,
+    "offer_share": 0.25,
+    "type_mix": {
+     "percent_off": 0.2,
+     "money_off": 0.0,
+     "bogo": 0.0,
+     "free_delivery": 0.05,
+     "gift": 0.0,
+     "price_point": 0.05
+    },
+    "offers": [
+     {
+      "label": "Up to 50% off",
+      "offer_type": "percent_off",
+      "value": 50.0,
+      "currency": null,
+      "threshold": null,
+      "code": false,
+      "end_text": "Sun",
+      "first_seen": "Sun 22 Nov",
+      "days_named": 3
+     },
+     {
+      "label": "20% off · code",
+      "offer_type": "percent_off",
+      "value": 20.0,
+      "currency": null,
+      "threshold": null,
+      "code": true,
+      "end_text": null,
+      "first_seen": "Wed 25 Nov",
+      "days_named": 1
+     }
+    ],
+    "depth_median": 50.0,
+    "vs_last_week": {
+     "offer_share": 0.25,
+     "depth_median": null
+    }
+   }
   }
  }
 }
