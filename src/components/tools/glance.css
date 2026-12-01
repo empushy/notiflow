@@ -1,0 +1,59 @@
+/* /tools/glance: five-surface glance mockups (approximate, labelled as estimates on the page). */
+.gl-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 10px; }
+@media (min-width: 900px) { .gl-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.gl-dev { min-width: 0; }
+.gl-stage { border-radius: 24px; padding: 18px; display: flex; justify-content: center; align-items: center; min-height: 230px; overflow: hidden; }
+.gl-tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; margin-left: 6px; vertical-align: middle; }
+.gl-tag.doc { background: #fdf2f8; color: #9d174d; }
+.gl-tag.est { background: #fef7e6; color: #8a5a00; }
+.gl-ic { flex: 0 0 auto; border-radius: 50%; background: linear-gradient(135deg, var(--t-pink), var(--t-gold)); }
+
+/* Phone (lock screen) */
+.gl-phone { background: linear-gradient(160deg, #3b2a6b 0%, #c2477a 55%, #f2a65a 100%); }
+.gl-phone .card { width: 330px; background: rgba(245,245,245,.85); border-radius: 20px; padding: 12px 14px; display: flex; gap: 10px; color: #000; font-family: var(--t-sys); }
+.gl-phone .gl-ic { width: 36px; height: 36px; border-radius: 9px; }
+.gl-phone .t { font-size: 15px; font-weight: 600; line-height: 20px; }
+.gl-phone .b { font-size: 15px; line-height: 20px; }
+
+/* Android collapsed heads-up */
+.gl-and { background: #f3edf7; }
+.gl-and .card { width: 360px; background: #fff; border-radius: 22px; padding: 12px 14px; display: flex; gap: 12px; color: #1b1b1f; box-shadow: 0 6px 18px rgba(0,0,0,.16); font-family: var(--t-sys); }
+.gl-and .gl-ic { width: 36px; height: 36px; }
+.gl-and .hdr { font-size: 12px; color: #44474f; }
+.gl-and .t { font-size: 15px; font-weight: 500; line-height: 20px; }
+.gl-and .b { font-size: 14px; line-height: 20px; color: #44474f; }
+
+/* Watch */
+.gl-watchbg { background: #e9e4ef; }
+.gl-watch { width: 196px; height: 232px; border-radius: 52px; background: #000; color: #fff; padding: 26px 20px; border: 8px solid #2a2a2e; font-family: var(--t-sys); display: flex; flex-direction: column; gap: 6px; }
+.gl-watch .gl-ic { width: 30px; height: 30px; }
+.gl-watch .app { font-size: 12px; color: #c7c7cc; }
+.gl-watch .t { font-size: 16px; font-weight: 600; line-height: 20px; }
+.gl-watch .b { font-size: 14px; line-height: 18px; color: #d1d1d6; }
+
+/* Glasses HUD */
+.gl-glassbg { background: linear-gradient(180deg, #8fb3c9 0%, #c9d8c5 60%, #a7b89a 100%); }
+.gl-hud { width: 270px; background: rgba(20,20,24,.55); backdrop-filter: blur(2px); color: #fff; border-radius: 16px; padding: 10px 12px; font-family: var(--t-sys); border: 1px solid rgba(255,255,255,.35); }
+.gl-hud .app { font-size: 11px; opacity: .8; display: flex; align-items: center; gap: 6px; }
+.gl-hud .gl-ic { width: 14px; height: 14px; }
+.gl-hud .t { font-size: 14px; font-weight: 600; line-height: 18px; margin-top: 3px; }
+.gl-hud .b { font-size: 13px; line-height: 17px; opacity: .9; }
+
+/* AI-filtered stack */
+.gl-stackbg { background: linear-gradient(160deg, #26324a 0%, #4a3a6b 100%); flex-direction: column; gap: 10px; }
+.gl-stack { width: 330px; position: relative; font-family: var(--t-sys); }
+.gl-stack .top { position: relative; z-index: 2; background: rgba(245,245,245,.9); border-radius: 18px; padding: 10px 14px; color: #000; }
+.gl-stack .peek { height: 10px; margin: 0 12px; background: rgba(245,245,245,.6); border-radius: 0 0 14px 14px; }
+.gl-stack .peek2 { height: 8px; margin: 0 24px; background: rgba(245,245,245,.4); border-radius: 0 0 12px 12px; }
+.gl-stack .hdr { font-size: 12px; font-weight: 700; color: #3c3c43; display: flex; justify-content: space-between; }
+.gl-stack .t { font-size: 15px; font-weight: 600; line-height: 20px; margin-top: 2px; }
+.gl-stack .more { font-size: 13px; color: #3c3c43; }
+.gl-stack .other { font-style: italic; }
+
+/* Cut ruler */
+.gl-cut { font-size: 15px; background: #f8fafc; border: 1px solid var(--t-line); border-radius: 10px; padding: 8px 10px; margin-top: 6px; overflow-wrap: anywhere; }
+.gl-cut .gone { color: #64748b; text-decoration: line-through; }
+.gl-cut .key { background: #fde68a; border-radius: 3px; padding: 0 1px; }
+.gl-cut .gone .key { background: #fde68a88; }
+.gl-cut .snip { display: inline-block; width: 3px; height: 1.1em; background: var(--t-pink-dark); vertical-align: text-bottom; margin: 0 2px; }
+.gl-car { border: 1px dashed var(--t-line); border-radius: 16px; padding: 12px 14px; background: #fafafa; }

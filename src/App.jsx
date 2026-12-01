@@ -98,6 +98,8 @@ import ToolRetailCalendar from "./pages/tools/RetailCalendar";
 import ToolEmojiCheck from "./pages/tools/EmojiCheck";
 import StateOfPush from "./pages/StateOfPush";
 import { FEATURE_STATE_OF_PUSH } from "./utils/stateOfPush";
+import ToolGlance from "./pages/tools/Glance";
+import { FEATURE_GLANCE } from "./utils/glance";
 
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -159,6 +161,8 @@ function App() {
         <Route exact path="/tools/emoji" element={<ToolEmojiCheck />} />
         {/* State of App Push 2026 report landing page, off unless VITE_FEATURE_STATE_OF_PUSH = 1 */}
         {FEATURE_STATE_OF_PUSH && <Route exact path="/state-of-push" element={<StateOfPush />} />}
+        {/* "See your push on 5 surfaces", off unless VITE_FEATURE_GLANCE = 1 (not listed on /tools) */}
+        {FEATURE_GLANCE && <Route exact path="/tools/glance" element={<ToolGlance />} />}
 
         {/* Protected routes */}
         <Route
