@@ -103,6 +103,9 @@ import { FEATURE_GLANCE } from "./utils/glance";
 // Partner kit: the env check is inline so a build with the flag off drops the page and its copy from the bundle.
 const FEATURE_PARTNER_KIT = import.meta.env.VITE_FEATURE_PARTNER_KIT === "1";
 const PartnerBenchmarkDocs = FEATURE_PARTNER_KIT ? lazy(() => import("./pages/partner/BenchmarkDocs")) : null;
+// Sales demo dashboard (M5): same inline pattern; the page needs a demo key and the API's DEMO_ENABLED.
+const FEATURE_DEMO = import.meta.env.VITE_FEATURE_DEMO === "1";
+const SalesDemo = FEATURE_DEMO ? lazy(() => import("./pages/demo/Demo")) : null;
 
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -122,6 +125,7 @@ function App() {
     "/tools",
     ...(FEATURE_STATE_OF_PUSH ? ["/state-of-push"] : []),
     ...(FEATURE_PARTNER_KIT ? ["/partner"] : []),
+    ...(FEATURE_DEMO ? ["/demo"] : []),
     ...(FEATURE_TRACKER_BILLING ? ["/pricing"] : []),
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
@@ -169,6 +173,8 @@ function App() {
         {FEATURE_GLANCE && <Route exact path="/tools/glance" element={<ToolGlance />} />}
         {/* Vendor partner kit: benchmark API docs + widget demo, off unless VITE_FEATURE_PARTNER_KIT = 1 */}
         {FEATURE_PARTNER_KIT && <Route exact path="/partner/benchmark-api" element={<Suspense fallback={null}><PartnerBenchmarkDocs /></Suspense>} />}
+        {/* Live demo dashboard for sales calls (read-only, demo key), off unless VITE_FEATURE_DEMO = 1 */}
+        {FEATURE_DEMO && <Route exact path="/demo" element={<Suspense fallback={null}><SalesDemo /></Suspense>} />}
 
         {/* Protected routes */}
         <Route
