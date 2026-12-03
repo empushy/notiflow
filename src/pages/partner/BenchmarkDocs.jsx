@@ -193,7 +193,11 @@ export default function BenchmarkDocs() {
         <ul className="list-disc pl-5 space-y-2 text-slate-700">
           <li>Sandbox keys have a daily cap and a per-minute cap; <code>/meta</code> shows both. Over a cap: HTTP 429 with Retry-After.</li>
           <li>Aggregates only: no app names, no per-app values, no rankings.</li>
-          <li>Small or lopsided cells are withheld: <code>suppressed: true</code> with no numbers.</li>
+          <li>
+            Small or lopsided cells are withheld: <code>suppressed: true</code> with no numbers, and{' '}
+            <code>suppressed_reason</code> says why (<code>too_few_apps</code>, <code>dominance</code> or{' '}
+            <code>time_unreliable</code>).
+          </li>
           <li>Every live figure carries a coverage label (good, partial or thin). Archive figures are labelled archive.</li>
           <li>Apps segment and personalise sends, so read the benchmarks as directional.</li>
           <li>Errors: 400 bad window or value, 401 no key, 403 key not enabled, 404 unknown market or metric, 503 data loading.</li>
