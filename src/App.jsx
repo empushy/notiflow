@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
 import "./css/style.css";
@@ -100,6 +100,9 @@ import StateOfPush from "./pages/StateOfPush";
 import { FEATURE_STATE_OF_PUSH } from "./utils/stateOfPush";
 import ToolGlance from "./pages/tools/Glance";
 import { FEATURE_GLANCE } from "./utils/glance";
+// Partner kit: the env check is inline so a build with the flag off drops the page and its copy from the bundle.
+const FEATURE_PARTNER_KIT = import.meta.env.VITE_FEATURE_PARTNER_KIT === "1";
+const PartnerBenchmarkDocs = FEATURE_PARTNER_KIT ? lazy(() => import("./pages/partner/BenchmarkDocs")) : null;
 
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -118,6 +121,7 @@ function App() {
     "/tracker",
     "/tools",
     ...(FEATURE_STATE_OF_PUSH ? ["/state-of-push"] : []),
+    ...(FEATURE_PARTNER_KIT ? ["/partner"] : []),
     ...(FEATURE_TRACKER_BILLING ? ["/pricing"] : []),
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
@@ -163,6 +167,8 @@ function App() {
         {FEATURE_STATE_OF_PUSH && <Route exact path="/state-of-push" element={<StateOfPush />} />}
         {/* "See your push on 5 surfaces", off unless VITE_FEATURE_GLANCE = 1 (not listed on /tools) */}
         {FEATURE_GLANCE && <Route exact path="/tools/glance" element={<ToolGlance />} />}
+        {/* Vendor partner kit: benchmark API docs + widget demo, off unless VITE_FEATURE_PARTNER_KIT = 1 */}
+        {FEATURE_PARTNER_KIT && <Route exact path="/partner/benchmark-api" element={<Suspense fallback={null}><PartnerBenchmarkDocs /></Suspense>} />}
 
         {/* Protected routes */}
         <Route
