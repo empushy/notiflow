@@ -4,3 +4,13 @@ dist
 dist-ssr
 *.local
 .env.development
+# Secrets: never commit (pre-commit scan: .githooks/secret_scan.py)
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+*service-account*.json
+client_secret*.json
+*.pem
+*.p12
+*.keystore
