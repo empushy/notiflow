@@ -118,7 +118,7 @@ function previewAlerts(picks) {
   const name = slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   return {
     brands: picks,
-    caveat: "Counts are pushes observed by NotiFlow. Brands segment and personalise sends, so treat volumes as directional, not a brand's total output.",
+    caveat: "Counts are pushes tracked by NotiFlow. Brands segment and personalise sends, so treat volumes as directional, not a brand's total output.",
     alerts: [
       {
         alert_id: "preview00001",

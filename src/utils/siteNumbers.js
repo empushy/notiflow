@@ -18,7 +18,7 @@ export const STANDARD_LINE =
   "NotiFlow tracks the push notifications retail apps send to their opted-in customers.";
 
 export const COUNTS_CAVEAT =
-  "Counts are pushes observed by NotiFlow. Brands segment and personalise sends, so treat volumes as directional, not a brand's total output.";
+  "Counts are pushes tracked by NotiFlow. Brands segment and personalise sends, so treat volumes as directional, not a brand's total output.";
 
 // Round down so a label never overstates the counter: 680,147 -> "680k+", 1,170 -> "1,100+".
 export function archiveLabels(stats) {

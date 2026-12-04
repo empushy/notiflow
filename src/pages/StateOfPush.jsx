@@ -200,7 +200,7 @@ export default function StateOfPush() {
       <ReportSignup />
 
       <p className="text-[13px] text-slate-600">
-        Counts are pushes observed by NotiFlow. Apps segment and personalise sends, so treat volumes as directional, not an
+        Counts are pushes tracked by NotiFlow. Apps segment and personalise sends, so treat volumes as directional, not an
         app's total output. Times are Irish time.
       </p>
     </ToolShell>

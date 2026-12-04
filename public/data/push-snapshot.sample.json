@@ -2,7 +2,7 @@
  "schema": 3,
  "generated_utc": "2026-11-27T06:00Z",
  "data_to": "2026-11-27 05:59 Dublin",
- "caveat": "Counts are pushes observed by NotiFlow. Brands segment and personalise sends, so treat volumes as directional, not a brand's total output.",
+ "caveat": "Counts are pushes tracked by NotiFlow. Brands segment and personalise sends, so treat volumes as directional, not a brand's total output.",
  "demo": true,
  "week": {
   "from": "2026-11-21",
