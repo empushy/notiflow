@@ -1,0 +1,6 @@
+#!/bin/sh
+# Secret scan before every commit. Install once per clone: git config core.hooksPath .githooks
+# Bypass only for a confirmed false positive you cannot mark: git commit --no-verify
+PY=python3
+command -v "$PY" >/dev/null 2>&1 && "$PY" -c "import sys" >/dev/null 2>&1 || PY=python
+exec "$PY" "$(git rev-parse --show-toplevel)/.githooks/secret_scan.py"
