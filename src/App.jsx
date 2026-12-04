@@ -106,6 +106,9 @@ const PartnerBenchmarkDocs = FEATURE_PARTNER_KIT ? lazy(() => import("./pages/pa
 // Sales demo dashboard (M5): same inline pattern; the page needs a demo key and the API's DEMO_ENABLED.
 const FEATURE_DEMO = import.meta.env.VITE_FEATURE_DEMO === "1";
 const SalesDemo = FEATURE_DEMO ? lazy(() => import("./pages/demo/Demo")) : null;
+// /methodology (trust pack, item tv-7): same inline pattern; off unless VITE_FEATURE_METHODOLOGY = 1.
+const FEATURE_METHODOLOGY = import.meta.env.VITE_FEATURE_METHODOLOGY === "1";
+const Methodology = FEATURE_METHODOLOGY ? lazy(() => import("./pages/Methodology")) : null;
 
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -126,6 +129,7 @@ function App() {
     ...(FEATURE_STATE_OF_PUSH ? ["/state-of-push"] : []),
     ...(FEATURE_PARTNER_KIT ? ["/partner"] : []),
     ...(FEATURE_DEMO ? ["/demo"] : []),
+    ...(FEATURE_METHODOLOGY ? ["/methodology"] : []),
     ...(FEATURE_TRACKER_BILLING ? ["/pricing"] : []),
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
@@ -175,6 +179,8 @@ function App() {
         {FEATURE_PARTNER_KIT && <Route exact path="/partner/benchmark-api" element={<Suspense fallback={null}><PartnerBenchmarkDocs /></Suspense>} />}
         {/* Live demo dashboard for sales calls (read-only, demo key), off unless VITE_FEATURE_DEMO = 1 */}
         {FEATURE_DEMO && <Route exact path="/demo" element={<Suspense fallback={null}><SalesDemo /></Suspense>} />}
+        {/* Methodology page (how the data is built, coverage scoring, privacy), off unless VITE_FEATURE_METHODOLOGY = 1 */}
+        {FEATURE_METHODOLOGY && <Route exact path="/methodology" element={<Suspense fallback={null}><Methodology /></Suspense>} />}
 
         {/* Protected routes */}
         <Route
