@@ -10,7 +10,7 @@ import React from "react";
 import { Card, Caveat, ToolShell } from "../components/tools/ToolParts";
 
 const PII_STORAGE_LIVE = import.meta.env.VITE_PII_STORAGE_LIVE === "1";
-const VERSION = "Version 1.0, 4 Dec 2026";
+const VERSION = "Version 1.1, 6 Dec 2026";
 
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
 const li = "flex gap-3";
@@ -43,7 +43,7 @@ const PERIODS = [
 ];
 
 const COMPONENTS = [
-  ["Completeness", "share of hours in the window in which data intake was running", "at least 95%", "at least 85%"],
+  ["Completeness", "share of hours in the window with data", "at least 95%", "at least 85%"],
   ["Volume", "pushes per week in the market, after cleaning", "internal", "internal"],
   ["Breadth", "how many apps sent in the window", "internal", "internal"],
   ["Concentration", "share of the market sent by its biggest sender", "at most 25%", "at most 40%"],
@@ -172,8 +172,7 @@ export default function Methodology() {
           </table>
         </div>
         <Caveat>
-          Volume and breadth thresholds stay internal, because publishing them would reveal cell sizes. Below partial is
-          thin. Language and region shares can cap a label at partial but never make a market thin on their own.
+          Volume and breadth thresholds are internal. Below partial is thin. Language and region shares can cap a label at partial but never make a market thin on their own.
         </Caveat>
       </Card>
 
@@ -214,6 +213,7 @@ export default function Methodology() {
             ["Daily:", "live data refresh and automated integrity checks."],
             ["Weekly:", "coverage labels recomputed for every market; loop and duplicate checks."],
             ["On change:", "any change to these rules is dated on this page, and affected figures are re-run."],
+            ["Corrections:", "if you find an error, email hello@empushy.com. We check it, correct it and date the correction here."],
           ]}
         />
         <Caveat>

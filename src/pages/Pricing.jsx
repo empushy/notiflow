@@ -22,7 +22,7 @@ const plans = [
     cadence: "200 requests / month",
     description: "Deeper analytics, more brands, and CSV exports.",
     badge: "Popular",
-    cta: "Coming soon",
+    cta: "Ask for early access",
     highlight: true,
   },
   {
@@ -33,13 +33,20 @@ const plans = [
     cadence: "5000 requests / month",
     description: "Full signal coverage, API-first workflows, and priority support.",
     badge: "Teams",
-    cta: "Coming soon",
+    cta: "Ask for early access",
     highlight: false,
   },
 ];
 
+// Live funnel (core-2, 6 Dec 2026): the paid market tracker is sold on www.empushy.com/tracker until the self-serve
+// checkout (TrackerPricing, VITE_FEATURE_TRACKER_BILLING) is switched on. No dead buttons on this page.
+const TRACKER_URL = "https://www.empushy.com/tracker";
+const CONTACT = "hello@empushy.com";
+const DOCS_URL = "https://docs.notiflow.empushy.com";
+const apiAccess = (plan) => `mailto:${CONTACT}?subject=${encodeURIComponent(`NotiFlow API: ${plan} plan early access`)}`;
+
 const benefits = [
-  "Signal snapshots and tone tracking",
+  "Signal snapshots: cadence, send hours, offers and copy",
   "Benchmarks from an archive of 1,000+ brands (2020–2026)",
   "API-ready data for automation and analysis",
   "Real pushes, word for word, not estimates",
@@ -102,6 +109,29 @@ function Pricing() {
           </div>
         </section>
 
+        {/* Paid market tracker (the plan we sell today) */}
+        <section aria-labelledby="tracker-h" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+          <div className="rounded-2xl border-2 border-pink-500 bg-white p-6 sm:p-8 shadow-xl shadow-pink-500/10 flex flex-col lg:flex-row gap-6 lg:items-center justify-between">
+            <div className="space-y-2 max-w-3xl">
+              <p className="text-sm font-semibold text-pink-700">Market tracker</p>
+              <h2 id="tracker-h" className="text-2xl sm:text-3xl font-extrabold text-slate-950">
+                What your market pushed last week, on two pages, every Monday
+              </h2>
+              <p className="text-slate-700">
+                One market (News &amp; weather, Entertainment &amp; video or Mobile games): volume against a normal week, send
+                hours, offer share, themes and what changed, with a coverage label on every figure. EUR 99 a month or EUR 990 a
+                year. Prices are final: nothing is added at checkout. Cancel any time.
+              </p>
+            </div>
+            <a
+              href={TRACKER_URL}
+              className="shrink-0 text-center px-6 py-3.5 rounded-xl text-lg font-bold bg-pink-700 text-white hover:bg-pink-800 transition"
+            >
+              See the tracker and a sample
+            </a>
+          </div>
+        </section>
+
         {/* Plans */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
           <div className="text-center space-y-2">
@@ -161,7 +191,7 @@ function Pricing() {
                       ? "bg-pink-500 text-white hover:bg-pink-600 shadow"
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
-                  onClick={() => (plan.id === "starter" ? (window.location.href = "/auth") : null)}
+                  onClick={() => (window.location.href = plan.id === "starter" ? "/auth" : apiAccess(plan.name))}
                 >
                   {plan.cta}
                 </button>
@@ -181,15 +211,18 @@ function Pricing() {
               </p>
             </div>
             <div className="flex gap-3">
-              <button
+              <a
+                href={`mailto:${CONTACT}?subject=${encodeURIComponent("NotiFlow custom data")}`}
                 className="px-5 py-3 rounded-xl bg-pink-500 text-white font-semibold shadow hover:bg-pink-600 transition"
-                onClick={() => (window.location.href = "/auth")}
               >
                 Talk to us
-              </button>
-              <button className="px-5 py-3 rounded-xl border border-slate-200 text-slate-800 font-semibold hover:border-slate-300 transition">
+              </a>
+              <a
+                href={DOCS_URL}
+                className="px-5 py-3 rounded-xl border border-slate-200 text-slate-800 font-semibold hover:border-slate-300 transition"
+              >
                 View docs
-              </button>
+              </a>
             </div>
           </div>
         </section>

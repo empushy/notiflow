@@ -139,12 +139,18 @@ function Dashboard() {
                     >
                       Try for Free
                     </button>
-                    <button className="px-6 py-3 rounded-xl font-semibold text-slate-900 border border-white/80 bg-white/92 hover:bg-white transition text-base shadow">
-                      Watch Demo
-                    </button>
-                    <button className="px-6 py-3 rounded-xl font-semibold text-amber-800 border border-amber-200 bg-amber-100/85 hover:bg-amber-100 transition text-base shadow">
-                      See playbooks
-                    </button>
+                    <a
+                      href="https://www.empushy.com/tracker"
+                      className="px-6 py-3 rounded-xl font-semibold text-slate-900 border border-white/80 bg-white/92 hover:bg-white transition text-base shadow"
+                    >
+                      See a sample digest
+                    </a>
+                    <a
+                      href="/tools"
+                      className="px-6 py-3 rounded-xl font-semibold text-amber-800 border border-amber-200 bg-amber-100/85 hover:bg-amber-100 transition text-base shadow"
+                    >
+                      Free tools
+                    </a>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-slate-700">
                     {[

@@ -16,6 +16,10 @@ import { DEV_PREVIEW, ruleText } from "../utils/tracker";
 const MT = FEATURE_MARKET_TRACKER;
 const DEFAULT_MARKET = "streaming"; // the market the sample shows
 
+// Trust links (core-2): the terms live on the website until a web /terms page exists. Publish them before this ships.
+const TERMS_URL = "https://www.empushy.com/terms/tracker";
+const PRIVACY_URL = "https://www.empushy.com/privacy-policy";
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function Tick({ tone = "pink" }) {
@@ -460,6 +464,30 @@ function TrackerPricing() {
           <BrandRequestForm page="pricing" />
         </section>
       )}
+
+      <section aria-labelledby="trust-h" className="rounded-2xl border border-slate-200 bg-white/90 p-5 sm:p-6 grid grid-cols-1 gap-4 sm:grid-cols-3 text-sm">
+        <h2 id="trust-h" className="sr-only">Before you buy</h2>
+        <div>
+          <p className="font-semibold text-slate-900">First-digest guarantee</p>
+          <p className="text-slate-700 mt-1">If your first digest isn't useful, email us within 14 days of paying for a full refund.</p>
+        </div>
+        <div>
+          <p className="font-semibold text-slate-900">How far to trust each figure</p>
+          <p className="text-slate-700 mt-1">
+            Every figure carries a coverage label.{" "}
+            <a href="/methodology" className="underline font-semibold text-pink-700">How NotiFlow data is built</a>.
+          </p>
+        </div>
+        <div>
+          <p className="font-semibold text-slate-900">Who you're buying from</p>
+          <p className="text-slate-700 mt-1">
+            Kieran Fraser, trading as NotiFlow, Dublin, Ireland.{" "}
+            <a href={TERMS_URL} className="underline font-semibold text-pink-700">Terms</a>
+            {" | "}
+            <a href={PRIVACY_URL} className="underline font-semibold text-pink-700">Privacy</a>
+          </p>
+        </div>
+      </section>
 
       <section aria-labelledby="faq-h" className="space-y-3 max-w-3xl">
         <h2 id="faq-h" className="text-xl font-semibold text-slate-900">Questions</h2>
