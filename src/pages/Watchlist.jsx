@@ -56,7 +56,7 @@ function Stat({ label, value, note }) {
 
 function EventChip({ type }) {
   return (
-    <span className={`inline-flex px-2 py-0.5 rounded-full border text-[11px] font-semibold ${EVENT_STYLE[type] || ""}`}>
+    <span className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-full border text-[11px] font-semibold ${EVENT_STYLE[type] || ""}`}>
       {EVENT_LABEL[type] || type}
     </span>
   );
@@ -68,9 +68,9 @@ function EventList({ events, empty }) {
     <ul className="divide-y divide-gray-100">
       {events.map((e) => (
         <li key={e.event_id} className="py-2.5 flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3">
-          <div className="flex items-center gap-2 sm:w-44 shrink-0">
+          <div className="flex items-center gap-2 sm:w-56 shrink-0">
             <EventChip type={e.type} />
-            <span className="text-xs text-gray-500">{fmtDay(e.date)}</span>
+            <span className="text-xs text-gray-500 whitespace-nowrap">{fmtDay(e.date)}</span>
           </div>
           <p className="text-sm text-gray-800">{e.headline}</p>
         </li>
