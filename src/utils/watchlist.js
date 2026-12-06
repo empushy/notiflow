@@ -1,0 +1,124 @@
+// Competitor watchlist helpers (pure, so `node --test` can import them). Page: src/pages/Watchlist.jsx.
+// API: /web/watchlist on the NotiFlow API (private repo), off unless WATCHLIST_ENABLED=1 there.
+// Flag here: VITE_FEATURE_WATCHLIST=1 (default off: the routes are not registered).
+// Shares, indices and rates only: no counts, no click or open rates, no persuasion fields.
+
+const ENV = (typeof import.meta !== "undefined" && import.meta.env) || {};
+
+export const FEATURE_WATCHLIST = ENV.VITE_FEATURE_WATCHLIST === "1";
+export const MAX_BRANDS = 5;
+export const EVENT_TYPES = ["new_campaign", "sale", "seasonal", "burst"];
+export const EVENT_LABEL = {
+  new_campaign: "New campaign",
+  sale: "Sale or discount",
+  seasonal: "Seasonal push",
+  burst: "Busy day",
+};
+export const OFFER_LABEL = {
+  pct_off: "% off",
+  amount_off: "Money off",
+  bogo: "Multi-buy",
+  free_delivery: "Free delivery",
+  gift: "Gift with purchase",
+  price_named: "Price named",
+};
+export const CAVEAT =
+  "Shares, indices and rates from pushes tracked by NotiFlow. Brands segment and personalise sends, so read them as directional.";
+
+// Words that must never reach the page (capture method, persuasion, ranking). Used by the tests and the preview.
+export const BANNED_WORDS =
+  /\b(?:phone|device|emulator|pi|panel|monitored|collector|observed|collection|urgency|pressure|persuasion|click rate|open rate)\b/i;
+
+export function pct(x, digits = 0) {
+  if (x === null || x === undefined || Number.isNaN(x)) return "–";
+  return `${(x * 100).toFixed(digits)}%`;
+}
+
+export function indexLabel(i) {
+  if (i === null || i === undefined) return "–";
+  if (i >= 115) return `${i} (above the market median)`;
+  if (i <= 85) return `${i} (below the market median)`;
+  return `${i} (close to the market median)`;
+}
+
+export function hourLabel(h) {
+  if (h === null || h === undefined) return "–";
+  const hh = String(h).padStart(2, "0");
+  return `${hh}:00`;
+}
+
+export function fmtDay(iso) {
+  if (!iso) return "";
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  return d.toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+// "at least" share for campaign pairs (beta): the API gives a number for the brand and a ">= x%" string for markets
+export function atLeast(v) {
+  if (v === null || v === undefined || v === "") return null;
+  if (typeof v === "string") return v.replace(">=", "at least").trim();
+  return `at least ${Math.round(v * 100)}%`;
+}
+
+export function togglePick(picks, slug, max = MAX_BRANDS) {
+  if (picks.includes(slug)) return picks.filter((s) => s !== slug);
+  if (picks.length >= max) return picks;
+  return [...picks, slug];
+}
+
+export function withheldText(reason) {
+  if (!reason) return null;
+  if (reason === "min_apps") return "withheld: too few brands in this market";
+  if (reason === "dominance") return "withheld: one brand dominates this market";
+  if (reason === "time_unreliable") return "withheld: timing not reliable for this period";
+  return "not available";
+}
+
+// Webhook URL check mirrors the API (Slack or Microsoft Teams incoming webhooks, https only).
+export function webhookKind(url) {
+  let u;
+  try {
+    u = new URL(String(url || "").trim());
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.username || u.password) return null;
+  const h = u.host.toLowerCase();
+  if (h === "hooks.slack.com") return "slack";
+  if (/^[a-z0-9-]+\.webhook\.office\.com$/.test(h)) return "teams";
+  if (/^outlook\.office(?:365)?\.com$/.test(h)) return "teams";
+  if (/^prod-\d+\.[a-z0-9]+\.logic\.azure\.com(?::443)?$/.test(h)) return "teams";
+  if (/^[a-z0-9.-]+\.environment\.api\.powerplatform\.com(?::443)?$/.test(h)) return "teams";
+  return null;
+}
+
+// Walk any object and return the strings that contain a banned word (brand names excluded).
+export function bannedStrings(obj, brandNames = []) {
+  const hits = [];
+  const walk = (o) => {
+    if (typeof o === "string") {
+      let s = o;
+      for (const n of brandNames) s = s.split(n).join("");
+      if (BANNED_WORDS.test(s)) hits.push(o);
+    } else if (Array.isArray(o)) o.forEach(walk);
+    else if (o && typeof o === "object") Object.values(o).forEach(walk);
+  };
+  walk(obj);
+  return hits;
+}
+
+export async function api(getToken, path, opts = {}) {
+  const base = ENV.VITE_NOTIFLOW_API_URL || "";
+  const token = await getToken();
+  const r = await fetch(`${base}/web/watchlist${path}`, {
+    ...opts,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(opts.headers || {}) },
+  });
+  let body = null;
+  try {
+    body = await r.json();
+  } catch {
+    body = null;
+  }
+  return { ok: r.ok, status: r.status, body };
+}
