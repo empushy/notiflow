@@ -84,6 +84,8 @@ import Pricing from "./pages/Pricing";
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
 import EmpushyBackground from "./components/EmpushyBackground";
+import CopyCheckPage from "./pages/tracker/CopyCheckPage";
+import { FEATURE_COPY_CHECK } from "./utils/trackerTools";
 
 function App() {
   const location = useLocation();
@@ -95,6 +97,7 @@ function App() {
     "/brand-insights",
     "/brand_insights",
     "/settings",
+    "/tracker",
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
     location.pathname.startsWith(prefix)
@@ -118,6 +121,8 @@ function App() {
         <Route exact path="/about" element={<About />} />
         <Route exact path="/newsletter" element={<Newsletter />} />
         <Route exact path="/pricing" element={<Pricing />} />
+        {/* Tracker copy check, off unless VITE_FEATURE_COPY_CHECK = 1 */}
+        {FEATURE_COPY_CHECK && <Route exact path="/tracker/copy-check" element={<CopyCheckPage />} />}
 
         {/* Protected routes */}
         <Route
