@@ -113,6 +113,14 @@ const Methodology = FEATURE_METHODOLOGY ? lazy(() => import("./pages/Methodology
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
 import EmpushyBackground from "./components/EmpushyBackground";
+import { WatchlistHome, WatchlistBrand } from "./pages/Watchlist";
+import { FEATURE_WATCHLIST } from "./utils/watchlist";
+
+// Dev-only preview of the watchlist with synthetic data (/watchlist?preview=1); production builds always sign in.
+const WatchlistGate = ({ children }) =>
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") ? children : <ProtectedRoute>{children}</ProtectedRoute>;
+import CopyCheckPage from "./pages/tracker/CopyCheckPage";
+import { FEATURE_COPY_CHECK } from "./utils/trackerTools";
 
 function App() {
   const location = useLocation();
@@ -131,6 +139,7 @@ function App() {
     ...(FEATURE_DEMO ? ["/demo"] : []),
     ...(FEATURE_METHODOLOGY ? ["/methodology"] : []),
     ...(FEATURE_TRACKER_BILLING ? ["/pricing"] : []),
+    "/watchlist",
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
     location.pathname.startsWith(prefix)
@@ -181,6 +190,8 @@ function App() {
         {FEATURE_DEMO && <Route exact path="/demo" element={<Suspense fallback={null}><SalesDemo /></Suspense>} />}
         {/* Methodology page (how the data is built, coverage scoring, privacy), off unless VITE_FEATURE_METHODOLOGY = 1 */}
         {FEATURE_METHODOLOGY && <Route exact path="/methodology" element={<Suspense fallback={null}><Methodology /></Suspense>} />}
+        {/* Tracker copy check, off unless VITE_FEATURE_TRACKER and VITE_FEATURE_COPY_CHECK = 1 */}
+        {FEATURE_TRACKER && FEATURE_COPY_CHECK && <Route exact path="/tracker/copy-check" element={<CopyCheckPage />} />}
 
         {/* Protected routes */}
         <Route
@@ -215,6 +226,13 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        {FEATURE_WATCHLIST ? (
+          <>
+            <Route path="/watchlist" element={<WatchlistGate><WatchlistHome /></WatchlistGate>} />
+            <Route path="/watchlist/:slug" element={<WatchlistGate><WatchlistBrand /></WatchlistGate>} />
+          </>
+        ) : null}
 
         {/* Other routes */}
         <Route path="/dashboard/analytics" element={<Analytics />} />
