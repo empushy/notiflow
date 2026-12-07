@@ -90,6 +90,8 @@ import { FEATURE_WATCHLIST } from "./utils/watchlist";
 // Dev-only preview of the watchlist with synthetic data (/watchlist?preview=1); production builds always sign in.
 const WatchlistGate = ({ children }) =>
   import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") ? children : <ProtectedRoute>{children}</ProtectedRoute>;
+import CopyCheckPage from "./pages/tracker/CopyCheckPage";
+import { FEATURE_COPY_CHECK } from "./utils/trackerTools";
 
 function App() {
   const location = useLocation();
@@ -102,6 +104,7 @@ function App() {
     "/brand_insights",
     "/settings",
     "/watchlist",
+    "/tracker",
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
     location.pathname.startsWith(prefix)
@@ -125,6 +128,8 @@ function App() {
         <Route exact path="/about" element={<About />} />
         <Route exact path="/newsletter" element={<Newsletter />} />
         <Route exact path="/pricing" element={<Pricing />} />
+        {/* Tracker copy check, off unless VITE_FEATURE_COPY_CHECK = 1 */}
+        {FEATURE_COPY_CHECK && <Route exact path="/tracker/copy-check" element={<CopyCheckPage />} />}
 
         {/* Protected routes */}
         <Route
