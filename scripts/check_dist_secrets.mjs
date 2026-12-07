@@ -41,6 +41,11 @@ const KEY_PATTERNS = [
 
 const SECRET_NAME = /(KEY|TOKEN|SECRET|PASS|PRIVATE|CREDENTIAL|AUTH|DSN|_URI|COOKIE|SESSION)/i
 
+// Build-system vars whose NAME looks secret but whose VALUE is public by design, so a value match is not a leak.
+// TURBO_CI_VENDOR_ENV_KEY: set by Vercel's build image to the framework's public env prefix (e.g. "VITE_..."),
+// a string that appears in every Vite bundle. Seen failing the Vercel build of 05c1765 (2026-12-07).
+const PUBLIC_VALUE_NAMES = new Set(['TURBO_CI_VENDOR_ENV_KEY'])
+
 function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
@@ -92,7 +97,7 @@ export function scan(dir, env = buildEnv()) {
   if (buildNames.length) denyRes.push(['build env name', keyRe(buildNames.map(escapeRe).join('|'))])
 
   const secretValues = Object.entries(env)
-    .filter(([k, v]) => !isPublic(k) && v && v.length >= 8 && SECRET_NAME.test(k) && !publicValues.has(v))
+    .filter(([k, v]) => !isPublic(k) && !PUBLIC_VALUE_NAMES.has(k) && v && v.length >= 8 && SECRET_NAME.test(k) && !publicValues.has(v))
   const keyRes = KEY_PATTERNS.map(([label, src]) => [label, new RegExp(src, 'g')])
 
   for (const file of walk(dir)) {
@@ -137,14 +142,16 @@ function selfTest() {
   }
   const fakeHex = 'ab'.repeat(32)
   const fakeOpenai = 's' + 'k-' + 'x'.repeat(30)
-  const env = { VITE_NOTIFLOW_API_KEY: 'cd'.repeat(32), VITE_AUTH0_DOMAIN: 'example.auth0.com', MY_SECRET_TOKEN: 'zz-not-real-123456', PATH: '/usr/bin' }
+  const env = { VITE_NOTIFLOW_API_KEY: 'cd'.repeat(32), VITE_AUTH0_DOMAIN: 'example.auth0.com', MY_SECRET_TOKEN: 'zz-not-real-123456', TURBO_CI_VENDOR_ENV_KEY: 'VITE_PUBLIC_PREFIX_X', PATH: '/usr/bin' }
   put('clean', `const e={NODE_ENV:"production"};const k="${env.VITE_NOTIFLOW_API_KEY}";const d="DATE",t={TIME:"HH:mm"};`)
   put('envdump', 'var e={USERPROFILE:"C:\\\\Users\\\\x",VERCEL_OIDC_TOKEN:"x",NODE_ENV:"production"};')
   put('buildname', 'var e={"MY_SECRET_TOKEN":"redacted"};')
   put('value', `var a="${env.MY_SECRET_TOKEN}";`)
   put('hex', `var a="${fakeHex}";`)
   put('openai', `var a="${fakeOpenai}";`)
-  const cases = [['clean', 0], ['envdump', 2], ['buildname', 1], ['value', 1], ['hex', 1], ['openai', 1]]
+  // Vercel sets TURBO_CI_VENDOR_ENV_KEY to a public prefix that appears in every Vite bundle: not a leak.
+  put('vercelprefix', `var a="VITE_PUBLIC_PREFIX_X";`)
+  const cases = [['clean', 0], ['envdump', 2], ['buildname', 1], ['value', 1], ['hex', 1], ['openai', 1], ['vercelprefix', 0]]
   let ok = true
   for (const [name, want] of cases) {
     const got = scan(path.join(tmp, name), env)
