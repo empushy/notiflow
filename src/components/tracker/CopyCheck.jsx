@@ -29,7 +29,8 @@ const previewResult = (title, body) => {
       visible: { 40: true, 60: true, 90: true }, visible_in_first_40: true, market_visible: { 40: 0.6, 60: 0.85, 90: 0.95 },
       market_window: "sample", rules: "offer fields v2.1, original text" },
     emoji: { count: 1, has_emoji: true, market: { median_share: 0.45, p25_share: 0.3, p75_share: 0.6 },
-      verdict: "less common in this market" },
+      band: "some", market_text: "used in some pushes (typical app: 45%)", verdict: "within this market's usual range" },
+    windows: { length: "sample", emoji: "sample", send_times: "sample" }, windows_mixed: false,
     send_times: { hours: PREVIEW_HOURS, peak_hour: 19, top_hours: [17, 18, 19], tz: "Europe/Dublin" },
     caveat: "Pushes tracked by NotiFlow. Brands segment and personalise sends, so treat every figure as directional.",
     checked_at: "2026-12-06",
@@ -150,8 +151,9 @@ export function CopyCheckResult({ r }) {
         </p>
         {E.market && (
           <p className="mt-2 text-xs text-slate-600">
-            The median app in {r.market.label} puts an emoji in {pct(E.market.median_share)} of its pushes (middle half
-            of apps: {pct(E.market.p25_share)} to {pct(E.market.p75_share)}).
+            {E.market_text
+              ? `In ${r.market.label}, emoji are ${E.market_text}; the middle half of apps put one in ${pct(E.market.p25_share)} to ${pct(E.market.p75_share)} of their pushes.`
+              : `The median app in ${r.market.label} puts an emoji in ${pct(E.market.median_share)} of its pushes (middle half of apps: ${pct(E.market.p25_share)} to ${pct(E.market.p75_share)}).`}
           </p>
         )}
       </Card>
@@ -169,6 +171,12 @@ export function CopyCheckResult({ r }) {
       )}
       <p className="md:col-span-2 text-xs text-slate-600">
         {r.caveat} Checked {r.checked_at}. Your draft is checked in memory and never stored.
+        {r.windows_mixed && r.windows
+          ? ` Market figures cover different periods: length ${r.windows.length}` +
+            `${r.windows.emoji ? `; emoji ${r.windows.emoji}` : ""}` +
+            `${r.windows.send_times ? `; send times ${r.windows.send_times}` : ""}` +
+            `${r.windows.offer_visible ? `; offer position ${r.windows.offer_visible}` : ""}.`
+          : ""}
       </p>
     </div>
   );
