@@ -84,6 +84,12 @@ import Pricing from "./pages/Pricing";
 // Import components
 import ProtectedRoute from "./components/ProtectedRoute";
 import EmpushyBackground from "./components/EmpushyBackground";
+import { WatchlistHome, WatchlistBrand } from "./pages/Watchlist";
+import { FEATURE_WATCHLIST } from "./utils/watchlist";
+
+// Dev-only preview of the watchlist with synthetic data (/watchlist?preview=1); production builds always sign in.
+const WatchlistGate = ({ children }) =>
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") ? children : <ProtectedRoute>{children}</ProtectedRoute>;
 
 function App() {
   const location = useLocation();
@@ -95,6 +101,7 @@ function App() {
     "/brand-insights",
     "/brand_insights",
     "/settings",
+    "/watchlist",
   ];
   const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
     location.pathname.startsWith(prefix)
@@ -152,6 +159,13 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        {FEATURE_WATCHLIST ? (
+          <>
+            <Route path="/watchlist" element={<WatchlistGate><WatchlistHome /></WatchlistGate>} />
+            <Route path="/watchlist/:slug" element={<WatchlistGate><WatchlistBrand /></WatchlistGate>} />
+          </>
+        ) : null}
 
         {/* Other routes */}
         <Route path="/dashboard/analytics" element={<Analytics />} />
