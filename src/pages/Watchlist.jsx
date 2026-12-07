@@ -276,12 +276,12 @@ function AlertSettings({ me, onSave, saving, message }) {
   const [hook, setHook] = useState("");
   const kind = hook ? webhookKind(hook) : null;
   return (
-    <Card id="alerts" title="Competitor alerts" subtitle={`Email, a Monday digest and an optional Slack or Teams channel. At most ${a.max_per_day || 3} alerts a day; anything more waits for the digest. Every message has an unsubscribe link.`}>
+    <Card id="alerts" title="Competitor alerts" subtitle={`We alert you when we see a clear start of a new campaign, a sale or discount, a seasonal push or a busy day; smaller changes may not get an alert. Email, a Monday digest and an optional Slack or Teams channel. At most ${a.max_per_day || 3} alerts a day; anything more waits for the digest. Every message has an unsubscribe link.`}>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-sm text-gray-800">
             <input type="checkbox" className="form-checkbox" checked={email} onChange={(e) => setEmail(e.target.checked)} />
-            Email me when a watched brand starts something new
+            Email me when we see a clear start at a watched brand
           </label>
           <label className="flex items-center gap-2 text-sm text-gray-800">
             <input type="checkbox" className="form-checkbox" checked={digest} onChange={(e) => setDigest(e.target.checked)} />
