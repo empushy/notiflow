@@ -9,6 +9,9 @@ import { maxPctOff } from "../../utils/trackerDigest";
 import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
 import { FEATURE_PUSH_PAGES, fmtDay, fmtHour } from "../../utils/pushSnapshot";
 import BrandRequestForm from "../../components/tracker/BrandRequestForm";
+import ExportButton from "../../components/tracker/ExportButton";
+import { brandExportDoc, trackerExportDoc } from "../../utils/trackerExport";
+import { FEATURE_COPY_CHECK } from "../../utils/trackerTools";
 import { FEATURE_TRACKER_BILLING, openPortal } from "../../utils/billing";
 import {
   FEATURE_MARKET_TRACKER,
@@ -364,7 +367,7 @@ function AlertsPanel({ state }) {
   );
 }
 
-function BrandTimeline({ page }) {
+function BrandTimeline({ page, getToken }) {
   const o = page.offers;
   const weeks = page.days.length / 7;
   const top = maxPctOff(o);
@@ -417,6 +420,7 @@ function BrandTimeline({ page }) {
         .
       </p>
       {page.offers_week && <OffersWeek o={page.offers_week} />}
+      <ExportButton getToken={getToken} doc={() => brandExportDoc(page)} label={`Export ${page.name}`} className="mt-4" />
       {FEATURE_PUSH_PAGES && page.public_page !== false && (
         <p className="mt-3 text-sm">
           <Link to={`/brand/${page.slug}`} className="text-pink-700 font-semibold hover:underline">
@@ -637,6 +641,16 @@ function Tracker() {
             <Link to={`/tracker/digest${DEV_PREVIEW ? "?preview=1" : ""}`} className="font-semibold text-pink-700 hover:underline">
               Preview the weekly email
             </Link>
+            {FEATURE_COPY_CHECK && (
+              <Link to={`/tracker/copy-check${DEV_PREVIEW ? "?preview=1" : ""}`} className="font-semibold text-pink-700 hover:underline">
+                Copy check
+              </Link>
+            )}
+            <ExportButton
+              getToken={access.getToken}
+              doc={() => trackerExportDoc({ pages, picks, alerts: alerts.data })}
+              label="Export this tracker"
+            />
             {FEATURE_TRACKER_BILLING && access.me.billing?.can_manage && <ManageBilling getToken={access.getToken} />}
           </div>
         )}
@@ -689,7 +703,7 @@ function Tracker() {
             )}
           </Panel>
           {picks.map((s) => (
-            <BrandTimeline key={s} page={pages[s]} />
+            <BrandTimeline key={s} page={pages[s]} getToken={access.getToken} />
           ))}
         </>
       )}
