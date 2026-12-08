@@ -6,7 +6,7 @@ import React from "react";
 import { CONTACT_EMAIL, CONTACT_MAILTO, DOCS_URL } from "../constants.js";
 import { METHODOLOGY } from "../flags.js";
 
-const TERMS_URL = "https://www.empushy.com/terms/tracker";
+const TERMS_URL = "/terms/watchlist";
 const PRIVACY_URL = "https://www.empushy.com/privacy-policy";
 
 const NAV = [
@@ -20,7 +20,7 @@ const NAV = [
 ];
 
 const META = [
-  { label: "Terms", href: TERMS_URL },
+  { label: "Watchlist terms", href: TERMS_URL },
   { label: "Privacy", href: PRIVACY_URL },
   { label: CONTACT_EMAIL, href: CONTACT_MAILTO },
 ];

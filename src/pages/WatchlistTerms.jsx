@@ -1,6 +1,6 @@
 // /terms/watchlist: NotiFlow Watchlist terms of sale v2.0 (decision 24, ported from the parked www rewrite; the www
 // site is unchanged). The text lives in src/content/watchlist-terms.html (our own static HTML, no user input).
-// NEEDS KIERAN'S LEGAL READ, and "[publication date]" must be filled before it is relied on.
+// NEEDS KIERAN'S LEGAL READ before it is relied on (version date set to December 2026).
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
 import TERMS_HTML from "../content/watchlist-terms.html?raw";

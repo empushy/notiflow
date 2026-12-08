@@ -42,7 +42,7 @@ const Auth = () => {
           <p className="text-sm text-slate-600 sm:text-center">New here? The same button creates your account.</p>
           <p className="text-sm text-slate-600 sm:text-center">
             By signing in, you agree to our{" "}
-            <a href="https://www.empushy.com/terms/tracker" className={btn.link}>
+            <a href="/terms/watchlist" className={btn.link}>
               Terms
             </a>{" "}
             and{" "}
