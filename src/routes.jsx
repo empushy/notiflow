@@ -31,6 +31,7 @@ export const ROUTES = [
   { path: "/auth", Page: page(() => import("./pages/Auth")) },
   { path: "/about", Page: page(() => import("./pages/About")) },
   { path: "/newsletter", Page: page(() => import("./pages/Newsletter")) },
+  { path: "/terms/watchlist", Page: page(() => import("./pages/WatchlistTerms")) },
   // /pricing: the paid tracker page when in-app billing is on, otherwise the page that hands off to www /tracker.
   { path: "/pricing", flag: TRACKER_BILLING, muted: true, Page: page(() => import("./pages/TrackerPricing")) },
   { path: "/pricing", flag: !TRACKER_BILLING, Page: page(() => import("./pages/Pricing")) },

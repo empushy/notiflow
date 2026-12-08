@@ -493,12 +493,24 @@ function Status({ s }) {
   if (s.loading) return <p className="text-sm text-slate-600">Loading your watchlist...</p>;
   if (s.error === "no_access")
     return (
-      <Card title="The watchlist is part of the competitor tracker">
-        <p className="text-sm text-slate-700">
-          {s.reason === "email_not_verified" ? "Please verify your email address, then reload this page." : "Your account does not have the watchlist yet. "}
-          <Link to="/pricing" className="text-pink-700 underline">See plans</Link>
-        </p>
-      </Card>
+      s.reason === "email_not_verified" ? (
+        <Card title="Please verify your email">
+          <p className="text-sm text-slate-700">Verify your email address, then reload this page.</p>
+        </Card>
+      ) : (
+        <Card title="Get Watchlist: €99 a month">
+          <p className="text-sm text-slate-700">
+            Follow up to five brands you compete with: each against its own usual week, with an alert when a campaign or
+            sale starts. Cancel any time.
+          </p>
+          <Link
+            to="/pricing"
+            className="mt-4 inline-flex items-center justify-center rounded-xl bg-pink-700 px-5 py-3 text-base font-semibold text-white hover:bg-pink-800"
+          >
+            Get Watchlist
+          </Link>
+        </Card>
+      )
     );
   if (s.error === "no_data") return <Card title="Data is being prepared"><p className="text-sm text-slate-700">Please check back later today.</p></Card>;
   return <Card title="Something went wrong"><p className="text-sm text-slate-700">Please reload the page.</p></Card>;

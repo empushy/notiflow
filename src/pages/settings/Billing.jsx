@@ -13,7 +13,7 @@ import { openPortal, PLANS } from "../../utils/billing";
 
 // /settings/billing "Plan & billing" (ux.md new page B). Replaces the Mosaic billing and plans demo pages.
 // Data: GET /web/tracker/me (access + billing summary, no Stripe ids) and POST /web/billing/portal (Stripe portal URL).
-// With in-app billing off (launch), "Buy" goes to the single checkout on www.empushy.com/tracker.
+// With in-app billing off (launch), "Buy" goes to the Watchlist Payment Link (constants WATCHLIST_BUY_URL).
 // Decision 19 (2026-12-08): with the tracker off (default) access comes from GET /web/watchlist/me (no billing summary,
 // so a customer sees the plain "your plan" card) and the plan card opens /watchlist.
 

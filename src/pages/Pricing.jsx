@@ -6,7 +6,7 @@
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
 import { btn, card, eyebrow, ruleList, type } from "../components/ui/tokens";
-import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
+import { CONTACT_EMAIL, WATCHLIST_BUY_URL, WATCHLIST_TERMS_PATH } from "../constants.js";
 
 const customMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow custom")}`;
 
@@ -34,6 +34,39 @@ const TRUST = [
   },
 ];
 
+// Five Watchlist questions (decision 25, ported from the parked www FAQ). No copy check or export, no guarantee.
+const FAQ = [
+  [
+    "How do I start?",
+    <>
+      Pay by card, then sign in at{" "}
+      <a href="/watchlist" className={btn.link}>
+        notiflow.empushy.com
+      </a>{" "}
+      with the same email and pick up to five brands.
+    </>,
+  ],
+  [
+    "What does each brand page show?",
+    "The brand against its own usual week, its offer mix and a timeline of its campaigns. Shares and indices, never raw totals.",
+  ],
+  ["When do I get alerts?", "By email, when we see a clear start of a new campaign, a sale or a seasonal push from one of your brands."],
+  [
+    "How do I cancel?",
+    `Email ${CONTACT_EMAIL}, or use the billing link in your receipt. There is no contract: your plan stops renewing and you keep access to the end of the month you paid for.`,
+  ],
+  [
+    "How far can I trust the figures?",
+    <>
+      Brands segment and personalise their sends, so read every figure as directional. Thin data is labelled. There are
+      no taps, opens or conversions, and no personal data.{" "}
+      <a href="/methodology" className={btn.link}>
+        How the data is built
+      </a>
+    </>,
+  ],
+];
+
 function Pricing() {
   return (
     <PublicShell
@@ -59,10 +92,15 @@ function Pricing() {
             <span className="text-4xl font-extrabold tracking-tight sm:text-5xl">€99</span>
             <span className="text-base font-medium text-slate-600"> a month, up to five brands</span>
           </p>
-          <p className="text-sm text-slate-600">Prices are final: nothing is added at checkout.</p>
+          <p className="text-sm text-slate-600">
+            Prices are final: nothing is added at checkout.{" "}
+            <a href={WATCHLIST_TERMS_PATH} className={btn.link}>
+              Watchlist terms
+            </a>
+          </p>
         </div>
         <div className="flex flex-col items-stretch gap-3 sm:items-end">
-          <a href={TRACKER_BUY_URL} className={btn.primary}>
+          <a href={WATCHLIST_BUY_URL} className={btn.primary}>
             Start your watchlist
           </a>
         </div>
@@ -86,6 +124,19 @@ function Pricing() {
             <p className="mt-1 text-sm text-slate-600">{t.body}</p>
           </div>
         ))}
+      </section>
+      <section aria-labelledby="faq-h" className="max-w-3xl">
+        <h2 id="faq-h" className={type.h2}>
+          Questions
+        </h2>
+        <div className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="group py-3">
+              <summary className="cursor-pointer font-semibold text-slate-900">{q}</summary>
+              <p className="mt-2 text-slate-700">{a}</p>
+            </details>
+          ))}
+        </div>
       </section>
     </PublicShell>
   );

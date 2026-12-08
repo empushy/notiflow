@@ -4,7 +4,7 @@
 import React from "react";
 import { SAMPLE } from "../../utils/markets";
 
-export const SAMPLE_URL = "https://www.empushy.com/tracker#sample";
+export const SAMPLE_URL = "/pricing";
 
 export default function SampleFigure({ caption, className = "", loading = "lazy" }) {
   return (

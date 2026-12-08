@@ -14,7 +14,9 @@ test("402 carries the upgrade link and no embargo date (decision 9)", () => {
     plan: "trial",
     upgrade_url: "https://www.empushy.com/tracker",
   });
-  assert.equal(p.upgradeUrl, "https://www.empushy.com/tracker");
+  assert.equal(p.upgradeUrl, PAID_PLAN_FALLBACK_URL); // the old www /tracker page is gone: in-app pricing instead
+  assert.equal(paywallFrom(402, { upgrade_url: "https://notiflow.empushy.com/watchlist" }).upgradeUrl,
+    "https://notiflow.empushy.com/watchlist");
   assert.equal(p.availableFrom, null);
   assert.equal(p.plan, "trial");
 });

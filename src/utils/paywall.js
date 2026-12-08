@@ -6,13 +6,15 @@
 // Today the app reaches only /web/*, /auth/* and /demo/* (none of them paid); the tracker helper still checks, so a
 // future paid call gets the upgrade prompt for free.
 
-export const PAID_PLAN_FALLBACK_URL = "https://www.empushy.com/tracker";
+// The www site is unchanged (no /tracker page), so the fallback is the app's own pricing page.
+export const PAID_PLAN_FALLBACK_URL = "https://notiflow.empushy.com/pricing";
 
 // Only https links on our own domains are followed; anything else falls back to the tracker page.
 function safeUrl(u) {
   try {
     const url = new URL(u);
-    if (url.protocol === "https:" && /(^|\.)empushy\.com$/.test(url.hostname)) return url.href;
+    const legacy = url.hostname === "www.empushy.com" && url.pathname.startsWith("/tracker");
+    if (url.protocol === "https:" && /(^|\.)empushy\.com$/.test(url.hostname) && !legacy) return url.href;
   } catch {
     /* fall through */
   }

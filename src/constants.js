@@ -4,9 +4,20 @@
 export const CONTACT_EMAIL = "hello@empushy.com";
 export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}`;
 
-// The single checkout for the EUR 99 per-market tracker (www Payment Link flow). Used while in-app billing
-// (flags.TRACKER_BILLING) is off.
-export const TRACKER_BUY_URL = "https://www.empushy.com/tracker";
+// Watchlist checkout (decisions 19 and 20: EUR 99 a month, up to five brands). The www site is unchanged, so the
+// buy buttons go straight to the Stripe Payment Link (public URL). Paste Kieran's buy.stripe.com link here; while it
+// is empty (or not a buy.stripe.com link) every buy button opens an email to us instead.
+export const WATCHLIST_PAYMENT_LINK = "";
+export const STRIPE_LINK_RE = /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+$/;
+export const WATCHLIST_MAILTO = `${CONTACT_MAILTO}?subject=${encodeURIComponent("Start my Watchlist")}`;
+export function watchlistBuyUrl(link = WATCHLIST_PAYMENT_LINK) {
+  return STRIPE_LINK_RE.test(String(link || "")) ? link : WATCHLIST_MAILTO;
+}
+export const WATCHLIST_BUY_URL = watchlistBuyUrl();
+// Every other buy/plan link in the app goes to the in-app pricing page (the www /tracker page does not exist);
+// only /pricing's own button opens the Payment Link (WATCHLIST_BUY_URL). Old name kept for the existing callers.
+export const TRACKER_BUY_URL = "/pricing";
+export const WATCHLIST_TERMS_PATH = "/terms/watchlist";
 
 export const SITE_URL = "https://notiflow.empushy.com";
 export const DOCS_URL = "https://docs.notiflow.empushy.com";
