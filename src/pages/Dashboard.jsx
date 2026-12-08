@@ -2,9 +2,9 @@
 // MINIMAL.md (8 Dec 2026): one message, one pink button, hero + at most 3 short sections.
 //   1. Hero: the market tracker (EUR 99) with the real sample digest page, archive figures as one quiet line.
 //   2. From the data: approved finding cards (src/data/findings.json), each only from its show_from date.
-//   3. The tone feed (DECISIONS item 2: it stays, locked tabs included).
+//   3. The tone feed: every tab is an open preview (decision 9, 8 Dec: persuasion embargo lifted). Full data is
+//      the paid tracker's, so one quiet link sits under it.
 import React, { useEffect, useState } from "react";
-import { LockIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
@@ -18,7 +18,6 @@ import { SAMPLE } from "../utils/markets";
 import { FINDINGS_CAVEAT, FINDINGS_URL, liveFindings } from "../utils/findings";
 
 const FILTERS = ["Emotional Tone", "Context Awareness", "Behavioral Triggers", "Call-to-Emotion", "Promotions"];
-const LOCKED_FILTERS = ["Behavioral Triggers", "Call-to-Emotion", "Promotions"];
 const ITEMS_PER_PAGE = 6;
 
 function Hero() {
@@ -101,7 +100,6 @@ function ToneFeed({ isAuthenticated }) {
         aria-label="Tone view"
       >
         {FILTERS.map((filter) => {
-          const locked = LOCKED_FILTERS.includes(filter) && !isAuthenticated;
           const active = selectedFilter === filter;
           return (
             <button
@@ -109,24 +107,17 @@ function ToneFeed({ isAuthenticated }) {
               type="button"
               role="tab"
               aria-selected={active}
-              aria-disabled={locked}
-              title={locked ? "Sign in to see this view" : undefined}
               onClick={() => {
-                if (locked) return;
                 setSelectedFilter(filter);
                 setCurrentPage(1);
               }}
               className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition sm:min-h-[40px] ${
                 active
                   ? "bg-slate-900 text-white"
-                  : locked
-                  ? "cursor-not-allowed border border-slate-200 bg-slate-50 text-slate-500"
                   : "border border-slate-300 bg-white text-slate-800 hover:border-slate-900"
               }`}
             >
-              {locked && <LockIcon className="h-3.5 w-3.5" aria-hidden="true" />}
               {filter}
-              {locked && <span className="sr-only"> (sign in to see this view)</span>}
             </button>
           );
         })}
@@ -137,6 +128,12 @@ function ToneFeed({ isAuthenticated }) {
         itemsPerPage={ITEMS_PER_PAGE}
         onPageChange={setCurrentPage}
       />
+      <p className="mt-6 text-sm text-slate-600">
+        A preview of the top labels.{" "}
+        <a href={TRACKER_BUY_URL} className={btn.link}>
+          Full data by brand and week comes with the market tracker →
+        </a>
+      </p>
     </section>
   );
 }

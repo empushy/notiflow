@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { summariseTone } from "./toneFeed.js";
+
+const TODAY = new Date("2026-12-08T10:00:00Z");   // Tue; the current %U week starts Sun 6 Dec = 2026-W49
+const API = {
+  "2026-W47": { Excitement: { share: 0.6, avg_intensity: 0.8, example_posted: "2026-11-23", example_appName: "A" },
+                Urgency: { share: 0.4, avg_intensity: 0.6, example_posted: "2026-11-24", example_appName: "B" } },
+  "2026-W48": { Excitement: { share: 0.2, avg_intensity: 0.4, example_posted: "2026-11-30", example_appName: "C" },
+                None: { share: 0.8 } },
+  "2026-W49": { Excitement: { share: 1, example_posted: "2026-12-07" } },   // current week: dropped
+};
+
+test("cards are mean weekly shares, newest example, no current week", () => {
+  const { data, labels, stats } = summariseTone(API, TODAY);
+  assert.deepEqual(data.map((d) => d.date), ["2026-W47", "2026-W48"]);
+  assert.deepEqual(labels, ["Excitement", "Urgency"]);
+  assert.equal(stats.Excitement.share, 0.4);              // (0.6 + 0.2) / 2
+  assert.equal(stats.Urgency.share, 0.2);                 // (0.4 + 0) / 2
+  assert.equal(stats.Excitement.avg_intensity, "0.70");   // (0.6*0.8 + 0.2*0.4) / 0.8
+  assert.equal(stats.Excitement.example_appName, "C");
+  assert.equal(data[1].Excitement, 0.2);
+});
+
+test("no counts ever reach the cards; empty input is empty", () => {
+  const { stats } = summariseTone(API, TODAY);
+  assert.ok(!JSON.stringify(stats).includes("count"));
+  assert.deepEqual(summariseTone({}, TODAY), { data: [], labels: [], stats: {} });
+  assert.deepEqual(summariseTone(undefined, TODAY).labels, []);
+});

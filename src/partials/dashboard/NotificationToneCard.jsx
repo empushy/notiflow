@@ -8,10 +8,10 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { ChevronLeft, ChevronRight, LockIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { EmptyState, LoadingState } from "../../components/ui/States";
 import { formatPeriod } from "../../utils/tonePeriod";
-import { useAuth0 } from "@auth0/auth0-react";
+import { summariseTone } from "../../utils/toneFeed";
 import moment from "moment";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -117,19 +117,6 @@ function getEvenlySpacedTicks(data, numTicks = 4) {
   return ticks;
 }
 
-const LOCK_ICON_SVG = (
-  <svg
-    width="48"
-    height="48"
-    viewBox="0 0 24 24"
-    fill="none"
-    className="text-slate-500"
-  >
-    <path d="M6 10v2a6 6 0 1 0 12 0v-2" stroke="currentColor" strokeWidth="2" />
-    <rect x="6" y="10" width="12" height="8" rx="4" fill="currentColor" />
-  </svg>
-);
-
 const EmotionalToneTrends = ({
   trendType,
   currentPage,
@@ -140,7 +127,6 @@ const EmotionalToneTrends = ({
   const [emotions, setEmotions] = useState([]);
   const [stats, setStats] = useState({});
   const [loading, setLoading] = useState(true);
-  const { isAuthenticated } = useAuth0();
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -176,91 +162,11 @@ const EmotionalToneTrends = ({
       })
         .then((res) => res.json())
         .then((trends) => {
-        const transformedData = {};
-        const emotionStats = {};
-        Object.entries(trends || {}).forEach(([date, value]) => {
-          // Skip entries that fall in the current week (week start Sunday)
-          const weekDate = parseWeekString(date);
-          const today = new Date();
-          today.setHours(0, 0, 0, 0);
-          const daysSinceSunday = (today.getDay() + 7 - 0) % 7; // Sunday -> 0
-          const startOfWeek = new Date(today.getTime() - daysSinceSunday * 24 * 60 * 60 * 1000);
-          if (weekDate >= startOfWeek) return;
-
-          const dailyData = { date };
-
-            Object.keys(value).forEach((emotion) => {
-              const {
-                count,
-                avg_intensity,
-                example_notification,
-                example_appName,
-                example_icon,
-                example_posted,
-                matches,
-              } = value[emotion];
-
-              const intensityNum = Number(avg_intensity) || 0;
-
-              dailyData[emotion] = count;
-
-              if (!emotionStats[emotion]) {
-                emotionStats[emotion] = {
-                  total_count: 0,
-                  total_intensity: 0,
-                  example_notification,
-                  example_appName,
-                  example_icon,
-                  example_posted,
-                  matches,
-                };
-              } else {
-                // Keep the most recent notification (compare posted dates)
-              const currentPosted = new Date(emotionStats[emotion].example_posted);
-              const newPosted = new Date(example_posted);
-              if (newPosted > currentPosted) {
-                emotionStats[emotion].example_notification = example_notification;
-                emotionStats[emotion].example_appName = example_appName;
-                emotionStats[emotion].example_icon = example_icon;
-                emotionStats[emotion].example_posted = example_posted;
-                emotionStats[emotion].matches = matches;
-              }
-            }
-            emotionStats[emotion].total_count += count;
-            emotionStats[emotion].total_intensity += intensityNum * count;
-          });
-
-          transformedData[date] = dailyData;
-        });
-
-        Object.keys(emotionStats).forEach((emotion) => {
-          const { total_count, total_intensity } = emotionStats[emotion];
-          emotionStats[emotion].avg_intensity = (
-            total_count > 0 ? total_intensity / total_count : 0
-          ).toFixed(2);
-        });
-
-        // Drop null/None buckets
-        const cleanedEntries = Object.entries(emotionStats).filter(([key]) => {
-          const k = (key || "").toLowerCase();
-          return k && k !== "none" && k !== "absent";
-        });
-        const cleanedStats = Object.fromEntries(cleanedEntries);
-
-        // Share of this view's tagged pushes per tone, so the cards never print an absolute count (KNOWN A3).
-        const viewTotal = Object.values(cleanedStats).reduce((a, x) => a + (x.total_count || 0), 0);
-        Object.values(cleanedStats).forEach((x) => {
-          x.share = viewTotal > 0 ? x.total_count / viewTotal : 0;
-        });
-
-        setData(Object.values(transformedData));
-        const sortedEmotions = Object.keys(cleanedStats).sort(
-          (a, b) =>
-            (cleanedStats[b]?.total_count || 0) -
-            (cleanedStats[a]?.total_count || 0)
-        );
-        setEmotions(sortedEmotions);
-        setStats(cleanedStats);
+        // Shares only (decision 9 preview): see src/utils/toneFeed.js.
+        const { data: rows, labels, stats: labelStats } = summariseTone(trends);
+        setData(rows);
+        setEmotions(labels);
+        setStats(labelStats);
         setLoading(false);
       })
       .catch((error) => {
@@ -279,23 +185,8 @@ const EmotionalToneTrends = ({
   const endIndex = startIndex + itemsPerPageInternal;
   const currentEmotions = emotions.slice(startIndex, endIndex);
 
-  // Lock/partial filter constants - passed from Dashboard for logic
-  const LOCKED_FILTERS = [
-    "Behavioral Triggers",
-    "Call-to-Emotion",
-    "Promotions",
-  ];
-
-  const PARTIAL_FILTERS = ["Emotional Tone", "Context Awareness"];
-
-  const isLockedFilter = LOCKED_FILTERS.includes(trendType) && !isAuthenticated;
-  const isPartialLockedFilter =
-    PARTIAL_FILTERS.includes(trendType) &&
-    !isAuthenticated &&
-    currentPageInternal > 3;
-
+  // Every tab is an open preview (decision 9, 2026-12-08): no locked tabs or pages.
   const goToPage = (page) => {
-    if (isPartialLockedFilter || isLockedFilter) return;
     if (page < 1 || page > totalPages) return;
     if (onPageChange) {
       onPageChange(page);
@@ -327,21 +218,6 @@ const EmotionalToneTrends = ({
     );
   };
 
-  if (isLockedFilter) {
-    // Fully locked: show lock message instead of charts
-    return (
-      <div className="flex flex-col items-center justify-center h-96 bg-slate-100 rounded-xl opacity-70 cursor-not-allowed relative">
-        <LockIcon className="w-4 h-4" />
-        <span
-          className="z-10 text-md text-slate-800 font-bold mt-12"
-          title="Sign in to see this view"
-        >
-          Sign in to see this view
-        </span>
-      </div>
-    );
-  }
-
   // Decision 2 (2026-12-08): the feed stays, but an empty view shows one empty state, never "Showing 1-0 of 0".
   if (!emotions.length) {
     return (
@@ -356,7 +232,7 @@ const EmotionalToneTrends = ({
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between">
         <div className="text-xs sm:text-sm text-slate-600">
           Showing {startIndex + 1}-{Math.min(endIndex, emotions.length)} of{" "}
-          {emotions.length} emotions
+          {emotions.length} labels
           {data.length > 0 && <span className="text-slate-500"> · {formatPeriod(data.map((d) => d.date))}</span>}
         </div>
 
@@ -364,7 +240,7 @@ const EmotionalToneTrends = ({
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => goToPage(currentPageInternal - 1)}
-              disabled={currentPageInternal === 1 || isPartialLockedFilter}
+              disabled={currentPageInternal === 1}
               className="px-2 sm:px-3 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs sm:text-sm"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -372,42 +248,24 @@ const EmotionalToneTrends = ({
 
             <div className="flex items-center gap-1 flex-wrap">
               {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                (page) => {
-                  const pageLocked =
-                    PARTIAL_FILTERS.includes(trendType) &&
-                    !isAuthenticated &&
-                    page > 3;
-
-                  return (
-                    <button
-                      key={page}
-                      onClick={() => (pageLocked ? null : goToPage(page))}
-                      className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                        pageLocked
-                          ? "bg-slate-100 text-slate-500 cursor-not-allowed relative"
-                          : currentPageInternal === page
-                          ? "bg-slate-900 text-white"
-                          : "text-slate-600 hover:bg-gray-100"
-                      }`}
-                      disabled={pageLocked}
-                      title={pageLocked ? "Sign in to see this view" : ""}
-                    >
-                      {pageLocked ? (
-                        <span className="inline-block align-text-bottom">
-                          <LockIcon className="w-4 h-4" />
-                        </span>
-                      ) : null}
-                      {!pageLocked ? page : null}
-                    </button>
-                  );
-                }
+                (page) => (
+                  <button
+                    key={page}
+                    onClick={() => goToPage(page)}
+                    className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                      currentPageInternal === page ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-gray-100"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                )
               )}
             </div>
 
             <button
               onClick={() => goToPage(currentPageInternal + 1)}
               disabled={
-                currentPageInternal === totalPages || isPartialLockedFilter
+                currentPageInternal === totalPages
               }
               className="px-2 sm:px-3 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs sm:text-sm"
             >
@@ -418,18 +276,7 @@ const EmotionalToneTrends = ({
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {currentEmotions.map((emotion) =>
-          isPartialLockedFilter ? (
-            <div
-              key={emotion}
-              className="relative bg-slate-100 rounded-xl min-h-[280px] flex items-center justify-center cursor-not-allowed opacity-70"
-              title="Sign in to see this view"
-            >
-              {LOCK_ICON_SVG}
-              <span className="absolute bottom-8 text-slate-800 font-bold text-lg select-none">
-                Sign in to see this view
-              </span>
-            </div>
-          ) : (
+          (
             <div
               key={emotion}
               className="relative"

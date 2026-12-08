@@ -1,6 +1,6 @@
 // Paid-plan responses (DECISIONS item 3). The API answers a trial or free key on a "Paid plan" route with
 //   402 {"error":"paid_plan_required","message":"...","plan":"trial","upgrade_url":"https://www.empushy.com/tracker",
-//        "available_from"?: "2027-02-17"}
+//        "available_from"?: "YYYY-MM-DD"}   (the API no longer sends it since decision 9, 2026-12-08)
 // Any app code that calls an API route should pass the status and body through paywallFrom() and, when it returns
 // an object, render <PaywallNotice> (components/ui/PaywallNotice.jsx) instead of a generic error.
 // Today the app reaches only /web/*, /auth/* and /demo/* (none of them paid); the tracker helper still checks, so a

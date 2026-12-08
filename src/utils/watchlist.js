@@ -25,9 +25,10 @@ export const OFFER_LABEL = {
 export const CAVEAT =
   "Shares, indices and rates from pushes tracked by NotiFlow. Brands segment and personalise sends, so read them as directional.";
 
-// Words that must never reach the page (capture method, persuasion, ranking). Used by the tests and the preview.
+// Words that must never reach the page (capture method, engagement rates). Used by the tests and the preview.
+// Persuasion / urgency wording is allowed since decision 9 (2026-12-08, embargo lifted).
 export const BANNED_WORDS =
-  /\b(?:phone|device|emulator|pi|panel|monitored|collector|observed|collection|urgency|pressure|persuasion|click rate|open rate)\b/i;
+  /\b(?:phone|device|emulator|pi|panel|monitored|collector|observed|collection|click rate|open rate)\b/i;
 
 export function pct(x, digits = 0) {
   if (x === null || x === undefined || Number.isNaN(x)) return "–";

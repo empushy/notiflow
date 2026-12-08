@@ -20,12 +20,8 @@ const timeOf = (n) => {
 };
 const pctText = (v) => (v > 0 && v < 0.005 ? "<1%" : `${Math.round(v * 100)}%`);
 
-// Server-written summary lines: keep embargoed framing words out of this page (KNOWN A7).
-const cleanSummary = (text = "") =>
-  String(text)
-    .replace(/urgency-driven promos/gi, "promos")
-    .replace(/scarcity or promo language/gi, "promo language")
-    .replace(/\burgen\w*\s*/gi, "");
+// Server-written summary lines, shown as written: urgency / scarcity wording is allowed since decision 9 (2026-12-08).
+const cleanSummary = (text = "") => String(text);
 
 
 // Calendar days (YYYY-MM-DD) from start to end inclusive.

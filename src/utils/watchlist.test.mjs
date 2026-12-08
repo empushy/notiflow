@@ -50,12 +50,13 @@ test("webhook check matches the API allowlist", () => {
   assert.equal(webhookKind("not a url"), null);
 });
 
-test("sample data and page copy carry no banned words, counts or persuasion fields", () => {
+// Persuasion fields are allowed since decision 9 (2026-12-08); capture words, counts and click/open stay out.
+test("sample data and page copy carry no banned words or counts", () => {
   const names = SAMPLE.catalogue.map((b) => b.name);
   assert.deepEqual(bannedStrings(SAMPLE, names), []);
   assert.deepEqual(bannedStrings(SAMPLE_ME, names), []);
   const s = JSON.stringify(SAMPLE);
-  for (const k of ["pushes\"", "\"count", "touches", "clicked", "open_rate", "emotional_tone", "behavioral_triggers", "offer_expiration"])
+  for (const k of ["pushes\"", "\"count", "touches", "clicked", "open_rate"])
     assert.ok(!s.includes(k), k);
   const page = readFileSync(new URL("../pages/Watchlist.jsx", import.meta.url), "utf-8");
   // visible strings in the JSX (text between tags and quoted copy), not identifiers

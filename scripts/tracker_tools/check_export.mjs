@@ -1,5 +1,5 @@
 // Checks the tracker export mappers (src/utils/trackerExport.js) against the outward rules the API enforces:
-// typed columns only, shares 0-1, no count/click/open/persuasion/offer-end keys, no push text.
+// typed columns only, shares 0-1, no count/click/open keys, no push text (persuasion keys allowed, decision 9).
 //   node scripts/tracker_tools/check_export.mjs                      self-test on a synthetic brand page
 //   node scripts/tracker_tools/check_export.mjs --data <tracker data JSON> --picks a,b --out <file>
 //     builds the whole-tracker export document from a tracker data file (e.g. the synthetic sample) and writes it.
@@ -8,7 +8,7 @@ import { brandExportDoc, trackerExportDoc } from "../../src/utils/trackerExport.
 
 const UNITS = new Set(["label", "date", "hour", "share", "index", "rate", "pct_off", "chars"]);
 const BAD_KEY =
-  /count|(^|_)n($|_)|(^|_)pushes($|_)|(^|_)apps?($|_)|users?|click|open|ctr|persua|urgen|scarc|end_?text|deadline|countdown|expir|(^|_)code($|_)|rank|total/i;
+  /count|(^|_)n($|_)|(^|_)pushes($|_)|(^|_)apps?($|_)|users?|click|open|ctr|(^|_)code($|_)|rank|total/i;   // persuasion / offer-end keys allowed (decision 9)
 
 let failures = 0;
 const check = (ok, msg) => {

@@ -7,16 +7,15 @@ test("only 402 is a paywall", () => {
   assert.equal(paywallFrom(403, { upgrade_url: "https://www.empushy.com/tracker" }), null);
 });
 
-test("402 carries the upgrade link and embargo date", () => {
+test("402 carries the upgrade link and no embargo date (decision 9)", () => {
   const p = paywallFrom(402, {
     error: "paid_plan_required",
     message: "This endpoint needs a paid NotiFlow plan.",
     plan: "trial",
     upgrade_url: "https://www.empushy.com/tracker",
-    available_from: "2027-02-17",
   });
   assert.equal(p.upgradeUrl, "https://www.empushy.com/tracker");
-  assert.equal(p.availableFrom, "2027-02-17");
+  assert.equal(p.availableFrom, null);
   assert.equal(p.plan, "trial");
 });
 
