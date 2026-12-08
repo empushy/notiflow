@@ -3,7 +3,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { NavLink } from "react-router-dom";
 import BrandLockup from "../components/ui/BrandLockup";
 import { btn } from "../components/ui/tokens";
-import { METHODOLOGY, TRACKER } from "../flags.js";
+import { METHODOLOGY, WATCHLIST } from "../flags.js";
 import { BLOG_URL } from "../constants.js";
 
 // Site header for every page.
@@ -41,9 +41,9 @@ function Header({ variant = "default", extraContent = null, sidebarOpen = false,
         <NavLink end to="/home" className={cls} onClick={close}>
           Home
         </NavLink>
-        {TRACKER && (
-          <NavLink to="/tracker" className={cls} onClick={close}>
-            Tracker
+        {WATCHLIST && (
+          <NavLink to="/watchlist" className={cls} onClick={close}>
+            Watchlist
           </NavLink>
         )}
         <NavLink end to="/pricing" className={cls} onClick={close}>

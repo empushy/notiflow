@@ -54,7 +54,8 @@ export const ROUTES = [
   { path: "/partner/benchmark-api", flag: PARTNER_KIT, muted: true, Page: page(() => import("./pages/partner/BenchmarkDocs")) },
   { path: "/demo", flag: DEMO, muted: true, Page: page(() => import("./pages/demo/Demo")) },
 
-  // Tracker (the pages handle sign-in themselves: signed-out visitors see a gate that keeps their place)
+  // Old tracker (off since decision 19, 2026-12-08: the watchlist is the product; on only with VITE_FEATURE_TRACKER=1).
+  // The pages handle sign-in themselves: signed-out visitors see a gate that keeps their place.
   { path: "/tracker", flag: TRACKER, muted: true, Page: page(() => import("./pages/push/Tracker")) },
   { path: "/tracker/digest", flag: TRACKER, muted: true, Page: page(() => import("./pages/push/TrackerDigest")) },
   { path: "/tracker/copy-check", flag: TRACKER_COPY_CHECK, muted: true, Page: page(() => import("./pages/tracker/CopyCheckPage")) },
@@ -82,6 +83,10 @@ export const REDIRECTS = [
   { from: "/signup", to: "/auth" },
   { from: "/campaign_insights", to: "/campaign-insights" },
   { from: "/brand_insights", to: "/brand-insights" },
+  // Decision 19 (2026-12-08): with the tracker off, its URLs (nav, emails, bookmarks) land on the watchlist.
+  ...(TRACKER
+    ? []
+    : ["/tracker", "/tracker/digest", "/tracker/copy-check"].map((from) => ({ from, to: WATCHLIST ? "/watchlist" : "/pricing" }))),
 ];
 
 // Background muted on these prefixes (data and app pages). Derived from the table plus /settings.

@@ -1,5 +1,12 @@
 # Competitor tracker: /tracker and /tracker/digest
 
+> **Switched off (decision 19, 2026-12-08).** The watchlist (/watchlist, docs in src/pages/Watchlist.jsx and the api
+> app/routes/watchlist.py) is the EUR 99 product. VITE_FEATURE_TRACKER, VITE_FEATURE_TRACKER_EXPORT and
+> VITE_FEATURE_COPY_CHECK are default OFF in src/flags.js (only "1" turns them on), and /tracker, /tracker/digest and
+> /tracker/copy-check redirect to /watchlist (src/routes.jsx REDIRECTS). On the api, TRACKER_ENABLED,
+> TRACKER_EXPORT_ENABLED and TRACKER_COPYCHECK_ENABLED are default OFF too, so /web/tracker/* answers 404.
+> The rest of this page describes the tracker as built, kept for reference.
+
 Added 2026-11-28, data moved behind the API 2026-11-29. **Off by default.** Nothing is deployed, scheduled or sent.
 This is the self-serve version of the €250 Christmas competitor tracking: sign in, pick up to 4 brands, see each
 brand's own timeline, preview a weekly email.
@@ -40,7 +47,7 @@ runs is documented in the private ops repo, not here.
 ## Access: flag + allowlist (free testers)
 | Where | Name | Value |
 |---|---|---|
-| Vercel (notiflow web, build time) | `VITE_FEATURE_TRACKER` | on by default since 2026-12-08 (decision 18): unset adds the /tracker and /tracker/digest routes, `0` removes them |
+| Vercel (notiflow web, build time) | `VITE_FEATURE_TRACKER` | default OFF again since decision 19 (2026-12-08): `1` adds the /tracker and /tracker/digest routes; unset or `0` = they redirect to /watchlist |
 | Vercel | `VITE_NOTIFLOW_API_URL`, `VITE_AUTH0_*` | already set |
 | Render (notiflow-api) | `TRACKER_ENABLED` | on by default since 2026-12-08: `/web/tracker/*` live unless `0` (then 404) |
 | Render | `TRACKER_ALLOWLIST` | comma-separated emails, case-insensitive, e.g. `a@tcd.ie,b@example.com` |
@@ -150,7 +157,7 @@ API tests: `cd api && python -m pytest tests -q` (no network or database needed)
 ## Going live (Kieran)
 1. Data: the private daily build writes the tracker data (steps in the private ops repo).
 2. Push api (deploys; `TRACKER_ENABLED` is on by default since 2026-12-08) and set `TRACKER_ALLOWLIST` on Render.
-3. Push web (`VITE_FEATURE_TRACKER` on by default; `0` on Vercel + redeploy turns it off).
+3. Push web (`VITE_FEATURE_TRACKER` off by default since decision 19; `1` on Vercel + redeploy turns it on).
 4. Sending the digest: a weekly job that reads users with `tracker.brands` and an allowlisted email, calls
    `buildDigest`, and sends via the existing SMTP settings; needs an unsubscribe link and a consent line at pick
    time before it sends.

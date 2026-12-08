@@ -5,14 +5,17 @@ import AppShell from "../../components/layout/AppShell";
 import SettingsSidebar from "../../partials/settings/SettingsSidebar";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn, card, type } from "../../components/ui/tokens";
-import { TRACKER, TRACKER_BILLING } from "../../flags.js";
+import { TRACKER, TRACKER_BILLING, WATCHLIST } from "../../flags.js";
 import { CONTACT_EMAIL, CONTACT_MAILTO, TRACKER_BUY_URL } from "../../constants.js";
 import { fetchTrackerMe } from "../../utils/tracker";
+import { api as watchlistApi } from "../../utils/watchlist";
 import { openPortal, PLANS } from "../../utils/billing";
 
 // /settings/billing "Plan & billing" (ux.md new page B). Replaces the Mosaic billing and plans demo pages.
 // Data: GET /web/tracker/me (access + billing summary, no Stripe ids) and POST /web/billing/portal (Stripe portal URL).
 // With in-app billing off (launch), "Buy" goes to the single checkout on www.empushy.com/tracker.
+// Decision 19 (2026-12-08): with the tracker off (default) access comes from GET /web/watchlist/me (no billing summary,
+// so a customer sees the plain "your plan" card) and the plan card opens /watchlist.
 
 function formatDate(v) {
   if (!v) return null;
@@ -75,9 +78,9 @@ function PlanCard({ view, onPortal, portalState }) {
         <h2 className={`${type.h3} mt-1`}>Market tracker</h2>
         <p className={`${type.body} mt-1`}>Your digest arrives by email every Monday.</p>
         <div className="mt-4 flex flex-col sm:flex-row gap-3">
-          {TRACKER && (
-            <Link to="/tracker" className={btn.primary}>
-              Open your tracker
+          {WATCHLIST && (
+            <Link to="/watchlist" className={btn.primary}>
+              Open your watchlist
             </Link>
           )}
           <a className={btn.secondary} href={`${CONTACT_MAILTO}?subject=NotiFlow billing`}>
@@ -116,13 +119,20 @@ function PlanCard({ view, onPortal, portalState }) {
 
 export default function Billing() {
   const { getAccessTokenSilently } = useAuth0();
-  const [state, setState] = useState({ loading: TRACKER, error: null, me: null });
+  const [state, setState] = useState({ loading: TRACKER || WATCHLIST, error: null, me: null });
   const [portalState, setPortalState] = useState("idle");
 
   const load = useCallback(() => {
-    if (!TRACKER) return; // tracker off: nobody has a tracker plan, so everyone is on Free
+    if (!TRACKER && !WATCHLIST) return; // both off: nobody has a plan, so everyone is on Free
     setState({ loading: true, error: null, me: null });
-    fetchTrackerMe(() => getAccessTokenSilently())
+    const getMe = TRACKER
+      ? fetchTrackerMe(() => getAccessTokenSilently())
+      : watchlistApi(() => getAccessTokenSilently(), "/me").then((r) => {
+          if (r.status === 200) return r.body;
+          if (r.status === 403) return { access: false };
+          throw new Error(`watchlist /me HTTP ${r.status}`);
+        });
+    getMe
       .then((me) => setState({ loading: false, error: null, me }))
       .catch((error) => setState({ loading: false, error, me: null }));
   }, [getAccessTokenSilently]);
