@@ -1,25 +1,17 @@
 import React from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { LoadingState } from "./ui/States";
+import { authPath } from "../utils/next.js";
 
+// Signed-in pages. A signed-out visitor goes to /auth?next=<where they were going>, and comes back there after
+// Auth0 (Auth.jsx passes it on as appState.returnTo; Auth0Provider navigates to it).
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth0();
+  const location = useLocation();
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-transparent">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/auth" replace />;
-  }
-
+  if (isLoading) return <LoadingState full label="Checking your sign-in…" />;
+  if (!isAuthenticated) return <Navigate to={authPath(location.pathname + location.search + location.hash)} replace />;
   return children;
 };
 

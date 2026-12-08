@@ -1,0 +1,44 @@
+// Canonical theme tokens as Tailwind class strings (reviews/ui.md §0, binding for the 2026-12 rebuild).
+// Reuse these instead of writing new button or card classes. Colours:
+// - Action pink is pink-700 (#d10b57): every primary button, text link and eyebrow. White on it is 5.39:1 (AA).
+//   pink-500 (#f53f85) is for data marks and decoration only: white text on it fails AA.
+// - Gold (#fdc12a) is decoration only, never text. Lowest text grey is slate-500.
+// - Template ramps (violet, sky, blue, indigo, teal, orange, template green, text-gray-*) are retired on NotiFlow pages.
+
+const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
+
+export const btn = {
+  primary: `inline-flex items-center justify-center gap-2 rounded-xl bg-pink-700 px-5 py-3 text-base font-semibold text-white shadow-sm hover:bg-pink-800 ${focus} disabled:opacity-60`,
+  primaryLg:
+    "inline-flex items-center justify-center w-full sm:w-auto sm:min-w-[15rem] rounded-xl bg-pink-700 px-5 py-3.5 text-lg font-bold text-white hover:bg-pink-800 disabled:opacity-60",
+  secondary: `inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-base font-semibold text-slate-900 hover:border-slate-900 ${focus}`,
+  link: "font-semibold text-pink-700 underline-offset-4 hover:underline hover:text-pink-800",
+  nav: "inline-flex items-center rounded-lg bg-pink-700 px-4 py-2 text-sm font-semibold text-white hover:bg-pink-800",
+};
+
+export const card = {
+  base: "rounded-2xl border border-slate-200 bg-white/95 p-5 sm:p-6 shadow-[0_6px_24px_rgba(15,23,42,0.06)]",
+  featured: "rounded-2xl border-2 border-pink-500 bg-white p-5 sm:p-6 shadow-[0_24px_80px_-30px_rgba(245,63,133,0.24)]",
+  glass: "nf-panel-strong rounded-3xl p-6 sm:p-10",
+  stat: "rounded-xl border border-slate-200 bg-white p-4",
+  notice: "rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800",
+};
+
+export const iconTile = "flex-none w-11 h-11 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center";
+export const eyebrow = "inline-block text-[13px] font-bold uppercase tracking-wider text-pink-700 bg-pink-100 rounded-full px-3 py-1";
+export const gradText = "nf-grad";
+
+// Type scale (ui.md §0.3).
+export const type = {
+  display: "font-extrabold tracking-tight text-slate-950 text-4xl sm:text-5xl lg:text-6xl leading-tight",
+  pageH1: "font-extrabold tracking-tight text-slate-950 text-[2rem] leading-tight sm:text-5xl",
+  appH1: "text-2xl sm:text-3xl font-bold tracking-tight text-slate-950",
+  h2: "text-xl sm:text-2xl font-semibold text-slate-900",
+  h3: "text-lg font-semibold text-slate-900",
+  kicker: "text-sm font-semibold text-pink-700",
+  lead: "text-lg text-slate-700",
+  body: "text-base text-slate-700",
+  meta: "text-sm text-slate-600",
+  fine: "text-xs text-slate-500",
+  number: "text-2xl sm:text-3xl font-bold text-slate-950 tabular-nums",
+};

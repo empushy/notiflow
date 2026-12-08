@@ -100,6 +100,7 @@ export default {
           900: '#7D5A01',
         },
         pink: {
+          50: '#FFF4F8',
           100: '#FDD9E7',
           200: '#FBB4CF',
           300: '#F98EB7',
