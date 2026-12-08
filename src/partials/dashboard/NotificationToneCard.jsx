@@ -12,6 +12,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { EmptyState, LoadingState } from "../../components/ui/States";
 import { formatPeriod } from "../../utils/tonePeriod";
 import { summariseTone } from "../../utils/toneFeed";
+import { loadToneTab } from "../../utils/toneFeedData";
 import moment from "moment";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -153,15 +154,13 @@ const EmotionalToneTrends = ({
   const currentPageInternal = currentPage || 1;
 
   useEffect(() => {
+    let live = true;
     setLoading(true);
-      fetch(`${API_URL}/web/emotional-tone-trends?filter=${trendType}&months=3`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      })
-        .then((res) => res.json())
-        .then((trends) => {
+    // Cached per tab for the session (utils/toneFeedData.js): switching back to a pill is instant. No Content-Type
+    // header on this GET, so the browser sends no CORS preflight.
+    loadToneTab(API_URL, trendType)
+      .then((trends) => {
+        if (!live) return;
         // Shares only (decision 9 preview): see src/utils/toneFeed.js.
         const { data: rows, labels, stats: labelStats } = summariseTone(trends);
         setData(rows);
@@ -171,8 +170,11 @@ const EmotionalToneTrends = ({
       })
       .catch((error) => {
         console.error("Error fetching emotional tone trends:", error);
-        setLoading(false);
+        if (live) setLoading(false);
       });
+    return () => {
+      live = false;
+    };
   }, [trendType]);
 
   if (loading) {

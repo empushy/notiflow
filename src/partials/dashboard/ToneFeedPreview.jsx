@@ -3,16 +3,21 @@
 // (API `_featured`) drawn as a push-notification card with the app's real icon and a chip naming its label.
 // Desktop: three light cards in a row. Below 640px: a plain list of rows with hairline dividers (no boxes).
 // Under each card (Kieran, 8 Dec 2026): up to two example pushes for that label, words only (no sender), with the
-// matched phrase highlighted. Examples come from the same API response (per-week example_notification + matches) and
-// pass the client filter in utils/toneFeed.js (English, non-sensitive); a label with none shows no examples.
+// matched phrase highlighted. Examples come from the API (`_examples`, checked server-side, at least one per label
+// whenever a safe push exists); utils/toneFeed.js labelExamples keeps its stricter filter as a backstop but never
+// empties a card the API filled.
+// Data (utils/toneFeedData.js): ONE call for all five tabs, prefetched when this chunk loads, kept in memory and
+// localStorage, so a pill switch re-renders from memory and a return visit paints the cached feed at once.
 // The signed-in /home keeps the full NotificationToneCard.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bell } from "lucide-react";
 import { EmptyState, LoadingState } from "../../components/ui/States";
 import { formatPeriod } from "../../utils/tonePeriod";
 import { highlightParts, labelExamples, relativeTime, sparkPoints, summariseTone, topLabels } from "../../utils/toneFeed";
+import { cachedToneFeed, loadToneFeed, prefetchToneFeed, tabKey } from "../../utils/toneFeedData";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
+prefetchToneFeed(API_URL);
 const pct = (x) => (x > 0 && x < 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
 
 function Spark({ series, className }) {
@@ -24,27 +29,32 @@ function Spark({ series, className }) {
   );
 }
 
+function viewOf(trends) {
+  const summary = summariseTone(trends);
+  const rows = topLabels(summary, 3).map((r) => ({ ...r, examples: labelExamples(trends, r.label, 2) }));
+  return { rows, weeks: summary.data.map((d) => d.date),
+    featured: trends?._featured?.text || trends?._featured?.body ? trends._featured : null };
+}
+
 export default function ToneFeedPreview({ trendType }) {
-  const [state, setState] = useState({ loading: true, rows: [], weeks: [] });
+  const [feed, setFeed] = useState(() => cachedToneFeed()?.data || null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
-    setState((s) => ({ ...s, loading: true }));
-    fetch(`${API_URL}/web/emotional-tone-trends?filter=${encodeURIComponent(trendType)}&months=3`)
-      .then((r) => r.json())
-      .then((trends) => {
-        const summary = summariseTone(trends);
-        if (live) {
-          const rows = topLabels(summary, 3).map((r) => ({ ...r, examples: labelExamples(trends, r.label, 2) }));
-          setState({ loading: false, rows, weeks: summary.data.map((d) => d.date),
-            featured: trends?._featured?.text || trends?._featured?.body ? trends._featured : null });
-        }
-      })
-      .catch(() => live && setState({ loading: false, rows: [], weeks: [], featured: null }));
+    loadToneFeed(API_URL)
+      .then((data) => live && setFeed(data))
+      .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
-  }, [trendType]);
+  }, []);
+
+  const state = useMemo(() => {
+    const trends = feed?.tabs?.[tabKey(trendType)];
+    if (!trends) return { loading: !failed, rows: [], weeks: [] };
+    return { loading: false, ...viewOf(trends) };
+  }, [feed, failed, trendType]);
 
   if (state.loading) return <LoadingState label={`Loading ${trendType.toLowerCase()}…`} />;
   if (!state.rows.length) {

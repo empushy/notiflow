@@ -76,3 +76,50 @@ test("examples: newest first, distinct, English and non-sensitive only, no sende
   assert.equal(namesBrand("Your order from shopnow is ready", "ShopNow"), true);
   assert.deepEqual(highlightParts("Check in to unlock", ["check in"]), [{ text: "Check in", hit: true }, { text: " to unlock", hit: false }]);
 });
+
+test("examples: every card gets one; API _examples first, backstop never empties a card", async () => {
+  const { labelExamples } = await import("./toneFeed.js");
+  const T = {
+    "2026-W48": { A: { share: 0.5 }, B: { share: 0.5 } },
+    _examples: {
+      A: [{ text: "Watch The Simpsons tonight", matches: ["tonight"] }, { text: "Your weekend deals are here", matches: [] },
+          { text: "New in: fresh picks for you" }],
+      B: [{ text: "Come back to Chatdi tonight", matches: "['Come back']" }],
+    },
+  };
+  assert.deepEqual(labelExamples(T, "A", 2, TODAY).map((e) => e.text), ["Your weekend deals are here", "New in: fresh picks for you"]);
+  assert.deepEqual(labelExamples(T, "B", 2, TODAY), [{ text: "Come back to Chatdi tonight", matches: ["Come back"] }]);
+  assert.deepEqual(labelExamples(T, "C", 2, TODAY), []);
+  // older per-tab response: a brand-naming but safe example is still shown when it is the only one
+  const old = { "2026-W48": { X: { share: 1, example_notification: "Come back to Chatdi and continue chatting" } },
+    "2026-W47": { X: { share: 1, example_notification: "Leader shot while returning" } } };
+  assert.deepEqual(labelExamples(old, "X", 2, TODAY).map((e) => e.text), ["Come back to Chatdi and continue chatting"]);
+});
+
+test("tone feed data: one shared request for all tabs, cached, per-tab fallback on an older API", async () => {
+  const D = await import("./toneFeedData.js");
+  D._resetToneFeedCache();
+  const urls = [];
+  const bundle = { months: 3, tabs: { emotional_tone: { "2026-W48": { Joy: { share: 1 } } } } };
+  const ok = (body) => ({ ok: true, json: async () => body });
+  const fetchImpl = async (u) => { urls.push(u); return ok(bundle); };
+  const [a, b] = await Promise.all([D.loadToneFeed("https://api", { fetchImpl }), D.loadToneFeed("https://api", { fetchImpl })]);
+  assert.equal(a, b);
+  assert.deepEqual(urls, ["https://api/web/tone-feed?months=3"]);
+  await D.loadToneFeed("https://api", { fetchImpl });            // fresh copy: no new request
+  assert.equal(urls.length, 1);
+  assert.equal(D.cachedToneFeed().data, bundle);
+  assert.equal(D.tabKey("Call-to-Emotion"), "call_to_emotion");
+  assert.equal(D.tabKey("Promotions"), "promotions");
+
+  D._resetToneFeedCache();
+  const seen = [];
+  const older = async (u) => {
+    seen.push(u);
+    return u.includes("/tone-feed") ? { ok: false, status: 404 } : ok({ "2026-W48": { X: { share: 1 } } });
+  };
+  const data = await D.loadToneFeed("https://api", { fetchImpl: older, force: true });
+  assert.deepEqual(Object.keys(data.tabs).sort(), [...D.TAB_KEYS].sort());
+  assert.equal(seen.length, 6);
+  assert.ok(seen.some((u) => u.includes("filter=Call-To-Emotion&months=3")));
+});

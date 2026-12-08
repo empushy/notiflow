@@ -84,9 +84,8 @@ export function relativeTime(posted, now = new Date()) {
 }
 
 // --- Example pushes under the landing cards (Kieran, 8 Dec 2026) ----------------------------------------------------
-// The API's per-week `example_notification` + `matches` for a label, newest week first, up to `n` distinct texts.
-// The API does not filter these examples (only `_featured` is filtered server-side), so the same rules apply here:
-// English only, no sensitive topic (this list mirrors FEATURE_BLOCKLIST in api app/utils/api_utilities.py; keep them
+// The API's examples for a label, up to `n` distinct texts. The API filters them (api_utilities example_ok,
+// landing_examples); the same rules apply here as a backstop: English only, no sensitive topic (this list mirrors FEATURE_BLOCKLIST in api app/utils/api_utilities.py; keep them
 // in step), no web pushes relayed by a browser. The sender is never returned: the cards show the words only.
 const BLOCKLIST = [
   "kill", "kills", "killed", "killing", "killer", "murder", "murders", "murdered", "murderer", "dead", "death",
@@ -152,7 +151,8 @@ export function stripSender(text, appName = "") {
 
 // Generic pushes only (coordinator, 8 Dec 2026): drop a text that names an app, brand, show or person in its words.
 // A capitalised word after the start of a sentence that is not a common word counts as a name ("Come back to
-// Chatdi", "The Simpsons"). Strict on purpose: a card with no example is better than one that names a brand.
+// Chatdi", "The Simpsons"). The API ranks examples by the same rule (api_utilities names_brand / landing_generic /
+// LANDING_COMMON: keep them in step), so the first examples it sends normally pass here.
 const COMMON = new Set(`a about after again all alert alerts an and app are arrivals at available back be best big
 bonus but buy by can chance chapter chapters check claim collection come daily day days deal deals delivery discover
 don't drop edition ends ending episode episodes eps exclusive extra fast find for free fresh friday from get gift
@@ -178,19 +178,39 @@ export function namesBrand(text, appName = "") {
   return false;
 }
 
+// Every card shows an example (Kieran, 8 Dec 2026). The landing bundle (/web/tone-feed) sends `_examples[label]`:
+// already checked server-side (English, not sensitive, not a browser push), generic ones first, sender stripped.
+// The rules above stay as a backstop; if they drop every API example, the first API example is shown anyway (it
+// passed the server's safety checks), so a card is never empty while the API has one. The older per-tab response
+// has only per-week examples (newest week first), with the same fallback.
 export function labelExamples(trends, label, n = 2, today = new Date()) {
+  const api = trends?._examples?.[label];
+  if (Array.isArray(api)) {
+    const all = api.filter((e) => String(e?.text || "").trim()).map((e) => ({ text: String(e.text).trim(), matches: parseMatches(e.matches) }));
+    const kept = all.filter((e) => isShowable(e.text) && !namesBrand(e.text));
+    return (kept.length ? kept : all.filter((e) => !BLOCK_RE.test(e.text)).slice(0, 1)).slice(0, n);
+  }
   const { data } = summariseTone(trends, today);
   const seen = new Set();
   const out = [];
+  let spare = null;
   for (const { date } of [...data].reverse()) {
     const v = trends?.[date]?.[label];
-    const text = stripSender(v?.example_notification, v?.example_appName);
-    if (!text || seen.has(text) || !isShowable(text, v?.example_appName) || namesBrand(text, v?.example_appName)) continue;
-    seen.add(text);
-    out.push({ text, matches: parseMatches(v?.matches) });
-    if (out.length >= n) break;
+    const cands = Array.isArray(v?.examples) && v.examples.length
+      ? v.examples.map((e) => [e.text, e.appName])
+      : [[v?.example_notification, v?.example_appName]];
+    for (const [raw, app] of cands) {
+      const text = stripSender(raw, app);
+      if (!text || seen.has(text)) continue;
+      if (!isShowable(text, app)) continue;
+      spare ||= { text, matches: parseMatches(v?.matches) };
+      if (namesBrand(text, app)) continue;
+      seen.add(text);
+      out.push({ text, matches: parseMatches(v?.matches) });
+      if (out.length >= n) return out;
+    }
   }
-  return out;
+  return out.length || !spare ? out : [spare];
 }
 
 // Split text into [{text, hit}] segments so the matched phrases can be highlighted (case-insensitive, longest first).
