@@ -3,6 +3,7 @@ import moment from "moment";
 import { motion, AnimatePresence } from "framer-motion";
 
 import AppShell from "../components/layout/AppShell";
+import { EmptyState, ErrorState, LoadingState } from "../components/ui/States";
 import Loader from "../partials/dashboard/Loader";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
@@ -745,13 +746,13 @@ function CampaignInsights() {
 
             {/* Overview cards */}
             {loading ? (
-              <div className="flex justify-center py-10">
-                <Loader />
-              </div>
+              <LoadingState label="Loading campaigns…" />
             ) : error ? (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-                {error}
-              </div>
+              <ErrorState title="We couldn't load campaigns">{error}</ErrorState>
+            ) : overview && !(overview.total_notifications > 0 || overview.total_campaigns > 0) ? (
+              <EmptyState title="No campaigns in this range yet">
+                Campaign labels arrive in batches. Try a longer date range, such as the last 90 days.
+              </EmptyState>
             ) : overview ? (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -837,12 +838,12 @@ function CampaignInsights() {
                     className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
                   >
                     {loadingCampaigns ? (
-                      <div className="col-span-full flex justify-center items-center min-h-[360px]">
-                        <Loader />
+                      <div className="col-span-full">
+                        <LoadingState />
                       </div>
                     ) : campaigns.length === 0 ? (
-                      <div className="col-span-full flex items-center justify-center min-h-[360px]">
-                        <p className="text-sm text-gray-500">No campaigns matched the current filters.</p>
+                      <div className="col-span-full">
+                        <EmptyState title="No campaigns match these filters">Try removing a filter or widening the dates.</EmptyState>
                       </div>
                     ) : (
                       <AnimatePresence mode="sync">

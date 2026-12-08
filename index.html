@@ -1,17 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="color-scheme: light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/src/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NotiFlow</title>
+    <title>NotiFlow: push notification intelligence</title>
+    <!-- Site defaults; each page overrides them on load (src/components/layout/usePageMeta.js). -->
+    <meta name="description" content="NotiFlow tracks the push notifications retail apps send to their opted-in customers. Compare timing, cadence and copy across your market." />
+    <link rel="canonical" href="https://notiflow.empushy.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NotiFlow" />
+    <meta property="og:title" content="NotiFlow: push notification intelligence" />
+    <meta property="og:description" content="NotiFlow tracks the push notifications retail apps send to their opted-in customers. Compare timing, cadence and copy across your market." />
+    <meta property="og:url" content="https://notiflow.empushy.com/" />
+    <meta property="og:image" content="https://notiflow.empushy.com/og/notiflow-og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NotiFlow: push notification intelligence" />
+    <meta name="twitter:description" content="NotiFlow tracks the push notifications retail apps send to their opted-in customers. Compare timing, cadence and copy across your market." />
+    <meta name="twitter:image" content="https://notiflow.empushy.com/og/notiflow-og.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- The brand theme is light. Dark mode only if a visitor chose it before (no dark first paint for new visitors). -->
     <script>
-      if (localStorage.theme === 'dark' || !('theme' in localStorage)) {
-        document.querySelector('html').classList.add('dark');
-        document.querySelector('html').style.colorScheme = 'dark';
-      } else {
-        document.querySelector('html').classList.remove('dark');
-        document.querySelector('html').style.colorScheme = 'light';
+      if (localStorage.theme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = 'dark';
       }
     </script>
     <!-- Google Analytics 4 -->
@@ -25,15 +39,14 @@
       gtag('config', 'G-T1QWX2CGDL', { send_page_view: false });
     </script>
   </head>
-  <body class="font-inter antialiased bg-gray-100 dark:bg-gray-900 text-gray-600 dark:text-gray-400">
+  <body class="font-inter antialiased bg-white text-slate-600">
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <script>
-        if (localStorage.getItem('sidebar-expanded') == 'true') {
-            document.querySelector('body').classList.add('sidebar-expanded');
-        } else {
-            document.querySelector('body').classList.remove('sidebar-expanded');
-        }
-    </script>   
+      // Sidebar is expanded unless the visitor collapsed it (matches partials/Sidebar.jsx).
+      if (localStorage.getItem('sidebar-expanded') !== 'false') {
+        document.body.classList.add('sidebar-expanded');
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

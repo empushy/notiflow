@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public pages only. Flag-gated pages are listed only if their flag is on at launch (DECISIONS 2026-12-08):
+     /methodology (VITE_FEATURE_METHODOLOGY) is. Update this file when a public route is added or removed. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://notiflow.empushy.com/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/pricing</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/about</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/methodology</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/newsletter</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/tools</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/tools/decoder</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/tools/preview</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/tools/grade</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/tools/send-times</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/tools/calendar</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://notiflow.empushy.com/tools/emoji</loc><lastmod>2026-12-08</lastmod></url>
+</urlset>

@@ -625,8 +625,8 @@ const EmotionBreakdown = ({ items }) => {
         )}
       </div>
       <div className="space-y-3">
-        {visible.map((i) => (
-          <div key={i.label} className="space-y-1">
+        {visible.map((i, idx) => (
+          <div key={`${i.label}-${idx}`} className="space-y-1">
             <div className="flex items-center justify-between text-sm text-gray-800">
               <span className="font-semibold">{i.label || "Unknown"}</span>
               <span className="text-gray-500">{i.count?.toLocaleString?.()}</span>
@@ -688,8 +688,8 @@ const CampaignTypesCard = ({ items }) => {
         )}
       </div>
       <div className="space-y-3">
-        {visible.map((i) => (
-          <div key={i.label} className="space-y-1">
+        {visible.map((i, idx) => (
+          <div key={`${i.label}-${idx}`} className="space-y-1">
             <div className="flex items-center justify-between text-sm text-gray-800">
               <span className="font-semibold">{i.label || "Unknown"}</span>
               <span className="text-gray-500">{i.count?.toLocaleString?.()}</span>
@@ -749,8 +749,8 @@ const GenericBreakdownCard = ({ title, icon, accent = "indigo", items, buttonAcc
         )}
       </div>
       <div className="space-y-3">
-        {visible.map((i) => (
-          <div key={i.label} className="space-y-1">
+        {visible.map((i, idx) => (
+          <div key={`${i.label}-${idx}`} className="space-y-1">
             <div className="flex items-center justify-between text-sm text-gray-800">
               <span className="font-semibold">{i.label || "Unknown"}</span>
               <span className="text-gray-500">{i.count?.toLocaleString?.()}</span>
@@ -802,10 +802,10 @@ const DailyHeatmap = ({ items }) => {
         <p className="text-sm text-gray-500">No timeline data</p>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          {visible.map((t) => {
+          {visible.map((t, idx) => {
             const colorClass = heatColor(t.count || 0, maxCount);
             return (
-              <div key={t.date} className={`p-3 rounded-xl border border-gray-100 ${colorClass}`}>
+              <div key={`${t.date}-${idx}`} className={`p-3 rounded-xl border border-gray-100 ${colorClass}`}>
                 <p className="text-xs font-semibold">{t.date}</p>
                 <p className="text-lg font-semibold">{t.count?.toLocaleString?.() ?? 0}</p>
                 <p className="text-[11px] opacity-70">notifications</p>

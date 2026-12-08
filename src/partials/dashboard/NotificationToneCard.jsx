@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { ChevronLeft, ChevronRight, LockIcon } from "lucide-react";
-import Loader from "../../partials/dashboard/Loader";
+import { EmptyState, LoadingState } from "../../components/ui/States";
 import { useAuth0 } from "@auth0/auth0-react";
 import moment from "moment";
 import { motion, AnimatePresence } from "framer-motion";
@@ -263,7 +263,7 @@ const EmotionalToneTrends = ({
   }, [trendType]);
 
   if (loading) {
-    return <Loader />;
+    return <LoadingState label="Loading tone data…" />;
   }
 
   const maxPages = Math.ceil(emotions.length / itemsPerPageInternal)
@@ -331,6 +331,15 @@ const EmotionalToneTrends = ({
         >
           Available to PRO users
         </span>
+      </div>
+    );
+  }
+
+  // Decision 2 (2026-12-08): the feed stays, but an empty view shows one empty state, never "Showing 1-0 of 0".
+  if (!emotions.length) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <EmptyState title="No tone data for this view yet">Try another tab.</EmptyState>
       </div>
     );
   }

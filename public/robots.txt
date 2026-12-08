@@ -1,0 +1,14 @@
+# notiflow.empushy.com
+User-agent: *
+Disallow: /auth
+Disallow: /home
+Disallow: /search
+Disallow: /campaign-insights
+Disallow: /brand-insights
+Disallow: /settings/
+Disallow: /tracker
+Disallow: /watchlist
+Disallow: /demo
+Disallow: /api/
+
+Sitemap: https://notiflow.empushy.com/sitemap.xml
