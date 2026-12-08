@@ -71,16 +71,16 @@ for (const g of GOLD) {
   });
 }
 
-test("Kieran's case: greeting, welcome back, 50% sale, Christmas", () => {
-  const s = pushSignals("Merry Christmas", "Hi Kieran, welcome back. Enjoy a 50% sale in store today.");
-  assert.equal(s.personal.name, "Kieran");
+test("Reported case: greeting, welcome back, 50% sale, Christmas", () => {
+  const s = pushSignals("Merry Christmas", "Hi Aoife, welcome back. Enjoy a 50% sale in store today.");
+  assert.equal(s.personal.name, "Aoife");
   assert.deepEqual(s.personal.reasons, ["first-name greeting", "welcome back"]);
   assert.equal(s.discount.headlinePct, 50);
   assert.deepEqual(s.events, ["Christmas"]);
 });
 
-test("Grade your push reads Kieran's cases like the decoder", () => {
-  const b = "Hi Kieran, welcome back. Enjoy a 50% sale in store today.";
+test("Grade your push reads the reported cases like the decoder", () => {
+  const b = "Hi Aoife, welcome back. Enjoy a 50% sale in store today.";
   const r = grade(B, "Merry Christmas", b, "");
   const heads = r.rows.map((x) => x.head).join(" | ");
   assert.match(heads, /Names a % discount \(50%\)/);
@@ -109,7 +109,7 @@ test("promo code forms, any case, any quotes", () => {
 
 test("names: greetings and 'Name, ...' but not places or generic greetings", () => {
   const p = (t, b = "") => pushSignals(t, b).personal.personalised;
-  assert.equal(p("Merry Christmas, Kieran!"), true);
+  assert.equal(p("Merry Christmas, Aoife!"), true);
   assert.equal(p("Thanks Paul", "Your order is on its way"), true);
   assert.equal(p("James, it's back in stock"), true);
   assert.equal(p("Hello Summer"), false);
