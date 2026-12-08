@@ -1,70 +1,12 @@
 // /tools/grade: paste a push and compare it with retail benchmarks (length, emoji, % discount, personalised,
-// send hour), plus one neutral suggestion about clarity or length. ?demo fills an example (local review only).
+// send hour; promo code and seasonal moment noted), plus one neutral suggestion about clarity or length. The grading
+// is in utils/tools/gradeCore.js. ?demo fills an example (local review only).
 import React, { useEffect, useRef, useState } from "react";
 import {
   Banner, Bar, Section, AboutData, Msg, PrivateNote, ToolFooter, ToolHero, ToolShell, btnPrimary, inputClass, labelClass,
 } from "../../components/tools/ToolParts";
-import { bench, count, directional, hh, isDemo, pct, reveal, useToolData } from "../../utils/tools/toolsCore";
-
-const { le, pctile, features } = bench;
-
-function shareRow(key, has, share, yesText, noText, sub) {
-  if (share == null) return null;
-  const p = pct(share);
-  const ps = p < 1 ? "under 1" : String(p);
-  const head = has ? `${yesText}, like ${ps}% of retail pushes.` : `${noText}. ${ps}% of retail pushes do.`;
-  return { key, head, sub, fill: p, legend: ["0%", `${ps}% of retail pushes`] };
-}
-
-function grade(B, title, body, time) {
-  const f = features(B, title, body);
-  const rows = [];
-  const mid = pctile(B.chars, "p50"), p90 = pctile(B.chars, "p90"), p10 = pctile(B.chars, "p10");
-
-  if (B.chars && le(B.chars, f.chars) != null) {
-    const atMost = le(B.chars, f.chars), below = le(B.chars, f.chars - 1);
-    const longer = 1 - atMost; // share of pushes longer than this one
-    rows.push({
-      key: "len",
-      head: longer >= 0.5 ? `Shorter than ${pct(longer)}% of retail pushes.` : `Longer than ${pct(below)}% of retail pushes.`,
-      sub: `${f.chars} characters (title + message)` + (mid ? `. A typical retail push is about ${Math.round(mid)}.` : "."),
-      mark: (atMost + below) * 50,
-      legend: ["shorter", "longer"],
-    });
-  }
-  rows.push(shareRow("emoji", f.emoji, B.share.emoji, "Uses an emoji", "No emoji"));
-  rows.push(shareRow("pct", f.discountNamed, B.share.discount_named, "Names a % discount", "Doesn't name a % discount"));
-  rows.push(shareRow("pers", f.personalised, B.share.personalised, "Personalised", "Not personalised",
-    'Personalised here means it mentions the reader\'s basket, items they looked at, "for you" picks or their name.'));
-
-  if (time && B.hours) {
-    const h = parseInt(time.split(":")[0], 10);
-    let busiest = B.busiest != null ? B.busiest : 0;
-    if (B.busiest == null) for (let i = 1; i < 24; i++) if (B.hours[i] > B.hours[busiest]) busiest = i;
-    const p = B.hours[h] * 100;
-    const ps = p < 1 ? "Under 1" : String(Math.round(p));
-    rows.push({
-      key: "hour",
-      head: `${ps}% of retail pushes go out between ${hh(h)} and ${hh((h + 1) % 24)} (Irish time).`,
-      sub: `The busiest hour is ${hh(busiest)}.`,
-      mark: ((h + 0.5) / 24) * 100,
-      legend: ["00:00", "23:59"],
-    });
-  } else if (f.upTo) {
-    rows.push(shareRow("upto", true, B.share.up_to, 'Uses "up to X%"', ""));
-  }
-
-  // One neutral suggestion (clarity and length only), first match wins.
-  let tip;
-  if (!f.hasTitle) tip = "Add a short title. It's the first line people see.";
-  else if (p90 && f.chars > p90) tip = `Try cutting it to about ${Math.round(mid || p90)} characters, the length of a typical retail push. Long pushes are often cut off on the lock screen.`;
-  else if (f.upTo && !f.plainNum) tip = 'If most items share one discount, say that number instead of "up to". It tells people exactly what they get.';
-  else if (f.offerWord && !f.discountNamed && !f.money) tip = 'Name the offer: say what the discount or deal actually is, for example "20% off coats".';
-  else if (p10 && f.chars < p10) tip = "There is room to say a little more, such as the product or the offer." + (mid ? ` A typical retail push is about ${Math.round(mid)} characters.` : "");
-  else tip = "It's clear and within the typical range. Keep the next one this clear.";
-
-  return { rows: rows.filter(Boolean), tip };
-}
+import { bench, count, directional, isDemo, reveal, useToolData } from "../../utils/tools/toolsCore";
+import { grade } from "../../utils/tools/gradeCore";
 
 function Grade() {
   const { data: B, error } = useToolData(() => bench.load());

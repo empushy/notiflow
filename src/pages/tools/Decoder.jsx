@@ -5,8 +5,9 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Banner, Bar, Section, AboutData, Msg, PrivateNote, ToolFooter, ToolHero, ToolShell, btnPrimary, inputClass, labelClass,
 } from "../../components/tools/ToolParts";
-import { bench, count, eventsIn, isDemo, isSelfTest, loadData, pct, reveal, useToolData } from "../../utils/tools/toolsCore";
+import { bench, count, isDemo, isSelfTest, loadData, pct, reveal, useToolData } from "../../utils/tools/toolsCore";
 import { predict, selfTest } from "../../utils/tools/decoderCore";
+import { decodePush, pushSignals } from "../../utils/tools/pushSignals";
 
 // Display names for the model's class labels when the file has no `display`. Unknown labels are tidied.
 const NAMES = {
@@ -82,18 +83,11 @@ function Decoder() {
     const text = bench.joined(t, b);
     const p = predict(M, text);
     const f = B ? bench.features(B, t, b) : null;
-    // Seasonal events: the model file's own patterns when it has them, else the shared list.
-    const ev = M.events
-      ? Object.keys(M.events).filter((name) => {
-          const e = M.events[name];
-          try {
-            return new RegExp(e.pattern, (e.flags || "").replace(/g/g, "")).test(text);
-          } catch {
-            return false;
-          }
-        })
-      : eventsIn(text);
-    setOut({ p, f, ev, chars: Array.from(text).length });
+    // Discount, offer, promo code, personalised and seasonal come from the shared signals (pushSignals.js), the
+    // same reading Grade your push uses; an offer found in the text wins over the model's guess.
+    const sig = pushSignals(t, b);
+    const d = decodePush(M, p, f || { discountInfo: sig.discount });
+    setOut({ p, f, d, ev: f ? f.events : sig.events, chars: Array.from(text).length });
     count("decoder");
   };
 
@@ -183,6 +177,16 @@ function Decoder() {
           <div className="grid gap-5">
             {Object.keys(M.models).map((name) => {
               const p = out.p[name];
+              // The offer or discount is written in the push but the model missed it: say what the text says.
+              const fromText =
+                (name === "offer_type" && out.d.offerFromText && out.d.offerType) ||
+                (name === "discount" && out.d.discountFromText && "yes");
+              if (fromText) {
+                return (
+                  <Says key={name} k={MODEL_TITLES[name] || nice(M, "", name)} v={nice(M, name, fromText)}
+                    alts={`Found in the text. The model on its own guessed ${nice(M, name, p.label)} (${Math.round(p.proba * 100)}%).`} />
+                );
+              }
               const alts = p.probs
                 .slice(1, 3)
                 .filter((a) => a.proba >= 0.1)
@@ -209,8 +213,8 @@ function Decoder() {
               ...(out.f
                 ? [
                     ["Emoji", out.f.emoji ? "Yes" : "No"],
-                    ["Personalised", out.f.personalised ? "Yes" : "No"],
-                    ["Promo code", out.f.promoCode ? "Yes" : "No"],
+                    ["Personalised", out.f.personalised ? `Yes: ${out.f.personalReasons.join(", ")}` : "No"],
+                    ["Promo code", out.f.promoCode ? (out.f.code ? `Yes: ${out.f.code}` : "Yes") : "No"],
                   ]
                 : []),
             ].map(([k, v]) => (

@@ -4,6 +4,7 @@
 //   - POST /api/count {e: "<tool>"}: an anonymous use count (one per page view, never the text),
 //   - POST /api/recap-signup: only if the visitor types an email into the optional recap form.
 import { useEffect, useState } from "react";
+import { pushSignals, EVENTS_RE, eventsIn } from "./pushSignals.js";
 
 export const TOOLS = [
   { key: "decoder", href: "/tools/decoder", name: "Push Decoder", blurb: "Paste a push. Our model reads the offer type and discount." },
@@ -146,9 +147,7 @@ function normalise(raw) {
 
 const MONEY_RE = /[€£$]\s?\d|\d\s?(?:€|eur\b|euro)/i;
 const OFFER_WORD_RE = /\b(sale|off|discount|deal|deals|offer|offers|promo|code|voucher|save|savings|reduced)\b/i;
-// A promo code: "code SAVE20", "use code: XMAS", "promo code BF25". The code itself must look like a code
-// (3-15 capitals/digits), so "code red" or "dress code" don't count. Case-sensitive on purpose.
-const PROMO_RE = /\b(?:[Cc]ode|CODE|[Cc]oupon|[Vv]oucher)\s*:?\s*["'“]?([A-Z0-9][A-Z0-9-]{2,14})\b/;
+// Personalisation, discounts, promo codes and seasonal events come from pushSignals.js, shared with the decoder.
 
 function pctMatches(re, text) {
   const out = [];
@@ -183,37 +182,32 @@ export const bench = {
     B.re.upTo.lastIndex = 0;
     const upTo = B.re.upTo.test(text);
     const pcts = pctMatches(B.re.pct, text);
+    const sig = pushSignals(title, body, { personalisedRe: B.re.personalised });
+    const d = sig.discount;
+    const headline = Math.max(pcts.length ? Math.max(...pcts) : 0, d.headlinePct || 0);
     return {
       chars: Array.from(text).length,
       hasTitle: title.length > 0,
       emoji: B.re.emoji.test(clean),
-      discountNamed: pcts.length > 0,
-      headlinePct: pcts.length ? Math.max(...pcts) : null,
-      upTo,
-      plainNum: pctMatches(B.re.pct, text.replace(B.re.upTo, " ")).length > 0 || MONEY_RE.test(text),
+      // any named discount (% off or sale, money off, half price, buy one get one); pctNamed is the % kind only
+      discountNamed: pcts.length > 0 || d.named,
+      pctNamed: pcts.length > 0 || d.pctNamed,
+      headlinePct: headline || null,
+      upTo: upTo || d.upTo,
+      plainNum:
+        pctMatches(B.re.pct, text.replace(B.re.upTo, " ")).length > 0 || (d.pctNamed && !d.upTo) || MONEY_RE.test(text),
       money: MONEY_RE.test(text),
       offerWord: OFFER_WORD_RE.test(text),
-      personalised: B.re.personalised.test(text),
-      promoCode: PROMO_RE.test(text),
+      personalised: sig.personal.personalised,
+      personalReasons: sig.personal.reasons,
+      personalHint: sig.personal.hint,
+      promoCode: sig.promo.found,
+      code: sig.promo.code,
+      events: sig.events,
+      discountInfo: d,
     };
   },
 };
 
-// ---- Seasonal events named in a text (decoder fallback when the model file has no `events`) -------------
-export const EVENTS_RE = [
-  ["Black Friday", /\bblack\s*friday\b|\bbf\s?(sale|deals?)\b/i],
-  ["Cyber Monday", /\bcyber\s*(monday|week)\b/i],
-  ["Singles Day", /\bsingles'?\s*day\b|\b11\.11\b/i],
-  ["Green Monday", /\bgreen\s*monday\b/i],
-  ["Christmas", /\b(christmas|xmas|festive|holiday gifts?)\b/i],
-  ["Boxing Day", /\bboxing\s*day\b/i],
-  ["New Year / January sales", /\bnew\s*year\b|\bjanuary\s*sales?\b/i],
-  ["Valentine's Day", /\bvalentine'?s?\b/i],
-  ["Mother's Day", /\bmother'?s\s*day\b|\bmothering\s*sunday\b/i],
-  ["Father's Day", /\bfather'?s\s*day\b/i],
-  ["Easter", /\beaster\b/i],
-  ["Halloween", /\bhalloween\b/i],
-  ["Back to school", /\bback\s*to\s*school\b/i],
-  ["Summer sale", /\bsummer\s*sale\b/i],
-];
-export const eventsIn = (text) => EVENTS_RE.filter((e) => e[1].test(text)).map((e) => e[0]);
+// ---- Seasonal events named in a text: one list, in pushSignals.js, for every tool -----------------------
+export { EVENTS_RE, eventsIn };
