@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { ChevronLeft, ChevronRight, LockIcon } from "lucide-react";
 import { EmptyState, LoadingState } from "../../components/ui/States";
+import { formatPeriod } from "../../utils/tonePeriod";
 import { useAuth0 } from "@auth0/auth0-react";
 import moment from "moment";
 import { motion, AnimatePresence } from "framer-motion";
@@ -356,6 +357,7 @@ const EmotionalToneTrends = ({
         <div className="text-xs sm:text-sm text-slate-600">
           Showing {startIndex + 1}-{Math.min(endIndex, emotions.length)} of{" "}
           {emotions.length} emotions
+          {data.length > 0 && <span className="text-slate-500"> · {formatPeriod(data.map((d) => d.date))}</span>}
         </div>
 
         {totalPages > 1 && (
