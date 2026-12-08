@@ -8,6 +8,7 @@ import { fetchStarred } from "../utils/starred";
 import Footer from "../partials/Footer";
 import EmotionalToneTrends from "../partials/dashboard/NotificationToneCard";
 import Loader from "../partials/dashboard/Loader";
+import StartHere from "../components/home/StartHere";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
@@ -398,21 +399,13 @@ function Home() {
   return (
     <AppShell title="Dashboard" path="/home" width="none">
           <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto">
+            <StartHere getToken={getAccessTokenSilently} />
 
             {/* Recent Notifications Section */}
             <section className="max-w-7xl mx-auto mb-12 px-4 sm:px-6 lg:px-8">
               <div className="space-y-2 mb-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-100">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75 animate-ping" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
-                  </span>
-                  Live feed
-                </div>
-                <h2 className="text-2xl font-bold text-slate-900">Live notifications</h2>
-                <p className="text-sm text-slate-600 max-w-xl">
-                  See the newest pushes as they arrive and track brand momentum in real time.
-                </p>
+                <h2 className="text-2xl font-bold text-slate-900">Latest tracked pushes</h2>
+                <p className="text-sm text-slate-600 max-w-xl">The newest pushes, refreshed through the day.</p>
             </div>
             <NotificationSystem />
           </section>
@@ -499,7 +492,7 @@ function Home() {
                               )}
                             </div>
                             <div className="flex-1 min-w-0 space-y-1">
-                              <h3 className="inline-flex items-center max-w-full gap-2 px-3 py-1 rounded-full bg-amber-500 text-white text-sm font-semibold shadow-sm truncate">
+                              <h3 className="inline-flex items-center max-w-full gap-2 px-3 py-1 rounded-full bg-pink-50 text-pink-800 border border-pink-100 text-sm font-semibold truncate">
                                 <span className="truncate">{brand}</span>
                               </h3>
                             </div>
@@ -590,11 +583,7 @@ function Home() {
 
             {/* Emotion Filters Section */}
             <div className="max-w-7xl mx-auto mt-12 mb-6 px-4 text-left">
-              <p className="text-xs uppercase tracking-[0.18em] text-pink-500 font-semibold">Semantics</p>
-              <h2 className="text-2xl font-bold text-slate-900">Explore notification tone and cadence</h2>
-              <p className="text-sm text-slate-600">
-                Toggle between emotion, context, triggers, call-to-emotion, and promotions to explore trends.
-              </p>
+              <h2 className="text-2xl font-bold text-slate-900">Explore notification tone</h2>
             </div>
             <div className="max-w-7xl mx-auto flex justify-start gap-4 mb-12 flex-wrap px-4">
               {filters.map((filter) => (
@@ -603,8 +592,8 @@ function Home() {
                   onClick={() => handleFilterClick(filter)}
                   className={`px-5 py-3 rounded-2xl font-semibold transition-all duration-300 focus:outline-none ${
                     selectedFilter === filter
-                      ? "bg-green-500 text-white shadow-lg"
-                      : "bg-white text-slate-900 hover:shadow-md"
+                      ? "bg-slate-900 text-white"
+                      : "bg-white text-slate-900 border border-slate-300 hover:border-slate-900"
                   }`}
                   style={{ transformOrigin: "center" }}
                 >
