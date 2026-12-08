@@ -67,5 +67,12 @@ test("examples: newest first, distinct, English and non-sensitive only, no sende
   assert.equal(isShowable("Detienen a Pablo, en el aeropuerto de Barajas"), false);
   assert.equal(isShowable("Get the new template now", "Chrome"), false);
   assert.equal(isShowable("Aapki life me kab hogi dhan varsha. Join Free Yogi Live now"), false);
+  const { stripSender, namesBrand } = await import("./toneFeed.js");
+  assert.equal(stripSender("TwinCoconuts. Top tips for your week", "YouTube"), "Top tips for your week");
+  assert.equal(stripSender("Pause — Read This. A fresh perspective is waiting."), "Pause — Read This. A fresh perspective is waiting.");
+  assert.equal(namesBrand("Come back to Chatdi and continue chatting"), true);
+  assert.equal(namesBrand("Top 5 Times The Simpsons Referenced Toy Story"), true);
+  assert.equal(namesBrand("Ready when you are. Take 2 minutes to review"), false);
+  assert.equal(namesBrand("Your order from shopnow is ready", "ShopNow"), true);
   assert.deepEqual(highlightParts("Check in to unlock", ["check in"]), [{ text: "Check in", hit: true }, { text: " to unlock", hit: false }]);
 });

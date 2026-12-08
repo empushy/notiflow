@@ -1,9 +1,11 @@
 // src/pages/Dashboard.jsx: the public landing page (/).
 // MINIMAL.md (8 Dec 2026): one message, one pink button, hero + at most 3 short sections.
-//   1. Hero: the market tracker (EUR 99) with the real sample digest page, archive figures as one quiet line.
+//   1. Hero: Watchlist (decision 19: EUR 99 a month, up to five brands, alerts), text only, and Kieran's approved size
+//      line "650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories" (no archive counts, no sample
+//      digest: the digest belongs to the tracker, which is off).
 //   2. From the data: approved finding cards (src/data/findings.json), each only from its show_from date.
 //   3. The tone feed: every tab is an open preview (decision 9, 8 Dec: persuasion embargo lifted). Full data is
-//      the paid tracker's, so one quiet link sits under it.
+//      Watchlist's, so one quiet link sits under it.
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -12,9 +14,6 @@ import PublicShell from "../components/layout/PublicShell";
 import EmpushyBackground from "../components/EmpushyBackground";
 import ToneFeedPreview from "../partials/dashboard/ToneFeedPreview";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
-import SampleFigure, { SAMPLE_URL } from "../components/ui/SampleFigure";
-import { ARCHIVE_TEXT, ARCHIVE, TRACKER_BUY_URL } from "../constants.js";
-import { SAMPLE } from "../utils/markets";
 import { FINDINGS_CAVEAT, FINDINGS_URL, liveFindings } from "../utils/findings";
 
 const FILTERS = ["Emotional Tone", "Context Awareness", "Behavioral Triggers", "Call-to-Emotion", "Promotions"];
@@ -23,40 +22,28 @@ function Hero() {
   return (
     <section className="relative overflow-hidden">
       <EmpushyBackground contained />
-      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 py-10 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
-        <div className="space-y-5">
+      <div className="relative z-10 mx-auto max-w-6xl px-6 py-12 sm:py-20 lg:px-8">
+        <div className="max-w-3xl space-y-5">
           <p className={eyebrow}>
             Push notification intelligence<span className="max-sm:hidden">, since 2020</span>
           </p>
           <h1 className={type.display}>
-            See what your market pushes, <span className="nf-grad">every Monday</span>.
+            See what your competitors push, <span className="nf-grad">every week</span>.
           </h1>
           <p className={`${type.lead} max-w-xl`}>
-            NotiFlow tracks the push notifications apps send to their opted-in users, and turns your market into a
-            two-page digest each Monday.
+            Pick up to five brands. See each one against its own usual week, and get an alert when a campaign or sale
+            starts.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
-              Start the market tracker: €99 a month
+            <a href="/watchlist" className={`${btn.primary} w-full sm:w-auto`}>
+              Start your watchlist: €99 a month
             </a>
-            <a href={SAMPLE_URL} className={`${btn.link} hidden sm:inline`}>
-              See a sample digest&nbsp;→
+            <a href="/pricing" className={`${btn.link} hidden sm:inline`}>
+              See pricing&nbsp;→
             </a>
           </div>
-          <p className="text-[13px] text-slate-600 sm:hidden">
-            Archive: <strong className="font-semibold text-slate-900">{ARCHIVE_TEXT.pushes}</strong> pushes, {ARCHIVE.period}
-          </p>
-          <p className="hidden text-sm text-slate-600 sm:block">
-            Archive: <strong className="font-semibold text-slate-900">{ARCHIVE_TEXT.pushes}</strong> pushes ·{" "}
-            <strong className="font-semibold text-slate-900">{ARCHIVE_TEXT.brands}</strong> brands and apps ·{" "}
-            <strong className="font-semibold text-slate-900">{ARCHIVE_TEXT.categories}</strong> app categories ({ARCHIVE.label}).
-          </p>
+          <p className="text-sm text-slate-600">650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories.</p>
         </div>
-        <SampleFigure
-          className="mx-auto w-full max-w-md"
-          loading="eager"
-          caption={`A real Monday digest, page 1: ${SAMPLE.caption}`}
-        />
       </div>
     </section>
   );
@@ -125,8 +112,8 @@ function ToneFeed({ isAuthenticated }) {
       </div>
       <p className="mt-6 text-sm text-slate-600">
         A preview of the top labels.{" "}
-        <a href={TRACKER_BUY_URL} className={btn.link}>
-          Full data by brand and week comes with the market tracker →
+        <a href="/watchlist" className={btn.link}>
+          Full data for the brands you follow comes with Watchlist&nbsp;→
         </a>
       </p>
     </section>

@@ -139,17 +139,52 @@ export function parseMatches(m) {
   return out;
 }
 
+// Words only, no sender: a leading "<app name>. " or one-word "<Channel>. " title is dropped.
+export function stripSender(text, appName = "") {
+  let t = String(text || "").trim();
+  const app = String(appName || "").trim();
+  if (app && t.toLowerCase().startsWith(`${app.toLowerCase()}. `)) t = t.slice(app.length + 2).trim();
+  const m = t.match(/^(\S+)\.\s+(\S.*)$/s);
+  if (m && /^\p{Lu}/u.test(m[1]) && !COMMON.has(m[1].toLowerCase())) t = m[2].trim();
+  return t;
+}
+
+// Generic pushes only (coordinator, 8 Dec 2026): drop a text that names an app, brand, show or person in its words.
+// A capitalised word after the start of a sentence that is not a common word counts as a name ("Come back to
+// Chatdi", "The Simpsons"). Strict on purpose: a card with no example is better than one that names a brand.
+const COMMON = new Set(`a about after again all alert alerts an and app are arrivals at available back be best big
+bonus but buy by can chance chapter chapters check claim collection come daily day days deal deals delivery discover
+don't drop edition ends ending episode episodes eps exclusive extra fast find for free fresh friday from get gift
+gifts go great happy has have here hot hour hours how i in inside is it it's its join just last left like limited
+live look love me member members miss more most monday new news next no not now of off offer offers ok on one only
+open or order our out perspective play points price prices ready read reminder reward rewards sale save season see
+shipping shop soon special start stock story sunday that the their this time tip tips to today tonight top try
+tuesday unlock up update us vip wait waiting watch we week weekend weekly what when who why will win with yes you
+your you're black cyber christmas xmas holiday holidays halloween easter year thursday wednesday saturday january
+february march april may june july august september october november december`.split(/\s+/));
+
+export function namesBrand(text, appName = "") {
+  const t = String(text || "");
+  const app = String(appName || "").trim();
+  if (app.length >= 3 && t.toLowerCase().includes(app.toLowerCase())) return true;
+  for (const sentence of t.split(/[.!?:]\s+|\s+[-–—|]\s+/)) {
+    const words = sentence.trim().split(/\s+/).slice(1);
+    for (const w of words) {
+      const clean = w.replace(/^[^\p{L}]+|[^\p{L}']+$/gu, "");
+      if (/^\p{Lu}/u.test(clean) && !COMMON.has(clean.toLowerCase())) return true;
+    }
+  }
+  return false;
+}
+
 export function labelExamples(trends, label, n = 2, today = new Date()) {
   const { data } = summariseTone(trends, today);
   const seen = new Set();
   const out = [];
   for (const { date } of [...data].reverse()) {
     const v = trends?.[date]?.[label];
-    // Words only: drop a leading "<app name>. " title so the card does not name the sender.
-    const app = String(v?.example_appName || "").trim();
-    let text = String(v?.example_notification || "").trim();
-    if (app && text.toLowerCase().startsWith(`${app.toLowerCase()}. `)) text = text.slice(app.length + 2).trim();
-    if (!text || seen.has(text) || !isShowable(text, v?.example_appName)) continue;
+    const text = stripSender(v?.example_notification, v?.example_appName);
+    if (!text || seen.has(text) || !isShowable(text, v?.example_appName) || namesBrand(text, v?.example_appName)) continue;
     seen.add(text);
     out.push({ text, matches: parseMatches(v?.matches) });
     if (out.length >= n) break;
