@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import PublicShell from "../components/layout/PublicShell";
-import { ARCHIVE_YEARS, COUNTS_CAVEAT, archiveLabels } from "../utils/siteNumbers";
+import { ARCHIVE_LABEL, COUNTS_CAVEAT, archiveLabels } from "../utils/siteNumbers";
 import KieranImage from "../images/kieran_image.jpg";
 
 const whoFor = [
@@ -174,9 +174,9 @@ function About() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-slate-700">
                 {[
-                  { label: `Pushes in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().pushes },
-                  { label: `Brands in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().brands },
-                  { label: `App categories in the ${ARCHIVE_YEARS} archive`, value: archiveLabels().markets },
+                  { label: `Pushes (${ARCHIVE_LABEL})`, value: archiveLabels().pushes },
+                  { label: `Brands and apps (${ARCHIVE_LABEL})`, value: archiveLabels().brands },
+                  { label: `App categories (${ARCHIVE_LABEL})`, value: archiveLabels().markets },
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm">
                     <p className="text-2xl font-semibold text-slate-900">{item.value}</p>

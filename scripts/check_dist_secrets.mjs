@@ -14,12 +14,21 @@ import { fileURLToPath } from 'url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const TEXT_EXT = new Set(['.js', '.mjs', '.cjs', '.css', '.html', '.json', '.txt', '.map', '.svg', '.xml', '.webmanifest', '.csv', '.md'])
 
+// VITE_* names that must never reach the bundle even though Vite would allow it. VITE_NOTIFLOW_API_KEY was an API
+// key read by the browser (removed 2026-12-08: /web/* needs no key). Its name or value in dist/ fails the build.
+const NOT_PUBLIC_VITE = ['VITE_NOTIFLOW_API_KEY']
+
+// Vite inlines this object (every VITE_* value) when code reads import.meta.env bare or reads a name missing from
+// PUBLIC_ENV in vite.config.js. Fail on it: an unrelated VITE_* var set in Vercel would ship with it.
+const ENV_OBJECT_RE = /\{\s*["']?BASE_URL["']?\s*:\s*["'][^"']*["']\s*,\s*["']?MODE["']?\s*:/g
+
 // Env names that only show up in a bundle when an env object was copied in.
 const DENY_NAMES = [
   'USERPROFILE', 'COMPUTERNAME', 'APPDATA', 'LOCALAPPDATA', 'ALLUSERSPROFILE', 'USERDOMAIN', 'LOGONSERVER',
   'SHLVL', 'INIT_CWD', 'NODE_OPTIONS', 'SSH_AUTH_SOCK', 'SSH_ASKPASS', 'GIT_ASKPASS',
   'OPENAI_API_KEY', 'OPENROUTER_API_KEY', 'ANTHROPIC_API_KEY', 'GITHUB_TOKEN', 'GH_TOKEN', 'NPM_TOKEN',
   'MONGO_URI', 'MONGODB_URI', 'DATABASE_URL', 'AUTH0_CLIENT_SECRET', 'SENTRY_AUTH_TOKEN',
+  ...NOT_PUBLIC_VITE,
 ]
 const DENY_PREFIXES = ['VERCEL_', 'NOW_', 'TURBO_', 'npm_config_', 'npm_lifecycle_', 'npm_package_', 'AWS_',
   'STRIPE_', 'FIREBASE_', 'GOOGLE_APPLICATION', 'RENDER_', 'CLAUDE_', 'ANTHROPIC_', 'OPENAI_', 'MONGO']
@@ -85,7 +94,7 @@ function walk(dir, files = []) {
 
 export function scan(dir, env = buildEnv()) {
   const findings = []
-  const isPublic = (name) => name.startsWith('VITE_') && !/(SECRET|PRIVATE|PASSWORD)/i.test(name)
+  const isPublic = (name) => name.startsWith('VITE_') && !/(SECRET|PRIVATE|PASSWORD)/i.test(name) && !NOT_PUBLIC_VITE.includes(name)
   // Values of public VITE_* vars may appear (that is what VITE_ means); everything else may not.
   const publicValues = new Set(Object.entries(env).filter(([k, v]) => isPublic(k) && v).map(([, v]) => v))
 
@@ -113,6 +122,8 @@ export function scan(dir, env = buildEnv()) {
       const escaped = JSON.stringify(value).slice(1, -1)
       if (text.includes(value) || text.includes(escaped)) findings.push({ file: rel, rule: 'secret env value', detail: name })
     }
+    ENV_OBJECT_RE.lastIndex = 0
+    if (ENV_OBJECT_RE.test(text)) findings.push({ file: rel, rule: 'inlined import.meta.env object', detail: 'pin the name in vite.config.js PUBLIC_ENV or stop reading import.meta.env bare' })
     for (const [rule, re] of keyRes) {
       re.lastIndex = 0
       let n = 0
@@ -142,8 +153,11 @@ function selfTest() {
   }
   const fakeHex = 'ab'.repeat(32)
   const fakeOpenai = 's' + 'k-' + 'x'.repeat(30)
-  const env = { VITE_NOTIFLOW_API_KEY: 'cd'.repeat(32), VITE_AUTH0_DOMAIN: 'example.auth0.com', MY_SECRET_TOKEN: 'zz-not-real-123456', TURBO_CI_VENDOR_ENV_KEY: 'VITE_PUBLIC_PREFIX_X', PATH: '/usr/bin' }
-  put('clean', `const e={NODE_ENV:"production"};const k="${env.VITE_NOTIFLOW_API_KEY}";const d="DATE",t={TIME:"HH:mm"};`)
+  const env = { VITE_PUBLIC_HEX_ID: 'cd'.repeat(32), VITE_NOTIFLOW_API_KEY: 'ef'.repeat(32), VITE_AUTH0_DOMAIN: 'example.auth0.com', MY_SECRET_TOKEN: 'zz-not-real-123456', TURBO_CI_VENDOR_ENV_KEY: 'VITE_PUBLIC_PREFIX_X', PATH: '/usr/bin' }
+  put('clean', `const e={NODE_ENV:"production"};const k="${env.VITE_PUBLIC_HEX_ID}";const d="DATE",t={TIME:"HH:mm"};`)
+  put('apikeyvalue', `const k="${env.VITE_NOTIFLOW_API_KEY}";`)
+  put('apikeyname', 'var e={VITE_NOTIFLOW_API_KEY:"x"};')
+  put('envobject', 'var e={BASE_URL:"/",MODE:"production",DEV:!1,PROD:!0,SSR:!1};')
   put('envdump', 'var e={USERPROFILE:"C:\\\\Users\\\\x",VERCEL_OIDC_TOKEN:"x",NODE_ENV:"production"};')
   put('buildname', 'var e={"MY_SECRET_TOKEN":"redacted"};')
   put('value', `var a="${env.MY_SECRET_TOKEN}";`)
@@ -151,7 +165,7 @@ function selfTest() {
   put('openai', `var a="${fakeOpenai}";`)
   // Vercel sets TURBO_CI_VENDOR_ENV_KEY to a public prefix that appears in every Vite bundle: not a leak.
   put('vercelprefix', `var a="VITE_PUBLIC_PREFIX_X";`)
-  const cases = [['clean', 0], ['envdump', 2], ['buildname', 1], ['value', 1], ['hex', 1], ['openai', 1], ['vercelprefix', 0]]
+  const cases = [['clean', 0], ['apikeyvalue', 1], ['apikeyname', 1], ['envobject', 1], ['envdump', 2], ['buildname', 1], ['value', 1], ['hex', 1], ['openai', 1], ['vercelprefix', 0]]
   let ok = true
   for (const [name, want] of cases) {
     const got = scan(path.join(tmp, name), env)

@@ -1,17 +1,16 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth0 } from "@auth0/auth0-react";
 import moment from "moment";
 
 import AppShell from "../components/layout/AppShell";
+import { fetchStarred } from "../utils/starred";
 import Footer from "../partials/Footer";
-import NotificationStatCard from "../partials/dashboard/NotificationStatCard";
 import EmotionalToneTrends from "../partials/dashboard/NotificationToneCard";
 import Loader from "../partials/dashboard/Loader";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
-const API_KEY = import.meta.env.VITE_NOTIFLOW_API_KEY;
 
 const faviconFromBrand = (b = "") => {
   if (!b || typeof b !== "string") return "";
@@ -257,8 +256,6 @@ const NotificationSystem = () => {
 
 function Home() {
   const { user, isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
-    const [totalStats, setTotalStats] = useState();
-  const [loadingStats, setLoadingStats] = useState(true);
   const [starredBrands, setStarredBrands] = useState([]);
     const [brandFeeds, setBrandFeeds] = useState({});
     const [brandMeta, setBrandMeta] = useState({});
@@ -317,50 +314,13 @@ function Home() {
       })();
   }, [isAuthenticated, user])
 
-  useEffect(() => {
-    const fetchTotalStats = async () => {
-        setLoadingStats(true);
-        try {
-        const response = await fetch(`${API_URL}/web/total-stats`, {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              "X-API-Key": API_KEY,
-            },
-          });
-          if (!response.ok) {
-            const txt = await response.text().catch(() => "");
-            throw new Error(`Status ${response.status}: ${txt}`);
-          }
-          const data = await response.json();
-        setTotalStats(data);
-        } catch (error) {
-        console.error("Error fetching total stats:", error);
-        setTotalStats(undefined);
-        } finally {
-          setLoadingStats(false);
-        }
-      };
-
-    fetchTotalStats();
-  }, []);
 
   // Load starred brands
   useEffect(() => {
     if (!isAuthenticated || !user?.email) return;
     (async () => {
       try {
-        const token = await getAccessTokenSilently();
-        const res = await fetch(
-          `${API_URL}/web/brands/starred?email=${encodeURIComponent(user.email)}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (!res.ok) {
-          console.error("Failed to load starred brands", res.status);
-          return;
-        }
-        const json = await res.json();
-        setStarredBrands(json.brands || []);
+        setStarredBrands(await fetchStarred(() => getAccessTokenSilently()));
         setBrandPage(0);
       } catch (err) {
         console.error("Failed to load starred brands", err);

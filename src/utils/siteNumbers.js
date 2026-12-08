@@ -1,17 +1,17 @@
-// Every number shown on the public site comes from here: the archive counter (/web/total-stats) or,
-// behind a feature flag, the live push snapshot (see src/utils/pushSnapshot.js).
-//
-// Archive = pushes NotiFlow recorded from Oct 2020 to Apr 2026. Newest counter value, 2026-05-01: 680,147 pushes,
-// 1,170 brands, 47 app categories (total_markets counts app categories, not countries). Used as the fallback when
-// the counter can't be reached.
+// Every number shown on the public site comes from here, and from ONE source: the approved archive constants in
+// src/constants.js (680,147 pushes / 1,170 brands and apps / 47 app categories, "archive, Oct 2020 to Apr 2026").
+// Never read the live counter (/web/total-stats) for display, and never show a live count beside these
+// (KNOWN A3, DECISIONS 2026-12-08). The API pins /web/total-stats to the 2026-05-01 doc anyway.
+import { ARCHIVE, ARCHIVE_TEXT } from "../constants.js";
 
-export const ARCHIVE_PERIOD = "Oct 2020 to Apr 2026";
-export const ARCHIVE_YEARS = "2020–2026";
+export const ARCHIVE_PERIOD = ARCHIVE.period;
+export const ARCHIVE_YEARS = ARCHIVE.years;
+export const ARCHIVE_LABEL = ARCHIVE.label;
 
 export const ARCHIVE_FALLBACK = {
-  total_notifications: 680147,
-  total_brands: 1170,
-  total_markets: 47,
+  total_notifications: ARCHIVE.pushes,
+  total_brands: ARCHIVE.brands,
+  total_markets: ARCHIVE.categories,
 };
 
 export const STANDARD_LINE =
@@ -20,14 +20,7 @@ export const STANDARD_LINE =
 export const COUNTS_CAVEAT =
   "Counts are pushes tracked by NotiFlow. Brands segment and personalise sends, so treat volumes as directional, not a brand's total output.";
 
-// Round down so a label never overstates the counter: 680,147 -> "680k+", 1,170 -> "1,100+".
-export function archiveLabels(stats) {
-  const pushes = Number(stats?.total_notifications) || ARCHIVE_FALLBACK.total_notifications;
-  const brands = Number(stats?.total_brands) || ARCHIVE_FALLBACK.total_brands;
-  const markets = Number(stats?.total_markets) || ARCHIVE_FALLBACK.total_markets;
-  return {
-    pushes: pushes >= 10000 ? `${Math.floor(pushes / 10000) * 10}k+` : pushes.toLocaleString("en-GB"),
-    brands: brands >= 100 ? `${(Math.floor(brands / 100) * 100).toLocaleString("en-GB")}+` : String(brands),
-    markets: String(markets),
-  };
+// The approved totals as display strings ("680,147", "1,170", "47"). Takes no input: the figures are fixed.
+export function archiveLabels() {
+  return { pushes: ARCHIVE_TEXT.pushes, brands: ARCHIVE_TEXT.brands, markets: ARCHIVE_TEXT.categories };
 }

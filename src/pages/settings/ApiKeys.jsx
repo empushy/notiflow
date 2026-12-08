@@ -190,16 +190,16 @@ function ApiKeys() {
                     </div>
                     <div className="bg-slate-900/90 text-slate-100 rounded-xl p-4 text-xs leading-relaxed overflow-x-auto shadow-inner">
                       {activeExample === "curl" && (
-                        <pre>{`curl -H "X-API-Key: ${showKey ? (apiKey || "YOUR_API_KEY") : "YOUR_API_KEY"}" \\\n  "https://api.notiflow.empushy.com/trends/daily-volume"`}</pre>
+                        <pre>{`curl -H "X-API-Key: ${showKey ? (apiKey || "YOUR_API_KEY") : "YOUR_API_KEY"}" \\\n  "https://api.notiflow.empushy.com/content/notification-length"`}</pre>
                       )}
                       {activeExample === "py" && (
-                        <pre>{`import requests\n\nheaders = {"X-API-Key": "${showKey ? (apiKey || "YOUR_API_KEY") : "YOUR_API_KEY"}"}\nres = requests.get("https://api.notiflow.empushy.com/trends/daily-volume", headers=headers)\nprint(res.json())`}</pre>
+                        <pre>{`import requests\n\nheaders = {"X-API-Key": "${showKey ? (apiKey || "YOUR_API_KEY") : "YOUR_API_KEY"}"}\nres = requests.get("https://api.notiflow.empushy.com/content/notification-length", headers=headers)\nprint(res.json())`}</pre>
                       )}
                       {activeExample === "js" && (
-                        <pre>{`fetch("https://api.notiflow.empushy.com/trends/daily-volume", {\n  headers: { "X-API-Key": "${showKey ? (apiKey || "YOUR_API_KEY") : "YOUR_API_KEY"}" }\n}).then(r => r.json()).then(console.log);`}</pre>
+                        <pre>{`fetch("https://api.notiflow.empushy.com/content/notification-length", {\n  headers: { "X-API-Key": "${showKey ? (apiKey || "YOUR_API_KEY") : "YOUR_API_KEY"}" }\n}).then(r => r.json()).then(console.log);`}</pre>
                       )}
                       {activeExample === "java" && (
-                        <pre>{`var client = java.net.http.HttpClient.newHttpClient();\nvar req = java.net.http.HttpRequest.newBuilder()\n  .uri(java.net.URI.create("https://api.notiflow.empushy.com/trends/daily-volume"))\n  .header("X-API-Key", "${showKey ? (apiKey || "YOUR_API_KEY") : "YOUR_API_KEY"}")\n  .build();\nvar res = client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());\nSystem.out.println(res.body());`}</pre>
+                        <pre>{`var client = java.net.http.HttpClient.newHttpClient();\nvar req = java.net.http.HttpRequest.newBuilder()\n  .uri(java.net.URI.create("https://api.notiflow.empushy.com/content/notification-length"))\n  .header("X-API-Key", "${showKey ? (apiKey || "YOUR_API_KEY") : "YOUR_API_KEY"}")\n  .build();\nvar res = client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());\nSystem.out.println(res.body());`}</pre>
                       )}
                     </div>
                     <p className="text-xs text-slate-600">

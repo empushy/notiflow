@@ -5,16 +5,13 @@ import moment from "moment";
 import { LockIcon } from "lucide-react";
 
 import PublicShell from "../components/layout/PublicShell";
-import NotificationStatCard from "../partials/dashboard/NotificationStatCard";
 import EmotionalToneTrends from "../partials/dashboard/NotificationToneCard";
-import Loader from "../partials/dashboard/Loader";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
-import { ARCHIVE_FALLBACK, ARCHIVE_PERIOD, ARCHIVE_YEARS, COUNTS_CAVEAT, STANDARD_LINE, archiveLabels } from "../utils/siteNumbers";
+import { ARCHIVE_LABEL, ARCHIVE_PERIOD, COUNTS_CAVEAT, STANDARD_LINE, archiveLabels } from "../utils/siteNumbers";
 import { FEATURE_PUSH_PAGES } from "../utils/pushSnapshot";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
-const API_KEY = import.meta.env.VITE_NOTIFLOW_API_KEY;
 
 function Dashboard() {
   // Filter constants
@@ -33,13 +30,11 @@ function Dashboard() {
   const PARTIAL_FILTERS = ["Emotional Tone", "Context Awareness"];
   const itemsPerPage = 6;
 
-  const [totalStats, setTotalStats] = useState();
-  const [loadingStats, setLoadingStats] = useState(true);
   const [selectedFilter, setSelectedFilter] = useState("Emotional Tone");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Hero, stat strip and counter all come from the archive counter (rounded down), labelled as the archive.
-  const archive = archiveLabels(totalStats);
+  // Hero and stat strip use the fixed archive totals (constants.js), never the live counter.
+  const archive = archiveLabels();
 
   const { isAuthenticated, user } = useAuth0();
   const navigate = useNavigate();
@@ -50,28 +45,6 @@ function Dashboard() {
     }
   }, [isAuthenticated, user]);
 
-  useEffect(() => {
-    const fetchTotalStats = async () => {
-      setLoadingStats(true);
-      try {
-        const response = await fetch(`${API_URL}/web/total-stats`, {
-          method: "GET",
-          headers: {
-            "X-API-Key": API_KEY,
-            "Content-Type": "application/json",
-          },
-        });
-        const data = await response.json();
-        setTotalStats(data);
-      } catch (error) {
-        console.error("Error fetching total stats:", error);
-        setTotalStats(undefined);
-      } finally {
-        setLoadingStats(false);
-      }
-    };
-    fetchTotalStats();
-  }, []);
 
   // Determine if current filter is locked or partial lock applies
   const isLocked = LOCKED_FILTERS.includes(selectedFilter) && !isAuthenticated;
@@ -146,9 +119,9 @@ function Dashboard() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-slate-700">
                     {[
-                      { label: `Pushes in the ${ARCHIVE_YEARS} archive`, value: archive.pushes },
-                      { label: `Brands in the ${ARCHIVE_YEARS} archive`, value: archive.brands },
-                      { label: `App categories in the ${ARCHIVE_YEARS} archive`, value: archive.markets },
+                      { label: `Pushes (${ARCHIVE_LABEL})`, value: archive.pushes },
+                      { label: `Brands and apps (${ARCHIVE_LABEL})`, value: archive.brands },
+                      { label: `App categories (${ARCHIVE_LABEL})`, value: archive.markets },
                     ].map((item) => (
                       <div key={item.label} className="rounded-xl border border-white/90 bg-white/90 p-4 shadow-sm backdrop-blur-md">
                         <p className="text-2xl font-semibold text-slate-900">{item.value}</p>
@@ -156,48 +129,10 @@ function Dashboard() {
                       </div>
                     ))}
                   </div>
+                  <p className="text-xs text-slate-500">{COUNTS_CAVEAT}</p>
                 </div>
               </div>
             </section>
-
-            {/* Stats section */}
-            <div className="w-full max-w-7xl mx-auto mb-16 px-4 sm:px-6 lg:px-8 rounded-2xl border border-white/85 bg-white/86 backdrop-blur-sm py-5">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <p className="text-sm font-semibold text-pink-600">Archive totals</p>
-                  <h3 className="text-2xl font-semibold text-slate-900">The NotiFlow archive</h3>
-                  <p className="text-sm text-slate-600">Push notifications NotiFlow recorded from {ARCHIVE_PERIOD}.</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-4">
-                {loadingStats ? (
-                  <div className="col-span-3 flex justify-center">
-                    <Loader />
-                  </div>
-                ) : (totalStats || ARCHIVE_FALLBACK) ? (
-                  <>
-                    <NotificationStatCard
-                      stat={"Notifications"}
-                      initialQuantity={(totalStats || ARCHIVE_FALLBACK)["total_notifications"]}
-                      autoIncrease={false}
-                    />
-                    <NotificationStatCard
-                      stat={"Brands"}
-                      initialQuantity={(totalStats || ARCHIVE_FALLBACK)["total_brands"]}
-                      autoIncrease={false}
-                    />
-                    <NotificationStatCard
-                      stat={"App categories"}
-                      initialQuantity={(totalStats || ARCHIVE_FALLBACK)["total_markets"]}
-                      autoIncrease={false}
-                    />
-                  </>
-                ) : (
-                  <div className="col-span-3 text-center text-slate-500 text-sm">No stats available.</div>
-                )}
-              </div>
-              <p className="mt-4 text-xs text-slate-500">{COUNTS_CAVEAT}</p>
-            </div>
 
             {/* Filters container with lock overlay */}
             {/* Emotional tone trends chart */}

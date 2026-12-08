@@ -4,6 +4,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useSearchParams } from "react-router-dom";
 
 import AppShell from "../components/layout/AppShell";
+import { fetchStarred as getStarred, saveStarred } from "../utils/starred";
 import Loader from "../partials/dashboard/Loader";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
@@ -1021,14 +1022,11 @@ function BrandInsights() {
   const fetchStarred = useCallback(async () => {
     if (!userEmail || !isAuthenticated) return;
     try {
-      const res = await fetch(`${API_URL}/web/brands/starred?email=${encodeURIComponent(userEmail)}`);
-      if (!res.ok) return;
-      const json = await res.json();
-      setStarred(json.brands || []);
+      setStarred(await getStarred(() => getAccessTokenSilently()));
     } catch (e) {
       console.error(e);
     }
-  }, [API_URL, userEmail, isAuthenticated]);
+  }, [userEmail, isAuthenticated, getAccessTokenSilently]);
 
   useEffect(() => {
     fetchStarred();
@@ -1039,11 +1037,7 @@ function BrandInsights() {
     setStarSaving(true);
     try {
       const updated = starred.includes(brand) ? starred.filter((b) => b !== brand) : [...starred, brand];
-      await fetch(`${API_URL}/web/brands/starred`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: userEmail, brands: updated }),
-      });
+      await saveStarred(() => getAccessTokenSilently(), updated);
       setStarred(updated);
     } catch (e) {
       console.error(e);

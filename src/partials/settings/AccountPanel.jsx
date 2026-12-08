@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
+import { fetchStarred as getStarred, saveStarred } from "../../utils/starred";
 
 import Image from "../../images/user-avatar-80.png";
-const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
 
 function AccountPanel() {
-  const { user, isLoading } = useAuth0();
+  const { user, isLoading, isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [avatarError, setAvatarError] = useState(false);
 
   const avatar = user?.picture || Image;
@@ -24,25 +24,18 @@ function AccountPanel() {
   const [starred, setStarred] = useState([]);
 
   const fetchStarred = async () => {
-    if (!email || email === "Not available") return;
+    if (!isAuthenticated) return;
     try {
-      const res = await fetch(`${API_URL}/web/brands/starred?email=${encodeURIComponent(email)}`);
-      if (!res.ok) return;
-      const json = await res.json();
-      setStarred(json.brands || []);
+      setStarred(await getStarred(() => getAccessTokenSilently()));
     } catch (e) {
       console.error(e);
     }
   };
 
   const updateStarred = async (brands) => {
-    if (!email || email === "Not available") return;
+    if (!isAuthenticated) return;
     try {
-      await fetch(`${API_URL}/web/brands/starred`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, brands }),
-      });
+      await saveStarred(() => getAccessTokenSilently(), brands);
     } catch (e) {
       console.error(e);
     }
@@ -57,7 +50,7 @@ function AccountPanel() {
   useEffect(() => {
     fetchStarred();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [email]);
+  }, [email, isAuthenticated]);
 
   return (
     <div className="grow">

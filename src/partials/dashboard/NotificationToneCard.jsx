@@ -15,7 +15,6 @@ import moment from "moment";
 import { motion, AnimatePresence } from "framer-motion";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
-const API_KEY = import.meta.env.VITE_NOTIFLOW_API_KEY;
 
 const EMOTION_COLORS = {
   joy: "#10b981", // emerald-500
@@ -171,7 +170,6 @@ const EmotionalToneTrends = ({
       fetch(`${API_URL}/web/emotional-tone-trends?filter=${trendType}&months=3`, {
         method: "GET",
         headers: {
-          "X-API-Key": API_KEY,
           "Content-Type": "application/json",
         },
       })
