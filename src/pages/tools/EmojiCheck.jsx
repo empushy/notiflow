@@ -37,7 +37,7 @@ function notes(g) {
   return out;
 }
 // Buckets from insights: common = in 1% or more of retail pushes, uncommon = 0.1% to 1%, rare = under 0.1%
-// (an emoji not in the file was seen in fewer than 5 pushes or from a single app: rare).
+// (an emoji not in the file is very rare or comes from a single app: rare).
 function bucketOf(hit) {
   if (!hit) return "rare";
   const s = String(hit.rank_bucket || "").toLowerCase();
@@ -106,7 +106,7 @@ function EmojiCheck() {
         period: E.period,
         note:
           (E.population ? `Population: ${String(E.population).replace(/\.$/, "")}. ` : "") +
-          (publicNote(E.note) || "Counts show what we tracked, not every push every app sent."),
+          publicNote(E.note),
       })
     : null;
 
@@ -176,11 +176,11 @@ function EmojiCheck() {
                         {hit ? (
                           <>
                             <Bar fill={Math.max(2, Math.round((hit.share / (idx.maxShare || 1)) * 100))} />
-                            <div className="text-sm text-slate-600">In {pctText(hit.share)} of the retail pushes NotiFlow saw.</div>
+                            <div className="text-sm text-slate-600">In {pctText(hit.share)} of the retail pushes tracked by NotiFlow.</div>
                           </>
                         ) : (
                           <div className="text-sm text-slate-600">
-                            Seen in very few retail pushes, if any. It stands out, but check it means what you think on every platform.
+                            Very rare in retail pushes, if used at all. It stands out, but check it means what you think on every platform.
                           </div>
                         )}
                       </>

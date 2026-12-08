@@ -63,12 +63,12 @@ export function useToolData(loader) {
   return state;
 }
 
-// The standard directional note under every result.
-export function directional({ verb = "based on", n, what = "retail pushes", period, note } = {}) {
+// The standard directional note under every result. Never prints a count of pushes or apps (KNOWN A3).
+export function directional({ verb = "based on", what = "retail pushes", period, note } = {}) {
   return (
-    `Directional only: ${verb} ${n ? Number(n).toLocaleString("en-IE") + " " : ""}${what} NotiFlow has seen` +
+    `Directional only: ${verb} ${what} tracked by NotiFlow` +
     `${period ? ` (${period})` : ""}. ` +
-    (note || "Counts show what we tracked, not every push every app sent.")
+    (note || "Brands segment and personalise sends, so treat this as directional, not any brand's full schedule.")
   );
 }
 
@@ -123,7 +123,6 @@ function normalise(raw) {
   if (src.archive && src.archive.label) periods.push(src.archive.label);
   if (src.live && src.live.label) periods.push(src.live.label);
   return {
-    n: (m.chars && m.chars.n) || 0,
     period: periods.join(" and "),
     caveat: raw.caveat || "",
     synthetic: !!raw.synthetic,

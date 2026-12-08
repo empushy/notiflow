@@ -84,8 +84,8 @@ function ToolsHub() {
       </ul>
 
       <Caveat>
-        Directional only: the numbers behind these tools come from the retail pushes NotiFlow has seen. Counts show what we
-        tracked, not every push every app sent.
+        Directional only: the numbers behind these tools are shares of the retail pushes tracked by NotiFlow, never counts.
+        Brands segment and personalise sends, so treat them as directional, not any brand's full schedule.
       </Caveat>
 
       <RecapSignup page="/tools" />

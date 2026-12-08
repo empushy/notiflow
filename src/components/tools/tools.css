@@ -50,7 +50,7 @@
 .nf-hm button.c.quiet::after { content: ""; position: absolute; inset: 0; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--t-ink); }
 .nf-hm button.c.sel { outline: 3px solid var(--t-ink); outline-offset: 1px; z-index: 1; }
 .nf-hm button.c:focus-visible { outline: 3px solid var(--t-ink); outline-offset: 1px; z-index: 2; }
-.nf-qk { display: inline-block; width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--t-ink); background: #fff5f8; vertical-align: -2px; }
+.nf-qk { display: inline-block; width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--t-ink); background: #F98EB7; vertical-align: -2px; }
 table.nf-num { border-collapse: collapse; font-size: 12px; margin-top: 10px; }
 table.nf-num th, table.nf-num td { border: 1px solid var(--t-line); padding: 2px 6px; text-align: right; }
 

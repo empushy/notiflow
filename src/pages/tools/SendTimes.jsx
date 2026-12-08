@@ -1,6 +1,6 @@
 // /tools/send-times: hour x weekday heatmap of retail pushes (Irish time) with the quieter slots marked.
-// Data: /tools/data/send-times.json from insights: {population, period, tz, days?, counts: [7][24], share: [7][24],
-// quiet_slots, note}. Only `share` is shown (counts are used only if share is missing).
+// Data: /tools/data/send-times.json from insights: {population, period, tz, days?, share: [7][24], quiet_slots, note}.
+// Shares only: the public file carries no counts (KNOWN A3).
 // Keyboard: one cell is in the tab order (roving tabindex); arrow keys move, Home/End jump to the first/last hour.
 // The same numbers are in a table under "Show the numbers as a table".
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -17,11 +17,42 @@ function vsAvg(v) {
   if (r <= 0.87) return `, about ${Math.round(r * 100)}% of an average hour`;
   return ", about an average hour";
 }
-// Single-hue sequential ramp (brand pink), light to dark.
-const LO = [255, 245, 248], HI = [163, 8, 69];
-function colour(t) {
-  t = Math.pow(Math.max(0, Math.min(1, t)), 0.75);
-  return `rgb(${LO.map((l, i) => Math.round(l + (HI[i] - l) * t)).join(",")})`;
+// The checked 5-step pink ramp (data-viz.md 0.3: monotone lightness, light end 2.19:1 on white). Bins are the
+// quintiles of the hours that hold at least 0.1% of pushes; quieter hours get a pale "near zero" cell with a ring.
+const RAMP = ["#F98EB7", "#F7699F", "#F3156A", "#A70946", "#7D0734"];
+const EMPTY = "#F1F5F9";
+const EMPTY_RING = "#E2E8F0";
+const FLOOR = 0.001;
+
+function binEdges(S) {
+  const v = S.flat().filter((x) => x >= FLOOR).sort((a, b) => a - b);
+  if (!v.length) return [];
+  return [0.2, 0.4, 0.6, 0.8].map((q) => v[Math.min(v.length - 1, Math.floor(v.length * q))]);
+}
+function binOf(v, edges) {
+  if (v < FLOOR) return -1;
+  let b = 0;
+  while (b < edges.length && v >= edges[b]) b++;
+  return b;
+}
+const pct1 = (v) => {
+  const p = v * 100;
+  return p >= 1 ? p.toFixed(1).replace(/\.0$/, "") : p.toFixed(1);
+};
+function legendLabels(edges) {
+  if (edges.length < 4) return [];
+  return [
+    `under ${pct1(edges[0])}%`,
+    `${pct1(edges[0])}-${pct1(edges[1])}%`,
+    `${pct1(edges[1])}-${pct1(edges[2])}%`,
+    `${pct1(edges[2])}-${pct1(edges[3])}%`,
+    `${pct1(edges[3])}%+`,
+  ];
+}
+function cellStyle(v, edges) {
+  const b = binOf(v, edges);
+  if (b < 0) return { background: EMPTY, boxShadow: `inset 0 0 0 1px ${EMPTY_RING}` };
+  return { background: RAMP[b] };
 }
 
 function useNarrow() {
@@ -41,11 +72,7 @@ function prepare(D) {
   if (Array.isArray(D.days) && D.days.length === 7) {
     days = D.days.map((d) => DAYS.find((x) => x.toLowerCase().startsWith(String(d).toLowerCase())) || String(d));
   }
-  let S = D.share;
-  if (!S && D.counts) {
-    const tot = D.counts.reduce((a, r) => a + r.reduce((x, y) => x + y, 0), 0) || 1;
-    S = D.counts.map((r) => r.map((v) => v / tot));
-  }
+  const S = D.share;
   let max = 0, busiest = [0, 0];
   S.forEach((r, d) => r.forEach((v, h) => {
     if (v > max) {
@@ -66,7 +93,7 @@ function prepare(D) {
   };
   const quietList = (D.quiet_slots || []).map(parseSlot).filter((q) => q.d >= 0 && q.h >= 0 && q.h < 24);
   const quiet = new Set(quietList.map((q) => `${q.d}:${q.h}`));
-  return { days, S, max, busiest, quietList, quiet };
+  return { days, S, max, busiest, quietList, quiet, edges: binEdges(S) };
 }
 
 function SendTimes() {
@@ -130,13 +157,13 @@ function SendTimes() {
       note:
         (D.population ? `Population: ${D.population.replace(/\.$/, "")}. ` : "") +
         (D.tz ? `Times are ${D.tz === "Europe/Dublin" ? "Irish time" : D.tz}. ` : "") +
-        (publicNote(D.note) || "Counts show what we tracked, not every push every app sent."),
+        publicNote(D.note),
     });
   }
 
   const grid = [];
   if (P) {
-    const { days, S, max, quiet } = P;
+    const { days, S, quiet, edges } = P;
     const tab = sel ? `${sel[0]}:${sel[1]}` : "0:0";
     const R = narrow ? 24 : 7, C = narrow ? 7 : 24;
     grid.push(<div key="corner" className="ax" />);
@@ -154,7 +181,7 @@ function SendTimes() {
             type="button"
             tabIndex={k === tab ? 0 : -1}
             className={`c${isQuiet ? " quiet" : ""}${sel && k === tab ? " sel" : ""}`}
-            style={{ background: colour(max ? S[d][h] / max : 0) }}
+            style={cellStyle(S[d][h], edges)}
             aria-label={`${days[d]} ${hh(h)} to ${hh((h + 1) % 24)}: ${pctW(S[d][h])} of the week's retail pushes${isQuiet ? ", a quieter slot" : ""}`}
             aria-pressed={sel && k === tab ? "true" : "false"}
             onClick={() => select(d, h, false)}
@@ -174,7 +201,7 @@ function SendTimes() {
       path="/tools/send-times"
       skipLabel="Skip to the heatmap"
     >
-      <ToolHero lead="Each square is one hour of the week, Irish time. Darker means a bigger share of the retail pushes NotiFlow saw went out then. Outlined squares are quieter slots worth a look.">
+      <ToolHero lead="Each square is one hour of the week, Irish time. Darker means a bigger share of the retail pushes tracked by NotiFlow went out then. Outlined squares are quieter daytime slots worth a look.">
         When do retail apps <span className="nf-grad">push?</span>
       </ToolHero>
       <Banner text={D && D.synthetic ? "Preview: these are sample numbers, not real data yet." : ""} />
@@ -197,15 +224,23 @@ function SendTimes() {
             {grid}
           </div>
         )}
-        <div className="flex items-center gap-2 text-[13px] text-slate-600 mt-3 flex-wrap" aria-hidden="true">
-          <span>Fewer</span>
-          <span className="inline-block w-36 h-2.5 rounded-full"
-            style={{ background: `linear-gradient(90deg,${colour(0)},${colour(0.5)},${colour(1)})` }} />
-          <span>More</span>
-          <span className="ml-3">
-            <span className="nf-qk" /> quieter slot
-          </span>
-        </div>
+        {P && (
+          <ul className="flex items-center gap-x-3 gap-y-1.5 text-[13px] text-slate-600 mt-3 flex-wrap" aria-label="Legend: share of the week's retail pushes in each hour">
+            <li className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-3.5 h-3.5 rounded" style={{ background: EMPTY, boxShadow: `inset 0 0 0 1px ${EMPTY_RING}` }} aria-hidden="true" />
+              under 0.1%
+            </li>
+            {legendLabels(P.edges).map((t, i) => (
+              <li key={t} className="inline-flex items-center gap-1.5">
+                <span className="inline-block w-3.5 h-3.5 rounded" style={{ background: RAMP[i] }} aria-hidden="true" />
+                {t}
+              </li>
+            ))}
+            <li className="inline-flex items-center gap-1.5">
+              <span className="nf-qk" aria-hidden="true" /> quieter slot
+            </li>
+          </ul>
+        )}
         <div className="mt-3.5 px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 min-h-[50px] text-slate-800" role="status" aria-live="polite">
           {readout}
         </div>

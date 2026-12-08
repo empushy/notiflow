@@ -1,6 +1,6 @@
 // /tools/calendar: key retail moments, the median lead days before each when retail apps start pushing it, and a
 // .ics download built in the browser. Data: /tools/data/calendar.json from insights:
-//   {events: [{key, name, dates | date_rule, median_lead_days, lead_days_quartiles, years_observed, n_pushes, note?}], note}
+//   {events: [{key, name, dates | date_rule, median_lead_days, lead_days_quartiles, years_observed, named, note?}], note}
 import React, { useMemo, useState } from "react";
 import { Banner, Card, Caveat, Msg, ToolFooter, ToolHero, ToolShell, btnPrimary } from "../../components/tools/ToolParts";
 import { count, directional, loadData, publicNote, useToolData } from "../../utils/tools/toolsCore";
@@ -12,7 +12,7 @@ const PAGE_URL = "https://notiflow.empushy.com/tools/calendar";
 
 function leadText(ev, lead, d0) {
   let s;
-  if (lead == null && ev.n_pushes === 0) s = "Not enough data: no retail app in our data named it in the years we checked.";
+  if (lead == null && ev.named === false) s = "Not enough data: no retail app in our data named it in the years we checked.";
   else if (lead == null) s = "Not enough data: too few retail apps named it to say how early they start.";
   else if (lead > 0) s = `Retail apps typically start pushing about ${days(lead)} before (median), so around ${fmt.format(addDays(d0, -lead))}.`;
   else if (lead === 0) s = "Retail apps typically name it on the day itself (median).";
@@ -101,7 +101,7 @@ function RetailCalendar() {
         period: data.period,
         note:
           "Lead days are the median number of days before each date when retail apps NotiFlow tracks started mentioning it. " +
-          (publicNote(data.note) || "Counts show what we tracked, not every push every app sent."),
+          publicNote(data.note),
       })
     : null;
   const linkBtn = "py-1 text-[15px] text-pink-700 underline";

@@ -108,7 +108,7 @@ function Grade() {
     if (res) reveal(resultsRef.current);
   }, [res]);
 
-  const caveat = B ? directional({ n: B.n, period: B.period, note: B.caveat, verb: "compared with" }) : null;
+  const caveat = B ? directional({ period: B.period, note: B.caveat, verb: "compared with" }) : null;
 
   return (
     <ToolShell
@@ -116,7 +116,7 @@ function Grade() {
       description="Paste a push notification and see how it compares with the retail pushes NotiFlow tracks: length, emoji, offer, wording and send time. Free, no sign-up, nothing you paste leaves your browser."
       path="/tools/grade"
     >
-      <ToolHero lead="Paste a push and see how it compares with the retail pushes NotiFlow has seen: length, emoji, offer, wording and send time.">
+      <ToolHero lead="Paste a push and see how it compares with the retail pushes tracked by NotiFlow: length, emoji, offer, wording and send time.">
         Grade your <span className="nf-grad">push notification</span>
       </ToolHero>
       <Banner text={B && B.synthetic ? "Preview: these are sample numbers, not real benchmarks yet." : ""} />
