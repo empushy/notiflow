@@ -1,9 +1,12 @@
-// Regression tests for the shared push signals (Push Decoder + Grade your push): node --test src/utils/tools/pushSignals.test.mjs
+// Regression tests for the push detectors (Push Decoder + Grade your push): node --test src/utils/tools/pushSignals.test.mjs
+// Gold set: detector-gold.jsonl, one push per line {id, title, body, labels, spans:[{field,start,end,label,text}]}.
+// Labels were written by hand; spans were drafted from the rules and checked by hand. Score any detector
+// (e.g. a language model) with scoreDetector(gold, results) from detectors.js.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { CASES } from "./pushSignals.cases.mjs";
 import { decodePush, detectPromoCode, eventsIn, pushSignals } from "./pushSignals.js";
+import { parseJsonl, rulesDetector, runDetector, scoreDetector, setDetector, spanSegments } from "./detectors.js";
 import { bench } from "./toolsCore.js";
 import { predict } from "./decoderCore.js";
 import { grade } from "./gradeCore.js";
@@ -11,33 +14,60 @@ import { grade } from "./gradeCore.js";
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), "utf8"));
 const B = bench.normalise(read("../../../public/tools/data/benchmarks.json"));
 const M = read("../../../public/tools/data/decoder-model.json");
-const name = (c) => `${c.t} | ${c.b}`;
+const GOLD = parseJsonl(fs.readFileSync(new URL("./detector-gold.jsonl", import.meta.url), "utf8"));
+const name = (g) => `${g.id} ${g.title} | ${g.body}`;
 
-test(`regression set has at least 25 cases (${CASES.length})`, () => {
-  assert.ok(CASES.length >= 25);
+test(`gold set has at least 25 pushes (${GOLD.length}) and spans match their text`, () => {
+  assert.ok(GOLD.length >= 25);
+  for (const g of GOLD) for (const s of g.spans) assert.equal(g[s.field].slice(s.start, s.end), s.text, `${g.id} ${s.text}`);
 });
 
-for (const c of CASES) {
-  test(`signals: ${name(c)}`, () => {
-    const s = pushSignals(c.t, c.b);
-    assert.equal(s.personal.personalised, c.pers, "personalised");
-    assert.equal(s.discount.named, c.disc, "discount named");
-    assert.equal(s.discount.headlinePct, c.pct, "headline %");
-    assert.equal(s.promo.found, c.code, "promo code");
-    assert.equal(s.discount.offerType, c.type, "offer type");
-    if (c.events) assert.deepEqual(s.events, c.events, "events");
+test("rules detector scores 1.0 on the gold set (labels and exact spans)", () => {
+  const sc = scoreDetector(GOLD, GOLD.map((g) => rulesDetector.detect(g.title, g.body)));
+  for (const k of Object.keys(sc.labels)) {
+    assert.equal(sc.labels[k].precision, 1, `${k} precision`);
+    assert.equal(sc.labels[k].recall, 1, `${k} recall`);
+  }
+  assert.equal(sc.offer_type_accuracy, 1);
+  assert.equal(sc.headline_pct_accuracy, 1);
+  assert.equal(sc.spans_exact.precision, 1);
+  assert.equal(sc.spans_exact.recall, 1);
+});
+
+test("runDetector falls back to the rules when a plugged-in detector fails", async () => {
+  setDetector({ id: "broken", detect: () => { throw new Error("offline"); } });
+  const r = await runDetector("Merry Christmas", "Enjoy a 50% sale");
+  assert.equal(r.detector, "rules-1");
+  assert.equal(r.labels.discount, true);
+  setDetector({ id: "stub", detect: async () => ({ labels: { discount: false, personalised: true }, spans: [] }) });
+  const s = await runDetector("x", "y");
+  assert.equal(s.detector, "stub");
+  assert.equal(bench.features(B, "x", "y", s).personalised, true);
+  setDetector(null);
+});
+
+for (const g of GOLD) {
+  const L = g.labels;
+  test(`signals: ${name(g)}`, () => {
+    const s = pushSignals(g.title, g.body);
+    assert.equal(s.personal.personalised, L.personalised, "personalised");
+    assert.equal(s.discount.named, L.discount, "discount named");
+    assert.equal(s.discount.headlinePct, L.headline_pct, "headline %");
+    assert.equal(s.promo.found, L.promo_code, "promo code");
+    assert.equal(s.discount.offerType, L.offer_type, "offer type");
+    assert.deepEqual(s.events, L.seasonal, "events");
   });
 
   // What the two pages actually read: bench.features (Grade + Decoder) and the decoder's final offer reading.
-  test(`tools agree: ${name(c)}`, () => {
-    const f = bench.features(B, c.t, c.b);
-    assert.equal(f.personalised, c.pers, "personalised");
-    assert.equal(f.discountNamed, c.disc, "discount named");
-    assert.equal(f.headlinePct, c.pct, "headline %");
-    assert.equal(f.promoCode, c.code, "promo code");
-    const d = decodePush(M, predict(M, bench.joined(c.t, c.b)), f);
-    assert.equal(d.offerType, c.type, "decoder offer type");
-    assert.equal(d.discount, c.disc, "decoder discount");
+  test(`tools agree: ${name(g)}`, () => {
+    const f = bench.features(B, g.title, g.body);
+    assert.equal(f.personalised, L.personalised, "personalised");
+    assert.equal(f.discountNamed, L.discount, "discount named");
+    assert.equal(f.headlinePct, L.headline_pct, "headline %");
+    assert.equal(f.promoCode, L.promo_code, "promo code");
+    const d = decodePush(M, predict(M, bench.joined(g.title, g.body)), f);
+    assert.equal(d.offerType, L.offer_type, "decoder offer type");
+    assert.equal(d.discount, L.discount, "decoder discount");
   });
 }
 
@@ -86,6 +116,15 @@ test("names: greetings and 'Name, ...' but not places or generic greetings", () 
   assert.equal(p("Hi friend"), false);
   assert.equal(p("Cork, Galway and Limerick", "Same-day delivery now live"), false);
   assert.equal(p("Monday, sorted"), false);
+});
+
+test("span segments for highlighting (overlaps keep both labels)", () => {
+  const body = "Use your voucher code at checkout";
+  const r = rulesDetector.detect("", body);
+  const segs = spanSegments(body, r.spans.filter((x) => x.field === "body"));
+  assert.equal(segs.map((x) => x.text).join(""), body);
+  assert.deepEqual(segs.find((x) => x.text === "voucher").labels.sort(), ["personalised", "promo_code"]);
+  assert.deepEqual(spanSegments("abc", []), [{ text: "abc", labels: [] }]);
 });
 
 test("events: one shared list", () => {

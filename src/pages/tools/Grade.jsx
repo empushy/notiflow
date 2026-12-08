@@ -7,6 +7,8 @@ import {
 } from "../../components/tools/ToolParts";
 import { bench, count, directional, isDemo, reveal, useToolData } from "../../utils/tools/toolsCore";
 import { grade } from "../../utils/tools/gradeCore";
+import { runDetector } from "../../utils/tools/detectors";
+import HighlightedPush from "../../components/tools/SpanHighlight";
 
 function Grade() {
   const { data: B, error } = useToolData(() => bench.load());
@@ -21,7 +23,7 @@ function Grade() {
 
   const n = Array.from(bench.joined(title.trim(), body.trim())).length;
 
-  const run = (t, b, tm) => {
+  const run = async (t, b, tm) => {
     setMsg(null);
     if (!B) return;
     t = t.trim();
@@ -31,7 +33,9 @@ function Grade() {
       bodyRef.current && bodyRef.current.focus();
       return;
     }
-    setRes({ ...grade(B, t, b, tm), title: t, body: b, time: tm });
+    // Same detector as the Push Decoder (detectors.js; the rules by default), with highlighted spans.
+    const det = await runDetector(t, b, { personalisedRe: B.re.personalised });
+    setRes({ ...grade(B, t, b, tm, det), title: t, body: b, time: tm });
     count("grade"); // anonymous, event name only, never the text
   };
 
@@ -107,12 +111,13 @@ function Grade() {
           <h2 id="gr-results-h" className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-4">
             How it compares
           </h2>
-          <div className="flex gap-3 items-start p-3.5 rounded-2xl bg-slate-100 mb-4" aria-hidden="true">
-            <div className="flex-none w-9 h-9 rounded-lg bg-gradient-to-br from-pink-500 to-amber-400" />
+          <div className="flex gap-3 items-start p-3.5 rounded-2xl bg-slate-100 mb-4">
+            <div className="flex-none w-9 h-9 rounded-lg bg-gradient-to-br from-pink-500 to-amber-400" aria-hidden="true" />
             <div className="min-w-0">
-              <div className="text-xs text-slate-600">{res.time || "now"}</div>
-              <div className="font-bold text-[15px] text-slate-950 [overflow-wrap:anywhere]">{res.title}</div>
-              <div className="text-[15px] text-slate-900 [overflow-wrap:anywhere]">{res.body}</div>
+              <div className="text-xs text-slate-600" aria-hidden="true">{res.time || "now"}</div>
+              <HighlightedPush title={res.title} body={res.body} spans={res.spans}
+                titleClass="font-bold text-[15px] text-slate-950 [overflow-wrap:anywhere]"
+                bodyClass="text-[15px] text-slate-900 [overflow-wrap:anywhere]" />
             </div>
           </div>
           <ul>

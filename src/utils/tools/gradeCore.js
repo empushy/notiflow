@@ -15,8 +15,9 @@ function shareRow(key, has, share, yesText, noText, sub) {
   return { key, head, sub, fill: p, legend: ["0%", `${ps}% of retail pushes`] };
 }
 
-export function grade(B, title, body, time) {
-  const f = features(B, title, body);
+// det: optional detector Result (detectors.js); without one the rules run.
+export function grade(B, title, body, time, det) {
+  const f = features(B, title, body, det);
   const rows = [];
   const mid = pctile(B.chars, "p50"), p90 = pctile(B.chars, "p90"), p10 = pctile(B.chars, "p10");
 
@@ -75,5 +76,5 @@ export function grade(B, title, body, time) {
   else if (p10 && f.chars < p10) tip = "There is room to say a little more, such as the product or the offer." + (mid ? ` A typical retail push is about ${Math.round(mid)} characters.` : "");
   else tip = "It's clear and within the typical range. Keep the next one this clear.";
 
-  return { rows: rows.filter(Boolean), tip };
+  return { rows: rows.filter(Boolean), tip, spans: f.spans };
 }

@@ -1,16 +1,42 @@
-// Shared push signals for the free tools (Push Decoder and Grade your push), so the two can't disagree:
+// Rule-based push signals for the free tools (Push Decoder and Grade your push), so the two can't disagree:
 // personalisation, discounts (% off/sale, money off, half price, buy one get one), promo codes and seasonal
-// events. Pure ES module (no React), runs in the browser and under node --test.
+// events, each with the spans of text that triggered it. Pure ES module (no React), browser and node --test.
+// This is the baseline detector behind detectors.js; a language model can replace it there.
 //
 // The patterns follow the API's offer extractor (api app/services/offer_fields/offers/offer_extract.py: PCT, HALF,
 // BOGO, FREE_DEL, CODE, NOT_CODE), English subset. That file is Python and frozen, so this is a port, not an import;
-// change both together. Regression set: pushSignals.cases.mjs, tests: pushSignals.test.mjs.
+// change both together. Gold set: detector-gold.jsonl, tests: pushSignals.test.mjs.
 
 const Q = "['\"‘’“”]"; // straight and curly quotes
-const QUOTED = new RegExp(`${Q}\\s*([\\p{L}\\p{N}][\\p{L}\\p{N}-]{1,14})\\s*${Q}`, "u");
+const QUOTED_AT_START = new RegExp(`^${Q}\\s*([\\p{L}\\p{N}][\\p{L}\\p{N}-]{1,14})\\s*${Q}`, "u");
 // A bare code token is upper case: 3-15 capitals/digits with at least one capital ("XMAS", "XMAS10", "BF-25").
 const CAPS = /^(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]{2,14}$/;
 const NOT_CAPS_CODE = new Set(["APP", "NOW", "ALL", "NEW", "THE", "AND", "FOR", "OFF", "SALE", "FREE", "PAY", "NFC", "VIP", "USA", "UK", "EU"]);
+
+export const OFFER_NAMES = {
+  percentage: "% off",
+  flat: "money off",
+  bogo: "buy one, get one",
+  free_shipping: "free delivery",
+};
+
+// Every match of a regex (global copy), with its index.
+function allMatches(re, s) {
+  const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+  const out = [];
+  let m;
+  while ((m = g.exec(s)) !== null) {
+    out.push(m);
+    if (m[0] === "") g.lastIndex++;
+  }
+  return out;
+}
+// Span of a match, trimmed of leading/trailing spaces and punctuation the pattern needed as context.
+function spanOf(s, start, end, label, kind) {
+  while (start < end && /[\s.,!?;:(\[|]/.test(s[start])) start++;
+  while (end > start && /[\s.,!?;:)\]]/.test(s[end - 1])) end--;
+  return { start, end, label, kind, text: s.slice(start, end) };
+}
 
 // ---- Discounts --------------------------------------------------------------------------------------
 const P = "(?<![\\d.,])(\\d{1,2})\\s?[%％]";
@@ -27,7 +53,7 @@ const PCT_RES = [
 const UP_TO_RE = /\bup\s*to\s+(?:an?\s+)?(?:extra\s+)?\d{1,2}\s?[%％]/i;
 const HALF_RE = /\bhalf[\s-]?price\b|\bhalf\s+off\b/i;
 const BOGO_RE = new RegExp(
-  "\\bbuy\\s+(?:one|1)\\s*,?\\s*get\\s+(?:one|1)\\b|\\bbogof?\\b|\\bb1g1\\b|\\bbuy\\s+\\d\\s*,?\\s*get\\s+\\d\\b|" +
+  "\\bbuy\\s+(?:one|1)\\s*,?\\s*get\\s+(?:one|1)(?:\\s+(?:free|half[\\s-]?price))?\\b|\\bbogof?\\b|\\bb1g1\\b|\\bbuy\\s+\\d\\s*,?\\s*get\\s+\\d\\b|" +
     "(?<![\\d.,:/€£$])\\b[234]\\s+for\\s+[123]\\b(?!\\s*(?:[€£$%]|hours?|days?|pm|am|:))|" +
     "\\b(?:2nd|second)\\s+(?:\\w+\\s+){0,2}half[\\s-]?price\\b|\\b1\\s?\\+\\s?1\\b",
   "i"
@@ -43,96 +69,97 @@ const FREE_DEL_RE = new RegExp(
   "i"
 );
 
-export const OFFER_NAMES = {
-  percentage: "% off",
-  flat: "money off",
-  bogo: "buy one, get one",
-  free_shipping: "free delivery",
-};
-
-function pctValues(text) {
-  const out = [];
+function discountIn(s) {
+  const spans = [];
+  const pcts = [];
   for (const re of PCT_RES) {
-    re.lastIndex = 0;
-    let m;
-    while ((m = re.exec(text)) !== null) {
+    for (const m of allMatches(re, s)) {
       const n = parseInt(m[1], 10);
-      if (n >= 1 && n <= 95) out.push(n);
-      if (m[0] === "") re.lastIndex++;
+      if (n < 1 || n > 95) continue;
+      pcts.push(n);
+      spans.push(spanOf(s, m.index, m.index + m[0].length, "discount", "percentage"));
     }
   }
-  return out;
-}
-
-export function detectDiscount(text) {
-  const s = String(text || "");
-  const pcts = pctValues(s);
-  const half = HALF_RE.test(s);
-  const bogo = BOGO_RE.test(s);
-  const moneyOff = MONEY_OFF_RE.test(s);
-  const freeDelivery = FREE_DEL_RE.test(s);
-  let offerType = "none";
-  if (bogo) offerType = "bogo";
-  else if (pcts.length || half) offerType = "percentage";
-  else if (moneyOff) offerType = "flat";
-  else if (freeDelivery) offerType = "free_shipping";
+  const half = allMatches(HALF_RE, s);
+  const bogo = allMatches(BOGO_RE, s);
+  const money = allMatches(MONEY_OFF_RE, s);
+  const free = allMatches(FREE_DEL_RE, s);
+  half.forEach((m) => spans.push(spanOf(s, m.index, m.index + m[0].length, "discount", "percentage")));
+  bogo.forEach((m) => spans.push(spanOf(s, m.index, m.index + m[0].length, "discount", "bogo")));
+  money.forEach((m) => spans.push(spanOf(s, m.index, m.index + m[0].length, "discount", "flat")));
+  free.forEach((m) => spans.push(spanOf(s, m.index, m.index + m[0].length, "offer", "free_shipping")));
   return {
-    named: pcts.length > 0 || half || bogo || moneyOff,
-    pctNamed: pcts.length > 0,
-    headlinePct: pcts.length ? Math.max(...pcts) : null,
+    pcts,
     upTo: UP_TO_RE.test(s),
-    half,
-    bogo,
-    moneyOff,
-    freeDelivery,
-    offerType,
+    half: half.length > 0,
+    bogo: bogo.length > 0,
+    moneyOff: money.length > 0,
+    freeDelivery: free.length > 0,
+    spans,
   };
 }
 
 // ---- Promo codes ------------------------------------------------------------------------------------
-// Not promo codes: "dress code", "QR code", "zip code", "verification code"...
+// Not promo codes: "dress code", "QR code", "zip code", "verification code"... (blanked out, same length)
 const NOT_CODE_RE = /\b(?:zip|post|postal|qr|dress|source|verification|security|access|login|otp|confirmation|bar|area|country|tracking|cheat|error|referral|invite|invitation|gift\s*card)\s*codes?\b/giu;
 // "promo code", "voucher code", "discount code", "use code", "enter the code": a code is mentioned, token or not.
 const CODE_PHRASE_RE = /\b(?:promo|promotional|discount|coupon|voucher|offer)\s*codes?\b|\b(?:use|with|enter|apply|redeem)\s+(?:the\s+|our\s+|this\s+)?code\b/iu;
 // "code: xmas", "promo: XMAS" (a colon makes any token a code)
-const CODE_COLON_RE = new RegExp(`\\b(?:code|promo|coupon|voucher)\\s*[:：]\\s*${Q}?\\s*([\\p{L}\\p{N}][\\p{L}\\p{N}-]{1,14})`, "iu");
+const CODE_COLON_RE = new RegExp(`\\b(?:code|promo|coupon|voucher)\\s*[:：]\\s*${Q}?\\s*([\\p{L}\\p{N}][\\p{L}\\p{N}-]{1,14})${Q}?`, "iu");
 // keyword then a token: "code XMAS", "voucher 'xmas'", "use 'xmas'", "use XMAS10"
 const KEY_TOKEN_RE = /\b(code|promo|coupon|voucher|use|enter|apply|redeem)\s+(?:the\s+|code\s+)?(\S+)(\s+\S+)?/giu;
+
+const CODE_NOT_TOKEN = new Set(
+  "at for to and the in on before by when until till now today online instore in-store below above here is was will can and or with from of"
+    .split(" ")
+);
 
 function cleanToken(raw) {
   return raw.replace(/^[(\[]+|[)\].,!?;:…]+$/g, "");
 }
 
-export function detectPromoCode(text) {
-  const s = String(text || "").replace(NOT_CODE_RE, " ");
-  let code = null;
-  let found = false;
-  const colon = s.match(CODE_COLON_RE);
+function promoIn(text) {
+  const s = String(text || "").replace(NOT_CODE_RE, (m) => " ".repeat(m.length));
+  const colon = CODE_COLON_RE.exec(s);
   if (colon) {
-    found = true;
-    code = colon[1];
+    return { found: true, code: colon[1], spans: [spanOf(s, colon.index, colon.index + colon[0].length, "promo_code")] };
   }
-  KEY_TOKEN_RE.lastIndex = 0;
+  // Overlapping scan: "Enter promo code WINTER25" must also try "promo code WINTER25".
+  const kt = new RegExp(KEY_TOKEN_RE.source, KEY_TOKEN_RE.flags);
   let m;
-  while (!code && (m = KEY_TOKEN_RE.exec(s)) !== null) {
-    const rest = s.slice(m.index + m[1].length).replace(/^\s+(?:the\s+|code\s+)?/i, "");
-    const q = rest.match(new RegExp(`^${QUOTED.source}`, "u"));
+  while ((m = kt.exec(s)) !== null) {
+    const afterKey = m.index + m[0].indexOf(m[1]) + m[1].length;
+    kt.lastIndex = afterKey;
+    const lead = s.slice(afterKey).match(/^\s+(?:the\s+|code\s+)?/i);
+    const restAt = afterKey + (lead ? lead[0].length : 0);
+    const q = s.slice(restAt).match(QUOTED_AT_START);
     if (q) {
-      found = true;
-      code = q[1];
-      break;
+      return { found: true, code: q[1], spans: [spanOf(s, m.index, restAt + q[0].length, "promo_code")] };
     }
     const tok = cleanToken(m[2]);
     const next = m[3] ? cleanToken(m[3].trim()) : "";
     // A bare upper-case token, not a run of capitals ("APPLE PAY") and not a common word.
     if (CAPS.test(tok) && !NOT_CAPS_CODE.has(tok) && !(next && CAPS.test(next))) {
-      found = true;
-      code = tok;
-      break;
+      const tokAt = s.indexOf(tok, restAt);
+      return { found: true, code: tok, spans: [spanOf(s, m.index, tokAt + tok.length, "promo_code")] };
     }
   }
-  if (!found && CODE_PHRASE_RE.test(s)) found = true;
-  return { found, code };
+  const ph = CODE_PHRASE_RE.exec(s);
+  if (ph) {
+    // "with code spring": a lower-case word straight after "code" is the code, unless it's an ordinary word.
+    const end = ph.index + ph[0].length;
+    const nx = /^code$/i.test(ph[0].slice(-4)) ? s.slice(end).match(/^\s+([\p{L}\p{N}][\p{L}\p{N}-]{2,14})\b/u) : null;
+    if (nx && !CODE_NOT_TOKEN.has(nx[1].toLowerCase())) {
+      return { found: true, code: nx[1], spans: [spanOf(s, ph.index, end + nx[0].length, "promo_code")] };
+    }
+    return { found: true, code: null, spans: [spanOf(s, ph.index, end, "promo_code")] };
+  }
+  return { found: false, code: null, spans: [] };
+}
+
+export function detectPromoCode(text) {
+  const r = promoIn(text);
+  return { found: r.found, code: r.code };
 }
 
 // ---- Personalisation --------------------------------------------------------------------------------
@@ -173,27 +200,37 @@ function isName(w) {
   return /^[\p{L}'’-]{2,16}$/u.test(w);
 }
 
-export function detectPersonalised(title, body, re = PERSONALISED_RE) {
-  const segs = [title || "", body || ""];
-  const text = segs.filter(Boolean).join(" ");
-  const reasons = [];
+function personalIn(s, re) {
+  const spans = [];
   let name = null;
-  for (const seg of segs) {
-    GREETING_RE.lastIndex = 0;
-    let m;
-    while (!name && (m = GREETING_RE.exec(seg)) !== null) if (isName(m[2])) name = m[2];
-    NAME_COMMA_RE.lastIndex = 0;
-    while (!name && (m = NAME_COMMA_RE.exec(seg)) !== null) if (isName(m[1])) name = m[1];
+  for (const m of allMatches(GREETING_RE, s)) {
+    if (!isName(m[2])) continue;
+    name = name || m[2];
+    spans.push(spanOf(s, m.index, m.index + m[0].length, "personalised", "first_name"));
   }
-  if (name) reasons.push("first-name greeting");
-  if (WELCOME_BACK_RE.test(text)) reasons.push("welcome back");
-  if (re.test(text)) reasons.push("their basket, items or picks for them");
+  for (const m of allMatches(NAME_COMMA_RE, s)) {
+    if (!isName(m[1])) continue;
+    name = name || m[1];
+    const at = m.index + m[0].indexOf(m[1]);
+    spans.push(spanOf(s, at, at + m[1].length, "personalised", "first_name"));
+  }
+  for (const m of allMatches(WELCOME_BACK_RE, s)) spans.push(spanOf(s, m.index, m.index + m[0].length, "personalised", "welcome_back"));
+  for (const m of allMatches(re, s)) spans.push(spanOf(s, m.index, m.index + m[0].length, "personalised", "their_items"));
+  return { spans, name, weak: WEAK_RE.test(s) };
+}
+
+const REASONS = { first_name: "first-name greeting", welcome_back: "welcome back", their_items: "their basket, items or picks for them" };
+
+export function detectPersonalised(title, body, re = PERSONALISED_RE) {
+  const a = personalIn(title || "", re), b = personalIn(body || "", re);
+  const kinds = new Set([...a.spans, ...b.spans].map((x) => x.kind));
+  const reasons = ["first_name", "welcome_back", "their_items"].filter((k) => kinds.has(k)).map((k) => REASONS[k]);
   return {
     personalised: reasons.length > 0,
     reasons,
-    name,
+    name: a.name || b.name,
     // weaker hint only: talks to the reader ("your", "you") without anything specific to them
-    hint: reasons.length === 0 && WEAK_RE.test(text),
+    hint: reasons.length === 0 && (a.weak || b.weak),
   };
 }
 
@@ -218,15 +255,88 @@ export const EVENTS_RE = [
 ];
 export const eventsIn = (text) => EVENTS_RE.filter((e) => e[1].test(String(text || ""))).map((e) => e[0]);
 
+function eventSpans(s) {
+  const out = [];
+  for (const [name, re] of EVENTS_RE) for (const m of allMatches(re, s)) out.push(spanOf(s, m.index, m.index + m[0].length, "seasonal", name));
+  return out;
+}
+
+// ---- Spans: same label overlapping -> one span; then a stable order -------------------------------------
+function mergeSpans(spans, s) {
+  const sorted = spans.filter((x) => x.end > x.start).sort((a, b) => a.start - b.start || b.end - a.end);
+  const out = [];
+  for (const x of sorted) {
+    const prev = out.find((o) => o.label === x.label && x.start < o.end && x.end > o.start);
+    if (prev) {
+      prev.start = Math.min(prev.start, x.start);
+      prev.end = Math.max(prev.end, x.end);
+      prev.text = s.slice(prev.start, prev.end);
+    } else out.push({ ...x });
+  }
+  return out.sort((a, b) => a.start - b.start || a.end - b.end);
+}
+
 // ---- All signals --------------------------------------------------------------------------------------
+// Returns the summary the pages read plus spans [{field: "title"|"body", start, end, label, kind, text}],
+// offsets into that field. Labels: discount, offer (non-discount offer: free delivery), promo_code,
+// personalised, seasonal.
 export function pushSignals(title, body, { personalisedRe } = {}) {
-  const t = title || "", b = body || "";
-  const text = t && b ? `${t} ${b}` : t || b;
+  const re = personalisedRe || PERSONALISED_RE;
+  const fields = { title: String(title || ""), body: String(body || "") };
+  const spans = [];
+  const disc = [];
+  let promo = { found: false, code: null };
+  const pers = { title: null, body: null };
+  const events = new Set();
+  for (const field of ["title", "body"]) {
+    const s = fields[field];
+    if (!s) continue;
+    const d = discountIn(s);
+    disc.push(d);
+    const pr = promoIn(s);
+    if (pr.found && !promo.found) promo = { found: true, code: pr.code };
+    else if (pr.found && !promo.code && pr.code) promo.code = pr.code;
+    pers[field] = personalIn(s, re);
+    // A seasonal word inside a promo code ("use code XMAS") is the code, not a mention of the event.
+    const inCode = (x) => pr.spans.some((c) => x.start >= c.start && x.end <= c.end);
+    const ev = eventSpans(s).filter((x) => !inCode(x));
+    ev.forEach((x) => events.add(x.kind));
+    const fs = mergeSpans([...d.spans, ...pr.spans, ...pers[field].spans, ...ev], s);
+    fs.forEach((x) => spans.push({ field, ...x }));
+  }
+  const pcts = disc.flatMap((d) => d.pcts);
+  const any = (k) => disc.some((d) => d[k]);
+  const half = any("half"), bogo = any("bogo"), moneyOff = any("moneyOff"), freeDelivery = any("freeDelivery");
+  let offerType = "none";
+  if (bogo) offerType = "bogo";
+  else if (pcts.length || half) offerType = "percentage";
+  else if (moneyOff) offerType = "flat";
+  else if (freeDelivery) offerType = "free_shipping";
+
+  const kinds = new Set(spans.filter((x) => x.label === "personalised").map((x) => x.kind));
+  const reasons = ["first_name", "welcome_back", "their_items"].filter((k) => kinds.has(k)).map((k) => REASONS[k]);
+  const weak = (pers.title && pers.title.weak) || (pers.body && pers.body.weak);
   return {
-    discount: detectDiscount(text),
-    promo: detectPromoCode(text),
-    personal: detectPersonalised(t, b, personalisedRe),
-    events: eventsIn(text),
+    discount: {
+      named: pcts.length > 0 || half || bogo || moneyOff,
+      pctNamed: pcts.length > 0,
+      headlinePct: pcts.length ? Math.max(...pcts) : null,
+      upTo: any("upTo"),
+      half,
+      bogo,
+      moneyOff,
+      freeDelivery,
+      offerType,
+    },
+    promo,
+    personal: {
+      personalised: reasons.length > 0,
+      reasons,
+      name: (pers.title && pers.title.name) || (pers.body && pers.body.name) || null,
+      hint: reasons.length === 0 && !!weak,
+    },
+    events: EVENTS_RE.map((e) => e[0]).filter((n) => events.has(n)),
+    spans,
   };
 }
 

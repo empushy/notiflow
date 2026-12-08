@@ -7,7 +7,9 @@ import {
 } from "../../components/tools/ToolParts";
 import { bench, count, isDemo, isSelfTest, loadData, pct, reveal, useToolData } from "../../utils/tools/toolsCore";
 import { predict, selfTest } from "../../utils/tools/decoderCore";
-import { decodePush, pushSignals } from "../../utils/tools/pushSignals";
+import { decodePush } from "../../utils/tools/pushSignals";
+import { runDetector } from "../../utils/tools/detectors";
+import HighlightedPush from "../../components/tools/SpanHighlight";
 
 // Display names for the model's class labels when the file has no `display`. Unknown labels are tidied.
 const NAMES = {
@@ -70,7 +72,7 @@ function Decoder() {
   const resultsRef = useRef(null);
   const demoRan = useRef(false);
 
-  const decode = (t, b) => {
+  const decode = async (t, b) => {
     setMsg(null);
     if (!M) return;
     t = t.trim();
@@ -82,12 +84,13 @@ function Decoder() {
     }
     const text = bench.joined(t, b);
     const p = predict(M, text);
-    const f = B ? bench.features(B, t, b) : null;
-    // Discount, offer, promo code, personalised and seasonal come from the shared signals (pushSignals.js), the
-    // same reading Grade your push uses; an offer found in the text wins over the model's guess.
-    const sig = pushSignals(t, b);
-    const d = decodePush(M, p, f || { discountInfo: sig.discount });
-    setOut({ p, f, d, ev: f ? f.events : sig.events, chars: Array.from(text).length });
+    // Discount, offer, promo code, personalised and seasonal (with highlighted spans) come from the active
+    // detector (detectors.js; the rules by default), the same reading Grade your push uses. An offer found in
+    // the text wins over the word model's guess.
+    const det = await runDetector(t, b, B ? { personalisedRe: B.re.personalised } : {});
+    const f = B ? bench.features(B, t, b, det) : null;
+    const d = decodePush(M, p, f || { discountInfo: { named: !!det.labels.discount, offerType: det.labels.offer_type || "none" } });
+    setOut({ p, f, d, ev: det.labels.seasonal || [], spans: det.spans, t, b, chars: Array.from(text).length });
     count("decoder");
   };
 
@@ -174,6 +177,14 @@ function Decoder() {
           <h2 id="dec-results-h" className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-4">
             Our model says
           </h2>
+          {out.spans && out.spans.length > 0 && (
+            <div className="mb-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div className="text-[13px] font-bold uppercase tracking-wider text-slate-600 mb-1">What we found</div>
+              <HighlightedPush title={out.t} body={out.b} spans={out.spans}
+                titleClass="font-bold text-[15px] text-slate-950 [overflow-wrap:anywhere]"
+                bodyClass="text-[15px] text-slate-900 [overflow-wrap:anywhere]" />
+            </div>
+          )}
           <div className="grid gap-5">
             {Object.keys(M.models).map((name) => {
               const p = out.p[name];

@@ -4,7 +4,8 @@
 //   - POST /api/count {e: "<tool>"}: an anonymous use count (one per page view, never the text),
 //   - POST /api/recap-signup: only if the visitor types an email into the optional recap form.
 import { useEffect, useState } from "react";
-import { pushSignals, EVENTS_RE, eventsIn } from "./pushSignals.js";
+import { EVENTS_RE, eventsIn } from "./pushSignals.js";
+import { rulesDetector } from "./detectors.js";
 
 export const TOOLS = [
   { key: "decoder", href: "/tools/decoder", name: "Push Decoder", blurb: "Paste a push. Our model reads the offer type and discount." },
@@ -147,7 +148,8 @@ function normalise(raw) {
 
 const MONEY_RE = /[€£$]\s?\d|\d\s?(?:€|eur\b|euro)/i;
 const OFFER_WORD_RE = /\b(sale|off|discount|deal|deals|offer|offers|promo|code|voucher|save|savings|reduced)\b/i;
-// Personalisation, discounts, promo codes and seasonal events come from pushSignals.js, shared with the decoder.
+// Personalisation, discounts, promo codes and seasonal events come from the active detector (detectors.js; the
+// rules in pushSignals.js by default), shared with the decoder.
 
 function pctMatches(re, text) {
   const out = [];
@@ -176,35 +178,37 @@ export const bench = {
   },
   pctile: (C, k) => (C && C.percentiles ? C.percentiles[k] : null),
   joined,
-  features(B, title, body) {
+  // det: a detector Result (detectors.js); without one the rules run here. Both tools read these fields.
+  features(B, title, body, det) {
     const text = joined(title, body);
     const clean = text.replace(/[\uFE0F\u200D]/g, "");
     B.re.upTo.lastIndex = 0;
     const upTo = B.re.upTo.test(text);
     const pcts = pctMatches(B.re.pct, text);
-    const sig = pushSignals(title, body, { personalisedRe: B.re.personalised });
-    const d = sig.discount;
-    const headline = Math.max(pcts.length ? Math.max(...pcts) : 0, d.headlinePct || 0);
+    const r = det || rulesDetector.detect(title, body, { personalisedRe: B.re.personalised });
+    const L = r.labels;
+    const headline = Math.max(pcts.length ? Math.max(...pcts) : 0, L.headline_pct || 0);
     return {
       chars: Array.from(text).length,
       hasTitle: title.length > 0,
       emoji: B.re.emoji.test(clean),
       // any named discount (% off or sale, money off, half price, buy one get one); pctNamed is the % kind only
-      discountNamed: pcts.length > 0 || d.named,
-      pctNamed: pcts.length > 0 || d.pctNamed,
+      discountNamed: pcts.length > 0 || !!L.discount,
+      pctNamed: pcts.length > 0 || !!L.pct_named,
       headlinePct: headline || null,
-      upTo: upTo || d.upTo,
+      upTo: upTo || !!L.up_to,
       plainNum:
-        pctMatches(B.re.pct, text.replace(B.re.upTo, " ")).length > 0 || (d.pctNamed && !d.upTo) || MONEY_RE.test(text),
+        pctMatches(B.re.pct, text.replace(B.re.upTo, " ")).length > 0 || (!!L.pct_named && !L.up_to) || MONEY_RE.test(text),
       money: MONEY_RE.test(text),
       offerWord: OFFER_WORD_RE.test(text),
-      personalised: sig.personal.personalised,
-      personalReasons: sig.personal.reasons,
-      personalHint: sig.personal.hint,
-      promoCode: sig.promo.found,
-      code: sig.promo.code,
-      events: sig.events,
-      discountInfo: d,
+      personalised: !!L.personalised,
+      personalReasons: L.personal_reasons || [],
+      personalHint: !!L.personal_hint,
+      promoCode: !!L.promo_code,
+      code: L.code || null,
+      events: L.seasonal || [],
+      discountInfo: { named: !!L.discount, offerType: L.offer_type || "none" },
+      spans: r.spans || [],
     };
   },
 };
