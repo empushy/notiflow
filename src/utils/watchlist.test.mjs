@@ -10,6 +10,7 @@ import {
   bannedStrings,
   hourLabel,
   indexLabel,
+  usualWeekLabel,
   pct,
   togglePick,
   webhookKind,
@@ -66,4 +67,11 @@ test("sample data and page copy carry no banned words or counts", () => {
 
 test("every sample page has at most five brands in the preview watchlist", () => {
   assert.ok(SAMPLE_ME.brands.length <= MAX_BRANDS);
+});
+
+test("usual week label says how many weeks the 100 averages (never a fixed 12)", () => {
+  assert.equal(usualWeekLabel(7), "usual week = 100, average of the last 7 weeks");
+  assert.equal(usualWeekLabel(1), "usual week = 100, from 1 week of data so far");
+  assert.equal(usualWeekLabel(undefined), "usual week = 100");
+  assert.equal(usualWeekLabel(0), "usual week = 100");
 });

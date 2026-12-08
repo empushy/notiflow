@@ -20,6 +20,7 @@ import {
   indexLabel,
   pct,
   togglePick,
+  usualWeekLabel,
   webhookKind,
   withheldText,
 } from "../utils/watchlist";
@@ -104,15 +105,16 @@ function niceCeil(v) {
   return Math.ceil(v / step - 1e-9) * step;
 }
 
-// One baseline: 100 = the brand's own 12-week average (a different 100 from the market index above it).
-function WeeklyIndex({ weeks }) {
+// One baseline: 100 = the brand's own usual week over the weeks we hold (cadence.baseline_weeks; a different 100 from
+// the market index above it).
+function WeeklyIndex({ weeks, baselineWeeks }) {
   const data = (weeks || []).map((w) => ({ week: fmtDay(w.week_start), index: w.index }));
   const top = Math.max(200, ...data.map((d) => d.index || 0));
   const ticks = [];
   for (let t = 0; t <= Math.ceil(top / 50) * 50; t += 50) ticks.push(t);
   const last = data[data.length - 1];
   const label = last
-    ? `Weekly send rate against this brand's own usual week (12-week average = 100). Latest week, ${last.week}: ${last.index}.`
+    ? `Weekly send rate against this brand's own ${usualWeekLabel(baselineWeeks)}. Latest week, ${last.week}: ${last.index}.`
     : "Weekly send rate against this brand's own usual week: no data yet.";
   return (
     <figure className="h-40 w-full" role="img" aria-label={label}>
@@ -212,8 +214,8 @@ function BrandPage({ p }) {
             <Stat label="Vs market (median = 100)" value={c.index_vs_market ?? "–"} note={indexLabel(c.index_vs_market).replace(/^\d+ /, "")} />
             <Stat label="Days with a push" value={pct(c.active_day_share)} note="of days in the window" />
           </div>
-          <p className="text-xs font-semibold text-slate-600 mb-1">This brand vs its own usual week (12-week average = 100)</p>
-          <WeeklyIndex weeks={c.weekly_index} />
+          <p className="text-xs font-semibold text-slate-600 mb-1">This brand vs its own {usualWeekLabel(c.baseline_weeks)}</p>
+          <WeeklyIndex weeks={c.weekly_index} baselineWeeks={c.baseline_weeks} />
         </Card>
         <Card id="offers" title="Offer depth" subtitle="Last 4 weeks.">
           {o.enough_data ? (

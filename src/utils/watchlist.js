@@ -42,6 +42,14 @@ export function indexLabel(i) {
   return `${i} (close to the market median)`;
 }
 
+// What the brand's own 100 is: the builder's cadence.baseline_weeks (weeks with enough complete-data days). Honest
+// about how many weeks we hold (live data starts mid-October), never a fixed "12-week" claim.
+export function usualWeekLabel(n) {
+  if (!Number.isInteger(n) || n < 1) return "usual week = 100";
+  if (n === 1) return "usual week = 100, from 1 week of data so far";
+  return `usual week = 100, average of the last ${n} weeks`;
+}
+
 export function hourLabel(h) {
   if (h === null || h === undefined) return "–";
   const hh = String(h).padStart(2, "0");

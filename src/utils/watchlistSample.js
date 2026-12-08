@@ -20,6 +20,7 @@ function page(name, slug, o) {
     cadence: {
       index_vs_market: o.idx,
       weekly_index: weeks(o.weeks),
+      baseline_weeks: 7,
       active_day_share: o.active,
       peak_hour: o.peak,
       busiest_hours: hours(o.hours),
