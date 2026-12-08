@@ -1,6 +1,7 @@
 // src/pages/Dashboard.jsx: the public landing page (/).
 // MINIMAL.md (8 Dec 2026): one message, one pink button, hero + at most 3 short sections.
-//   1. Hero: Watchlist (decision 19: EUR 99 a month, up to five brands, alerts), text only, and Kieran's approved size
+//   1. Hero: Watchlist (decision 19: EUR 99 a month, up to five brands, alerts), the Watchlist sample card as an HTML
+//      visual (Kieran, 8 Dec: easier to read and simpler, not removed), and Kieran's approved size
 //      line "650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories" (no archive counts, no sample
 //      digest: the digest belongs to the tracker, which is off).
 //   2. From the data: approved finding cards (src/data/findings.json), each only from its show_from date.
@@ -13,6 +14,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import PublicShell from "../components/layout/PublicShell";
 import EmpushyBackground from "../components/EmpushyBackground";
 import ToneFeedPreview from "../partials/dashboard/ToneFeedPreview";
+import WatchlistSampleCard from "../components/ui/WatchlistSampleCard";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { TRACKER_BUY_URL } from "../constants.js";
 import { FINDINGS_CAVEAT, FINDINGS_URL, liveFindings } from "../utils/findings";
@@ -23,8 +25,8 @@ function Hero() {
   return (
     <section className="relative overflow-hidden">
       <EmpushyBackground contained />
-      <div className="relative z-10 mx-auto max-w-6xl px-6 py-12 sm:py-20 lg:px-8">
-        <div className="max-w-3xl space-y-5">
+      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 py-10 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
+        <div className="space-y-5">
           <p className={eyebrow}>
             Push notification intelligence<span className="max-sm:hidden">, since 2020</span>
           </p>
@@ -45,6 +47,7 @@ function Hero() {
           </div>
           <p className="text-sm text-slate-600">650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories.</p>
         </div>
+        <WatchlistSampleCard />
       </div>
     </section>
   );

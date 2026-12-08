@@ -188,7 +188,13 @@ textarea {
   }
 }
 
-/* Display gradient text (ui.md change 2): pink-700 to orange-700 keeps 3:1+ at display size. */
+/* Display gradient text (ui.md change 2): pink-700 to orange-700 keeps 3:1+ at display size.
+   tools.css (loaded lazily with the tools and /methodology) also defines .nf-grad, using var(--t-pink-dark), which is
+   set only inside .nf-tools. After a visit to those pages that later rule won everywhere with an undefined variable,
+   the gradient became invalid and headline accents went invisible (8 Dec 2026). The variable is now global. */
+:root {
+  --t-pink-dark: #d10b57;
+}
 .nf-grad {
   background: linear-gradient(90deg, #d10b57, #c2410c);
   -webkit-background-clip: text;
