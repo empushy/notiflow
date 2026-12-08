@@ -5,13 +5,13 @@
 // Copy check privacy: the draft is sent once, in the request body, and is never kept in this app (no storage,
 // no URL, no analytics event carries it).
 
-export const FEATURE_TRACKER_EXPORT = import.meta.env.VITE_FEATURE_TRACKER_EXPORT === "1";
-export const FEATURE_COPY_CHECK = import.meta.env.VITE_FEATURE_COPY_CHECK === "1";
-const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
+import { API_URL, IS_DEV, TRACKER_EXPORT as FEATURE_TRACKER_EXPORT, COPY_CHECK as FEATURE_COPY_CHECK } from "../flags.js";
+
+export { FEATURE_TRACKER_EXPORT, FEATURE_COPY_CHECK };
 
 // `npm run dev` only: ?preview=1 shows a sample result without sign-in or the API (stripped from builds).
 export const TOOLS_PREVIEW =
-  import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("preview");
+  IS_DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("preview");
 
 async function authed(getToken, path, init = {}) {
   const token = await getToken();

@@ -9,7 +9,7 @@
 import React from "react";
 import { Card, Caveat, ToolShell } from "../components/tools/ToolParts";
 
-const PII_STORAGE_LIVE = import.meta.env.VITE_PII_STORAGE_LIVE === "1";
+import { PII_STORAGE_LIVE } from "../flags.js";
 const VERSION = "Version 1.1, 6 Dec 2026";
 
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";

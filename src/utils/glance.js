@@ -1,6 +1,6 @@
 // "See your push on 5 surfaces" (/tools/glance). Off unless VITE_FEATURE_GLANCE=1 at build time.
 // Client-side only: the visitor's text never leaves the browser. No data files, no benchmarks, no real pushes.
-export const FEATURE_GLANCE = import.meta.env.VITE_FEATURE_GLANCE === "1";
+export { GLANCE as FEATURE_GLANCE } from "../flags.js";
 
 // Glance cuts (graphemes of "title, then message"). Labelled estimates: no platform publishes a character limit.
 export const CUTS = [40, 60, 90];

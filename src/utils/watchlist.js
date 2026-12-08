@@ -3,9 +3,9 @@
 // Flag here: VITE_FEATURE_WATCHLIST=1 (default off: the routes are not registered).
 // Shares, indices and rates only: no counts, no click or open rates, no persuasion fields.
 
-const ENV = (typeof import.meta !== "undefined" && import.meta.env) || {};
+import { API_URL, WATCHLIST as FEATURE_WATCHLIST } from "../flags.js";
 
-export const FEATURE_WATCHLIST = ENV.VITE_FEATURE_WATCHLIST === "1";
+export { FEATURE_WATCHLIST };
 export const MAX_BRANDS = 5;
 export const EVENT_TYPES = ["new_campaign", "sale", "seasonal", "burst"];
 export const EVENT_LABEL = {
@@ -108,7 +108,7 @@ export function bannedStrings(obj, brandNames = []) {
 }
 
 export async function api(getToken, path, opts = {}) {
-  const base = ENV.VITE_NOTIFLOW_API_URL || "";
+  const base = API_URL || "";
   const token = await getToken();
   const r = await fetch(`${base}/web/watchlist${path}`, {
     ...opts,

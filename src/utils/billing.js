@@ -5,10 +5,11 @@
 //   POST /web/billing/portal           -> {url} (Stripe portal)      signed in, has a subscription
 //   GET  /web/tracker/catalogue        -> brands a subscriber can pick today (names only, A to Z)
 //   POST /web/tracker/requests         -> "request a brand" (email recorded only when signed in)
-import { DEV_PREVIEW, FEATURE_TRACKER } from "./tracker";
+import { DEV_PREVIEW } from "./tracker";
+import { API_URL, TRACKER_BILLING as FEATURE_TRACKER_BILLING } from "../flags.js";
+import { CONTACT_EMAIL } from "../constants.js";
 
-export const FEATURE_TRACKER_BILLING = FEATURE_TRACKER && import.meta.env.VITE_FEATURE_TRACKER_BILLING === "1";
-const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
+export { FEATURE_TRACKER_BILLING };
 const DEMO_DATA_URL = "/data/tracker-data.sample.json"; // synthetic, dev preview only
 
 // Prices are final: NotiFlow is not VAT-registered, so nothing is added at checkout.
@@ -17,7 +18,7 @@ export const PLANS = {
   annual: { price: "€990", per: "/year", note: "€82.50 a month, billed yearly: 2 months free." },
 };
 
-export const CONTACT = "kieran@empushy.com";
+export const CONTACT = CONTACT_EMAIL;
 
 export class BillingError extends Error {
   constructor(code, status) {

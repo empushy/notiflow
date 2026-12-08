@@ -1,7 +1,9 @@
 // Vendor partner kit (benchmark API docs + widget demo). Off unless VITE_FEATURE_PARTNER_KIT=1 at build time.
 // The widget demo iframe needs the API's /partner/v1 routes (PARTNER_WIDGET_ENABLED on the API) and a public widget id.
-export const FEATURE_PARTNER_KIT = import.meta.env.VITE_FEATURE_PARTNER_KIT === "1";
-export const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL || "https://api.notiflow.empushy.com";
+import { API_URL as ENV_API_URL } from "../flags.js";
+
+export { PARTNER_KIT as FEATURE_PARTNER_KIT } from "../flags.js";
+export const API_URL = ENV_API_URL || "https://api.notiflow.empushy.com";
 export const WIDGET_ID = import.meta.env.VITE_PARTNER_WIDGET_ID || "demo";
 
 // Same wording as the API's sandbox definitions (api app/services/bench_tiers.py METRIC_COPY). Keep in step.

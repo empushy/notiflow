@@ -1,88 +1,27 @@
 import React, { Suspense, lazy, useEffect } from "react";
-import { Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { Routes, Route, useLocation, Navigate, Outlet } from "react-router-dom";
 
 import "./css/style.css";
 
-
-// Import pages
 import PageViews from "./analytics/PageViews";
-import Dashboard from "./pages/Dashboard";
-import Home from "./pages/Home";
-import Search from "./pages/Search";
-import Auth from "./pages/Auth";
-import Account from "./pages/settings/Account";
-import Billing from "./pages/settings/Billing";
-import ApiKeys from "./pages/settings/ApiKeys";
-import PageNotFound from "./pages/utility/PageNotFound";
-import About from "./pages/About";
-import Newsletter from "./pages/Newsletter";
-import CampaignInsights from "./pages/CampaignInsights";
-import BrandInsights from "./pages/BrandInsights";
-import Pricing from "./pages/Pricing";
-import ThisWeek from "./pages/push/ThisWeek";
-import BrandPushes from "./pages/push/BrandPushes";
-import Alerts from "./pages/push/Alerts";
-import { FEATURE_PUSH_ALERTS, FEATURE_PUSH_PAGES } from "./utils/pushSnapshot";
-import Tracker from "./pages/push/Tracker";
-import TrackerDigest from "./pages/push/TrackerDigest";
-import { FEATURE_TRACKER } from "./utils/tracker";
-import { FEATURE_TRACKER_BILLING } from "./utils/billing";
-import TrackerPricing from "./pages/TrackerPricing";
-import ToolsHub from "./pages/tools/ToolsHub";
-import ToolDecoder from "./pages/tools/Decoder";
-import ToolPreview from "./pages/tools/Preview";
-import ToolGrade from "./pages/tools/Grade";
-import ToolSendTimes from "./pages/tools/SendTimes";
-import ToolRetailCalendar from "./pages/tools/RetailCalendar";
-import ToolEmojiCheck from "./pages/tools/EmojiCheck";
-import StateOfPush from "./pages/StateOfPush";
-import { FEATURE_STATE_OF_PUSH } from "./utils/stateOfPush";
-import ToolGlance from "./pages/tools/Glance";
-import { FEATURE_GLANCE } from "./utils/glance";
-// Partner kit: the env check is inline so a build with the flag off drops the page and its copy from the bundle.
-const FEATURE_PARTNER_KIT = import.meta.env.VITE_FEATURE_PARTNER_KIT === "1";
-const PartnerBenchmarkDocs = FEATURE_PARTNER_KIT ? lazy(() => import("./pages/partner/BenchmarkDocs")) : null;
-// Sales demo dashboard (M5): same inline pattern; the page needs a demo key and the API's DEMO_ENABLED.
-const FEATURE_DEMO = import.meta.env.VITE_FEATURE_DEMO === "1";
-const SalesDemo = FEATURE_DEMO ? lazy(() => import("./pages/demo/Demo")) : null;
-// /methodology (trust pack, item tv-7): same inline pattern; off unless VITE_FEATURE_METHODOLOGY = 1.
-const FEATURE_METHODOLOGY = import.meta.env.VITE_FEATURE_METHODOLOGY === "1";
-const Methodology = FEATURE_METHODOLOGY ? lazy(() => import("./pages/Methodology")) : null;
-
-// Import components
 import ProtectedRoute from "./components/ProtectedRoute";
 import EmpushyBackground from "./components/EmpushyBackground";
-import { WatchlistHome, WatchlistBrand } from "./pages/Watchlist";
-import { FEATURE_WATCHLIST } from "./utils/watchlist";
+import { RouteFallback } from "./components/ui/States";
+import { IS_DEV } from "./flags.js";
+import { MUTED_PREFIXES, REDIRECTS, ROUTES, SETTINGS_ROUTES } from "./routes.jsx";
 
-// Dev-only preview of the watchlist with synthetic data (/watchlist?preview=1); production builds always sign in.
-const WatchlistGate = ({ children }) =>
-  import.meta.env.DEV && new URLSearchParams(window.location.search).get("preview") ? children : <ProtectedRoute>{children}</ProtectedRoute>;
-import CopyCheckPage from "./pages/tracker/CopyCheckPage";
-import { FEATURE_COPY_CHECK } from "./utils/trackerTools";
+const PageNotFound = lazy(() => import("./pages/utility/PageNotFound"));
+
+// Dev-only: ?preview=1 opens a `preview` route signed out with synthetic data. Production builds always sign in.
+function Guard({ route, children }) {
+  if (!route.auth) return children;
+  if (route.preview && IS_DEV && new URLSearchParams(window.location.search).get("preview")) return children;
+  return <ProtectedRoute>{children}</ProtectedRoute>;
+}
 
 function App() {
   const location = useLocation();
-  const mutedBgRoutePrefixes = [
-    "/home",
-    "/search",
-    "/campaign-insights",
-    "/campaign_insights",
-    "/brand-insights",
-    "/brand_insights",
-    "/settings",
-    "/tracker",
-    "/tools",
-    ...(FEATURE_STATE_OF_PUSH ? ["/state-of-push"] : []),
-    ...(FEATURE_PARTNER_KIT ? ["/partner"] : []),
-    ...(FEATURE_DEMO ? ["/demo"] : []),
-    ...(FEATURE_METHODOLOGY ? ["/methodology"] : []),
-    ...(FEATURE_TRACKER_BILLING ? ["/pricing"] : []),
-    "/watchlist",
-  ];
-  const muteBackground = mutedBgRoutePrefixes.some((prefix) =>
-    location.pathname.startsWith(prefix)
-  );
+  const muteBackground = MUTED_PREFIXES.some((prefix) => location.pathname.startsWith(prefix));
 
   useEffect(() => {
     document.querySelector("html").style.scrollBehavior = "auto";
@@ -95,93 +34,43 @@ function App() {
       <EmpushyBackground muted={muteBackground} />
       <div className="empushy-content">
         <PageViews />
-        <Routes>
-        {/* Public routes */}
-        <Route exact path="/" element={<Dashboard />} />
-        <Route exact path="/auth" element={<Auth />} />
-        <Route exact path="/about" element={<About />} />
-        <Route exact path="/newsletter" element={<Newsletter />} />
-        {/* Paid tracker pricing replaces the old page only when VITE_FEATURE_TRACKER_BILLING = 1 */}
-        <Route exact path="/pricing" element={FEATURE_TRACKER_BILLING ? <TrackerPricing /> : <Pricing />} />
-        {/* Public push pages, off unless VITE_FEATURE_PUSH_PAGES / VITE_FEATURE_PUSH_ALERTS = 1 */}
-        {FEATURE_PUSH_PAGES && <Route exact path="/this-week" element={<ThisWeek />} />}
-        {FEATURE_PUSH_PAGES && <Route path="/brand/:slug" element={<BrandPushes />} />}
-        {FEATURE_PUSH_ALERTS && <Route exact path="/alerts" element={<Alerts />} />}
-        {/* Competitor tracker (sign-in + API allowlist), off unless VITE_FEATURE_TRACKER = 1 */}
-        {FEATURE_TRACKER && <Route exact path="/tracker" element={<Tracker />} />}
-        {FEATURE_TRACKER && <Route exact path="/tracker/digest" element={<TrackerDigest />} />}
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            {ROUTES.map((r) => (
+              <Route
+                key={r.path + (r.flag === undefined ? "" : String(r.flag))}
+                path={r.path}
+                element={
+                  <Guard route={r}>
+                    <r.Page />
+                  </Guard>
+                }
+              />
+            ))}
 
-        {/* Free tools (public, no sign-in) */}
-        <Route exact path="/tools" element={<ToolsHub />} />
-        <Route exact path="/tools/decoder" element={<ToolDecoder />} />
-        <Route exact path="/tools/preview" element={<ToolPreview />} />
-        <Route exact path="/tools/grade" element={<ToolGrade />} />
-        <Route exact path="/tools/send-times" element={<ToolSendTimes />} />
-        <Route exact path="/tools/calendar" element={<ToolRetailCalendar />} />
-        <Route exact path="/tools/emoji" element={<ToolEmojiCheck />} />
-        {/* State of App Push 2026 report landing page, off unless VITE_FEATURE_STATE_OF_PUSH = 1 */}
-        {FEATURE_STATE_OF_PUSH && <Route exact path="/state-of-push" element={<StateOfPush />} />}
-        {/* "See your push on 5 surfaces", off unless VITE_FEATURE_GLANCE = 1 (not listed on /tools) */}
-        {FEATURE_GLANCE && <Route exact path="/tools/glance" element={<ToolGlance />} />}
-        {/* Vendor partner kit: benchmark API docs + widget demo, off unless VITE_FEATURE_PARTNER_KIT = 1 */}
-        {FEATURE_PARTNER_KIT && <Route exact path="/partner/benchmark-api" element={<Suspense fallback={null}><PartnerBenchmarkDocs /></Suspense>} />}
-        {/* Live demo dashboard for sales calls (read-only, demo key), off unless VITE_FEATURE_DEMO = 1 */}
-        {FEATURE_DEMO && <Route exact path="/demo" element={<Suspense fallback={null}><SalesDemo /></Suspense>} />}
-        {/* Methodology page (how the data is built, coverage scoring, privacy), off unless VITE_FEATURE_METHODOLOGY = 1 */}
-        {FEATURE_METHODOLOGY && <Route exact path="/methodology" element={<Suspense fallback={null}><Methodology /></Suspense>} />}
-        {/* Tracker copy check, off unless VITE_FEATURE_TRACKER and VITE_FEATURE_COPY_CHECK = 1 */}
-        {FEATURE_TRACKER && FEATURE_COPY_CHECK && <Route exact path="/tracker/copy-check" element={<CopyCheckPage />} />}
+            {/* Settings: one sign-in guard for every /settings/* page */}
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <Outlet />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<Navigate to="account" replace />} />
+              {SETTINGS_ROUTES.map((r) => (
+                <Route key={r.path} path={r.path} element={<r.Page />} />
+              ))}
+              <Route path="*" element={<Navigate to="/settings/account" replace />} />
+            </Route>
 
-        {/* Protected routes */}
-        <Route
-          path="/home"
-          element={
-            <ProtectedRoute>
-              <Home />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/search"
-          element={
-            <ProtectedRoute>
-              <Search />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/campaign-insights"
-          element={
-            <ProtectedRoute>
-              <CampaignInsights />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/brand-insights"
-          element={
-            <ProtectedRoute>
-              <BrandInsights />
-            </ProtectedRoute>
-          }
-        />
+            {REDIRECTS.map((r) => (
+              <Route key={r.from} path={r.from} element={<Navigate to={r.to} replace />} />
+            ))}
 
-        {FEATURE_WATCHLIST ? (
-          <>
-            <Route path="/watchlist" element={<WatchlistGate><WatchlistHome /></WatchlistGate>} />
-            <Route path="/watchlist/:slug" element={<WatchlistGate><WatchlistBrand /></WatchlistGate>} />
-          </>
-        ) : null}
-
-        {/* Settings (template pages removed 2026-12-08) */}
-        <Route path="/settings/account" element={<Account />} />
-        <Route path="/settings/api-keys" element={<ApiKeys />} />
-        <Route path="/settings/billing" element={<Billing />} />
-        <Route path="/settings/plans" element={<Navigate to="/pricing" replace />} />
-        <Route path="/signin" element={<Navigate to="/auth" replace />} />
-        <Route path="/signup" element={<Navigate to="/auth" replace />} />
-        <Route path="*" element={<PageNotFound />} />
-        </Routes>
+            <Route path="*" element={<PageNotFound />} />
+          </Routes>
+        </Suspense>
       </div>
     </div>
   );

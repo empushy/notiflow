@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vitejs.dev/config/
@@ -8,15 +8,52 @@ import react from '@vitejs/plugin-react'
 // import.meta.env, which Vite limits to VITE_* names (envPrefix below). Libraries that
 // look at process.env only get NODE_ENV. scripts/check_dist_secrets.mjs runs after every
 // build and fails it if a non-public env name or a key-shaped string reaches dist/.
-export default defineConfig(({ mode }) => ({
-  envPrefix: 'VITE_',
-  define: {
-    'process.env': JSON.stringify({ NODE_ENV: mode === 'production' ? 'production' : 'development' }),
-  },
-  plugins: [react()],
-  build: {
-    commonjsOptions: {
-      transformMixedEsModules: true,
-    }
+//
+// PUBLIC_ENV pins every VITE_* name the app may read. Vite replaces a read of a name it does
+// not know (an unset flag, say) with a lookup on an inlined object holding ALL VITE_* values,
+// so without this pin an unrelated VITE_* var set in Vercel would ship in the bundle. With it,
+// each read becomes a literal; check_dist_secrets fails the build if the object is inlined anyway.
+// Add a name here before reading it in src/ (and only if its value is fine to publish).
+export const PUBLIC_ENV = [
+  'VITE_NOTIFLOW_API_URL',
+  'VITE_AUTH0_DOMAIN',
+  'VITE_AUTH0_CLIENT_ID',
+  'VITE_AUTH0_AUDIENCE',
+  'VITE_PUSH_SNAPSHOT_URL',
+  'VITE_PARTNER_WIDGET_ID',
+  'VITE_PII_STORAGE_LIVE',
+  'VITE_FEATURE_TRACKER',
+  'VITE_FEATURE_TRACKER_BILLING',
+  'VITE_FEATURE_TRACKER_ALERTS',
+  'VITE_FEATURE_TRACKER_EXPORT',
+  'VITE_FEATURE_MARKET_TRACKER',
+  'VITE_FEATURE_COPY_CHECK',
+  'VITE_FEATURE_WATCHLIST',
+  'VITE_FEATURE_METHODOLOGY',
+  'VITE_FEATURE_PUSH_PAGES',
+  'VITE_FEATURE_PUSH_ALERTS',
+  'VITE_FEATURE_STATE_OF_PUSH',
+  'VITE_FEATURE_GLANCE',
+  'VITE_FEATURE_PARTNER_KIT',
+  'VITE_FEATURE_DEMO',
+]
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const pinned = Object.fromEntries(
+    PUBLIC_ENV.map((name) => [`import.meta.env.${name}`, env[name] === undefined ? 'undefined' : JSON.stringify(env[name])])
+  )
+  return {
+    envPrefix: 'VITE_',
+    define: {
+      'process.env': JSON.stringify({ NODE_ENV: mode === 'production' ? 'production' : 'development' }),
+      ...pinned,
+    },
+    plugins: [react()],
+    build: {
+      commonjsOptions: {
+        transformMixedEsModules: true,
+      },
+    },
   }
-}))
+})

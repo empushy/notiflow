@@ -1,0 +1,88 @@
+// The one route table. Every page is lazy-loaded (its own chunk); App.jsx renders the table inside one Suspense.
+// Fields:
+//   path    react-router path
+//   load    () => import(...) of the page module; `pick` names a named export (default: default)
+//   flag    false hides the route (flags.js). Omit for always-on routes.
+//   auth    true wraps the page in ProtectedRoute (sign-in, keeps ?next=)
+//   preview true lets `npm run dev` open it signed out with ?preview=1 (synthetic data, never in a build)
+//   muted   true mutes the emoji background on this route (data and app pages)
+// Settings pages live under /settings (ProtectedRoute + Outlet in App.jsx): see SETTINGS_ROUTES.
+// Note: flagged-off pages still emit a chunk in dist/ (not loaded, but fetchable). The repo is public anyway.
+import { lazy } from "react";
+import {
+  DEMO,
+  GLANCE,
+  METHODOLOGY,
+  PARTNER_KIT,
+  PUSH_ALERTS,
+  PUSH_PAGES,
+  STATE_OF_PUSH,
+  TRACKER,
+  TRACKER_BILLING,
+  TRACKER_COPY_CHECK,
+  WATCHLIST,
+} from "./flags.js";
+
+const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
+
+export const ROUTES = [
+  // Public
+  { path: "/", Page: page(() => import("./pages/Dashboard")) },
+  { path: "/auth", Page: page(() => import("./pages/Auth")) },
+  { path: "/about", Page: page(() => import("./pages/About")) },
+  { path: "/newsletter", Page: page(() => import("./pages/Newsletter")) },
+  // /pricing: the paid tracker page when in-app billing is on, otherwise the page that hands off to www /tracker.
+  { path: "/pricing", flag: TRACKER_BILLING, muted: true, Page: page(() => import("./pages/TrackerPricing")) },
+  { path: "/pricing", flag: !TRACKER_BILLING, Page: page(() => import("./pages/Pricing")) },
+  { path: "/methodology", flag: METHODOLOGY, muted: true, Page: page(() => import("./pages/Methodology")) },
+
+  // Free tools (public, no sign-in)
+  { path: "/tools", muted: true, Page: page(() => import("./pages/tools/ToolsHub")) },
+  { path: "/tools/decoder", muted: true, Page: page(() => import("./pages/tools/Decoder")) },
+  { path: "/tools/preview", muted: true, Page: page(() => import("./pages/tools/Preview")) },
+  { path: "/tools/grade", muted: true, Page: page(() => import("./pages/tools/Grade")) },
+  { path: "/tools/send-times", muted: true, Page: page(() => import("./pages/tools/SendTimes")) },
+  { path: "/tools/calendar", muted: true, Page: page(() => import("./pages/tools/RetailCalendar")) },
+  { path: "/tools/emoji", muted: true, Page: page(() => import("./pages/tools/EmojiCheck")) },
+  { path: "/tools/glance", flag: GLANCE, muted: true, Page: page(() => import("./pages/tools/Glance")) },
+
+  // Flag-gated public pages (off at launch)
+  { path: "/this-week", flag: PUSH_PAGES, Page: page(() => import("./pages/push/ThisWeek")) },
+  { path: "/brand/:slug", flag: PUSH_PAGES, Page: page(() => import("./pages/push/BrandPushes")) },
+  { path: "/alerts", flag: PUSH_ALERTS, Page: page(() => import("./pages/push/Alerts")) },
+  { path: "/state-of-push", flag: STATE_OF_PUSH, muted: true, Page: page(() => import("./pages/StateOfPush")) },
+  { path: "/partner/benchmark-api", flag: PARTNER_KIT, muted: true, Page: page(() => import("./pages/partner/BenchmarkDocs")) },
+  { path: "/demo", flag: DEMO, muted: true, Page: page(() => import("./pages/demo/Demo")) },
+
+  // Tracker (the pages handle sign-in themselves: signed-out visitors see a gate that keeps their place)
+  { path: "/tracker", flag: TRACKER, muted: true, Page: page(() => import("./pages/push/Tracker")) },
+  { path: "/tracker/digest", flag: TRACKER, muted: true, Page: page(() => import("./pages/push/TrackerDigest")) },
+  { path: "/tracker/copy-check", flag: TRACKER_COPY_CHECK, muted: true, Page: page(() => import("./pages/tracker/CopyCheckPage")) },
+
+  // Signed in
+  { path: "/home", auth: true, muted: true, Page: page(() => import("./pages/Home")) },
+  { path: "/search", auth: true, muted: true, Page: page(() => import("./pages/Search")) },
+  { path: "/campaign-insights", auth: true, muted: true, Page: page(() => import("./pages/CampaignInsights")) },
+  { path: "/brand-insights", auth: true, muted: true, Page: page(() => import("./pages/BrandInsights")) },
+  { path: "/watchlist", flag: WATCHLIST, auth: true, preview: true, muted: true, Page: page(() => import("./pages/Watchlist"), "WatchlistHome") },
+  { path: "/watchlist/:slug", flag: WATCHLIST, auth: true, preview: true, muted: true, Page: page(() => import("./pages/Watchlist"), "WatchlistBrand") },
+].filter((r) => r.flag !== false);
+
+// Children of /settings (all signed in).
+export const SETTINGS_ROUTES = [
+  { path: "account", Page: page(() => import("./pages/settings/Account")) },
+  { path: "api-keys", Page: page(() => import("./pages/settings/ApiKeys")) },
+  { path: "billing", Page: page(() => import("./pages/settings/Billing")) },
+];
+
+// Old URLs kept as redirects.
+export const REDIRECTS = [
+  { from: "/settings/plans", to: "/settings/billing" },
+  { from: "/signin", to: "/auth" },
+  { from: "/signup", to: "/auth" },
+  { from: "/campaign_insights", to: "/campaign-insights" },
+  { from: "/brand_insights", to: "/brand-insights" },
+];
+
+// Background muted on these prefixes (data and app pages). Derived from the table plus /settings.
+export const MUTED_PREFIXES = ["/settings", ...new Set(ROUTES.filter((r) => r.muted).map((r) => r.path.split("/:")[0]))];

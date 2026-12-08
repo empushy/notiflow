@@ -9,7 +9,8 @@
     "test:dist-secrets": "node scripts/check_dist_secrets.mjs --self-test",
     "preview": "vite preview",
     "host": "vite --host",
-    "check:utf8": "node scripts/check_utf8.mjs"
+    "check:utf8": "node scripts/check_utf8.mjs",
+    "test": "node --test \"src/**/*.test.mjs\""
   },
   "dependencies": {
     "@auth0/auth0-react": "^2.4.0",

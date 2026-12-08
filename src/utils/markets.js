@@ -7,8 +7,9 @@
 // Everything is market-wide: no app is named, counted or ranked.
 import { DEV_PREVIEW, FEATURE_TRACKER } from "./tracker";
 
-export const FEATURE_MARKET_TRACKER = FEATURE_TRACKER && import.meta.env.VITE_FEATURE_MARKET_TRACKER === "1";
-const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
+import { API_URL, MARKET_TRACKER as FEATURE_MARKET_TRACKER } from "../flags.js";
+
+export { FEATURE_MARKET_TRACKER };
 const PREVIEW_KEY = "tracker-preview-market";
 
 // Copy for each market. Which ones are on sale comes from the API (`open`); this list is the fallback.

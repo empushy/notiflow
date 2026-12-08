@@ -7,13 +7,14 @@
 import { useEffect, useState } from "react";
 import { trackerView } from "./trackerDigest";
 
-export const FEATURE_TRACKER = import.meta.env.VITE_FEATURE_TRACKER === "1";
-const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
+import { API_URL, IS_DEV, TRACKER as FEATURE_TRACKER, TRACKER_ALERTS as FEATURE_TRACKER_ALERTS } from "../flags.js";
+
+export { FEATURE_TRACKER, FEATURE_TRACKER_ALERTS };
 
 // `npm run dev` only (import.meta.env.DEV is false in every build): /tracker?preview=1 skips sign-in and the
 // API and keeps picks in this browser, so the layout can be reviewed against synthetic demo data.
 export const DEV_PREVIEW =
-  import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("preview");
+  IS_DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("preview");
 const PREVIEW_KEY = "tracker-preview-brands";
 
 export const DEFAULT_RULE = { days: 30, min_pushes: 10, min_active_days: 7, max_silent_days: 7 };
@@ -108,7 +109,6 @@ export function useTrackerData(getToken, me) {
 // Cadence alerts (GET /web/tracker/alerts): changes in how each picked brand sends, judged against its own
 // previous 28 days. Off unless VITE_FEATURE_TRACKER_ALERTS=1 here and TRACKER_ALERTS_ENABLED=1 on the API.
 // The API orders them by the user's pick order, then type; never by size. Shown as the API words them.
-export const FEATURE_TRACKER_ALERTS = FEATURE_TRACKER && import.meta.env.VITE_FEATURE_TRACKER_ALERTS === "1";
 export const NO_ALERTS_TEXT = "No changes in how these brands send this week.";
 
 function previewAlerts(picks) {

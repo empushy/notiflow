@@ -3,8 +3,8 @@
 // need a demo key made by POST /admin/demo-key. The key lives in this tab's sessionStorage only. A link may carry it
 // in the fragment (/demo#key=...), which browsers never send to a server; the page moves it to sessionStorage and
 // removes it from the address bar. Pure helpers below are unit-tested with `node --test src/utils/demo.test.mjs`.
-const ENV = import.meta.env || {};
-export const API_URL = ENV.VITE_NOTIFLOW_API_URL || "https://api.notiflow.empushy.com";
+import { API_URL as ENV_API_URL } from "../flags.js";
+export const API_URL = ENV_API_URL || "https://api.notiflow.empushy.com";
 const STORE = "notiflow-demo-key";
 
 export const SCREENS = [

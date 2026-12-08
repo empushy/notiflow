@@ -5,8 +5,7 @@
 //   VITE_PUSH_SNAPSHOT_URL      -> where the daily snapshot JSON lives (default: the synthetic demo sample)
 import { useEffect, useState } from "react";
 
-export const FEATURE_PUSH_PAGES = import.meta.env.VITE_FEATURE_PUSH_PAGES === "1";
-export const FEATURE_PUSH_ALERTS = import.meta.env.VITE_FEATURE_PUSH_ALERTS === "1";
+export { PUSH_PAGES as FEATURE_PUSH_PAGES, PUSH_ALERTS as FEATURE_PUSH_ALERTS } from "../flags.js";
 export const SNAPSHOT_URL = import.meta.env.VITE_PUSH_SNAPSHOT_URL || "/data/push-snapshot.sample.json";
 
 let cached = null;
