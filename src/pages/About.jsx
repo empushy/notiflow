@@ -3,12 +3,12 @@
 // urgency framing, and the only privacy claim is the methodology one ("personal details are masked").
 // Kieran, 8 Dec 2026: no ADAPT/IBM/PayPal, no "not a ranking" line, no "archive" or day/month dates (year only), the
 // only size line is his approved "650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories", and the
-// sample digest is rebuilt as HTML text so it reads at every width (the full-size image is one link away).
+// sample card is HTML text so it reads at every width. Decision 22: it is the Watchlist sample (no old digest PNG).
 // Decision 19: the product named here is Watchlist (/watchlist).
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
-import { SAMPLE } from "../utils/markets";
+import WATCHLIST_SAMPLE from "../data/watchlistSample.json";
 import { TRACKER_BUY_URL } from "../constants.js";
 import KieranImage from "../images/kieran_image.jpg";
 
@@ -17,19 +17,11 @@ const NOT = [
   { title: "Not personal data", body: "Personal details are masked in every output." },
 ];
 
-// The tiles and alerts of the published sample digest (page 1), as text. Same figures as the image, no dates.
-const TILES = [
-  { value: "0.9", label: "pushes per app a day (median app)" },
-  { value: "0.97×", label: "the 4-week norm" },
-  { value: "08:00", label: "busiest send hour" },
-  { value: "5%", label: "of pushes carried an offer" },
-];
-const ALERTS = [
-  "Black Friday named in 3% of pushes (was 0.5%).",
-  "Gifts named in 2% of pushes (was 0.5%).",
-];
-
-function DigestPreview() {
+// Decision 22: the Watchlist sample card, from insights' about-card.json (display fields only, copied into
+// src/data/watchlistSample.json; the checks and build notes stay internal because this repo is public). One anonymised
+// brand: shares, an index and an hour only, no counts, no dates beyond the year.
+function WatchlistSample() {
+  const d = WATCHLIST_SAMPLE;
   return (
     <figure className="mx-auto w-full max-w-md">
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.10)]">
@@ -38,10 +30,11 @@ function DigestPreview() {
           <span className="w-1/4 bg-amber-400" />
         </div>
         <div className="p-5 sm:p-6">
-          <p className="text-sm text-slate-600">Weekly market read</p>
-          <p className="mt-0.5 text-xl font-bold tracking-tight text-slate-950">Entertainment &amp; video</p>
+          <p className="text-sm text-slate-600">{d.heading}</p>
+          <p className="mt-0.5 text-xl font-bold tracking-tight text-slate-950">{d.brand_label}</p>
+          <p className="text-sm text-slate-600">{d.market_label}</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            {TILES.map((t) => (
+            {d.tiles.map((t) => (
               <div key={t.label} className="rounded-xl bg-pink-50 px-3.5 py-3">
                 <p className="text-[1.75rem] font-extrabold leading-none tracking-tight text-pink-700">{t.value}</p>
                 <p className="mt-1.5 text-sm leading-snug text-slate-700">{t.label}</p>
@@ -49,9 +42,9 @@ function DigestPreview() {
             ))}
           </div>
           <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-3">
-            <p className="text-sm font-semibold text-slate-900">Alerts this week</p>
+            <p className="text-sm font-semibold text-slate-900">{d.alerts_heading}</p>
             <ul className="mt-1.5 space-y-1 text-[15px] leading-snug text-slate-700">
-              {ALERTS.map((a) => (
+              {d.alerts.map((a) => (
                 <li key={a} className="flex gap-2">
                   <span aria-hidden="true" className="mt-[7px] h-2 w-2 flex-none rounded-sm bg-pink-500" />
                   {a}
@@ -59,13 +52,15 @@ function DigestPreview() {
               ))}
             </ul>
           </div>
+          <p className="mt-3 text-[13px] leading-snug text-slate-600">{d.coverage_label}</p>
         </div>
       </div>
       <figcaption className="mt-3 text-sm text-slate-600">
-        From a real weekly read, 2026.{" "}
-        <a href={SAMPLE.src} className={`${btn.link} whitespace-nowrap`}>
-          See the full page
-        </a>
+        {d.caption}
+        <details className="mt-1">
+          <summary className={`${btn.link} cursor-pointer text-sm`}>How this was built</summary>
+          <p className="mt-1 text-[13px] leading-snug text-slate-600">{d.method_note}</p>
+        </details>
       </figcaption>
     </figure>
   );
@@ -98,7 +93,7 @@ function About() {
           </div>
           <p className="text-sm text-slate-600">650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories.</p>
         </div>
-        <DigestPreview />
+        <WatchlistSample />
       </section>
 
       <section aria-labelledby="not-h">
