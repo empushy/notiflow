@@ -5,10 +5,9 @@ import "./css/style.css";
 
 import PageViews from "./analytics/PageViews";
 import ProtectedRoute from "./components/ProtectedRoute";
-import EmpushyBackground from "./components/EmpushyBackground";
 import { RouteFallback } from "./components/ui/States";
 import { IS_DEV } from "./flags.js";
-import { MUTED_PREFIXES, REDIRECTS, ROUTES, SETTINGS_ROUTES } from "./routes.jsx";
+import { REDIRECTS, ROUTES, SETTINGS_ROUTES } from "./routes.jsx";
 
 const PageNotFound = lazy(() => import("./pages/utility/PageNotFound"));
 
@@ -21,7 +20,6 @@ function Guard({ route, children }) {
 
 function App() {
   const location = useLocation();
-  const muteBackground = MUTED_PREFIXES.some((prefix) => location.pathname.startsWith(prefix));
 
   useEffect(() => {
     document.querySelector("html").style.scrollBehavior = "auto";
@@ -31,7 +29,7 @@ function App() {
 
   return (
     <div className="empushy-shell">
-      <EmpushyBackground muted={muteBackground} />
+      {/* The animated background lives in the landing hero only (MINIMAL.md rule 7); every other page is plain. */}
       <div className="empushy-content">
         <PageViews />
         <Suspense fallback={<RouteFallback />}>

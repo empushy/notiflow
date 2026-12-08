@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 
-function EmpushyBackground({ muted = false }) {
+// The animated notification-network background. MINIMAL.md rule 7 (8 Dec 2026): it runs on the landing hero only,
+// contained in that section (`contained`), at about half the old density and opacity. Inner pages are plain.
+function EmpushyBackground({ muted = false, contained = false }) {
   const backdropRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -50,7 +52,7 @@ function EmpushyBackground({ muted = false }) {
     const initParticles = () => {
       particles.length = 0;
       const isSmallScreen = width < 640;
-      const density = isSmallScreen ? 24000 : 20000;
+      const density = isSmallScreen ? 48000 : 40000; // half the old particle count
       const count = Math.round((width * height) / density);
       const clusterCount = Math.max(8, Math.round(count / 6));
       const clusters = Array.from({ length: clusterCount }, () => ({
@@ -88,7 +90,7 @@ function EmpushyBackground({ muted = false }) {
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
       ctx.clearRect(0, 0, width, height);
-      const alphaScale = muted ? 0.22 : 1;
+      const alphaScale = muted ? 0.11 : 0.5; // half the old opacity
       ctx.strokeStyle = `rgba(248, 142, 183, ${0.3 * alphaScale})`;
       ctx.lineWidth = 1.2;
 
@@ -212,7 +214,7 @@ function EmpushyBackground({ muted = false }) {
   }, []);
 
   return (
-    <div className="empushy-canvas-wrap" ref={backdropRef} aria-hidden="true">
+    <div className={contained ? "empushy-canvas-wrap empushy-canvas-wrap--contained" : "empushy-canvas-wrap"} ref={backdropRef} aria-hidden="true">
       <canvas className="empushy-canvas-bg" ref={canvasRef} />
     </div>
   );

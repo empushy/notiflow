@@ -1,0 +1,179 @@
+{
+  "note": "Display copy from hub build/insights.json (schema 1.0, built 2026-12-08T00:06Z, cards sha256 eb99d72f2172). Internal fields (source, approval, do_not) are stripped here and never shipped. Ask insights to rebuild; do not edit by hand.",
+  "standard_caveat": "Pushes tracked by NotiFlow. Brands segment and personalise sends, so treat every figure as directional.",
+  "cards": [
+    {
+      "id": "quiet_hours_2026",
+      "title": "Quiet hours",
+      "headline": "About 1 in 6 app pushes still lands between 23:00 and 07:00.",
+      "body": "For the same apps, the share of pushes arriving between 23:00 and 06:59 fell from 18.7% in 2025 to 15.7% in 2026.",
+      "footnote": "Some of the late news and books pushes come from apps serving other regions, sent in their own daytime.",
+      "chart": {
+        "type": "bar_horizontal",
+        "unit": "% of each app's pushes sent 23:00-06:59 (Irish time), average app",
+        "reference_line": {
+          "label": "All apps, 2026",
+          "value": 15.7
+        },
+        "series": [
+          {
+            "label": "Shopping & beauty",
+            "value": 9,
+            "display": "9%"
+          },
+          {
+            "label": "Entertainment & video",
+            "value": 13,
+            "display": "13%"
+          },
+          {
+            "label": "Games",
+            "value": 15,
+            "display": "15%"
+          },
+          {
+            "label": "News",
+            "value": 17,
+            "display": "17%"
+          },
+          {
+            "label": "Books & comics",
+            "value": 23,
+            "display": "23%"
+          }
+        ]
+      },
+      "window": "January to April and 17 October to 30 November, 2025 vs 2026",
+      "method": "Share of each app's pushes landing 23:00-06:59 Irish time (Europe/Dublin for every market), averaged so each app counts once. The headline uses apps present in both years; market figures use all apps with enough pushes in each year. Identical messages from one app on the same day count once.",
+      "caveat": "Pushes tracked by NotiFlow. Brands segment and personalise sends, so treat every figure as directional.",
+      "show_from": "2026-12-08"
+    },
+    {
+      "id": "selling_share_shopping",
+      "title": "How much of shopping push is selling",
+      "headline": "At least seven in ten shopping app pushes are selling, and nearer eight in ten in the latest data.",
+      "body": "In shopping & beauty apps, at least 77% of pushes were promotional in mid-October to November 2026, against at least 86% in the 2020-2024 archive and at least 84% from January 2025 to April 2026.",
+      "chart": {
+        "type": "bar_vertical",
+        "unit": "% of pushes whose purpose is to sell (beta classifier, read as 'at least'), each app counts once",
+        "series": [
+          {
+            "label": "2020-2024",
+            "value": 86,
+            "display": "at least 86%"
+          },
+          {
+            "label": "Jan 2025 - Apr 2026",
+            "value": 84,
+            "display": "at least 84%"
+          },
+          {
+            "label": "Mid-Oct to Nov 2026",
+            "value": 77,
+            "display": "at least 77%"
+          }
+        ]
+      },
+      "window": "2020-2024 archive; Jan 2025 - Apr 2026; live mid-October to November 2026",
+      "method": "Each push is sorted by purpose: trying to sell (an offer, a sale, a product, a price) or something else. The classifier is in beta and leaves pushes it is unsure about unclassified, so every share is a floor ('at least'). Each app counts once, whatever its volume.",
+      "caveat": "Pushes tracked by NotiFlow. Brands segment and personalise sends, so treat every figure as directional.",
+      "show_from": "2027-01-12"
+    },
+    {
+      "id": "selling_share_streaming",
+      "title": "Streaming apps now sell in push",
+      "headline": "Nearly three in ten entertainment & video pushes are now selling.",
+      "body": "Share of entertainment & video pushes whose purpose is to sell: at least 6% in the 2020-2024 archive, at least 16% from January 2025 to April 2026, and at least 29% from mid-October to November 2026.",
+      "footnote": "The mix of apps changed between periods, so read it as 'apps like these now sell in push', not 'the same apps quadrupled their promotions'.",
+      "chart": {
+        "type": "bar_vertical",
+        "unit": "% of pushes whose purpose is to sell (beta classifier, read as 'at least'), each app counts once",
+        "series": [
+          {
+            "label": "2020-2024",
+            "value": 6,
+            "display": "at least 6%"
+          },
+          {
+            "label": "Jan 2025 - Apr 2026",
+            "value": 16,
+            "display": "at least 16%"
+          },
+          {
+            "label": "Mid-Oct to Nov 2026",
+            "value": 29,
+            "display": "at least 29%"
+          }
+        ]
+      },
+      "window": "2020-2024 archive; Jan 2025 - Apr 2026; live mid-October to November 2026",
+      "method": "As for shopping: purpose classifier in beta, shares are floors, each app counts once.",
+      "caveat": "Pushes tracked by NotiFlow. Brands segment and personalise sends, so treat every figure as directional.",
+      "show_from": "2027-01-19"
+    },
+    {
+      "id": "black_friday_ieuk_2026_vs_2025",
+      "title": "Black Friday against a normal day",
+      "headline": "Black Friday 2026 brought 2.1x the pushes of a normal October day for Irish and UK retail apps.",
+      "body": "In 2025 it was 3.6x. Both peaks are statistically solid; the gap between the years is not (2026 / 2025 = 0.58, 95% confidence interval 0.23 to 1.46, which includes no change). Across every app market, Black Friday is only a small bump (1.2x a normal day).",
+      "chart": {
+        "type": "bar_vertical_with_ci",
+        "unit": "multiple of a normal October day (normal day = 1)",
+        "reference_line": {
+          "label": "Normal October day",
+          "value": 1
+        },
+        "series": [
+          {
+            "label": "Black Friday 2025",
+            "value": 3.6,
+            "ci": [
+              1.5,
+              7.2
+            ],
+            "display": "3.6x"
+          },
+          {
+            "label": "Black Friday 2026",
+            "value": 2.1,
+            "ci": [
+              1.2,
+              3.1
+            ],
+            "display": "2.1x"
+          }
+        ],
+        "note": "Difference between years not significant."
+      },
+      "window": "Black Friday 2025 and 2026 vs mid to late October of the same year; hours 20:00-22:59 left out of both years",
+      "method": "App pushes, Irish time. Normal day = the average complete day in mid to late October. Confidence intervals resample apps; p-values are Holm-corrected. Irish and UK fashion, beauty and marketplace apps.",
+      "caveat": "Brands segment and personalise sends, so treat these as market-level patterns.",
+      "show_from": "2026-12-11"
+    },
+    {
+      "id": "news_cadence",
+      "title": "News apps push most",
+      "headline": "The typical news app sends about 4.6 pushes a day.",
+      "body": "The typical app across every category sends one every 1.9 days: news runs at roughly nine times that rate.",
+      "chart": {
+        "type": "stat_pair",
+        "series": [
+          {
+            "label": "Typical news app",
+            "value": 4.6,
+            "display": "4.6 a day"
+          },
+          {
+            "label": "Typical app, all categories",
+            "value": 0.53,
+            "display": "1 every 1.9 days"
+          }
+        ]
+      },
+      "window": "Archive, January 2025 to April 2026",
+      "method": "Median app's pushes per day with data, per category; each app counts once.",
+      "caveat": "Pushes tracked by NotiFlow. Brands segment and personalise sends, so treat every figure as directional.",
+      "show_from": "2026-12-21"
+    }
+  ]
+}

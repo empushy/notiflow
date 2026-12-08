@@ -60,6 +60,10 @@ body {
     radial-gradient(circle at 90% 18%, rgba(253, 193, 42, 0.08) 0, transparent 28%);
 }
 
+.empushy-canvas-wrap--contained {
+  position: absolute;
+}
+
 .empushy-content {
   position: relative;
   z-index: 1;
@@ -141,4 +145,12 @@ textarea {
   .empushy-canvas-wrap {
     display: none;
   }
+}
+
+/* Display gradient text (ui.md change 2): pink-700 to orange-700 keeps 3:1+ at display size. */
+.nf-grad {
+  background: linear-gradient(90deg, #d10b57, #c2410c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

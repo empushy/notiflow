@@ -122,7 +122,7 @@ const LOCK_ICON_SVG = (
     height="48"
     viewBox="0 0 24 24"
     fill="none"
-    className="text-blue-500"
+    className="text-slate-500"
   >
     <path d="M6 10v2a6 6 0 1 0 12 0v-2" stroke="currentColor" strokeWidth="2" />
     <rect x="6" y="10" width="12" height="8" rx="4" fill="currentColor" />
@@ -246,6 +246,12 @@ const EmotionalToneTrends = ({
         });
         const cleanedStats = Object.fromEntries(cleanedEntries);
 
+        // Share of this view's tagged pushes per tone, so the cards never print an absolute count (KNOWN A3).
+        const viewTotal = Object.values(cleanedStats).reduce((a, x) => a + (x.total_count || 0), 0);
+        Object.values(cleanedStats).forEach((x) => {
+          x.share = viewTotal > 0 ? x.total_count / viewTotal : 0;
+        });
+
         setData(Object.values(transformedData));
         const sortedEmotions = Object.keys(cleanedStats).sort(
           (a, b) =>
@@ -323,13 +329,13 @@ const EmotionalToneTrends = ({
   if (isLockedFilter) {
     // Fully locked: show lock message instead of charts
     return (
-      <div className="flex flex-col items-center justify-center h-96 bg-blue-100/60 rounded-xl opacity-70 cursor-not-allowed relative">
+      <div className="flex flex-col items-center justify-center h-96 bg-slate-100 rounded-xl opacity-70 cursor-not-allowed relative">
         <LockIcon className="w-4 h-4" />
         <span
-          className="z-10 text-md text-blue-800 font-bold mt-12"
-          title="Available to PRO users"
+          className="z-10 text-md text-slate-800 font-bold mt-12"
+          title="Sign in to see this view"
         >
-          Available to PRO users
+          Sign in to see this view
         </span>
       </div>
     );
@@ -376,13 +382,13 @@ const EmotionalToneTrends = ({
                       onClick={() => (pageLocked ? null : goToPage(page))}
                       className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                         pageLocked
-                          ? "bg-blue-100 text-blue-400 cursor-not-allowed relative"
+                          ? "bg-slate-100 text-slate-500 cursor-not-allowed relative"
                           : currentPageInternal === page
-                          ? "bg-blue-500 text-white"
+                          ? "bg-slate-900 text-white"
                           : "text-slate-600 hover:bg-gray-100"
                       }`}
                       disabled={pageLocked}
-                      title={pageLocked ? "Available to PRO users" : ""}
+                      title={pageLocked ? "Sign in to see this view" : ""}
                     >
                       {pageLocked ? (
                         <span className="inline-block align-text-bottom">
@@ -413,12 +419,12 @@ const EmotionalToneTrends = ({
           isPartialLockedFilter ? (
             <div
               key={emotion}
-              className="relative bg-blue-100/60 rounded-xl min-h-[280px] flex items-center justify-center cursor-not-allowed opacity-70"
-              title="Available to PRO users"
+              className="relative bg-slate-100 rounded-xl min-h-[280px] flex items-center justify-center cursor-not-allowed opacity-70"
+              title="Sign in to see this view"
             >
               {LOCK_ICON_SVG}
-              <span className="absolute bottom-8 text-blue-800 font-bold text-lg select-none">
-                Available to PRO users
+              <span className="absolute bottom-8 text-slate-800 font-bold text-lg select-none">
+                Sign in to see this view
               </span>
             </div>
           ) : (
@@ -442,10 +448,10 @@ const EmotionalToneTrends = ({
                     </h2>
                     <div className="text-right">
                       <div className="text-xs font-medium text-slate-600 uppercase tracking-wide mb-1">
-                        Volume
+                        Share of view
                       </div>
-                      <div className="text-2xl font-bold text-slate-900 mb-3">
-                        {stats[emotion]?.total_count.toLocaleString()}
+                      <div className="text-2xl font-bold text-slate-900 mb-3 tabular-nums">
+                        {stats[emotion]?.share != null ? `${Math.round(stats[emotion].share * 100)}%` : "–"}
                       </div>
                       <div className="text-xs font-medium text-slate-600 uppercase tracking-wide mb-1">
                         Avg intensity
