@@ -176,7 +176,7 @@ const EmotionalToneTrends = ({
   }, [trendType]);
 
   if (loading) {
-    return <LoadingState label="Loading tone data…" />;
+    return <LoadingState label={`Loading ${String(trendType || "tone").toLowerCase()}…`} />;
   }
 
   const maxPages = Math.ceil(emotions.length / itemsPerPageInternal)

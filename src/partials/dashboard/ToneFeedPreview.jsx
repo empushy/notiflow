@@ -2,12 +2,15 @@
 // and a small sparkline of its weekly share. One quiet period line. No counts, no intensity. One featured push per tab
 // (API `_featured`) drawn as a push-notification card with the app's real icon and a chip naming its label.
 // Desktop: three light cards in a row. Below 640px: a plain list of rows with hairline dividers (no boxes).
+// Under each card (Kieran, 8 Dec 2026): up to two example pushes for that label, words only (no sender), with the
+// matched phrase highlighted. Examples come from the same API response (per-week example_notification + matches) and
+// pass the client filter in utils/toneFeed.js (English, non-sensitive); a label with none shows no examples.
 // The signed-in /home keeps the full NotificationToneCard.
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { EmptyState, LoadingState } from "../../components/ui/States";
 import { formatPeriod } from "../../utils/tonePeriod";
-import { relativeTime, sparkPoints, summariseTone, topLabels } from "../../utils/toneFeed";
+import { highlightParts, labelExamples, relativeTime, sparkPoints, summariseTone, topLabels } from "../../utils/toneFeed";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
 const pct = (x) => (x > 0 && x < 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
@@ -32,7 +35,8 @@ export default function ToneFeedPreview({ trendType }) {
       .then((trends) => {
         const summary = summariseTone(trends);
         if (live) {
-          setState({ loading: false, rows: topLabels(summary, 3), weeks: summary.data.map((d) => d.date),
+          const rows = topLabels(summary, 3).map((r) => ({ ...r, examples: labelExamples(trends, r.label, 2) }));
+          setState({ loading: false, rows, weeks: summary.data.map((d) => d.date),
             featured: trends?._featured?.text || trends?._featured?.body ? trends._featured : null });
         }
       })
@@ -42,7 +46,7 @@ export default function ToneFeedPreview({ trendType }) {
     };
   }, [trendType]);
 
-  if (state.loading) return <LoadingState label="Loading tone data…" />;
+  if (state.loading) return <LoadingState label={`Loading ${trendType.toLowerCase()}…`} />;
   if (!state.rows.length) {
     return (
       <div className="mt-8">
@@ -54,14 +58,32 @@ export default function ToneFeedPreview({ trendType }) {
     <div className="mt-6">
       <p className="text-sm text-slate-500">{formatPeriod(state.weeks)} · share of labels in tracked pushes</p>
       <ul className="mt-3 divide-y divide-slate-200 sm:mt-4 sm:grid sm:grid-cols-3 sm:gap-6 sm:divide-y-0">
-        {state.rows.map(({ label, share, series }) => (
-          <li key={label}
-            className="flex min-h-[56px] items-center gap-4 py-3 sm:flex-col sm:items-stretch sm:gap-0 sm:rounded-xl sm:border sm:border-slate-200 sm:bg-white sm:p-5">
-            <span className="flex-1 text-base font-semibold text-slate-900 sm:flex-none">{label}</span>
-            <Spark series={series} className="h-6 w-16 shrink-0 sm:order-3 sm:mt-4 sm:h-10 sm:w-full" />
-            <span className="w-12 text-right text-base font-bold tabular-nums text-slate-900 sm:order-2 sm:mt-2 sm:w-auto sm:text-left sm:text-2xl">
-              {pct(share)}
-            </span>
+        {state.rows.map(({ label, share, series, examples = [] }) => (
+          <li key={label} className="py-3 sm:flex sm:flex-col sm:rounded-xl sm:border sm:border-slate-200 sm:bg-white sm:p-5">
+            <div className="flex min-h-[44px] items-center gap-4 sm:flex-col sm:items-stretch sm:gap-0">
+              <span className="flex-1 text-base font-semibold text-slate-900 sm:flex-none">{label}</span>
+              <Spark series={series} className="h-6 w-16 shrink-0 sm:order-3 sm:mt-4 sm:h-10 sm:w-full" />
+              <span className="w-12 text-right text-base font-bold tabular-nums text-slate-900 sm:order-2 sm:mt-2 sm:w-auto sm:text-left sm:text-2xl">
+                {pct(share)}
+              </span>
+            </div>
+            {examples.length > 0 && (
+              <ul className="mt-2 space-y-2 sm:mt-4 sm:border-t sm:border-slate-100 sm:pt-4" aria-label={`Example pushes: ${label}`}>
+                {examples.map((ex, i) => (
+                  <li key={ex.text} className={`text-sm leading-snug text-slate-700 ${i > 0 ? "max-sm:hidden" : ""}`}>
+                    <p className="line-clamp-3">
+                      {highlightParts(ex.text, ex.matches).map((p, j) =>
+                        p.hit ? (
+                          <mark key={j} className="rounded-sm bg-pink-100 px-0.5 text-slate-900">{p.text}</mark>
+                        ) : (
+                          <span key={j}>{p.text}</span>
+                        ),
+                      )}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>

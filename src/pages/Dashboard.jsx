@@ -21,7 +21,7 @@ const FILTERS = ["Emotional Tone", "Context Awareness", "Behavioral Triggers", "
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-pink-100">
+    <section className="relative overflow-hidden">
       <EmpushyBackground contained />
       <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 py-10 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
         <div className="space-y-5">
@@ -92,9 +92,10 @@ function ToneFeed({ isAuthenticated }) {
     <section aria-labelledby="tone-h" className="mx-auto max-w-6xl px-6 pb-16 lg:px-8">
       <p className={type.kicker}>Trends feed</p>
       <h2 id="tone-h" className={type.h2}>Explore notification tone</h2>
+      {/* Toggle buttons (aria-pressed), not tabs: the buttons switch one shared view below, which has no per-tab panel. */}
       <div
         className="-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
-        role="tablist"
+        role="group"
         aria-label="Tone view"
       >
         {FILTERS.map((filter) => {
@@ -103,12 +104,12 @@ function ToneFeed({ isAuthenticated }) {
             <button
               key={filter}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
+              aria-controls="tone-view"
               onClick={() => {
                 setSelectedFilter(filter);
               }}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition sm:min-h-[40px] ${
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 focus-visible:ring-offset-2 sm:min-h-[40px] ${
                 active
                   ? "bg-slate-900 text-white"
                   : "border border-slate-300 bg-white text-slate-800 hover:border-slate-900"
@@ -119,7 +120,9 @@ function ToneFeed({ isAuthenticated }) {
           );
         })}
       </div>
-      <ToneFeedPreview trendType={selectedFilter} />
+      <div id="tone-view">
+        <ToneFeedPreview trendType={selectedFilter} />
+      </div>
       <p className="mt-6 text-sm text-slate-600">
         A preview of the top labels.{" "}
         <a href={TRACKER_BUY_URL} className={btn.link}>

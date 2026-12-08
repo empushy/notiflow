@@ -51,3 +51,21 @@ test("relativeTime reads like a push timestamp", async () => {
   assert.equal(relativeTime(null, TODAY), "");
   assert.equal(relativeTime("nope", TODAY), "");
 });
+
+test("examples: newest first, distinct, English and non-sensitive only, no sender", async () => {
+  const { labelExamples, parseMatches, highlightParts, isShowable } = await import("./toneFeed.js");
+  const T = {
+    "2026-W46": { CTA: { share: 0.3, example_notification: "Check in to unlock more chapters!", matches: "['Check in']", example_appName: "A" } },
+    "2026-W47": { CTA: { share: 0.3, example_notification: "Breaking News. Leader shot while returning", matches: "['shot']" } },
+    "2026-W48": { CTA: { share: 0.3, example_notification: "Bravo. Your new look is here: shop the edit now", matches: ["shop the edit"], example_appName: "Bravo" } },
+    "2026-W49": { CTA: { share: 0.3, example_notification: "Current week, never shown" } },
+  };
+  const ex = labelExamples(T, "CTA", 2, TODAY);
+  assert.deepEqual(ex.map((e) => e.text), ["Your new look is here: shop the edit now", "Check in to unlock more chapters!"]);
+  assert.ok(!JSON.stringify(ex).includes("appName"));
+  assert.deepEqual(parseMatches("['Check in', \"it's here\"]"), ["Check in", "it's here"]);
+  assert.equal(isShowable("Detienen a Pablo, en el aeropuerto de Barajas"), false);
+  assert.equal(isShowable("Get the new template now", "Chrome"), false);
+  assert.equal(isShowable("Aapki life me kab hogi dhan varsha. Join Free Yogi Live now"), false);
+  assert.deepEqual(highlightParts("Check in to unlock", ["check in"]), [{ text: "Check in", hit: true }, { text: " to unlock", hit: false }]);
+});

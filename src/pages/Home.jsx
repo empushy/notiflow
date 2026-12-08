@@ -585,12 +585,14 @@ function Home() {
             <div className="max-w-7xl mx-auto mt-12 mb-6 px-4 text-left">
               <h2 className="text-2xl font-bold text-slate-900">Explore notification tone</h2>
             </div>
-            <div className="max-w-7xl mx-auto flex justify-start gap-4 mb-12 flex-wrap px-4">
+            <div className="max-w-7xl mx-auto flex justify-start gap-4 mb-12 flex-wrap px-4" role="group" aria-label="Tone view">
               {filters.map((filter) => (
                 <button
                   key={filter}
+                  type="button"
+                  aria-pressed={selectedFilter === filter}
                   onClick={() => handleFilterClick(filter)}
-                  className={`px-5 py-3 rounded-2xl font-semibold transition-all duration-300 focus:outline-none ${
+                  className={`px-5 py-3 rounded-2xl font-semibold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 focus-visible:ring-offset-2 ${
                     selectedFilter === filter
                       ? "bg-slate-900 text-white"
                       : "bg-white text-slate-900 border border-slate-300 hover:border-slate-900"

@@ -82,3 +82,86 @@ export function relativeTime(posted, now = new Date()) {
   if (d < 365) return `${Math.floor(d / 30)}mo ago`;
   return `${Math.floor(d / 365)}y ago`;
 }
+
+// --- Example pushes under the landing cards (Kieran, 8 Dec 2026) ----------------------------------------------------
+// The API's per-week `example_notification` + `matches` for a label, newest week first, up to `n` distinct texts.
+// The API does not filter these examples (only `_featured` is filtered server-side), so the same rules apply here:
+// English only, no sensitive topic (this list mirrors FEATURE_BLOCKLIST in api app/utils/api_utilities.py; keep them
+// in step), no web pushes relayed by a browser. The sender is never returned: the cards show the words only.
+const BLOCKLIST = [
+  "kill", "kills", "killed", "killing", "killer", "murder", "murders", "murdered", "murderer", "dead", "death",
+  "deaths", "die", "dies", "died", "dying", "fatal", "fatally", "fatalities", "corpse", "body found", "bodies",
+  "shot", "shoot", "shoots", "shooting", "shootings", "shooter", "gun", "guns", "gunman", "gunfire", "bullet",
+  "bullets", "stab", "stabbed", "stabbing", "attack", "attacks", "attacked", "assault", "assaulted", "violence",
+  "violent", "crime", "crimes", "criminal", "arrest", "arrested", "police", "robbery", "robbed", "theft", "kidnap",
+  "kidnapped", "kidnapping", "abduct", "abducted", "hostage", "rape", "raped", "abuse", "abused", "suicide",
+  "funeral", "injured", "injuries", "wounded", "blood", "bloody", "riot", "riots", "lynch", "lynched",
+  "war", "wars", "warfare", "military", "missile", "missiles", "bomb", "bombs", "bombing", "blast", "explosion",
+  "terror", "terrorism", "terrorist", "terrorists", "militant", "militants", "airstrike", "airstrikes", "invasion",
+  "troops", "army", "ceasefire", "executes", "executed", "execution",
+  "accident", "accidents", "crash", "crashes", "crashed", "collision", "derail", "derailed", "earthquake", "flood",
+  "floods", "flooding", "tsunami", "cyclone", "hurricane", "tornado", "wildfire", "landslide", "disaster",
+  "disasters", "tragedy", "tragic", "victim", "victims", "rescue", "stampede", "collapse", "collapsed",
+  "election", "elections", "elect", "elected", "vote", "votes", "voting", "voter", "voters", "ballot", "poll",
+  "polls", "politics", "political", "politician", "politicians", "party leader", "minister", "ministers",
+  "president", "prime minister", "parliament", "congress", "senate", "senator", "government", "campaign trail",
+  "bjp", "democrat", "democrats", "republican", "republicans", "trump", "biden", "modi", "protest", "protests",
+  "cancer", "tumour", "tumor", "virus", "outbreak", "pandemic", "epidemic", "covid", "infection", "disease",
+  "diseases", "heart attack", "stroke", "overdose", "poisoning", "poisoned", "hospitalised", "hospitalized",
+  "symptoms", "diagnosis",
+  "sex", "sexy", "sexual", "sexually", "porn", "porno", "nude", "nudes", "naked", "erotic", "xxx", "escort",
+  "hookup", "onlyfans",
+];
+const BLOCK_RE = new RegExp(`\\b(?:${BLOCKLIST.map((w) => w.replace(/ /g, "\\s+")).join("|")})\\b`, "i");
+const ENGLISH_RE = /\b(?:the|and|you|your|to|of|for|with|this|is|in|on|now|new|get|our|out|check|here|today|more|what|how|all|free)\b/i;
+// Romanised Hindi function words: such texts are mixed-language, so they are not shown as English examples.
+const HINGLISH_RE = /\b(?:aur|hai|hain|hoga|hogi|kab|kya|nahi|nahin|aap|aapki|aapka|apne|mein|ke liye|abhi|sirf|wala|wali)\b/i;
+const BROWSERS =new Set(["chrome", "firefox", "edge", "samsung internet", "opera"]);
+
+export function isShowable(text, appName = "") {
+  const t = String(text || "").trim();
+  if (!t || BROWSERS.has(String(appName).toLowerCase())) return false;
+  if (BLOCK_RE.test(t) || !ENGLISH_RE.test(t) || HINGLISH_RE.test(t)) return false;
+  const letters = t.match(/\p{L}/gu) || [];
+  const latin = t.match(/[A-Za-z]/g) || [];
+  return letters.length > 0 && latin.length / letters.length >= 0.9;
+}
+
+// The API sends `matches` as a list, or as a Python-style list string ("['Check in', 'unlock']").
+export function parseMatches(m) {
+  if (Array.isArray(m)) return m.map(String).filter(Boolean);
+  const s = String(m || "");
+  const out = [];
+  for (const x of s.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)) {
+    const v = (x[1] ?? x[2] ?? "").replace(/\\(.)/g, "$1").trim();
+    if (v) out.push(v);
+  }
+  return out;
+}
+
+export function labelExamples(trends, label, n = 2, today = new Date()) {
+  const { data } = summariseTone(trends, today);
+  const seen = new Set();
+  const out = [];
+  for (const { date } of [...data].reverse()) {
+    const v = trends?.[date]?.[label];
+    // Words only: drop a leading "<app name>. " title so the card does not name the sender.
+    const app = String(v?.example_appName || "").trim();
+    let text = String(v?.example_notification || "").trim();
+    if (app && text.toLowerCase().startsWith(`${app.toLowerCase()}. `)) text = text.slice(app.length + 2).trim();
+    if (!text || seen.has(text) || !isShowable(text, v?.example_appName)) continue;
+    seen.add(text);
+    out.push({ text, matches: parseMatches(v?.matches) });
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
+// Split text into [{text, hit}] segments so the matched phrases can be highlighted (case-insensitive, longest first).
+export function highlightParts(text, matches = []) {
+  const t = String(text || "");
+  const words = [...new Set(matches.map((m) => String(m).trim()).filter((m) => m.length > 1))].sort((a, b) => b.length - a.length);
+  if (!words.length) return [{ text: t, hit: false }];
+  const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  return t.split(re).filter((p) => p !== "").map((p) => ({ text: p, hit: words.some((w) => w.toLowerCase() === p.toLowerCase()) }));
+}
