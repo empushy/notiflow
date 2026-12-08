@@ -112,45 +112,6 @@
       "show_from": "2027-01-19"
     },
     {
-      "id": "black_friday_ieuk_2026_vs_2025",
-      "title": "Black Friday against a normal day",
-      "headline": "Black Friday 2026 brought 2.1x the pushes of a normal October day for Irish and UK retail apps.",
-      "body": "In 2025 it was 3.6x. Both peaks are statistically solid; the gap between the years is not (2026 / 2025 = 0.58, 95% confidence interval 0.23 to 1.46, which includes no change). Across every app market, Black Friday is only a small bump (1.2x a normal day).",
-      "chart": {
-        "type": "bar_vertical_with_ci",
-        "unit": "multiple of a normal October day (normal day = 1)",
-        "reference_line": {
-          "label": "Normal October day",
-          "value": 1
-        },
-        "series": [
-          {
-            "label": "Black Friday 2025",
-            "value": 3.6,
-            "ci": [
-              1.5,
-              7.2
-            ],
-            "display": "3.6x"
-          },
-          {
-            "label": "Black Friday 2026",
-            "value": 2.1,
-            "ci": [
-              1.2,
-              3.1
-            ],
-            "display": "2.1x"
-          }
-        ],
-        "note": "Difference between years not significant."
-      },
-      "window": "Black Friday 2025 and 2026 vs mid to late October of the same year; hours 20:00-22:59 left out of both years",
-      "method": "App pushes, Irish time. Normal day = the average complete day in mid to late October. Confidence intervals resample apps; p-values are Holm-corrected. Irish and UK fashion, beauty and marketplace apps.",
-      "caveat": "Brands segment and personalise sends, so treat these as market-level patterns.",
-      "show_from": "2026-12-11"
-    },
-    {
       "id": "news_cadence",
       "title": "News apps push most",
       "headline": "The typical news app sends about 4.6 pushes a day.",
