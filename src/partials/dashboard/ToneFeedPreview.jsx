@@ -1,8 +1,10 @@
 // Landing tone feed preview (decision 9, 2026-12-08; MINIMAL.md). The top 3 labels of the active tab: label, share
-// and a small sparkline of its weekly share. One quiet period line. No counts, no intensity, no featured pushes.
+// and a small sparkline of its weekly share. One quiet period line. No counts, no intensity. One featured push per tab
+// (API `_featured`) with the app's real icon.
 // Desktop: three light cards in a row. Below 640px: a plain list of rows with hairline dividers (no boxes).
 // The signed-in /home keeps the full NotificationToneCard.
 import { useEffect, useState } from "react";
+import { Bell } from "lucide-react";
 import { EmptyState, LoadingState } from "../../components/ui/States";
 import { formatPeriod } from "../../utils/tonePeriod";
 import { sparkPoints, summariseTone, topLabels } from "../../utils/toneFeed";
@@ -29,9 +31,12 @@ export default function ToneFeedPreview({ trendType }) {
       .then((r) => r.json())
       .then((trends) => {
         const summary = summariseTone(trends);
-        if (live) setState({ loading: false, rows: topLabels(summary, 3), weeks: summary.data.map((d) => d.date) });
+        if (live) {
+          setState({ loading: false, rows: topLabels(summary, 3), weeks: summary.data.map((d) => d.date),
+            featured: trends?._featured?.text ? trends._featured : null });
+        }
       })
-      .catch(() => live && setState({ loading: false, rows: [], weeks: [] }));
+      .catch(() => live && setState({ loading: false, rows: [], weeks: [], featured: null }));
     return () => {
       live = false;
     };
@@ -60,6 +65,26 @@ export default function ToneFeedPreview({ trendType }) {
           </li>
         ))}
       </ul>
+      {state.featured && <FeaturedPush key={state.featured.icon} push={state.featured} />}
+    </div>
+  );
+}
+
+// One example push for the tab's top label (chosen server-side: English, a retail/news/entertainment app with a Play
+// Store icon). The icon is a public Play CDN URL; the bell is only a fallback if it is missing or fails to load.
+function FeaturedPush({ push }) {
+  const [broken, setBroken] = useState(false);
+  return (
+    <div className="mt-4 flex min-w-0 items-center gap-3 text-sm text-slate-600">
+      {push.icon && !broken ? (
+        <img src={push.icon} alt="" width="24" height="24" loading="lazy" referrerPolicy="no-referrer"
+          onError={() => setBroken(true)} className="h-6 w-6 shrink-0 rounded-md" />
+      ) : (
+        <Bell className="h-6 w-6 shrink-0 rounded-md bg-slate-100 p-1 text-slate-400" aria-hidden="true" />
+      )}
+      <span className="shrink-0 font-semibold text-slate-900">{push.appName}</span>
+      <span className="min-w-0 truncate" title={push.text}>{push.text}</span>
+      <span className="hidden shrink-0 text-xs text-slate-400 sm:inline">{push.label}</span>
     </div>
   );
 }
