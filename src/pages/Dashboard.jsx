@@ -10,7 +10,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import PublicShell from "../components/layout/PublicShell";
 import EmpushyBackground from "../components/EmpushyBackground";
-import EmotionalToneTrends from "../partials/dashboard/NotificationToneCard";
+import ToneFeedPreview from "../partials/dashboard/ToneFeedPreview";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
 import SampleFigure, { SAMPLE_URL } from "../components/ui/SampleFigure";
 import { ARCHIVE_TEXT, ARCHIVE, TRACKER_BUY_URL } from "../constants.js";
@@ -18,7 +18,6 @@ import { SAMPLE } from "../utils/markets";
 import { FINDINGS_CAVEAT, FINDINGS_URL, liveFindings } from "../utils/findings";
 
 const FILTERS = ["Emotional Tone", "Context Awareness", "Behavioral Triggers", "Call-to-Emotion", "Promotions"];
-const ITEMS_PER_PAGE = 6;
 
 function Hero() {
   return (
@@ -89,7 +88,6 @@ function FromTheData() {
 
 function ToneFeed({ isAuthenticated }) {
   const [selectedFilter, setSelectedFilter] = useState(FILTERS[0]);
-  const [currentPage, setCurrentPage] = useState(1);
   return (
     <section aria-labelledby="tone-h" className="mx-auto max-w-6xl px-6 pb-16 lg:px-8">
       <p className={type.kicker}>Trends feed</p>
@@ -109,7 +107,6 @@ function ToneFeed({ isAuthenticated }) {
               aria-selected={active}
               onClick={() => {
                 setSelectedFilter(filter);
-                setCurrentPage(1);
               }}
               className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition sm:min-h-[40px] ${
                 active
@@ -122,12 +119,7 @@ function ToneFeed({ isAuthenticated }) {
           );
         })}
       </div>
-      <EmotionalToneTrends
-        trendType={selectedFilter}
-        currentPage={currentPage}
-        itemsPerPage={ITEMS_PER_PAGE}
-        onPageChange={setCurrentPage}
-      />
+      <ToneFeedPreview trendType={selectedFilter} />
       <p className="mt-6 text-sm text-slate-600">
         A preview of the top labels.{" "}
         <a href={TRACKER_BUY_URL} className={btn.link}>

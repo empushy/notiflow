@@ -43,3 +43,25 @@ export function summariseTone(trends, today = new Date()) {
   const labels = Object.keys(stats).sort((a, b) => stats[b].share - stats[a].share || a.localeCompare(b));
   return { data, labels, stats };
 }
+
+// SVG polyline points for a small sparkline: values spread over the width, scaled to [min, max] of the series
+// (a flat series sits mid-height). No axis, no ticks.
+export function sparkPoints(values, width = 120, height = 32, pad = 2) {
+  const v = (values || []).map((x) => Number(x) || 0);
+  if (!v.length) return "";
+  const lo = Math.min(...v);
+  const hi = Math.max(...v);
+  const step = v.length > 1 ? (width - 2 * pad) / (v.length - 1) : 0;
+  const y = (x) => (hi === lo ? height / 2 : pad + (1 - (x - lo) / (hi - lo)) * (height - 2 * pad));
+  return v.map((x, i) => `${+(pad + i * step).toFixed(1)},${+y(x).toFixed(1)}`).join(" ");
+}
+
+// The top `n` labels with their share and weekly series (0 where a week lacks the label), for the landing preview.
+export function topLabels(summary, n = 3) {
+  const { data = [], labels = [], stats = {} } = summary || {};
+  return labels.slice(0, n).map((label) => ({
+    label,
+    share: stats[label]?.share || 0,
+    series: data.map((row) => row[label] || 0),
+  }));
+}

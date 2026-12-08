@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summariseTone } from "./toneFeed.js";
+import { sparkPoints, summariseTone, topLabels } from "./toneFeed.js";
 
 const TODAY = new Date("2026-12-08T10:00:00Z");   // Tue; the current %U week starts Sun 6 Dec = 2026-W49
 const API = {
@@ -27,4 +27,17 @@ test("no counts ever reach the cards; empty input is empty", () => {
   assert.ok(!JSON.stringify(stats).includes("count"));
   assert.deepEqual(summariseTone({}, TODAY), { data: [], labels: [], stats: {} });
   assert.deepEqual(summariseTone(undefined, TODAY).labels, []);
+});
+
+test("sparkline points span the box, flat series sit mid-height", () => {
+  assert.equal(sparkPoints([0, 1], 10, 10, 0), "0,10 10,0");
+  assert.equal(sparkPoints([0.5, 0.5, 0.5], 10, 10, 0), "0,5 5,5 10,5");
+  assert.equal(sparkPoints([], 10, 10), "");
+});
+
+test("topLabels keeps the top three with a full weekly series", () => {
+  const top = topLabels(summariseTone(API, TODAY), 3);
+  assert.deepEqual(top.map((t) => t.label), ["Excitement", "Urgency"]);
+  assert.deepEqual(top[1].series, [0.4, 0]);
+  assert.equal(top[0].share, 0.4);
 });
