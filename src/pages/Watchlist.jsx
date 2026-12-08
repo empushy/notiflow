@@ -27,9 +27,9 @@ import {
 const PREVIEW = import.meta.env.DEV;
 
 const EVENT_STYLE = {
-  new_campaign: "bg-violet-50 text-violet-700 border-violet-100",
+  new_campaign: "bg-pink-100 text-pink-800 border-pink-200",
   sale: "bg-pink-50 text-pink-700 border-pink-100",
-  seasonal: "bg-emerald-50 text-emerald-700 border-emerald-100",
+  seasonal: "bg-gold-100 text-yellow-800 border-gold-200",
   burst: "bg-amber-50 text-amber-700 border-amber-100",
 };
 
@@ -78,47 +78,97 @@ function EventList({ events, empty }) {
   );
 }
 
+// Chart colours (data-viz.md 0.2): bars pink-300, the highlighted bar pink-700, one solid slate-700 reference line.
+const BAR = "#F98EB7";
+const BAR_STRONG = "#D10B57";
+const REF = "#334155";
+const TICK = { fontSize: 10, fill: "#475569" };
+const hh2 = (h) => String(h).padStart(2, "0");
+// Smallest "nice" share at or above v (0.05 steps up to 30%, then 0.1), so the top tick is a round %.
+function niceCeil(v) {
+  if (!(v > 0)) return 0.05;
+  const step = v <= 0.3 ? 0.05 : 0.1;
+  return Math.ceil(v / step - 1e-9) * step;
+}
+
+// One baseline: 100 = the brand's own 12-week average (a different 100 from the market index above it).
 function WeeklyIndex({ weeks }) {
   const data = (weeks || []).map((w) => ({ week: fmtDay(w.week_start), index: w.index }));
+  const top = Math.max(200, ...data.map((d) => d.index || 0));
+  const ticks = [];
+  for (let t = 0; t <= Math.ceil(top / 50) * 50; t += 50) ticks.push(t);
+  const last = data[data.length - 1];
+  const label = last
+    ? `Weekly send rate against this brand's own usual week (12-week average = 100). Latest week, ${last.week}: ${last.index}.`
+    : "Weekly send rate against this brand's own usual week: no data yet.";
   return (
-    <div className="h-40 w-full">
+    <figure className="h-40 w-full" role="img" aria-label={label}>
       <ResponsiveContainer>
-        <BarChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: -24 }}>
-          <XAxis dataKey="week" tick={{ fontSize: 10 }} interval={2} />
-          <YAxis tick={{ fontSize: 10 }} />
-          <ReferenceLine y={100} stroke="#94a3b8" strokeDasharray="3 3" />
-          <Tooltip formatter={(v) => [`index ${v}`, "Weekly send rate"]} />
+        <BarChart data={data} margin={{ top: 14, right: 4, bottom: 0, left: -24 }}>
+          <XAxis dataKey="week" tick={TICK} interval={2} />
+          <YAxis tick={TICK} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} />
+          <ReferenceLine
+            y={100}
+            stroke={REF}
+            strokeWidth={1}
+            label={{ value: "brand's usual week", position: "insideTopRight", fontSize: 10, fill: "#475569" }}
+          />
+          <Tooltip formatter={(v) => [`index ${v}`, "This brand vs its usual week"]} />
           <Bar dataKey="index" radius={[3, 3, 0, 0]}>
             {data.map((d, i) => (
-              <Cell key={i} fill={i === data.length - 1 ? "#db2777" : "#f9a8d4"} />
+              <Cell key={i} fill={i === data.length - 1 ? BAR_STRONG : BAR} />
             ))}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </figure>
   );
 }
 
+// All 24 clock hours on a numeric axis, so the tall bar sits at the hour the "Busiest hour" stat names.
 function HourBars({ hours, peak, marketPeak }) {
-  const data = (hours || []).map((h) => ({ hour: h.hour, share: h.share || 0 }));
+  const byHour = {};
+  (hours || []).forEach((h) => {
+    byHour[h.hour] = h.share || 0;
+  });
+  const data = Array.from({ length: 24 }, (_, h) => ({ hour: h, share: byHour[h] || 0 }));
+  const top = niceCeil(Math.max(0, ...data.map((d) => d.share)));
+  const hasMarket = marketPeak !== null && marketPeak !== undefined;
+  const label =
+    `Share of this brand's pushes by hour, Dublin.` +
+    (peak !== null && peak !== undefined ? ` Busiest ${hh2(peak)}:00.` : "") +
+    (hasMarket ? ` The market's busiest hour is ${hh2(marketPeak)}:00.` : "");
   return (
-    <div className="h-32 w-full">
+    <figure className="h-32 w-full" role="img" aria-label={label}>
       <ResponsiveContainer>
-        <BarChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: -24 }}>
-          <XAxis dataKey="hour" tick={{ fontSize: 10 }} interval={3} />
-          <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
-          {marketPeak !== null && marketPeak !== undefined ? (
-            <ReferenceLine x={marketPeak} stroke="#6366f1" strokeDasharray="3 3" />
+        <BarChart data={data} margin={{ top: 14, right: 4, bottom: 0, left: -24 }} barCategoryGap={1}>
+          <XAxis
+            type="number"
+            dataKey="hour"
+            domain={[-0.5, 23.5]}
+            ticks={[0, 6, 12, 18, 23]}
+            tickFormatter={hh2}
+            tick={TICK}
+            allowDecimals={false}
+          />
+          <YAxis tick={TICK} ticks={[0, top]} domain={[0, top]} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
+          {hasMarket ? (
+            <ReferenceLine
+              x={marketPeak}
+              stroke={REF}
+              strokeWidth={1}
+              label={{ value: "market busiest", position: "top", fontSize: 10, fill: "#475569" }}
+            />
           ) : null}
           <Tooltip formatter={(v) => [pct(v), "Share of pushes"]} labelFormatter={(h) => hourLabel(h)} />
           <Bar dataKey="share" radius={[2, 2, 0, 0]}>
             {data.map((d) => (
-              <Cell key={d.hour} fill={d.hour === peak ? "#db2777" : "#fbcfe8"} />
+              <Cell key={d.hour} fill={d.hour === peak ? BAR_STRONG : BAR} />
             ))}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </figure>
   );
 }
 
@@ -145,10 +195,10 @@ function BrandPage({ p }) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card id="cadence" title="Send cadence" subtitle={`Last 4 weeks to ${fmtDay(p.window?.to)}. Index 100 = the median brand in ${p.market_label}.`}>
           <div className="grid grid-cols-2 gap-4 mb-3">
-            <Stat label="Send rate index" value={c.index_vs_market ?? "–"} note={indexLabel(c.index_vs_market).replace(/^\d+ /, "")} />
+            <Stat label="Send rate vs market (market median = 100)" value={c.index_vs_market ?? "–"} note={indexLabel(c.index_vs_market).replace(/^\d+ /, "")} />
             <Stat label="Days with a push" value={pct(c.active_day_share)} note="of days in the window" />
           </div>
-          <p className="text-xs font-semibold text-slate-600 mb-1">Weekly send rate, index (brand's 12-week average = 100)</p>
+          <p className="text-xs font-semibold text-slate-600 mb-1">This brand vs its own usual week (12-week average = 100)</p>
           <WeeklyIndex weeks={c.weekly_index} />
         </Card>
         <Card id="offers" title="Offer depth" subtitle="Offer fields v2.1 on the original text.">
@@ -173,7 +223,7 @@ function BrandPage({ p }) {
             <p className="text-sm text-slate-600">Not enough pushes in the last 4 weeks to read an offer pattern.</p>
           )}
         </Card>
-        <Card id="hours" title="Send hours" subtitle="Share of pushes by hour, Irish time. Dashed line: the market's busiest hour.">
+        <Card id="hours" title="Send hours" subtitle="Share of pushes by hour, Irish time. Dark bar: this brand's busiest hour. Line: the market's busiest hour.">
           <HourBars hours={c.busiest_hours} peak={c.peak_hour} marketPeak={m.peak_hour} />
           <div className="grid grid-cols-2 gap-4 mt-3">
             <Stat label="Busiest hour" value={hourLabel(c.peak_hour)} />
