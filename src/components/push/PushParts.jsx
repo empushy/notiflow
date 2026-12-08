@@ -109,24 +109,6 @@ export function PushQuote({ q, showBrand = true }) {
   );
 }
 
-export function RecapCta() {
-  return (
-    <section className="rounded-2xl border-2 border-pink-400 bg-pink-50/80 p-5 sm:p-6">
-      <h2 className="text-xl font-semibold text-slate-900">Get the free Black Friday recap, or track your own competitors</h2>
-      <p className="text-slate-700 mt-1">
-        SHEIN vs Temu, push by push, free. Or we track up to 4 competitor apps you choose until the end of January, with a
-        report each month.
-      </p>
-      <a
-        href="https://www.empushy.com/recap"
-        className="inline-block mt-4 px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition"
-      >
-        empushy.com/recap
-      </a>
-    </section>
-  );
-}
-
 export function DataNote({ snap }) {
   return (
     <div className="text-xs text-slate-500 space-y-1">

@@ -2,7 +2,7 @@
 // Behind VITE_FEATURE_PUSH_PAGES. Naming real brands publicly is Kieran's call: keep the flag off until he decides.
 import React, { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote, RecapCta } from "../../components/push/PushParts";
+import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
 import { FEATURE_PUSH_ALERTS, fmtDay, fmtHour, useSnapshot } from "../../utils/pushSnapshot";
 import { maxPctOff } from "../../utils/trackerDigest";
 
@@ -108,7 +108,6 @@ function BrandPushes() {
         </ul>
       </Panel>
 
-      <RecapCta />
       {FEATURE_PUSH_ALERTS && (
         <p className="text-sm text-slate-700">
           <Link to={`/alerts?brand=${encodeURIComponent(page.name)}`} className="text-pink-700 font-semibold hover:underline">

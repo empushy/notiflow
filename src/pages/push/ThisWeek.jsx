@@ -1,7 +1,7 @@
 // /this-week: the last 7 days of pushes from the retail apps NotiFlow tracks. Behind VITE_FEATURE_PUSH_PAGES.
 import React from "react";
 import { Link } from "react-router-dom";
-import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote, RecapCta } from "../../components/push/PushParts";
+import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
 import { FEATURE_PUSH_ALERTS, fmtDay, fmtHour, useSnapshot } from "../../utils/pushSnapshot";
 // No volume ranking on this page: brands and examples are listed A to Z and nothing says which sent "most".
 
@@ -80,7 +80,6 @@ function ThisWeek() {
         </ul>
       </Panel>
 
-      <RecapCta />
       {FEATURE_PUSH_ALERTS && (
         <p className="text-sm text-slate-700">
           Want to hear when a brand sends a push?{" "}
