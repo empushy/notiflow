@@ -99,6 +99,7 @@ const BLOCKLIST = [
   "war", "wars", "warfare", "military", "missile", "missiles", "bomb", "bombs", "bombing", "blast", "explosion",
   "terror", "terrorism", "terrorist", "terrorists", "militant", "militants", "airstrike", "airstrikes", "invasion",
   "troops", "army", "ceasefire", "executes", "executed", "execution",
+  "punch", "punched", "punches", "slap", "slapped", "slaps", "beaten", "beat up", "fight", "fights",
   "accident", "accidents", "crash", "crashes", "crashed", "collision", "derail", "derailed", "earthquake", "flood",
   "floods", "flooding", "tsunami", "cyclone", "hurricane", "tornado", "wildfire", "landslide", "disaster",
   "disasters", "tragedy", "tragic", "victim", "victims", "rescue", "stampede", "collapse", "collapsed",
