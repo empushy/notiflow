@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth0 } from "@auth0/auth0-react";
 import moment from "moment";
@@ -55,14 +55,14 @@ const NotificationCard = ({ message, iconUrl, posted, appName, onClick, index = 
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex justify-between items-baseline mb-1">
-          <span className="text-xs text-gray-500 font-semibold truncate">
+          <span className="text-xs text-slate-600 font-semibold truncate">
             {appName}
           </span>
-          <span className="text-xs text-pink-600 font-medium ml-2">
+          <span className="text-xs text-pink-700 font-medium ml-2">
             {timeAgo}
           </span>
         </div>
-        <div className="text-sm text-gray-900 font-medium leading-snug line-clamp-2">
+        <div className="text-sm text-slate-900 font-medium leading-snug line-clamp-2">
           {message}
         </div>
       </div>
@@ -109,7 +109,7 @@ const MultiSelect = ({ options = [], selected = [], setSelected, placeholder = "
           </button>
         ))}
         <input
-          className="flex-1 min-w-[120px] px-2 py-1 text-sm text-gray-800 placeholder:text-gray-400 bg-transparent outline-none ring-0 border-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus:border-none"
+          className="flex-1 min-w-[120px] px-2 py-1 text-sm text-slate-900 placeholder:text-slate-500 bg-transparent outline-none ring-0 border-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus:border-none"
           placeholder={selected.length === 0 ? placeholder : "Type to filter brands..."}
           value={query}
           onFocus={() => setOpen(true)}
@@ -131,7 +131,7 @@ const MultiSelect = ({ options = [], selected = [], setSelected, placeholder = "
                 <span className="truncate">{opt}</span>
               </label>
             ))}
-            {filtered.length === 0 && <div className="text-xs text-gray-400 px-2 py-1">No results</div>}
+            {filtered.length === 0 && <div className="text-xs text-slate-500 px-2 py-1">No results</div>}
           </div>
         </div>
       )}
@@ -169,10 +169,10 @@ const SingleSelect = ({ options = [], value, setValue, placeholder = "Select", d
         onClick={() => setOpen((v) => !v)}
         className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white border border-gray-200 flex items-center justify-between cursor-pointer"
       >
-        <span className={`text-sm ${isDefaultValue ? 'text-gray-400' : 'text-gray-900'}`}>
+        <span className={`text-sm ${isDefaultValue ? 'text-slate-500' : 'text-slate-900'}`}>
           {selectedLabel}
         </span>
-        <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
       </div>
       {open && (
         <div className="absolute z-30 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg p-2 max-h-60 overflow-auto">
@@ -186,7 +186,7 @@ const SingleSelect = ({ options = [], value, setValue, placeholder = "Select", d
               className={`px-3 py-2 rounded cursor-pointer text-sm ${
                 value === opt.value
                   ? 'bg-pink-50 text-pink-700 font-medium'
-                  : 'text-gray-700 hover:bg-gray-100'
+                  : 'text-slate-700 hover:bg-gray-100'
               }`}
             >
               {opt.label}
@@ -227,7 +227,7 @@ const SearchableSingleSelect = ({ options = [], value = "", onChange, placeholde
   return (
     <div ref={dropdownRef} className="relative">
       <input
-        className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white border border-gray-200 text-sm text-gray-800 placeholder:text-gray-400"
+        className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white border border-gray-200 text-sm text-slate-900 placeholder:text-slate-500"
         value={inputValue}
         placeholder={placeholder}
         onFocus={() => setOpen(true)}
@@ -241,7 +241,7 @@ const SearchableSingleSelect = ({ options = [], value = "", onChange, placeholde
         }}
       />
       {loading && (
-        <div className="absolute top-2 right-2 text-[10px] text-gray-400 pointer-events-none">
+        <div className="absolute top-2 right-2 text-[10px] text-slate-500 pointer-events-none">
           Loading...
         </div>
       )}
@@ -267,7 +267,7 @@ const SearchableSingleSelect = ({ options = [], value = "", onChange, placeholde
               </label>
             ))}
             {filtered.length === 0 && (
-              <div className="text-xs text-gray-400 px-2 py-1">No results</div>
+              <div className="text-xs text-slate-500 px-2 py-1">No results</div>
             )}
           </div>
         </div>
@@ -697,7 +697,7 @@ function Search() {
 
   return (
     <AppShell title="Search tracked pushes" path="/search" width="none" mainClassName="flex flex-col">
-          <div className="px-4 sm:px-6 lg:px-8 pt-4 text-center text-xs text-gray-500">
+          <div className="px-4 sm:px-6 lg:px-8 pt-4 text-center text-xs text-slate-600">
             Note: Search results cover the past 90 days.
           </div>
           {!hasSearched ? (
@@ -707,12 +707,12 @@ function Search() {
                 {/* Logo/Icon */}
                 <div className="mb-10 text-center">
                   <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-100 to-blue-200 rounded-full mb-4">
-                    <SearchIcon className="w-8 h-8 text-pink-600" />
+                    <SearchIcon className="w-8 h-8 text-pink-700" />
                   </div>
-                  <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-2">
+                  <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 mb-2">
                     Search Notifications
                   </h1>
-                  <p className="text-gray-500 text-lg">
+                  <p className="text-slate-600 text-lg">
                     Find the notifications you're looking for
                   </p>
                 </div>
@@ -725,12 +725,12 @@ function Search() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search by keyword, brand, or message..."
-                      className="w-full px-5 py-3.5 text-base rounded-xl bg-white/86 backdrop-blur-sm border border-white/80 text-gray-900 placeholder-gray-400 shadow-md focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-200 transition-all duration-200"
+                      className="w-full px-5 py-3.5 text-base rounded-xl bg-white/86 backdrop-blur-sm border border-white/80 text-slate-900 placeholder-gray-400 shadow-md focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-200 transition-all duration-200"
                       autoFocus
                     />
                     <button
                       type="submit"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-pink-600 transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-pink-700 transition-colors"
                     >
                       <SearchIcon className="w-6 h-6" />
                     </button>
@@ -739,7 +739,7 @@ function Search() {
 
                 {/* Suggested searches */}
                 <div className="space-y-3">
-                  <p className="text-sm text-gray-500 font-medium text-center mb-4">
+                  <p className="text-sm text-slate-600 font-medium text-center mb-4">
                     Popular searches
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -752,13 +752,13 @@ function Search() {
                       <button
                         key={suggestion}
                         onClick={() => performSearch(suggestion)}
-                        className="px-4 py-3 text-sm rounded-xl bg-white/80 border border-white/75 hover:bg-white text-gray-700 font-medium transition-colors text-left"
+                        className="px-4 py-3 text-sm rounded-xl bg-white/80 border border-white/75 hover:bg-white text-slate-700 font-medium transition-colors text-left"
                       >
                         {suggestion}
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs text-gray-400 text-center mt-6 pt-4 border-t border-gray-200">
+                  <p className="text-xs text-slate-500 text-center mt-6 pt-4 border-t border-gray-200">
                     Tip: Use wildcards like sale* or *discount for pattern matching. Wrap in quotes for exact phrases.
                   </p>
                 </div>
@@ -775,11 +775,11 @@ function Search() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search by keyword, brand, or message..."
-                    className="w-full px-5 py-3 text-base rounded-xl bg-white/86 backdrop-blur-sm border border-white/80 text-gray-900 placeholder-gray-400 shadow-md focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-200 transition-all duration-200"
+                    className="w-full px-5 py-3 text-base rounded-xl bg-white/86 backdrop-blur-sm border border-white/80 text-slate-900 placeholder-gray-400 shadow-md focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-200 transition-all duration-200"
                   />
                   <button
                     type="submit"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-pink-600 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-pink-700 transition-colors"
                   >
                     <SearchIcon className="w-5 h-5" />
                   </button>
@@ -794,7 +794,7 @@ function Search() {
 
               {!loading && allNotifications.length === 0 && (
                 <div className="text-center py-16">
-                  <p className="text-gray-500 text-lg">
+                  <p className="text-slate-600 text-lg">
                     No notifications found for "<span className="font-semibold">{searchQuery}</span>"
                   </p>
                   <button
@@ -803,7 +803,7 @@ function Search() {
                       setSearchQuery("");
                       clearFilters();
                     }}
-                    className="mt-4 px-5 py-2 text-pink-600 hover:text-pink-700 font-medium transition-colors"
+                    className="mt-4 px-5 py-2 text-pink-700 hover:text-pink-700 font-medium transition-colors"
                   >
                     Try another search
                   </button>
@@ -821,7 +821,7 @@ function Search() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                       {/* Brand Filter */}
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">
                           Brand
                         </label>
                         <MultiSelect
@@ -835,7 +835,7 @@ function Search() {
 
                       {/* Genre Filter */}
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">
                           Genre
                         </label>
                         <MultiSelect
@@ -848,7 +848,7 @@ function Search() {
 
                       {/* Type Filter */}
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">
                           Type
                         </label>
                         <SingleSelect
@@ -865,7 +865,7 @@ function Search() {
 
                       {/* Sort */}
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">
                           Sort By
                         </label>
                         <SingleSelect
@@ -885,7 +885,7 @@ function Search() {
                         <div className="flex items-end">
                           <button
                             onClick={clearFilters}
-                            className="w-full px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium transition-colors"
+                            className="w-full px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-slate-700 text-sm font-medium transition-colors"
                           >
                             Clear Filters
                           </button>
@@ -896,9 +896,9 @@ function Search() {
 
                   {/* Results count */}
                   <div className="mb-6 text-center">
-                    <p className="text-gray-600 text-sm">
+                    <p className="text-slate-600 text-sm">
                       Found{" "}
-                      <span className="font-semibold text-gray-900">
+                      <span className="font-semibold text-slate-900">
                         {filteredNotifications.length}
                       </span>{" "}
                       notification{filteredNotifications.length !== 1 ? "s" : ""}
@@ -913,11 +913,11 @@ function Search() {
                       animate={{ opacity: 1 }}
                       className="text-center py-12"
                     >
-                      <p className="text-gray-500">
+                      <p className="text-slate-600">
                         No notifications match your filters.{" "}
                         <button
                           onClick={clearFilters}
-                          className="text-pink-600 hover:text-pink-700 font-medium"
+                          className="text-pink-700 hover:text-pink-700 font-medium"
                         >
                           Clear filters
                         </button>
@@ -949,7 +949,7 @@ function Search() {
                           <button
                             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                             disabled={currentPage === 1}
-                            className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-slate-700 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                           >
                             Previous
                           </button>
@@ -966,14 +966,14 @@ function Search() {
                               .map((page, idx, arr) => (
                                 <div key={page} className="flex items-center">
                                   {idx > 0 && arr[idx - 1] !== page - 1 && (
-                                    <span className="px-2 text-gray-400">...</span>
+                                    <span className="px-2 text-slate-500">...</span>
                                   )}
                                   <button
                                     onClick={() => setCurrentPage(page)}
                                     className={`w-10 h-10 rounded-lg text-sm font-medium transition-colors ${
                                       currentPage === page
-                                        ? 'bg-pink-500 text-white'
-                                        : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+                                        ? 'bg-pink-700 text-white'
+                                        : 'bg-white border border-gray-200 text-slate-700 hover:bg-gray-50'
                                     }`}
                                   >
                                     {page}
@@ -986,7 +986,7 @@ function Search() {
                           <button
                             onClick={() => setCurrentPage((p) => Math.min(Math.ceil(filteredNotifications.length / itemsPerPage), p + 1))}
                             disabled={currentPage === Math.ceil(filteredNotifications.length / itemsPerPage)}
-                            className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-slate-700 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                           >
                             Next
                           </button>
@@ -1035,12 +1035,12 @@ function Search() {
                 <div className="flex-1">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{selectedNotification.appName}</h3>
-                    <p className="text-xs text-gray-500">{moment(selectedNotification.posted, "ddd, DD MMM YYYY HH:mm:ss [GMT]").fromNow()}</p>
+                      <h3 className="text-lg font-semibold text-slate-900">{selectedNotification.appName}</h3>
+                    <p className="text-xs text-slate-600">{moment(selectedNotification.posted, "ddd, DD MMM YYYY HH:mm:ss [GMT]").fromNow()}</p>
                     </div>
-                    <button onClick={closeModal} className="text-gray-400 hover:text-gray-600 ml-4">Close</button>
+                    <button onClick={closeModal} className="text-slate-500 hover:text-slate-600 ml-4">Close</button>
                   </div>
-                <div className="mt-4 text-sm text-gray-800 whitespace-pre-wrap">
+                <div className="mt-4 text-sm text-slate-900 whitespace-pre-wrap">
                   {highlightText(
                     selectedNotification.text || selectedNotification.message || "",
                     highlightSemantic?.spans || [],
@@ -1050,13 +1050,13 @@ function Search() {
 
                 {/* Semantics */}
                 <div className="mt-6 border border-gray-200 rounded-xl p-4 bg-gray-50">
-                  <h4 className="text-sm font-semibold text-gray-800 mb-3">Semantics</h4>
+                  <h4 className="text-sm font-semibold text-slate-900 mb-3">Semantics</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {semanticFields.map(({ key, label, color }) => {
                       const entries = toSemanticEntries(selectedNotification, key);
                       return (
                         <div key={key} className="bg-white border border-gray-200 rounded-lg p-3 shadow-sm">
-                          <p className="text-xs font-semibold text-gray-600 mb-2">{label}</p>
+                          <p className="text-xs font-semibold text-slate-600 mb-2">{label}</p>
                           {entries.length > 0 ? (
                             <div className="flex flex-wrap gap-2">
                               {entries.map((entry) => {
@@ -1087,7 +1087,7 @@ function Search() {
                               })}
                             </div>
                           ) : (
-                            <p className="text-xs text-gray-500">No data</p>
+                            <p className="text-xs text-slate-600">No data</p>
                           )}
                         </div>
                       );
@@ -1097,10 +1097,10 @@ function Search() {
 
                   {/* Empushy Analytics */}
                 <div className="mt-6">
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Empushy Analytics</h4>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-3">Empushy Analytics</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="md:col-span-2 bg-white border border-gray-200 rounded-lg p-4">
-                        <div className="text-xs text-gray-500 mb-2">Notification frequency (last 7 days)</div>
+                        <div className="text-xs text-slate-600 mb-2">Notification frequency (last 7 days)</div>
                         <div className="h-36 flex items-end gap-2">
                           <div className="flex-1 h-6 rounded-t-lg bg-pink-100" />
                           <div className="flex-1 h-12 rounded-t-lg bg-pink-300" />
@@ -1110,26 +1110,26 @@ function Search() {
                           <div className="flex-1 h-22 rounded-t-lg bg-pink-400" />
                           <div className="flex-1 h-14 rounded-t-lg bg-pink-300" />
                         </div>
-                        <div className="mt-3 text-xs text-gray-500">Static sample chart - real charts will replace this using Empushy analytics data.</div>
+                        <div className="mt-3 text-xs text-slate-600">Static sample chart - real charts will replace this using Empushy analytics data.</div>
                       </div>
                       <div className="md:col-span-1 bg-white border border-gray-200 rounded-lg p-4">
                         <div className="space-y-3">
                           <div>
-                            <div className="text-xs text-gray-500">Total notifications</div>
-                            <div className="text-xl font-semibold text-gray-900">1,234</div>
+                            <div className="text-xs text-slate-600">Total notifications</div>
+                            <div className="text-xl font-semibold text-slate-900">1,234</div>
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500">Avg / day</div>
-                            <div className="text-xl font-semibold text-gray-900">176</div>
+                            <div className="text-xs text-slate-600">Avg / day</div>
+                            <div className="text-xl font-semibold text-slate-900">176</div>
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500">Top keywords</div>
-                            <div className="text-sm text-gray-700">sale / update / promo</div>
+                            <div className="text-xs text-slate-600">Top keywords</div>
+                            <div className="text-sm text-slate-700">sale / update / promo</div>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-gray-500">More analytics coming soon - brand frequency, text analysis, and engagement metrics.</p>
+                    <p className="mt-3 text-xs text-slate-600">More analytics coming soon - brand frequency, text analysis, and engagement metrics.</p>
                   </div>
                 </div>
               </div>

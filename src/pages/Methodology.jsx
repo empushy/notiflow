@@ -8,6 +8,7 @@
 // personal details are masked in every output. Set VITE_PII_STORAGE_LIVE=1 only after the deploy.
 import React from "react";
 import { Card, Caveat, ToolShell } from "../components/tools/ToolParts";
+import { CONTACT_EMAIL } from "../constants.js";
 
 import { PII_STORAGE_LIVE } from "../flags.js";
 const VERSION = "Version 1.1, 6 Dec 2026";
@@ -213,12 +214,12 @@ export default function Methodology() {
             ["Daily:", "live data refresh and automated integrity checks."],
             ["Weekly:", "coverage labels recomputed for every market; loop and duplicate checks."],
             ["On change:", "any change to these rules is dated on this page, and affected figures are re-run."],
-            ["Corrections:", "if you find an error, email hello@empushy.com. We check it, correct it and date the correction here."],
+            ["Corrections:", `if you find an error, email ${CONTACT_EMAIL}. We check it, correct it and date the correction here.`],
           ]}
         />
         <Caveat>
           Pushes tracked by NotiFlow. Apps segment and personalise sends, so treat volumes as directional. Medians are across
-          apps; small cells are suppressed. Questions: hello@empushy.com.
+          apps; small cells are suppressed. Questions: {CONTACT_EMAIL}.
         </Caveat>
       </Card>
     </ToolShell>

@@ -100,7 +100,7 @@ function Dashboard() {
                   <div className="flex gap-3 flex-wrap">
                     <button
                       onClick={() => (window.location.href = "/auth")}
-                      className="px-6 py-3 rounded-xl font-semibold bg-pink-500 text-white text-base shadow-lg transition hover:-translate-y-1 hover:bg-pink-600 hover:shadow-xl duration-200"
+                      className="px-6 py-3 rounded-xl font-semibold bg-pink-700 text-white text-base shadow-lg transition hover:-translate-y-1 hover:bg-pink-800 hover:shadow-xl duration-200"
                     >
                       Try for Free
                     </button>
@@ -139,7 +139,7 @@ function Dashboard() {
             <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <p className="text-sm font-semibold text-pink-600">Trends feed</p>
+                  <p className="text-sm font-semibold text-pink-700">Trends feed</p>
                   <h3 className="text-2xl font-semibold text-slate-900">Explore notification tone and cadence</h3>
                 </div>
               </div>
@@ -172,7 +172,7 @@ function Dashboard() {
                           className={`px-5 py-3 rounded-2xl font-semibold transition-all duration-300 focus:outline-none relative
           ${
             selectedFilter === filter
-              ? "bg-pink-500 text-white shadow-lg"
+              ? "bg-pink-700 text-white shadow-lg"
               : "bg-white/95 text-slate-800 hover:shadow-md border border-white/80"
           }
           ${filterLocked ? "cursor-not-allowed" : ""}
@@ -214,7 +214,7 @@ function Dashboard() {
             {/* Payment Plans Section */}
             <section className="max-w-7xl mx-auto mb-20 px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-10 space-y-2">
-                  <p className="text-sm font-semibold text-pink-600">Pick your track</p>
+                  <p className="text-sm font-semibold text-pink-700">Pick your track</p>
                 <h2 className="text-3xl font-bold text-slate-900">Plans for builders, analysts, and teams</h2>
                 <p className="text-slate-600 text-sm">Start free. Upgrade when you need deeper signal coverage.</p>
               </div>
@@ -263,13 +263,13 @@ function Dashboard() {
                       )}
                     </div>
                     <p className="text-4xl font-extrabold text-slate-900 mb-1">{price}</p>
-                    <p className="text-sm text-pink-600 mb-3">{meta}</p>
+                    <p className="text-sm text-pink-700 mb-3">{meta}</p>
                     <p className="text-slate-600 text-sm mb-8">{description}</p>
 
                     {price === "Free" ? (
                       <button
                         onClick={() => (window.location.href = "/auth")}
-                        className="w-full bg-pink-500 text-white py-3 px-4 rounded-xl font-semibold hover:bg-pink-600 transition duration-200 shadow"
+                        className="w-full bg-pink-700 text-white py-3 px-4 rounded-xl font-semibold hover:bg-pink-800 transition duration-200 shadow"
                       >
                         {cta}
                       </button>

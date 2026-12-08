@@ -1,5 +1,6 @@
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
+import { CONTACT_EMAIL } from "../constants.js";
 
 const plans = [
   {
@@ -40,7 +41,7 @@ const plans = [
 // Live funnel (core-2, 6 Dec 2026): the paid market tracker is sold on www.empushy.com/tracker until the self-serve
 // checkout (TrackerPricing, VITE_FEATURE_TRACKER_BILLING) is switched on. No dead buttons on this page.
 const TRACKER_URL = "https://www.empushy.com/tracker";
-const CONTACT = "hello@empushy.com";
+const CONTACT = CONTACT_EMAIL;
 const DOCS_URL = "https://docs.notiflow.empushy.com";
 const apiAccess = (plan) => `mailto:${CONTACT}?subject=${encodeURIComponent(`NotiFlow API: ${plan} plan early access`)}`;
 
@@ -131,7 +132,7 @@ function Pricing() {
         {/* Plans */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
           <div className="text-center space-y-2">
-            <p className="text-sm font-semibold text-pink-600">Plans</p>
+            <p className="text-sm font-semibold text-pink-700">Plans</p>
             <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900">Signal coverage for every stage</h2>
             <p className="text-slate-600 text-sm max-w-2xl mx-auto">
               Pick a plan now, change later. We keep billing simple and transparent.
@@ -149,7 +150,7 @@ function Pricing() {
                   <span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${
                     plan.highlight
                       ? "bg-gradient-to-br from-pink-500 to-amber-400 text-white shadow-md shadow-pink-500/25"
-                      : "bg-white/85 border border-white/70 text-pink-600"
+                      : "bg-white/85 border border-white/70 text-pink-700"
                   }`}>
                     {planIcon[plan.icon]}
                   </span>
@@ -164,7 +165,7 @@ function Pricing() {
                 </div>
                 <div>
                   <p className="text-4xl font-extrabold text-slate-900">{plan.price}</p>
-                  <p className="text-sm text-pink-600">{plan.cadence}</p>
+                  <p className="text-sm text-pink-700">{plan.cadence}</p>
                 </div>
                 <p className="text-sm text-slate-600">{plan.description}</p>
                 <div className="space-y-2 text-xs text-slate-500">
@@ -184,7 +185,7 @@ function Pricing() {
                 <button
                   className={`w-full py-3 rounded-xl font-semibold transition duration-200 ${
                     plan.id === "starter"
-                      ? "bg-pink-500 text-white hover:bg-pink-600 shadow"
+                      ? "bg-pink-700 text-white hover:bg-pink-800 shadow"
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                   onClick={() => (window.location.href = plan.id === "starter" ? "/auth" : apiAccess(plan.name))}
@@ -200,7 +201,7 @@ function Pricing() {
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
           <div className="rounded-2xl bg-white/75 backdrop-blur border border-pink-100 shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-pink-600">Need something custom?</p>
+              <p className="text-sm font-semibold text-pink-700">Need something custom?</p>
               <h3 className="text-xl font-semibold text-slate-900">Let us tailor data coverage for your team.</h3>
               <p className="text-sm text-slate-600 max-w-2xl">
                 Enterprise coverage, dedicated SLAs, and custom datasets are available. Tell us what you need and we will design the right plan.
@@ -209,7 +210,7 @@ function Pricing() {
             <div className="flex gap-3">
               <a
                 href={`mailto:${CONTACT}?subject=${encodeURIComponent("NotiFlow custom data")}`}
-                className="px-5 py-3 rounded-xl bg-pink-500 text-white font-semibold shadow hover:bg-pink-600 transition"
+                className="px-5 py-3 rounded-xl bg-pink-700 text-white font-semibold shadow hover:bg-pink-800 transition"
               >
                 Talk to us
               </a>

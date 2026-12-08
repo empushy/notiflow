@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState, useRef, useCallback } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import moment from "moment";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -52,7 +52,7 @@ const MultiSelect = ({ options = [], selected = [], onChange, placeholder = "Sel
         className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white border border-gray-200 flex items-center flex-wrap gap-2 cursor-pointer"
       >
         {selected.length === 0 ? (
-          <span className="text-sm text-gray-500">{placeholder}</span>
+          <span className="text-sm text-slate-600">{placeholder}</span>
         ) : (
           selected.map((s) => (
             <span
@@ -91,7 +91,7 @@ const MultiSelect = ({ options = [], selected = [], onChange, placeholder = "Sel
               </label>
             ))}
             {filtered.length === 0 && (
-              <div className="text-xs text-gray-500 px-2 py-1">No results</div>
+              <div className="text-xs text-slate-600 px-2 py-1">No results</div>
             )}
           </div>
         </div>
@@ -102,9 +102,9 @@ const MultiSelect = ({ options = [], selected = [], onChange, placeholder = "Sel
 
 const StatCard = ({ label, value, helper }) => (
   <div className="rounded-xl bg-white/92 backdrop-blur-sm border border-white/80 shadow-sm p-4">
-    <p className="text-sm text-gray-500">{label}</p>
-    <p className="text-2xl font-semibold text-gray-900 mt-1 leading-tight">{value}</p>
-    {helper ? <p className="text-xs text-gray-500 mt-1 leading-snug">{helper}</p> : null}
+    <p className="text-sm text-slate-600">{label}</p>
+    <p className="text-2xl font-semibold text-slate-900 mt-1 leading-tight">{value}</p>
+    {helper ? <p className="text-xs text-slate-600 mt-1 leading-snug">{helper}</p> : null}
   </div>
 );
 
@@ -119,20 +119,20 @@ const BarList = ({ title, items = [], color = "indigo" }) => {
   return (
     <div className="rounded-2xl bg-white/92 backdrop-blur-sm border border-white/80 shadow-sm p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
-        <span className="text-xs text-gray-500">{items.length} items</span>
+        <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+        <span className="text-xs text-slate-600">{items.length} items</span>
       </div>
       <div className="space-y-3">
         {items.length === 0 && (
-          <p className="text-sm text-gray-500">No data available</p>
+          <p className="text-sm text-slate-600">No data available</p>
         )}
         {items.map((item) => {
           const pct = Math.round(((item.count || 0) / max) * 100);
           return (
             <div key={item.label} className="space-y-1">
-              <div className="flex items-center justify-between text-sm text-gray-700">
+              <div className="flex items-center justify-between text-sm text-slate-700">
                 <span className="font-medium">{item.label || "Unknown"}</span>
-                <span className="text-gray-500">{item.count?.toLocaleString?.() ?? 0}</span>
+                <span className="text-slate-600">{item.count?.toLocaleString?.() ?? 0}</span>
               </div>
               <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                 <div className={`h-full ${colorClass}`} style={{ width: `${pct}%` }}></div>
@@ -157,7 +157,7 @@ const formatCampaignTitle = (id) => {
 const formatLabel = (label) => (label ? label.replace(/_/g, " ") : "Unknown");
 
 const heatColor = (count, max) => {
-  if (count <= 0) return "bg-gray-100 text-gray-500";
+  if (count <= 0) return "bg-gray-100 text-slate-600";
   const ratio = count / (max || 1);
   if (ratio > 0.75) return "bg-emerald-200 text-emerald-800";
   if (ratio > 0.5) return "bg-emerald-100 text-emerald-700";
@@ -277,11 +277,11 @@ const RecentNotificationCard = ({ notif, direction, campaignBrand }) => {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex justify-between items-baseline mb-1">
-          <span className="text-xs text-gray-500 font-semibold truncate">{brand}</span>
+          <span className="text-xs text-slate-600 font-semibold truncate">{brand}</span>
           <span className="text-xs text-pink-500 font-medium ml-2">{timeAgo}</span>
         </div>
-        <div className="text-sm text-gray-900 font-medium leading-snug line-clamp-3">{text}</div>
-        <div className="text-[11px] text-gray-500 mt-1">
+        <div className="text-sm text-slate-900 font-medium leading-snug line-clamp-3">{text}</div>
+        <div className="text-[11px] text-slate-600 mt-1">
           {formatLabel(notif.campaign_role)} | {formatLabel(notif.campaign_type)}
         </div>
       </div>
@@ -342,42 +342,42 @@ const CampaignCard = ({ campaign, onClick, iconOverride }) => {
               onError={() => setImgError(true)}
             />
           ) : (
-            <div className="w-10 h-10 rounded-lg bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-600 font-semibold">
+            <div className="w-10 h-10 rounded-lg bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-700 font-semibold">
               NF
             </div>
           )}
           <div>
-            <p className="text-xs uppercase text-gray-500 tracking-wide mb-1">
+            <p className="text-xs uppercase text-slate-600 tracking-wide mb-1">
               {campaign.brand || "Unknown brand"}
             </p>
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+            <h4 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
               <span className="truncate">{formatCampaignTitle(campaign.campaign_id)}</span>
             </h4>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-slate-600">
               {campaign.type_mode ? formatLabel(campaign.type_mode) : "--"}
             </p>
           </div>
         </div>
-        <div className="text-right text-sm text-gray-500 space-y-1">
+        <div className="text-right text-sm text-slate-600 space-y-1">
           <div>
-            <span className="font-semibold text-gray-900">{campaign.num_notifications?.toLocaleString?.() ?? 0}</span>{" "}
+            <span className="font-semibold text-slate-900">{campaign.num_notifications?.toLocaleString?.() ?? 0}</span>{" "}
             notifications
           </div>
           <div>Avg conf: {(campaign.avg_confidence || 0).toFixed(2)}</div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 mt-3">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 mt-3">
         <span className="px-2 py-1 rounded-full bg-pink-100 text-pink-800 border border-pink-200">
           {campaign.channel || "channel n/a"}
         </span>
-        <span className="text-gray-500">|</span>
+        <span className="text-slate-600">|</span>
         <span>{start}</span>
-        <span className="text-gray-500">-&gt;</span>
+        <span className="text-slate-600">-&gt;</span>
         <span>{end}</span>
       </div>
       {rolesCounts.length > 0 && (
         <div className="mt-4 space-y-2">
-          <p className="text-xs font-semibold text-gray-700">Roles</p>
+          <p className="text-xs font-semibold text-slate-700">Roles</p>
           <div className="flex flex-wrap gap-2">
             {rolesCounts.map((r) => (
               <span
@@ -641,20 +641,20 @@ function CampaignInsights() {
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm text-pink-600 font-semibold">
+                  <p className="text-sm text-pink-700 font-semibold">
                     Campaigns
                   </p>
-                  <h1 className="text-3xl font-semibold text-gray-900">
+                  <h1 className="text-3xl font-semibold text-slate-900">
                     Campaign Insights
                   </h1>
-                  <p className="text-gray-500">
+                  <p className="text-slate-600">
                     Explore labeled campaigns with filters and at-a-glance
                     metrics.
                   </p>
                 </div>
                 <button
                   onClick={applyFilters}
-                  className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-600 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 transition"
+                  className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 transition"
                 >
                   Apply Filters
                 </button>
@@ -664,7 +664,7 @@ function CampaignInsights() {
                 <div className="rounded-2xl border border-white/80 bg-white/92 backdrop-blur-sm shadow-sm p-6 relative z-[2000]">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Brands</label>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">Brands</label>
                     <MultiSelect
                       options={brandOptions}
                       selected={filters.brand}
@@ -674,7 +674,7 @@ function CampaignInsights() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Channel</label>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">Channel</label>
                     <input
                       className="form-input w-full"
                       placeholder="web | mobile | email"
@@ -685,7 +685,7 @@ function CampaignInsights() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Type</label>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">Type</label>
                     <select
                       className="form-select w-full"
                       value={filters.type}
@@ -702,7 +702,7 @@ function CampaignInsights() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Role</label>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">Role</label>
                     <select
                       className="form-select w-full"
                       value={filters.role}
@@ -719,7 +719,7 @@ function CampaignInsights() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Start Date</label>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">Start Date</label>
                     <input
                       type="date"
                       className="form-input w-full"
@@ -730,7 +730,7 @@ function CampaignInsights() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">End Date</label>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">End Date</label>
                     <input
                       type="date"
                       className="form-input w-full"
@@ -786,10 +786,10 @@ function CampaignInsights() {
 
                 <div className="rounded-2xl bg-white/92 backdrop-blur-sm border border-white/80 shadow-sm p-6">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-semibold text-gray-900">
+                    <h3 className="text-sm font-semibold text-slate-900">
                       Timeline (campaigns/day)
                     </h3>
-                      <span className="text-[11px] text-gray-500">
+                      <span className="text-[11px] text-slate-600">
                         {timelineItems.length} days
                       </span>
                   </div>
@@ -813,7 +813,7 @@ function CampaignInsights() {
                       });
                     })()}
                     {timelineItems.length === 0 && (
-                      <p className="text-sm text-gray-500">No timeline data</p>
+                      <p className="text-sm text-slate-600">No timeline data</p>
                     )}
                   </div>
                 </div>
@@ -823,7 +823,7 @@ function CampaignInsights() {
             {/* Campaign list */}
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-semibold text-gray-900">
+                  <h2 className="text-xl font-semibold text-slate-900">
                     Campaigns
                   </h2>
                 </div>
@@ -881,7 +881,7 @@ function CampaignInsights() {
                   >
                     Prev
                   </button>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-slate-600">
                     Page {campaignPage} / {campaignTotalPages}
                   </span>
                   {(() => {
@@ -892,7 +892,7 @@ function CampaignInsights() {
                       buttons.push(
                         <button
                           key={p}
-                          className={`px-3 py-1 text-sm rounded-lg border ${p === campaignPage ? "bg-pink-500 text-white border-pink-500" : "border-gray-200 bg-white hover:bg-gray-50"}`}
+                          className={`px-3 py-1 text-sm rounded-lg border ${p === campaignPage ? "bg-pink-700 text-white border-pink-500" : "border-gray-200 bg-white hover:bg-gray-50"}`}
                           onClick={() => {
                             setCampaignPage(p);
                             fetchCampaigns(p);
@@ -939,7 +939,7 @@ function CampaignInsights() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs uppercase text-gray-500 tracking-wide mb-1">
+                  <p className="text-xs uppercase text-slate-600 tracking-wide mb-1">
                     {campaignDetail?.campaign?.brand || "Unknown brand"}
                   </p>
                   <div className="flex items-start gap-3">
@@ -956,18 +956,18 @@ function CampaignInsights() {
                           className="w-12 h-12 rounded-xl border border-gray-200 shadow-sm bg-white"
                         />
                       ) : (
-                        <div className="w-12 h-12 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-600 font-semibold">
+                        <div className="w-12 h-12 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-700 font-semibold">
                           NF
                         </div>
                       );
                     })()}
                     <div>
-                      <h3 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                      <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
                         <span>{formatCampaignTitle(selectedCampaign)}</span>
                       </h3>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-slate-600">
                         Campaign type:{" "}
-                        <span className="font-semibold text-gray-800">
+                        <span className="font-semibold text-slate-900">
                           {campaignDetail?.campaign?.type_mode
                             ? formatLabel(campaignDetail.campaign.type_mode)
                             : "--"}
@@ -978,7 +978,7 @@ function CampaignInsights() {
                 </div>
                 <button
                   onClick={closeModal}
-                  className="text-gray-500 hover:text-gray-600 ml-4"
+                  className="text-slate-600 hover:text-slate-600 ml-4"
                 >
                   Close
                 </button>
@@ -1020,7 +1020,7 @@ function CampaignInsights() {
                         <span className="text-base">--</span>
                       )
                   }
-                  helper={<span className="text-[10px] text-gray-500">UTC</span>}
+                  helper={<span className="text-[10px] text-slate-600">UTC</span>}
                 />
               </div>
 
@@ -1039,12 +1039,12 @@ function CampaignInsights() {
               {!detailLoading && campaignDetail && (
                 <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
                   <div className="lg:col-span-2 rounded-xl border border-gray-100 bg-gray-50 p-4">
-                    <h4 className="text-sm font-semibold text-gray-800 mb-3">
+                    <h4 className="text-sm font-semibold text-slate-900 mb-3">
                       Recent notifications
                     </h4>
                     <div className="space-y-3">
                       {campaignDetail.notifications?.length === 0 && (
-                        <p className="text-sm text-gray-500">No notifications found.</p>
+                        <p className="text-sm text-slate-600">No notifications found.</p>
                       )}
                       <AnimatePresence mode="wait">
                         <motion.div
@@ -1069,7 +1069,7 @@ function CampaignInsights() {
                           >
                             Prev
                           </button>
-                          <span className="text-xs text-gray-500">
+                          <span className="text-xs text-slate-600">
                             Page {notifPage} / {notifTotalPages}
                           </span>
                           <button
@@ -1084,7 +1084,7 @@ function CampaignInsights() {
                     </div>
                   </div>
                   <div className="rounded-xl border border-gray-100 bg-white p-4">
-                    <h4 className="text-sm font-semibold text-gray-800 mb-3">
+                    <h4 className="text-sm font-semibold text-slate-900 mb-3">
                       Roles breakdown
                     </h4>
                     <div className="space-y-2" title="Roles are how the campaign messages behave within the lifecycle.">
@@ -1102,16 +1102,16 @@ function CampaignInsights() {
                             <div className="text-lg">{meta.icon}</div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between text-sm">
-                                <span className="font-semibold text-gray-800" title={meta.description}>{meta.label}</span>
-                                <span className="text-xs text-gray-500">Count: {r.count}</span>
+                                <span className="font-semibold text-slate-900" title={meta.description}>{meta.label}</span>
+                                <span className="text-xs text-slate-600">Count: {r.count}</span>
                               </div>
-                              <p className="text-xs text-gray-500 mt-1">{meta.description}</p>
+                              <p className="text-xs text-slate-600 mt-1">{meta.description}</p>
                             </div>
                           </div>
                         );
                       })}
                       {parseRolesCounts(campaignDetail.campaign.roles_counts).length === 0 && (
-                        <p className="text-sm text-gray-500">No roles data.</p>
+                        <p className="text-sm text-slate-600">No roles data.</p>
                       )}
                     </div>
                   </div>

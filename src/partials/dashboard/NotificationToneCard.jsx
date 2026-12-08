@@ -347,7 +347,7 @@ const EmotionalToneTrends = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 mt-12">
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between">
-        <div className="text-xs sm:text-sm text-gray-600">
+        <div className="text-xs sm:text-sm text-slate-600">
           Showing {startIndex + 1}-{Math.min(endIndex, emotions.length)} of{" "}
           {emotions.length} emotions
         </div>
@@ -379,7 +379,7 @@ const EmotionalToneTrends = ({
                           ? "bg-blue-100 text-blue-400 cursor-not-allowed relative"
                           : currentPageInternal === page
                           ? "bg-blue-500 text-white"
-                          : "text-gray-600 hover:bg-gray-100"
+                          : "text-slate-600 hover:bg-gray-100"
                       }`}
                       disabled={pageLocked}
                       title={pageLocked ? "Available to PRO users" : ""}
@@ -437,17 +437,17 @@ const EmotionalToneTrends = ({
 
                 <div className="p-6 pb-8">
                   <div className="flex justify-between items-start mb-6">
-                    <h2 className="text-lg font-semibold text-gray-900 capitalize">
+                    <h2 className="text-lg font-semibold text-slate-900 capitalize">
                       {emotion}
                     </h2>
                     <div className="text-right">
-                      <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
+                      <div className="text-xs font-medium text-slate-600 uppercase tracking-wide mb-1">
                         Volume
                       </div>
-                      <div className="text-2xl font-bold text-gray-900 mb-3">
+                      <div className="text-2xl font-bold text-slate-900 mb-3">
                         {stats[emotion]?.total_count.toLocaleString()}
                       </div>
-                      <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
+                      <div className="text-xs font-medium text-slate-600 uppercase tracking-wide mb-1">
                         Avg intensity
                       </div>
                       <div
@@ -615,7 +615,7 @@ const EmotionalToneTrends = ({
                               : notif.example_appName || emotion.charAt(0).toUpperCase() + emotion.slice(1);
                           })()}
                         </span>
-                        <span className="text-xs text-pink-600 font-medium ml-2">
+                        <span className="text-xs text-pink-700 font-medium ml-2">
                           {stats[emotion]?.example_posted ? moment(stats[emotion].example_posted).fromNow() : ''}
                         </span>
                       </div>
@@ -661,7 +661,7 @@ const EmotionalToneTrends = ({
                     </>
                   ) : (
                     <>
-                      <span className="text-4xl text-gray-400">🔔</span>
+                      <span className="text-4xl text-slate-500">🔔</span>
                       <div className="absolute inset-0 rounded-full pointer-events-none" style={{boxShadow: 'inset 0 0 0 4px white, 0 0 0 4px white'}}></div>
                     </>
                   )}
@@ -669,21 +669,21 @@ const EmotionalToneTrends = ({
                 <div className="flex-1">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{selectedNotification.appName}</h3>
-                      <p className="text-xs text-gray-400">{moment(selectedNotification.posted, "ddd, DD MMM YYYY HH:mm:ss [GMT]").fromNow()}</p>
+                      <h3 className="text-lg font-semibold text-slate-900">{selectedNotification.appName}</h3>
+                      <p className="text-xs text-slate-500">{moment(selectedNotification.posted, "ddd, DD MMM YYYY HH:mm:ss [GMT]").fromNow()}</p>
                     </div>
-                    <button onClick={closeModal} className="text-gray-400 hover:text-gray-600 ml-4">Close</button>
+                    <button onClick={closeModal} className="text-slate-500 hover:text-slate-600 ml-4">Close</button>
                   </div>
-                  <div className="mt-4 text-sm text-gray-800 whitespace-pre-wrap">
+                  <div className="mt-4 text-sm text-slate-900 whitespace-pre-wrap">
                     {selectedNotification.text}
                   </div>
 
                   {/* Empushy Analytics */}
                   <div className="mt-6">
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Empushy Analytics</h4>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-3">Empushy Analytics</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="md:col-span-2 bg-white border border-gray-200 rounded-lg p-4">
-                        <div className="text-xs text-gray-500 mb-2">Notification frequency (last 7 days)</div>
+                        <div className="text-xs text-slate-600 mb-2">Notification frequency (last 7 days)</div>
                         <div className="h-36 flex items-end gap-2">
                           <div className="flex-1 h-6 rounded-t-lg bg-indigo-100" />
                           <div className="flex-1 h-12 rounded-t-lg bg-indigo-300" />
@@ -693,26 +693,26 @@ const EmotionalToneTrends = ({
                           <div className="flex-1 h-22 rounded-t-lg bg-indigo-400" />
                           <div className="flex-1 h-14 rounded-t-lg bg-indigo-300" />
                         </div>
-                        <div className="mt-3 text-xs text-gray-500">Static sample chart — real charts will replace this using Empushy analytics data.</div>
+                        <div className="mt-3 text-xs text-slate-600">Static sample chart — real charts will replace this using Empushy analytics data.</div>
                       </div>
                       <div className="md:col-span-1 bg-white border border-gray-200 rounded-lg p-4">
                         <div className="space-y-3">
                           <div>
-                            <div className="text-xs text-gray-500">Total notifications</div>
-                            <div className="text-xl font-semibold text-gray-900">1,234</div>
+                            <div className="text-xs text-slate-600">Total notifications</div>
+                            <div className="text-xl font-semibold text-slate-900">1,234</div>
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500">Avg / day</div>
-                            <div className="text-xl font-semibold text-gray-900">176</div>
+                            <div className="text-xs text-slate-600">Avg / day</div>
+                            <div className="text-xl font-semibold text-slate-900">176</div>
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500">Top keywords</div>
-                            <div className="text-sm text-gray-700">sale · update · promo</div>
+                            <div className="text-xs text-slate-600">Top keywords</div>
+                            <div className="text-sm text-slate-700">sale · update · promo</div>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-gray-500">More analytics coming soon — brand frequency, text analysis, and engagement metrics.</p>
+                    <p className="mt-3 text-xs text-slate-600">More analytics coming soon — brand frequency, text analysis, and engagement metrics.</p>
                   </div>
                 </div>
               </div>

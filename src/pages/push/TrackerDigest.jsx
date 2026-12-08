@@ -30,7 +30,7 @@ function TrackerDigest() {
   return (
     <PushPageShell app title="Monday digest preview" path="/tracker/digest">
       <header className="space-y-2">
-        <p className="text-sm font-semibold text-pink-600">
+        <p className="text-sm font-semibold text-pink-700">
           <Link to={back} className="hover:underline">
             Competitor tracker
           </Link>{" "}

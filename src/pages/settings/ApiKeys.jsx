@@ -208,7 +208,7 @@ function ApiKeys() {
                         href="https://docs.notiflow.empushy.com/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-pink-600 hover:text-pink-700 underline"
+                        className="text-pink-700 hover:text-pink-700 underline"
                       >
                         docs.notiflow.empushy.com
                       </a>

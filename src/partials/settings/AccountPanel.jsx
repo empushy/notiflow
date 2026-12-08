@@ -55,10 +55,10 @@ function AccountPanel() {
   return (
     <div className="grow">
       <div className="p-6 space-y-6">
-        <h2 className="text-2xl text-gray-800 dark:text-gray-100 font-bold mb-5">My Account</h2>
+        <h2 className="text-2xl text-slate-900 dark:text-gray-100 font-bold mb-5">My Account</h2>
 
         {isLoading ? (
-          <div className="text-sm text-gray-500">Loading account details…</div>
+          <div className="text-sm text-slate-600">Loading account details…</div>
         ) : (
           <>
             <section className="rounded-2xl border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-gray-800 shadow-sm p-6 flex items-center gap-4">
@@ -80,8 +80,8 @@ function AccountPanel() {
                 )}
               </div>
               <div className="flex-1">
-                <p className="text-lg font-semibold text-gray-900 dark:text-white">{name}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-300">{email}</p>
+                <p className="text-lg font-semibold text-slate-900 dark:text-white">{name}</p>
+                <p className="text-sm text-slate-600 dark:text-gray-300">{email}</p>
                 <div className="mt-2 inline-flex items-center gap-2">
                   <span
                     className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
@@ -92,7 +92,7 @@ function AccountPanel() {
                   >
                     {emailVerified ? "Email verified" : "Email not verified"}
                   </span>
-                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">
+                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-50 text-slate-700 border border-gray-200">
                     Last login: {updatedAt}
                   </span>
                 </div>
@@ -102,13 +102,13 @@ function AccountPanel() {
             <section className="rounded-2xl border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-gray-800 shadow-sm p-6 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-lg font-semibold text-gray-900 dark:text-white">Starred brands</p>
-                  <p className="text-sm text-gray-500">Brands you follow for quick access.</p>
+                  <p className="text-lg font-semibold text-slate-900 dark:text-white">Starred brands</p>
+                  <p className="text-sm text-slate-600">Brands you follow for quick access.</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 {starred.length === 0 ? (
-                  <span className="text-sm text-gray-500">No starred brands yet.</span>
+                  <span className="text-sm text-slate-600">No starred brands yet.</span>
                 ) : (
                   starred.map((b) => (
                     <span

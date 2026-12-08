@@ -23,7 +23,7 @@ function ThisWeek() {
   return (
     <PushPageShell title="This week in push" path="/this-week">
       <header className="space-y-2">
-        <p className="text-sm font-semibold text-pink-600">This week in retail push</p>
+        <p className="text-sm font-semibold text-pink-700">This week in retail push</p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">
           {w.pushes} retail pushes, {fmtDay(w.from, { day: "numeric", month: "short" })} to{" "}
           {fmtDay(w.to, { day: "numeric", month: "short" })}

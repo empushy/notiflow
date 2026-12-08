@@ -69,11 +69,11 @@ const NotificationCard = ({ message, iconUrl, posted, appName, onClick }) => {
             <span className="text-[11px] text-slate-600 font-semibold truncate">
               {appName}
             </span>
-            <span className="text-[11px] text-pink-600 font-medium ml-2">
+            <span className="text-[11px] text-pink-700 font-medium ml-2">
               {timeAgo}
             </span>
           </div>
-          <div className="text-xs text-gray-900 font-medium leading-snug line-clamp-2">
+          <div className="text-xs text-slate-900 font-medium leading-snug line-clamp-2">
             {message}
           </div>
         </div>
@@ -157,7 +157,7 @@ const NotificationSystem = () => {
               />
             ))
           ) : (
-            <div className="col-span-1 sm:col-span-2 md:col-span-3 text-center text-gray-500">
+            <div className="col-span-1 sm:col-span-2 md:col-span-3 text-center text-slate-600">
               No recent notifications
             </div>
           )}
@@ -199,21 +199,21 @@ const NotificationSystem = () => {
                 <div className="flex-1">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{selectedNotification.appName}</h3>
+                      <h3 className="text-lg font-semibold text-slate-900">{selectedNotification.appName}</h3>
                       <p className="text-xs text-slate-500">{moment(selectedNotification.posted, "ddd, DD MMM YYYY HH:mm:ss [GMT]").fromNow()}</p>
                     </div>
                     <button onClick={closeModal} className="text-slate-500 hover:text-slate-700 ml-4">Close</button>
                   </div>
-                  <div className="mt-4 text-sm text-gray-800 whitespace-pre-wrap">
+                  <div className="mt-4 text-sm text-slate-900 whitespace-pre-wrap">
                     {selectedNotification.text}
                   </div>
 
                   {/* Empushy Analytics */}
                   <div className="mt-6">
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Empushy Analytics</h4>
+                    <h4 className="text-sm font-semibold text-slate-700 mb-3">Empushy Analytics</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="md:col-span-2 bg-white border border-gray-200 rounded-lg p-4">
-                        <div className="text-xs text-gray-500 mb-2">Notification frequency (last 7 days)</div>
+                        <div className="text-xs text-slate-600 mb-2">Notification frequency (last 7 days)</div>
                         <div className="h-36 flex items-end gap-2">
                           <div className="flex-1 h-6 rounded-t-lg bg-pink-100" />
                           <div className="flex-1 h-12 rounded-t-lg bg-pink-300" />
@@ -223,26 +223,26 @@ const NotificationSystem = () => {
                           <div className="flex-1 h-22 rounded-t-lg bg-pink-400" />
                           <div className="flex-1 h-14 rounded-t-lg bg-pink-300" />
                         </div>
-                        <div className="mt-3 text-xs text-gray-500">Static sample chart - real charts will replace this using Empushy analytics data.</div>
+                        <div className="mt-3 text-xs text-slate-600">Static sample chart - real charts will replace this using Empushy analytics data.</div>
                       </div>
                       <div className="md:col-span-1 bg-white border border-gray-200 rounded-lg p-4">
                         <div className="space-y-3">
                           <div>
-                            <div className="text-xs text-gray-500">Total notifications</div>
-                            <div className="text-xl font-semibold text-gray-900">1,234</div>
+                            <div className="text-xs text-slate-600">Total notifications</div>
+                            <div className="text-xl font-semibold text-slate-900">1,234</div>
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500">Avg / day</div>
-                            <div className="text-xl font-semibold text-gray-900">176</div>
+                            <div className="text-xs text-slate-600">Avg / day</div>
+                            <div className="text-xl font-semibold text-slate-900">176</div>
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500">Top keywords</div>
-                            <div className="text-sm text-gray-700">sale / update / promo</div>
+                            <div className="text-xs text-slate-600">Top keywords</div>
+                            <div className="text-sm text-slate-700">sale / update / promo</div>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-gray-500">More analytics coming soon - brand frequency, text analysis, and engagement metrics.</p>
+                    <p className="mt-3 text-xs text-slate-600">More analytics coming soon - brand frequency, text analysis, and engagement metrics.</p>
                   </div>
                 </div>
               </div>
@@ -385,7 +385,7 @@ function Home() {
       <div className="min-h-screen flex items-center justify-center bg-transparent">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <p className="text-slate-600">Loading...</p>
         </div>
       </div>
     );
@@ -409,7 +409,7 @@ function Home() {
                   </span>
                   Live feed
                 </div>
-                <h2 className="text-2xl font-bold text-gray-900">Live notifications</h2>
+                <h2 className="text-2xl font-bold text-slate-900">Live notifications</h2>
                 <p className="text-sm text-slate-600 max-w-xl">
                   See the newest pushes as they arrive and track brand momentum in real time.
                 </p>
@@ -431,17 +431,17 @@ function Home() {
                       <button
                         onClick={() => setBrandPage((p) => Math.max(0, p - 1))}
                         disabled={brandPage === 0}
-                        className="p-2 rounded-lg border border-gray-200 text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                        className="p-2 rounded-lg border border-gray-200 text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
-                      <div className="text-xs text-gray-600">
+                      <div className="text-xs text-slate-600">
                         Page {brandPage + 1} / {totalBrandPages}
                       </div>
                       <button
                         onClick={() => setBrandPage((p) => Math.min(totalBrandPages - 1, p + 1))}
                         disabled={brandPage >= totalBrandPages - 1}
-                        className="p-2 rounded-lg border border-gray-200 text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                        className="p-2 rounded-lg border border-gray-200 text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>
@@ -493,7 +493,7 @@ function Home() {
                                   }}
                                 />
                               ) : (
-                                <span className="text-sm font-semibold text-pink-600">
+                                <span className="text-sm font-semibold text-pink-700">
                                   {brand?.charAt(0)?.toUpperCase() || "B"}
                                 </span>
                               )}
@@ -565,7 +565,7 @@ function Home() {
                   })}
                 </div>
                 {totalBrandPages > 1 && (
-                  <div className="mt-4 flex items-center justify-center gap-3 text-sm text-gray-600">
+                  <div className="mt-4 flex items-center justify-center gap-3 text-sm text-slate-600">
                     <button
                       onClick={() => setBrandPage((p) => Math.max(0, p - 1))}
                       disabled={brandPage === 0}
@@ -591,7 +591,7 @@ function Home() {
             {/* Emotion Filters Section */}
             <div className="max-w-7xl mx-auto mt-12 mb-6 px-4 text-left">
               <p className="text-xs uppercase tracking-[0.18em] text-pink-500 font-semibold">Semantics</p>
-              <h2 className="text-2xl font-bold text-gray-900">Explore notification tone and cadence</h2>
+              <h2 className="text-2xl font-bold text-slate-900">Explore notification tone and cadence</h2>
               <p className="text-sm text-slate-600">
                 Toggle between emotion, context, triggers, call-to-emotion, and promotions to explore trends.
               </p>
@@ -604,7 +604,7 @@ function Home() {
                   className={`px-5 py-3 rounded-2xl font-semibold transition-all duration-300 focus:outline-none ${
                     selectedFilter === filter
                       ? "bg-green-500 text-white shadow-lg"
-                      : "bg-white text-gray-900 hover:shadow-md"
+                      : "bg-white text-slate-900 hover:shadow-md"
                   }`}
                   style={{ transformOrigin: "center" }}
                 >

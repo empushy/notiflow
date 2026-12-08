@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { DataNote, Loading, Panel, PushPageShell } from "../../components/push/PushParts";
 import { useSnapshot } from "../../utils/pushSnapshot";
+import { CONTACT_EMAIL } from "../../constants.js";
 
 const CONSENT =
   "We'll email you a daily digest of pushes from the brands you pick, and the occasional NotiFlow update. Unsubscribe any time.";
@@ -48,14 +49,14 @@ function Alerts() {
       if (!r.ok) throw new Error(String(r.status));
       setStatus({ state: "done", msg: "" });
     } catch {
-      setStatus({ state: "error", msg: "That didn't go through. Please try again, or email hello@empushy.com." });
+      setStatus({ state: "error", msg: `That didn't go through. Please try again, or email ${CONTACT_EMAIL}.` });
     }
   };
 
   return (
     <PushPageShell title="Push alerts" path="/alerts">
       <header className="space-y-2">
-        <p className="text-sm font-semibold text-pink-600">Competitor push alerts</p>
+        <p className="text-sm font-semibold text-pink-700">Competitor push alerts</p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">Get an email when a brand sends a push</h1>
         <p className="text-slate-700">
           One email a day with the pushes the brands you pick sent the day before, word for word. Free while we test it.
@@ -67,7 +68,7 @@ function Alerts() {
           <div role="status">
             <p className="font-semibold text-slate-900">Thanks, you're on the list.</p>
             <p className="text-slate-700">
-              We'll start your daily digest for {[...picked].join(", ")} soon. Watch for an email from hello@empushy.com.
+              We'll start your daily digest for {[...picked].join(", ")} soon. Watch for an email from {CONTACT_EMAIL}.
             </p>
           </div>
         ) : (
@@ -110,7 +111,7 @@ function Alerts() {
             <button
               type="submit"
               disabled={status.state === "sending"}
-              className="px-5 py-3 rounded-xl font-semibold bg-pink-500 text-white hover:bg-pink-600 transition disabled:opacity-60"
+              className="px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition disabled:opacity-60"
             >
               {status.state === "sending" ? "Sending…" : "Start my daily digest"}
             </button>

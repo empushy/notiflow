@@ -132,7 +132,7 @@ function Newsletter() {
                     className={`w-full text-white font-semibold py-3 rounded-lg transition duration-200 shadow-sm ${
                       status === 'loading'
                         ? 'bg-pink-300 cursor-not-allowed'
-                        : 'bg-pink-500 hover:bg-pink-600'
+                        : 'bg-pink-500 hover:bg-pink-800'
                     }`}
                   >
                     {status === 'loading' ? 'Signing up...' : 'Subscribe'}
@@ -169,7 +169,7 @@ function Newsletter() {
         <section className="py-14">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10 space-y-2">
-              <p className="text-sm font-semibold text-pink-600">Inside the newsletter</p>
+              <p className="text-sm font-semibold text-pink-700">Inside the newsletter</p>
               <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900">Actionable, scannable, every week.</h2>
               <p className="text-slate-600 text-base max-w-2xl mx-auto">
                 Teardowns, timing benchmarks, and copy patterns pulled from thousands of real notifications.

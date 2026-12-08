@@ -36,8 +36,8 @@ const EVENT_STYLE = {
 function Card({ title, subtitle, children, id }) {
   return (
     <section id={id} className="rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-sm shadow-sm p-5 min-w-0">
-      {title ? <h2 className="text-base font-semibold text-gray-900">{title}</h2> : null}
-      {subtitle ? <p className="text-xs text-gray-500 mt-0.5 mb-3">{subtitle}</p> : <div className="mb-3" />}
+      {title ? <h2 className="text-base font-semibold text-slate-900">{title}</h2> : null}
+      {subtitle ? <p className="text-xs text-slate-600 mt-0.5 mb-3">{subtitle}</p> : <div className="mb-3" />}
       {children}
     </section>
   );
@@ -46,9 +46,9 @@ function Card({ title, subtitle, children, id }) {
 function Stat({ label, value, note }) {
   return (
     <div className="min-w-0">
-      <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="text-xl font-semibold text-gray-900">{value}</p>
-      {note ? <p className="text-xs text-gray-500">{note}</p> : null}
+      <p className="text-xs uppercase tracking-wide text-slate-600">{label}</p>
+      <p className="text-xl font-semibold text-slate-900">{value}</p>
+      {note ? <p className="text-xs text-slate-600">{note}</p> : null}
     </div>
   );
 }
@@ -62,16 +62,16 @@ function EventChip({ type }) {
 }
 
 function EventList({ events, empty }) {
-  if (!events || !events.length) return <p className="text-sm text-gray-500">{empty}</p>;
+  if (!events || !events.length) return <p className="text-sm text-slate-600">{empty}</p>;
   return (
     <ul className="divide-y divide-gray-100">
       {events.map((e) => (
         <li key={e.event_id} className="py-2.5 flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3">
           <div className="flex items-center gap-2 sm:w-56 shrink-0">
             <EventChip type={e.type} />
-            <span className="text-xs text-gray-500 whitespace-nowrap">{fmtDay(e.date)}</span>
+            <span className="text-xs text-slate-600 whitespace-nowrap">{fmtDay(e.date)}</span>
           </div>
-          <p className="text-sm text-gray-800">{e.headline}</p>
+          <p className="text-sm text-slate-900">{e.headline}</p>
         </li>
       ))}
     </ul>
@@ -125,11 +125,11 @@ function HourBars({ hours, peak, marketPeak }) {
 function CompareRow({ label, brand, market, note }) {
   return (
     <tr className="border-t border-gray-100">
-      <td className="py-2 pr-3 text-sm text-gray-600">{label}</td>
-      <td className="py-2 pr-3 text-sm font-semibold text-gray-900">{brand}</td>
-      <td className="py-2 text-sm text-gray-700">
+      <td className="py-2 pr-3 text-sm text-slate-600">{label}</td>
+      <td className="py-2 pr-3 text-sm font-semibold text-slate-900">{brand}</td>
+      <td className="py-2 text-sm text-slate-700">
         {market}
-        {note ? <span className="block text-[11px] text-gray-400">{note}</span> : null}
+        {note ? <span className="block text-[11px] text-slate-500">{note}</span> : null}
       </td>
     </tr>
   );
@@ -148,7 +148,7 @@ function BrandPage({ p }) {
             <Stat label="Send rate index" value={c.index_vs_market ?? "–"} note={indexLabel(c.index_vs_market).replace(/^\d+ /, "")} />
             <Stat label="Days with a push" value={pct(c.active_day_share)} note="of days in the window" />
           </div>
-          <p className="text-xs font-semibold text-gray-600 mb-1">Weekly send rate, index (brand's 12-week average = 100)</p>
+          <p className="text-xs font-semibold text-slate-600 mb-1">Weekly send rate, index (brand's 12-week average = 100)</p>
           <WeeklyIndex weeks={c.weekly_index} />
         </Card>
         <Card id="offers" title="Offer depth" subtitle="Offer fields v2.1 on the original text.">
@@ -158,19 +158,19 @@ function BrandPage({ p }) {
                 <Stat label="Pushes naming an offer" value={pct(o.offer_share)} />
                 <Stat label="Median % off named" value={o.pct_off_median ? `${Math.round(o.pct_off_median)}%` : "–"} note={o.up_to_share !== null && o.up_to_share !== undefined ? `${pct(o.up_to_share)} of % offers say "up to"` : null} />
               </div>
-              <p className="text-xs font-semibold text-gray-600 mb-1">Offer mix (share of offer pushes)</p>
+              <p className="text-xs font-semibold text-slate-600 mb-1">Offer mix (share of offer pushes)</p>
               <ul className="space-y-1.5">
                 {(o.type_mix || []).map((t) => (
                   <li key={t.type} className="flex items-center gap-2 text-sm">
-                    <span className="w-32 shrink-0 text-gray-700">{OFFER_LABEL[t.type] || t.type}</span>
+                    <span className="w-32 shrink-0 text-slate-700">{OFFER_LABEL[t.type] || t.type}</span>
                     <span className="h-2 rounded bg-pink-400" style={{ width: `${Math.max(4, Math.round((t.share || 0) * 100))}%` }} />
-                    <span className="text-xs text-gray-500">{pct(t.share)}</span>
+                    <span className="text-xs text-slate-600">{pct(t.share)}</span>
                   </li>
                 ))}
               </ul>
             </>
           ) : (
-            <p className="text-sm text-gray-500">Not enough pushes in the last 4 weeks to read an offer pattern.</p>
+            <p className="text-sm text-slate-600">Not enough pushes in the last 4 weeks to read an offer pattern.</p>
           )}
         </Card>
         <Card id="hours" title="Send hours" subtitle="Share of pushes by hour, Irish time. Dashed line: the market's busiest hour.">
@@ -189,36 +189,36 @@ function BrandPage({ p }) {
               {p.campaigns.map((x, i) => (
                 <li key={`${x.theme}-${x.start}-${i}`} className="ml-4 pb-3">
                   <span className={`absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full ${x.running ? "bg-pink-600" : "bg-pink-200"}`} />
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-sm font-semibold text-slate-900">
                     {x.theme}
                     {x.running ? <span className="ml-2 text-[11px] font-semibold text-pink-700">running</span> : null}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-slate-600">
                     {fmtDay(x.start)} to {fmtDay(x.end)} · active on {x.days_active} days
                   </p>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-gray-500">No themed multi-day campaign in the last 12 weeks.</p>
+            <p className="text-sm text-slate-600">No themed multi-day campaign in the last 12 weeks.</p>
           )}
           <div className="mt-3 rounded-lg bg-gray-50 p-3">
-            <p className="text-sm text-gray-800">
+            <p className="text-sm text-slate-900">
               Pushes that belong to a multi-day campaign:{" "}
               <strong>{atLeast(cs.brand_at_least) || "not enough data"}</strong>
               {atLeast(cs.market_at_least) ? <> (market: {atLeast(cs.market_at_least)})</> : null}
               <span className="ml-2 inline-flex px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold uppercase">beta</span>
             </p>
-            <p className="text-[11px] text-gray-500 mt-1">{cs.note}</p>
+            <p className="text-[11px] text-slate-600 mt-1">{cs.note}</p>
           </div>
         </Card>
         <Card id="compare" title={`Compared with ${p.market_label}`} subtitle={m.window ? `Market: median brand, ${m.window}.` : "Market: median brand."}>
           <table className="w-full">
             <thead>
               <tr>
-                <th className="text-left text-xs font-semibold text-gray-500 pb-1"> </th>
-                <th className="text-left text-xs font-semibold text-gray-500 pb-1">{p.name}</th>
-                <th className="text-left text-xs font-semibold text-gray-500 pb-1">Market</th>
+                <th className="text-left text-xs font-semibold text-slate-600 pb-1"> </th>
+                <th className="text-left text-xs font-semibold text-slate-600 pb-1">{p.name}</th>
+                <th className="text-left text-xs font-semibold text-slate-600 pb-1">Market</th>
               </tr>
             </thead>
             <tbody>
@@ -252,8 +252,8 @@ function OverviewCard({ p }) {
     <Link to={`/watchlist/${p.slug}`} className="block rounded-2xl border border-gray-200 bg-white/90 shadow-sm p-5 hover:border-pink-300 transition min-w-0">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-gray-900 truncate">{p.name}</h3>
-          <p className="text-xs text-gray-500">{p.market_label}</p>
+          <h3 className="text-lg font-semibold text-slate-900 truncate">{p.name}</h3>
+          <p className="text-xs text-slate-600">{p.market_label}</p>
         </div>
         {latest ? <EventChip type={latest.type} /> : null}
       </div>
@@ -262,7 +262,7 @@ function OverviewCard({ p }) {
         <Stat label="Offer share" value={o.enough_data ? pct(o.offer_share) : "–"} />
         <Stat label="Median % off" value={o.pct_off_median ? `${Math.round(o.pct_off_median)}%` : "–"} />
       </div>
-      <p className="text-sm text-gray-700 mt-3 line-clamp-2">{latest ? latest.headline : "Nothing new in the last 30 days."}</p>
+      <p className="text-sm text-slate-700 mt-3 line-clamp-2">{latest ? latest.headline : "Nothing new in the last 30 days."}</p>
     </Link>
   );
 }
@@ -278,21 +278,21 @@ function AlertSettings({ me, onSave, saving, message }) {
     <Card id="alerts" title="Competitor alerts" subtitle={`We alert you when we see a clear start of a new campaign, a sale or discount, a seasonal push or a busy day; smaller changes may not get an alert. Email, a Monday digest and an optional Slack or Teams channel. At most ${a.max_per_day || 3} alerts a day; anything more waits for the digest. Every message has an unsubscribe link.`}>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="flex items-center gap-2 text-sm text-gray-800">
+          <label className="flex items-center gap-2 text-sm text-slate-900">
             <input type="checkbox" className="form-checkbox" checked={email} onChange={(e) => setEmail(e.target.checked)} />
             Email me when we see a clear start at a watched brand
           </label>
-          <label className="flex items-center gap-2 text-sm text-gray-800">
+          <label className="flex items-center gap-2 text-sm text-slate-900">
             <input type="checkbox" className="form-checkbox" checked={digest} onChange={(e) => setDigest(e.target.checked)} />
             Monday digest
           </label>
-          <p className="text-xs text-gray-500">Sent to {me.email}. We store this address and nothing else about you.</p>
+          <p className="text-xs text-slate-600">Sent to {me.email}. We store this address and nothing else about you.</p>
         </div>
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-gray-700">Alert me about</p>
+          <p className="text-sm font-semibold text-slate-700">Alert me about</p>
           <div className="flex flex-wrap gap-2">
             {EVENT_TYPES.map((t) => (
-              <label key={t} className="inline-flex items-center gap-1.5 text-sm text-gray-800">
+              <label key={t} className="inline-flex items-center gap-1.5 text-sm text-slate-900">
                 <input type="checkbox" className="form-checkbox" checked={types.includes(t)} onChange={() => setTypes(types.includes(t) ? types.filter((x) => x !== t) : [...types, t])} />
                 {EVENT_LABEL[t]}
               </label>
@@ -301,8 +301,8 @@ function AlertSettings({ me, onSave, saving, message }) {
         </div>
       </div>
       <div className="mt-4">
-        <label className="block text-sm font-semibold text-gray-700 mb-1">Slack or Teams incoming webhook (optional)</label>
-        <p className="text-xs text-gray-500 mb-2">
+        <label className="block text-sm font-semibold text-slate-700 mb-1">Slack or Teams incoming webhook (optional)</label>
+        <p className="text-xs text-slate-600 mb-2">
           {a.webhook ? `Connected: ${a.webhook.kind} (${a.webhook.host}). Paste a new URL to replace it, or save an empty box to keep it.` : "Paste the https URL of an incoming webhook for your channel."}
         </p>
         <input type="url" value={hook} onChange={(e) => setHook(e.target.value)} placeholder="https://hooks.slack.com/services/..." className="form-input w-full text-sm" />
@@ -313,16 +313,16 @@ function AlertSettings({ me, onSave, saving, message }) {
           type="button"
           disabled={saving || (hook && !kind) || !types.length}
           onClick={() => onSave({ email, digest, types, ...(hook ? { webhook_url: hook } : {}) })}
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-600 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 disabled:opacity-50"
+          className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save alert settings"}
         </button>
         {a.webhook ? (
-          <button type="button" onClick={() => onSave({ webhook_url: null })} className="text-sm text-gray-600 underline">
+          <button type="button" onClick={() => onSave({ webhook_url: null })} className="text-sm text-slate-600 underline">
             Remove channel
           </button>
         ) : null}
-        {message ? <span className="text-sm text-gray-600">{message}</span> : null}
+        {message ? <span className="text-sm text-slate-600">{message}</span> : null}
       </div>
     </Card>
   );
@@ -346,7 +346,7 @@ function Picker({ catalogue, picks, onSave, saving }) {
               type="button"
               disabled={full}
               onClick={() => setSel(togglePick(sel, b.slug))}
-              className={`px-3 py-1 rounded-full border text-xs font-semibold ${on ? "bg-pink-600 text-white border-pink-600" : "bg-white text-gray-700 border-gray-200 hover:border-pink-300"} ${full ? "opacity-40" : ""}`}
+              className={`px-3 py-1 rounded-full border text-xs font-semibold ${on ? "bg-pink-700 text-white border-pink-600" : "bg-white text-slate-700 border-gray-200 hover:border-pink-300"} ${full ? "opacity-40" : ""}`}
             >
               {b.name}
             </button>
@@ -354,10 +354,10 @@ function Picker({ catalogue, picks, onSave, saving }) {
         })}
       </div>
       <div className="flex items-center gap-3 mt-3">
-        <button type="button" disabled={saving} onClick={() => onSave(sel)} className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-600 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 disabled:opacity-50">
+        <button type="button" disabled={saving} onClick={() => onSave(sel)} className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 disabled:opacity-50">
           {saving ? "Saving..." : "Save watchlist"}
         </button>
-        <span className="text-xs text-gray-500">Brands are listed A to Z.</span>
+        <span className="text-xs text-slate-600">Brands are listed A to Z.</span>
       </div>
     </Card>
   );
@@ -419,18 +419,18 @@ function Shell({ children, title = "Watchlist" }) {
 }
 
 function Status({ s }) {
-  if (s.loading) return <p className="text-sm text-gray-500">Loading your watchlist...</p>;
+  if (s.loading) return <p className="text-sm text-slate-600">Loading your watchlist...</p>;
   if (s.error === "no_access")
     return (
       <Card title="The watchlist is part of the competitor tracker">
-        <p className="text-sm text-gray-700">
+        <p className="text-sm text-slate-700">
           {s.reason === "email_not_verified" ? "Please verify your email address, then reload this page." : "Your account does not have the watchlist yet. "}
           <Link to="/pricing" className="text-pink-700 underline">See plans</Link>
         </p>
       </Card>
     );
-  if (s.error === "no_data") return <Card title="Data is being prepared"><p className="text-sm text-gray-700">Please check back later today.</p></Card>;
-  return <Card title="Something went wrong"><p className="text-sm text-gray-700">Please reload the page.</p></Card>;
+  if (s.error === "no_data") return <Card title="Data is being prepared"><p className="text-sm text-slate-700">Please check back later today.</p></Card>;
+  return <Card title="Something went wrong"><p className="text-sm text-slate-700">Please reload the page.</p></Card>;
 }
 
 export function WatchlistHome() {
@@ -446,9 +446,9 @@ export function WatchlistHome() {
   return (
     <Shell>
       <div>
-        <p className="text-sm text-pink-600 font-semibold">Competitors</p>
-        <h1 className="text-3xl font-semibold text-gray-900">Watchlist</h1>
-        <p className="text-gray-500">How the brands you watch send: cadence, offer depth, campaigns and what changed.{s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}</p>
+        <p className="text-sm text-pink-700 font-semibold">Competitors</p>
+        <h1 className="text-3xl font-semibold text-slate-900">Watchlist</h1>
+        <p className="text-slate-600">How the brands you watch send: cadence, offer depth, campaigns and what changed.{s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}</p>
         {s.preview ? <p className="text-xs text-amber-700 mt-1">Preview data (dev only).</p> : null}
       </div>
       {s.loading || s.error ? (
@@ -464,7 +464,7 @@ export function WatchlistHome() {
               ))}
             </div>
           ) : (
-            <Card title="Start your watchlist"><p className="text-sm text-gray-700">Pick up to five brands below.</p></Card>
+            <Card title="Start your watchlist"><p className="text-sm text-slate-700">Pick up to five brands below.</p></Card>
           )}
           <Picker
             catalogue={s.catalogue || []}
@@ -490,7 +490,7 @@ export function WatchlistHome() {
               }}
             />
           ) : null}
-          <p className="text-xs text-gray-500">{s.data?.caveat || CAVEAT}</p>
+          <p className="text-xs text-slate-600">{s.data?.caveat || CAVEAT}</p>
         </>
       )}
     </Shell>
@@ -510,11 +510,11 @@ export function WatchlistBrand() {
         <button type="button" onClick={() => nav(`/watchlist${suffix}`)} className="text-sm text-pink-700 text-left w-fit">
           ← Watchlist
         </button>
-        <h1 className="text-3xl font-semibold text-gray-900">{p ? p.name : "Brand"}</h1>
-        {p ? <p className="text-gray-500">{p.market_label} · last 4 weeks to {fmtDay(p.window?.to)}</p> : null}
+        <h1 className="text-3xl font-semibold text-slate-900">{p ? p.name : "Brand"}</h1>
+        {p ? <p className="text-slate-600">{p.market_label} · last 4 weeks to {fmtDay(p.window?.to)}</p> : null}
       </div>
-      {s.loading || s.error ? <Status s={s} /> : p ? <BrandPage p={p} /> : <Card title="Not on your watchlist"><p className="text-sm text-gray-700">Add this brand to your watchlist to see its page.</p></Card>}
-      {!s.loading && !s.error ? <p className="text-xs text-gray-500">{s.data?.caveat || CAVEAT}</p> : null}
+      {s.loading || s.error ? <Status s={s} /> : p ? <BrandPage p={p} /> : <Card title="Not on your watchlist"><p className="text-sm text-slate-700">Add this brand to your watchlist to see its page.</p></Card>}
+      {!s.loading && !s.error ? <p className="text-xs text-slate-600">{s.data?.caveat || CAVEAT}</p> : null}
     </Shell>
   );
 }

@@ -4,6 +4,7 @@
 import React, { useState } from "react";
 import { Card, Caveat, ToolShell } from "../../components/tools/ToolParts";
 import { API_URL, MARKETS, METRICS, WIDGET_ID, WINDOWS, widgetSrc } from "../../utils/partnerKit";
+import { CONTACT_EMAIL } from "../../constants.js";
 
 const code = "block whitespace-pre overflow-x-auto max-w-[calc(100vw-4.5rem)] sm:max-w-full rounded-xl bg-slate-900 text-slate-100 text-[13px] leading-relaxed p-4";
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
@@ -11,7 +12,7 @@ const td = "py-2 pr-4 align-top";
 const tdCode = "py-2 pr-4 align-top break-all w-2/5";
 
 const STEPS = [
-  ["Get a sandbox key", "Email hello@empushy.com from your work address. Sandbox keys are free and return market medians and quartiles only."],
+  ["Get a sandbox key", `Email ${CONTACT_EMAIL} from your work address. Sandbox keys are free and return market medians and quartiles only.`],
   ["Call two endpoints", "List the markets, metrics and windows with /meta, then read one cell, such as Shopping & beauty cadence."],
   ["Compare one of your customers", "Send your customer's own number to /compare and see which part of its market it falls in."],
   ["Drop the widget into a staging page", "Two lines of HTML. Your customer's number stays in the browser."],
@@ -208,7 +209,7 @@ export default function BenchmarkDocs() {
         <h2 className={h2}>Partner terms</h2>
         <p className="text-slate-700">
           Licensed keys add the full send-hour profile and higher limits. Co-branded benchmark reports are available.
-          Terms on request: hello@empushy.com.
+          Terms on request: {CONTACT_EMAIL}.
         </p>
       </Card>
     </ToolShell>

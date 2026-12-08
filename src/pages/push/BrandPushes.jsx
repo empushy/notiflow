@@ -53,7 +53,7 @@ function BrandPushes() {
   return (
     <PushPageShell title="Brand pushes">
       <header className="space-y-2">
-        <p className="text-sm font-semibold text-pink-600">
+        <p className="text-sm font-semibold text-pink-700">
           <Link to="/this-week" className="hover:underline">
             This week in retail push
           </Link>{" "}

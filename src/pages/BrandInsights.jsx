@@ -62,7 +62,7 @@ const pickPromotionLabel = (notif = {}) => {
 };
 
 const heatColor = (count, max) => {
-  if (count <= 0) return "bg-gray-100 text-gray-600";
+  if (count <= 0) return "bg-gray-100 text-slate-600";
   const ratio = count / (max || 1);
   if (ratio > 0.75) return "bg-emerald-200 text-emerald-800";
   if (ratio > 0.5) return "bg-emerald-100 text-emerald-700";
@@ -146,7 +146,7 @@ const SingleSelect = ({ options = [], value = "", onChange, placeholder = "Selec
   return (
     <div ref={dropdownRef} className="relative z-[60]">
       <input
-        className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white border border-gray-200 text-sm text-gray-800 placeholder:text-gray-500"
+        className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white border border-gray-200 text-sm text-slate-900 placeholder:text-slate-600"
         value={inputValue}
         placeholder={placeholder}
         onFocus={() => setOpen(true)}
@@ -159,7 +159,7 @@ const SingleSelect = ({ options = [], value = "", onChange, placeholder = "Selec
         }}
       />
       {loading && (
-        <div className="absolute top-2 right-2 text-[10px] text-gray-500 pointer-events-none">
+        <div className="absolute top-2 right-2 text-[10px] text-slate-600 pointer-events-none">
           Loading...
         </div>
       )}
@@ -185,7 +185,7 @@ const SingleSelect = ({ options = [], value = "", onChange, placeholder = "Selec
               </label>
             ))}
             {filtered.length === 0 && (
-              <div className="text-xs text-gray-500 px-2 py-1">No results</div>
+              <div className="text-xs text-slate-600 px-2 py-1">No results</div>
             )}
           </div>
         </div>
@@ -242,13 +242,13 @@ const TextBlock = ({ title, icon = "", accent = "indigo", content }) => {
           {iconNode}
         </span>
         <div className="flex flex-col">
-          <p className="text-sm uppercase tracking-[0.12em] text-gray-600 font-semibold" title={title}>
+          <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold" title={title}>
             {title}
           </p>
           <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
         </div>
       </div>
-      <p className="text-base text-gray-900 leading-relaxed font-medium">
+      <p className="text-base text-slate-900 leading-relaxed font-medium">
         {content || "Not available"}
       </p>
     </div>
@@ -270,14 +270,14 @@ const RiskList = ({ risks }) => (
         </svg>
       </span>
       <div className="flex flex-col">
-        <p className="text-sm uppercase tracking-[0.12em] text-gray-600 font-semibold">Risk signals</p>
+        <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Risk signals</p>
         <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
       </div>
     </div>
     {risks.length === 0 ? (
-      <p className="text-base text-gray-900 leading-relaxed font-medium">No obvious risks detected.</p>
+      <p className="text-base text-slate-900 leading-relaxed font-medium">No obvious risks detected.</p>
     ) : (
-      <ul className="list-disc list-inside space-y-2 text-base text-gray-900 leading-relaxed font-medium">
+      <ul className="list-disc list-inside space-y-2 text-base text-slate-900 leading-relaxed font-medium">
         {risks.map((r, idx) => (
           <li key={idx}>{r}</li>
         ))}
@@ -289,7 +289,7 @@ const RiskList = ({ risks }) => (
 const Timeline = ({ items, onLoadMore, loadingMore }) => {
   if (!items || items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-gray-500 text-center">
+      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-slate-600 text-center">
         No timeline data.
       </div>
     );
@@ -309,7 +309,7 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
           </svg>
         </div>
         <div className="flex flex-col">
-          <p className="text-sm uppercase tracking-[0.12em] text-gray-600 font-semibold">Timeline</p>
+          <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Timeline</p>
           <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
         </div>
       </div>
@@ -331,10 +331,10 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
             return (
               <div key={i.date || idx} className="space-y-1">
                 {dateChanged && i.date && (
-                  <div className="flex items-center gap-3 text-xs text-gray-500 mb-2 px-4 md:px-10">
+                  <div className="flex items-center gap-3 text-xs text-slate-600 mb-2 px-4 md:px-10">
                     <div className="flex-1 h-px bg-gray-200" />
-                    <span className="px-3 py-1 rounded-full bg-white text-gray-600 border border-gray-200 flex items-center gap-2 shadow-sm">
-                      <span className="inline-flex items-center gap-1 text-pink-600">
+                    <span className="px-3 py-1 rounded-full bg-white text-slate-600 border border-gray-200 flex items-center gap-2 shadow-sm">
+                      <span className="inline-flex items-center gap-1 text-pink-700">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V5m8 2V5m-9 4h10M5 11h14v8a2 2 0 01-2 2H7a2 2 0 01-2-2v-8z" />
                         </svg>
@@ -379,18 +379,18 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
                                 }}
                               />
                             ) : (
-                              <span className="text-3xl text-gray-500">NF</span>
+                              <span className="text-3xl text-slate-600">NF</span>
                             )}
                             <div className="absolute inset-0 rounded-full pointer-events-none" style={{ boxShadow: "inset 0 0 0 4px white" }}></div>
                           </div>
                           <div className="flex-1 min-w-0 space-y-2">
-                            <div className="flex items-center justify-between text-sm font-semibold text-gray-900">
+                            <div className="flex items-center justify-between text-sm font-semibold text-slate-900">
                               <span className="flex items-center gap-2">
                                 {i.brand || i.appName || "Unknown brand"}
                               </span>
                               {displayTime ? <span className="text-xs text-pink-500 font-medium">{displayTime}</span> : null}
                             </div>
-                            <div className="flex flex-wrap gap-2 text-xs text-gray-700">
+                            <div className="flex flex-wrap gap-2 text-xs text-slate-700">
                               {typeTag && (
                                 <span className="px-2 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-100">{typeTag}</span>
                               )}
@@ -403,7 +403,7 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
                                 </span>
                               )}
                             </div>
-                            {text && <p className="text-sm text-gray-800 leading-snug line-clamp-2 block max-w-full">{text}</p>}
+                            {text && <p className="text-sm text-slate-900 leading-snug line-clamp-2 block max-w-full">{text}</p>}
                           </div>
                         </div>
                       </div>
@@ -447,18 +447,18 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
                               }}
                             />
                           ) : (
-                            <span className="text-3xl text-gray-500">NF</span>
+                            <span className="text-3xl text-slate-600">NF</span>
                           )}
                           <div className="absolute inset-0 rounded-full pointer-events-none" style={{ boxShadow: "inset 0 0 0 4px white" }}></div>
                         </div>
                         <div className="flex-1 min-w-0 space-y-2 text-right">
-                          <div className="flex items-center justify-between text-sm font-semibold text-gray-900">
+                          <div className="flex items-center justify-between text-sm font-semibold text-slate-900">
                             <span className="flex items-center gap-2">
                               {i.brand || i.appName || "Unknown brand"}
                             </span>
                             {displayTime ? <span className="text-xs text-pink-500 font-medium">{displayTime}</span> : null}
                           </div>
-                          <div className="flex flex-wrap gap-2 justify-end text-xs text-gray-700">
+                          <div className="flex flex-wrap gap-2 justify-end text-xs text-slate-700">
                             {typeTag && (
                               <span className="px-2 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-100">{typeTag}</span>
                             )}
@@ -471,7 +471,7 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
                               </span>
                             )}
                           </div>
-                          {text && <p className="text-sm text-gray-800 leading-snug text-right line-clamp-2 block max-w-full">{text}</p>}
+                          {text && <p className="text-sm text-slate-900 leading-snug text-right line-clamp-2 block max-w-full">{text}</p>}
                         </div>
                       </div>
                     </div>
@@ -558,7 +558,7 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
             >
               {loadingMore ? (
                 <>
-                  <svg className="animate-spin h-4 w-4 text-pink-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <svg className="animate-spin h-4 w-4 text-pink-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z"></path>
                   </svg>
@@ -582,7 +582,7 @@ const EmotionBreakdown = ({ items }) => {
 
   if (!items || items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-gray-500 text-center">
+      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-slate-600 text-center">
         No emotion breakdown available.
       </div>
     );
@@ -605,7 +605,7 @@ const EmotionBreakdown = ({ items }) => {
             </svg>
           </div>
           <div className="flex flex-col">
-            <p className="text-sm uppercase tracking-[0.12em] text-gray-600 font-semibold">Call to emotion</p>
+            <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Call to emotion</p>
             <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
           </div>
         </div>
@@ -627,9 +627,9 @@ const EmotionBreakdown = ({ items }) => {
       <div className="space-y-3">
         {visible.map((i, idx) => (
           <div key={`${i.label}-${idx}`} className="space-y-1">
-            <div className="flex items-center justify-between text-sm text-gray-800">
+            <div className="flex items-center justify-between text-sm text-slate-900">
               <span className="font-semibold">{i.label || "Unknown"}</span>
-              <span className="text-gray-500">{i.count?.toLocaleString?.()}</span>
+              <span className="text-slate-600">{i.count?.toLocaleString?.()}</span>
             </div>
             <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
               <div
@@ -652,7 +652,7 @@ const CampaignTypesCard = ({ items }) => {
 
   if (!items || items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-gray-500 text-center">
+      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-slate-600 text-center">
         No campaign type data available.
       </div>
     );
@@ -673,7 +673,7 @@ const CampaignTypesCard = ({ items }) => {
             </svg>
           </div>
           <div className="flex flex-col">
-            <p className="text-sm uppercase tracking-[0.12em] text-gray-600 font-semibold">Campaign types</p>
+            <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Campaign types</p>
             <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
           </div>
         </div>
@@ -690,9 +690,9 @@ const CampaignTypesCard = ({ items }) => {
       <div className="space-y-3">
         {visible.map((i, idx) => (
           <div key={`${i.label}-${idx}`} className="space-y-1">
-            <div className="flex items-center justify-between text-sm text-gray-800">
+            <div className="flex items-center justify-between text-sm text-slate-900">
               <span className="font-semibold">{i.label || "Unknown"}</span>
-              <span className="text-gray-500">{i.count?.toLocaleString?.()}</span>
+              <span className="text-slate-600">{i.count?.toLocaleString?.()}</span>
             </div>
             <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
               <div
@@ -712,7 +712,7 @@ const GenericBreakdownCard = ({ title, icon, accent = "indigo", items, buttonAcc
 
   if (!items || items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-gray-500 text-center">
+      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-slate-600 text-center">
         No data available.
       </div>
     );
@@ -738,7 +738,7 @@ const GenericBreakdownCard = ({ title, icon, accent = "indigo", items, buttonAcc
             {icon}
           </div>
           <div className="flex flex-col">
-            <p className="text-sm uppercase tracking-[0.12em] text-gray-600 font-semibold">{title}</p>
+            <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">{title}</p>
             <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
           </div>
         </div>
@@ -751,9 +751,9 @@ const GenericBreakdownCard = ({ title, icon, accent = "indigo", items, buttonAcc
       <div className="space-y-3">
         {visible.map((i, idx) => (
           <div key={`${i.label}-${idx}`} className="space-y-1">
-            <div className="flex items-center justify-between text-sm text-gray-800">
+            <div className="flex items-center justify-between text-sm text-slate-900">
               <span className="font-semibold">{i.label || "Unknown"}</span>
-              <span className="text-gray-500">{i.count?.toLocaleString?.()}</span>
+              <span className="text-slate-600">{i.count?.toLocaleString?.()}</span>
             </div>
             <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
               <div className={`h-full ${colors.bar}`} style={{ width: `${Math.round(((i.count || 0) / max) * 100)}%` }} />
@@ -781,12 +781,12 @@ const DailyHeatmap = ({ items }) => {
             </svg>
           </div>
           <div className="flex flex-col">
-            <p className="text-sm uppercase tracking-[0.12em] text-gray-600 font-semibold">Campaigns</p>
+            <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Campaigns</p>
             <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-gray-500">{items.length} days</span>
+          <span className="text-[11px] text-slate-600">{items.length} days</span>
           {items.length > 18 && (
             <button
               type="button"
@@ -799,7 +799,7 @@ const DailyHeatmap = ({ items }) => {
         </div>
       </div>
       {items.length === 0 ? (
-        <p className="text-sm text-gray-500">No timeline data</p>
+        <p className="text-sm text-slate-600">No timeline data</p>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {visible.map((t, idx) => {
@@ -1168,15 +1168,15 @@ function BrandInsights() {
           <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-7xl mx-auto space-y-6">
             <div className="flex flex-col gap-3">
               <div>
-                <p className="text-sm text-pink-600 font-semibold">Brands</p>
-                <h1 className="text-3xl font-semibold text-gray-900">Brand Insights</h1>
-                <p className="text-gray-500">
+                <p className="text-sm text-pink-700 font-semibold">Brands</p>
+                <h1 className="text-3xl font-semibold text-slate-900">Brand Insights</h1>
+                <p className="text-slate-600">
                   What is the push strategy of a brand?
                 </p>
               </div>
               <div className="rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-sm shadow-sm p-4 relative z-[3000] flex flex-col gap-3">
                 <div className="flex flex-col gap-2">
-                  <label className="block text-sm font-semibold text-gray-700">Brand</label>
+                  <label className="block text-sm font-semibold text-slate-700">Brand</label>
                   <SingleSelect
                     options={brandOptions}
                     value={brand}
@@ -1207,10 +1207,10 @@ function BrandInsights() {
                   ) : null}
                 </div>
                 <div className="flex items-center justify-between">
-                  <p className="text-sm text-gray-500">Pick a brand and load insights.</p>
+                  <p className="text-sm text-slate-600">Pick a brand and load insights.</p>
                   <button
                     onClick={loadInsights}
-                    className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-600 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 transition"
+                    className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 transition"
                   >
                     Load insights
                   </button>
@@ -1224,7 +1224,7 @@ function BrandInsights() {
             <div className="space-y-5">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-600 shadow-sm">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-slate-600 shadow-sm">
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V5m8 2V5m-9 4h10M5 11h14v8a2 2 0 01-2 2H7a2 2 0 01-2-2v-8z" />
                       </svg>
@@ -1316,18 +1316,18 @@ function BrandInsights() {
                                 }}
                               />
                             ) : (
-                              <span className="text-lg font-semibold text-pink-600">
+                              <span className="text-lg font-semibold text-pink-700">
                                 {brand ? brand.slice(0, 2).toUpperCase() : "-"}
                               </span>
                             );
                           })()}
                         </div>
                         <div className="space-y-1">
-                          <p className="text-sm uppercase tracking-[0.12em] text-gray-600 font-semibold">Brand overview</p>
-                          <h2 className="text-xl font-semibold text-gray-900">
+                          <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Brand overview</p>
+                          <h2 className="text-xl font-semibold text-slate-900">
                             {brandMeta?.title || brand || "Select a brand"}
                           </h2>
-                          <p className="text-sm text-gray-900 line-clamp-3">
+                          <p className="text-sm text-slate-900 line-clamp-3">
                             {brandMetaLoading
                               ? "Loading brand details..."
                               : brandMeta?.summary || brandMeta?.description || "Quick details about this brand will appear here."}
@@ -1335,7 +1335,7 @@ function BrandInsights() {
                           <div className="flex flex-wrap items-center gap-2 pt-1 justify-between">
                             <div className="flex flex-wrap gap-2">
                               {brandMeta?.developer && (
-                                <span className="px-2 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-gray-700">
+                                <span className="px-2 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-slate-700">
                                   {brandMeta.developer}
                                 </span>
                               )}
@@ -1367,7 +1367,7 @@ function BrandInsights() {
                 <TextBlock
                   title="Primary strategy"
                   icon={
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-pink-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 18h6m-4 3h2m-5.5-9.5A5.5 5.5 0 1116.5 14c0 1.455-.556 2.769-1.467 3.75a2 2 0 00-.533 1.333V20a1 1 0 01-1 1h-3a1 1 0 01-1-1v-.917c0-.5-.186-.984-.533-1.333A5.495 5.495 0 017 14.5z" />
                       </svg>
                     }
@@ -1468,20 +1468,20 @@ function BrandInsights() {
                 </div>
                 <div className="rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-sm shadow-sm p-4 relative overflow-hidden">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="h-9 w-9 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-700 text-sm font-semibold shadow-sm">
+                    <div className="h-9 w-9 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center text-slate-700 text-sm font-semibold shadow-sm">
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 7h18M3 12h18M3 17h18" />
                       </svg>
                     </div>
                     <div className="flex flex-col">
-                      <p className="text-sm uppercase tracking-[0.12em] text-gray-600 font-semibold">Notifications</p>
+                      <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Notifications</p>
                       <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
                     </div>
                   </div>
                   <div className="relative">
                     <div className="relative">
-                      <table className="w-full text-sm text-gray-800 relative z-0">
-                        <thead className="text-xs uppercase text-gray-500">
+                      <table className="w-full text-sm text-slate-900 relative z-0">
+                        <thead className="text-xs uppercase text-slate-600">
                           <tr>
                             <th className="text-left py-2 pr-4">Date</th>
                             <th className="text-left py-2 pr-4">Time</th>
@@ -1499,7 +1499,7 @@ function BrandInsights() {
                               <tr key={idx} className="hover:bg-gray-50">
                                 <td className="py-2 pr-4 whitespace-nowrap">{date}</td>
                                 <td className="py-2 pr-4 whitespace-nowrap">{time}</td>
-                                <td className="py-2 text-gray-900">{text}</td>
+                                <td className="py-2 text-slate-900">{text}</td>
                               </tr>
                             );
                           })}
@@ -1520,7 +1520,7 @@ function BrandInsights() {
                         <button
                           type="button"
                           onClick={exportTableAsCsv}
-                          className="px-4 py-2 rounded-full text-xs font-semibold border border-gray-300 bg-white text-gray-800 shadow-sm transition pointer-events-auto transform hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring focus:ring-indigo-200"
+                          className="px-4 py-2 rounded-full text-xs font-semibold border border-gray-300 bg-white text-slate-900 shadow-sm transition pointer-events-auto transform hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring focus:ring-indigo-200"
                         >
                           Export CSV
                         </button>
@@ -1551,14 +1551,14 @@ function BrandInsights() {
               </div>
               ) : (
               <div className="rounded-2xl border border-gray-200 bg-white/80 shadow-sm p-8 flex flex-col items-center gap-3 text-center">
-                <div className="h-12 w-12 rounded-full bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-600 shadow-sm">
+                <div className="h-12 w-12 rounded-full bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-700 shadow-sm">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <div>
-                  <p className="text-lg font-semibold text-gray-900">No brand selected</p>
-                  <p className="text-sm text-gray-500">Pick a brand and date range above, then select "Load insights".</p>
+                  <p className="text-lg font-semibold text-slate-900">No brand selected</p>
+                  <p className="text-sm text-slate-600">Pick a brand and date range above, then select "Load insights".</p>
                 </div>
                 <div className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-pink-50 text-pink-700 border border-pink-100 text-xs font-semibold">
                   Tip: start typing to search your brands

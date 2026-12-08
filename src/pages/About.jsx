@@ -161,7 +161,7 @@ function About() {
               <div className="flex flex-wrap gap-3">
                 <NavLink
                   to="/auth/"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-pink-500 text-white font-semibold shadow-sm hover:bg-pink-600 transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-pink-700 text-white font-semibold shadow-sm hover:bg-pink-800 transition"
                 >
                   Try for Free
                 </NavLink>
@@ -266,7 +266,7 @@ function About() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {howItWorks.map((step, idx) => (
                 <div key={step.title} className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-pink-600 font-semibold text-sm mb-2">
+                  <div className="flex items-center gap-2 text-pink-700 font-semibold text-sm mb-2">
                     <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-pink-50 border border-pink-100 text-xs">
                       {idx + 1}
                     </span>
@@ -324,7 +324,7 @@ function About() {
                         href="https://www.linkedin.com/in/kieran-fraser-phd-608a54a7/"
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-pink-600 hover:text-pink-700"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-pink-700 hover:text-pink-700"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8.47h4.56V24H.22V8.47zm7.56 0h4.37v2.12h.06c.61-1.16 2.1-2.38 4.32-2.38 4.62 0 5.47 3.04 5.47 6.99V24h-4.56v-7.24c0-1.73-.03-3.95-2.4-3.95-2.4 0-2.77 1.87-2.77 3.81V24H7.78V8.47z" />
@@ -379,7 +379,7 @@ function About() {
             <div className="flex flex-wrap gap-3">
               <NavLink
                 to="/auth/"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-pink-500 text-white font-semibold shadow-sm hover:bg-pink-600 transition"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-pink-700 text-white font-semibold shadow-sm hover:bg-pink-800 transition"
               >
                 Try for Free
               </NavLink>

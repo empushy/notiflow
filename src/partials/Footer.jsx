@@ -1,4 +1,6 @@
-﻿function Footer() {
+import { ARCHIVE, ARCHIVE_TEXT } from "../constants.js";
+
+function Footer() {
   return (
     <footer className="nf-panel-strong border-t border-pink-100/80">
       <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
@@ -7,7 +9,7 @@
             <h3 className="text-2xl font-bold text-slate-900 mb-4">NotiFlow</h3>
             <p className="text-slate-600 mb-4 max-w-md">
               NotiFlow tracks the push notifications retail apps send to their opted-in customers,
-              with an archive of 1,000+ brands from 2020 to 2026.
+              with an archive of {ARCHIVE_TEXT.brands} brands and apps ({ARCHIVE.label}).
             </p>
             <div className="flex space-x-4">
               <a

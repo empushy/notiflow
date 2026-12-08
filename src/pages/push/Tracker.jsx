@@ -13,6 +13,7 @@ import ExportButton from "../../components/tracker/ExportButton";
 import { brandExportDoc, trackerExportDoc } from "../../utils/trackerExport";
 import { FEATURE_COPY_CHECK } from "../../utils/trackerTools";
 import { FEATURE_TRACKER_BILLING, openPortal } from "../../utils/billing";
+import { CONTACT_EMAIL } from "../../constants.js";
 import {
   FEATURE_MARKET_TRACKER,
   SAMPLE,
@@ -36,7 +37,7 @@ import {
   useTrackerData,
 } from "../../utils/tracker";
 
-const CONTACT = "kieran@empushy.com";
+const CONTACT = CONTACT_EMAIL;
 
 // Shared by /tracker and /tracker/digest: sign-in, allowlist check, saved picks.
 export function useTrackerAccess() {
@@ -139,7 +140,7 @@ export function TrackerGate({ access, returnTo }) {
         <button
           type="button"
           onClick={() => login(returnTo)}
-          className="mt-4 px-5 py-3 rounded-xl font-semibold bg-pink-500 text-white hover:bg-pink-600 transition"
+          className="mt-4 px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition"
         >
           Sign in
         </button>
@@ -280,7 +281,7 @@ function Picker({ snap, initial, onSave, onCancel }) {
           type="button"
           disabled={!picked.length || state.saving}
           onClick={submit}
-          className="px-5 py-3 rounded-xl font-semibold bg-pink-500 text-white hover:bg-pink-600 transition disabled:opacity-50"
+          className="px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition disabled:opacity-50"
         >
           {state.saving ? "Saving…" : `Track ${picked.length} ${picked.length === 1 ? "brand" : "brands"}`}
         </button>
@@ -623,7 +624,7 @@ function Tracker() {
   return (
     <PushPageShell app title="Your tracker" path="/tracker">
       <header className="space-y-2">
-        <p className="text-sm font-semibold text-pink-600">
+        <p className="text-sm font-semibold text-pink-700">
           {access.me.billing?.source === "stripe" ? "Competitor tracker" : "Competitor tracker · early access"}
         </p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">
