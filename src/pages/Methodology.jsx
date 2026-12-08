@@ -7,8 +7,10 @@
 // but NOT deployed yet (REPLY-2026-12-04-tv-1). Until it is deployed, the page claims only what is true today:
 // personal details are masked in every output. Set VITE_PII_STORAGE_LIVE=1 only after the deploy.
 import React from "react";
-import { Card, Caveat, ToolShell } from "../components/tools/ToolParts";
-import { CONTACT_EMAIL } from "../constants.js";
+import { Caveat, ToolShell } from "../components/tools/ToolParts";
+import CoverageChip, { ReadinessChip } from "../components/ui/CoverageChip";
+import { btn } from "../components/ui/tokens";
+import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
 import { PII_STORAGE_LIVE } from "../flags.js";
 const VERSION = "Version 1.1, 6 Dec 2026";
@@ -16,11 +18,94 @@ const VERSION = "Version 1.1, 6 Dec 2026";
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
 const li = "flex gap-3";
 const dot = "mt-2 h-2 w-2 flex-none rounded-full bg-pink-500";
-const pill = {
-  good: "bg-emerald-100 text-emerald-800",
-  partial: "bg-amber-100 text-amber-900",
-  thin: "bg-pink-100 text-pink-800",
-};
+
+// MINIMAL.md: the page's message is the market table and the coverage timeline; every detail section is a closed
+// <details> the reader opens on demand.
+function Section({ title, children }) {
+  return (
+    <details className="group border-b border-slate-200 py-4">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-bold text-slate-950">
+        <h2 className="text-xl font-bold">{title}</h2>
+        <svg className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+        </svg>
+      </summary>
+      <div className="mt-4">{children}</div>
+    </details>
+  );
+}
+
+// Which markets the tracker covers, in the www /tracker wording. Status only: no app counts, no volumes.
+const MARKETS = [
+  ["News & weather", "ready", "Weekly. An international read: many publishers are outside Ireland and the UK."],
+  ["Entertainment & video", "building", "Weekly. Each digest carries its coverage label."],
+  ["Mobile games", "building", "Monthly. Each digest carries its coverage label."],
+  ["Retail (fashion first)", "waitlist", "Not on sale yet. Fashion opens first."],
+  ["Home and fintech", "none", "Tell us if you need one of these."],
+];
+
+// Coverage timeline: months since Oct 2020 (0) to Dec 2026 (74). Gaps are striped and labelled, never drawn as zero.
+const T_END = 74;
+const SEGMENTS = [
+  { from: 0, to: 48, label: "Archive, early", fill: "#F98EB7" },
+  { from: 51, to: 67, label: "Archive, benchmark", fill: "#F53F85" },
+  { from: 72.5, to: T_END, label: "Live", fill: "#D10B57" },
+];
+const GAPS = [
+  [48, 51],
+  [67, 72.5],
+];
+const YEARS = [2021, 2022, 2023, 2024, 2025, 2026];
+const x = (m) => (m / T_END) * 1000;
+
+function CoverageTimeline() {
+  return (
+    <figure className="mt-2">
+      <svg viewBox="0 0 1000 86" className="w-full" role="img" aria-labelledby="tl-title tl-desc">
+        <title id="tl-title">What the data covers, Oct 2020 to Dec 2026</title>
+        <desc id="tl-desc">
+          Archive, early: Oct 2020 to Oct 2024. No usable data Oct 2024 to Jan 2025. Archive, benchmark: Jan 2025 to Apr
+          2026. No usable data Apr to mid-Oct 2026. Live: from mid-Oct 2026.
+        </desc>
+        <defs>
+          <pattern id="tl-gap" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" fill="#F1F5F9" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#CBD5E1" strokeWidth="2" />
+          </pattern>
+        </defs>
+        {GAPS.map(([a, b]) => (
+          <rect key={a} x={x(a) + 1} y="8" width={x(b) - x(a) - 2} height="28" fill="url(#tl-gap)" />
+        ))}
+        {SEGMENTS.map((s) => (
+          <rect key={s.label} x={x(s.from) + 1} y="8" width={Math.max(4, x(s.to) - x(s.from) - 2)} height="28" rx="3" fill={s.fill} />
+        ))}
+        {YEARS.map((y) => {
+          const m = (y - 2020) * 12 - 9; // months from Oct 2020 to Jan of year y
+          return (
+            <g key={y}>
+              <line x1={x(m)} x2={x(m)} y1="38" y2="44" stroke="#94A3B8" />
+              <text x={x(m)} y="58" textAnchor="middle" fontSize="13" fill="#475569">
+                {y}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-slate-600">
+        {SEGMENTS.map((s) => (
+          <span key={s.label} className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-3 w-3 rounded-sm" style={{ background: s.fill }} aria-hidden="true" />
+            {s.label}
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-3 w-3 rounded-sm border border-slate-300 bg-slate-100" aria-hidden="true" />
+          No usable data (a labelled break, never a zero)
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
 
 function List({ items }) {
   return (
@@ -70,14 +155,46 @@ export default function Methodology() {
           How NotiFlow data is built
         </h1>
         <p className="text-lg text-slate-700">
-          NotiFlow tracks the push notifications apps send to their opted-in users. This page sets out what we measure, how
-          the data is cleaned, how far to trust each figure, and how personal details are handled.
+          NotiFlow tracks the push notifications apps send to their opted-in users. Here is which markets we cover, and
+          how far to trust each figure.
         </p>
         <p className="text-sm text-slate-500 mt-2">{VERSION}. Changes to these rules are dated here.</p>
       </header>
 
-      <Card>
-        <h2 className={h2}>What we measure</h2>
+      <section aria-labelledby="markets-h" id="markets">
+        <h2 id="markets-h" className={h2}>Markets</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="text-slate-500">
+                <th className="py-2 pr-4 font-semibold">Market</th>
+                <th className="py-2 pr-4 font-semibold">Status</th>
+                <th className="py-2 font-semibold">Notes</th>
+              </tr>
+            </thead>
+            <tbody className="text-slate-700">
+              {MARKETS.map(([m, s, n]) => (
+                <tr key={m} className="border-t border-slate-200">
+                  <td className="py-2 pr-4 font-semibold text-slate-900 whitespace-nowrap">{m}</td>
+                  <td className="py-2 pr-4">
+                    <ReadinessChip status={s} />
+                  </td>
+                  <td className="py-2">{n}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="timeline-h">
+        <h2 id="timeline-h" className={h2}>What the data covers</h2>
+        <CoverageTimeline />
+      </section>
+
+      <div>
+
+      <Section title="What we measure">
         <p className="text-slate-700 mb-4">
           Marketing and editorial push notifications from mobile apps, plus web push from a defined list of websites, from
           October 2020 to today.
@@ -95,10 +212,9 @@ export default function Methodology() {
           What it is not: sends, not engagement. There are no tap, open or conversion figures, no audience sizes and no
           recipient profiles. Brands segment and personalise, so volumes are directional, not a brand's total output.
         </Caveat>
-      </Card>
+      </Section>
 
-      <Card>
-        <h2 className={h2}>Three labelled periods</h2>
+      <Section title="Three labelled periods">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
@@ -124,10 +240,9 @@ export default function Methodology() {
           labelled breaks, never as zeros. Rates count days with data only, and year-on-year comparisons use windows that
           exist in both years.
         </Caveat>
-      </Card>
+      </Section>
 
-      <Card>
-        <h2 className={h2}>Cleaning</h2>
+      <Section title="Cleaning">
         <List
           items={[
             ["Loops excluded.", "Apps that re-post the same item in rapid bursts are flagged weekly and left out of every figure."],
@@ -137,15 +252,12 @@ export default function Methodology() {
             ["Repeats labelled.", "Re-sends are kept and labelled (duplicate delivery, within the hour, later) for repeat-send analysis."],
           ]}
         />
-      </Card>
+      </Section>
 
-      <Card>
-        <h2 className={h2}>Coverage scoring</h2>
+      <Section title="Coverage scoring">
         <p className="text-slate-700 mb-4">
           Every live figure carries a label:{" "}
-          <span className={`inline-block rounded-full px-2 py-0.5 text-sm font-semibold ${pill.good}`}>good</span>{" "}
-          <span className={`inline-block rounded-full px-2 py-0.5 text-sm font-semibold ${pill.partial}`}>partial</span>{" "}
-          <span className={`inline-block rounded-full px-2 py-0.5 text-sm font-semibold ${pill.thin}`}>thin</span>
+          <CoverageChip label="good" /> <CoverageChip label="partial" /> <CoverageChip label="thin" />
           , plus <strong className="text-slate-900">skewed</strong> when one sender, one language or publishers from outside
           Ireland & UK weigh too heavily. Each market and week is graded on these components, and the label is the worst
           grade among the first six.
@@ -175,10 +287,9 @@ export default function Methodology() {
         <Caveat>
           Volume and breadth thresholds are internal. Below partial is thin. Language and region shares can cap a label at partial but never make a market thin on their own.
         </Caveat>
-      </Card>
+      </Section>
 
-      <Card>
-        <h2 className={h2}>Statistics</h2>
+      <Section title="Statistics">
         <List
           items={[
             ["Each app counts once.", "We take each app's own value, then the median across apps, with the 25th-75th percentile range."],
@@ -188,10 +299,9 @@ export default function Methodology() {
             ["Uncertainty.", "Comparisons resample apps (cluster bootstrap, 95% intervals); differences whose interval includes zero are labelled not significant."],
           ]}
         />
-      </Card>
+      </Section>
 
-      <Card>
-        <h2 className={h2}>Personal details</h2>
+      <Section title="Personal details">
         <List
           items={[
             PII_STORAGE_LIVE
@@ -205,10 +315,9 @@ export default function Methodology() {
             ["No re-identification.", "Licences forbid customers from trying to re-identify anyone or from profiling individuals."],
           ]}
         />
-      </Card>
+      </Section>
 
-      <Card>
-        <h2 className={h2}>How often it updates</h2>
+      <Section title="How often it updates">
         <List
           items={[
             ["Daily:", "live data refresh and automated integrity checks."],
@@ -221,7 +330,21 @@ export default function Methodology() {
           Pushes tracked by NotiFlow. Apps segment and personalise sends, so treat volumes as directional. Medians are across
           apps; small cells are suppressed. Questions: {CONTACT_EMAIL}.
         </Caveat>
-      </Card>
+      </Section>
+      </div>
+
+      <section aria-labelledby="cta-h" className="pt-4">
+        <h2 id="cta-h" className={h2}>See it applied</h2>
+        <p className="text-slate-700">Every figure in the Monday market digest carries one of these labels.</p>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
+            Start the market tracker
+          </a>
+          <a href="/tools" className={`${btn.link} text-center sm:text-left`}>
+            Try the free tools →
+          </a>
+        </div>
+      </section>
     </ToolShell>
   );
 }
