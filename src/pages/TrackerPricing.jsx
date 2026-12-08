@@ -17,8 +17,6 @@ const MT = FEATURE_MARKET_TRACKER;
 const DEFAULT_MARKET = "streaming"; // the market the sample shows
 
 // Trust links (core-2): the terms live on the website until a web /terms page exists. Publish them before this ships.
-const TERMS_URL = "https://www.empushy.com/terms/tracker";
-const PRIVACY_URL = "https://www.empushy.com/privacy-policy";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -479,13 +477,8 @@ function TrackerPricing() {
           </p>
         </div>
         <div>
-          <p className="font-semibold text-slate-900">Who you're buying from</p>
-          <p className="text-slate-700 mt-1">
-            Kieran Fraser, trading as NotiFlow, Dublin, Ireland.{" "}
-            <a href={TERMS_URL} className="underline font-semibold text-pink-700">Terms</a>
-            {" | "}
-            <a href={PRIVACY_URL} className="underline font-semibold text-pink-700">Privacy</a>
-          </p>
+          <p className="font-semibold text-slate-900">What you get on day one</p>
+          <p className="text-slate-700 mt-1">Your first digest arrives the Monday after you pay. Cancel any time.</p>
         </div>
       </section>
 
