@@ -6,7 +6,7 @@
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
 import { btn, card, eyebrow, ruleList, type } from "../components/ui/tokens";
-import { CONTACT_EMAIL } from "../constants.js";
+import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
 const customMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow custom")}`;
 
@@ -62,7 +62,7 @@ function Pricing() {
           <p className="text-sm text-slate-600">Prices are final: nothing is added at checkout.</p>
         </div>
         <div className="flex flex-col items-stretch gap-3 sm:items-end">
-          <a href="/watchlist" className={btn.primary}>
+          <a href={TRACKER_BUY_URL} className={btn.primary}>
             Start your watchlist
           </a>
         </div>

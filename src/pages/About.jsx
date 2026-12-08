@@ -9,6 +9,7 @@ import React from "react";
 import PublicShell from "../components/layout/PublicShell";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { SAMPLE } from "../utils/markets";
+import { TRACKER_BUY_URL } from "../constants.js";
 import KieranImage from "../images/kieran_image.jpg";
 
 const NOT = [
@@ -88,7 +89,7 @@ function About() {
             turns that record into a weekly view of up to five brands you compete with, with alerts when they change.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a href="/watchlist" className={`${btn.primary} w-full sm:w-auto`}>
+            <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
               Start your watchlist
             </a>
             <a href="/methodology" className={`${btn.link} text-left`}>

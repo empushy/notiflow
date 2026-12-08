@@ -14,6 +14,7 @@ import PublicShell from "../components/layout/PublicShell";
 import EmpushyBackground from "../components/EmpushyBackground";
 import ToneFeedPreview from "../partials/dashboard/ToneFeedPreview";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
+import { TRACKER_BUY_URL } from "../constants.js";
 import { FINDINGS_CAVEAT, FINDINGS_URL, liveFindings } from "../utils/findings";
 
 const FILTERS = ["Emotional Tone", "Context Awareness", "Behavioral Triggers", "Call-to-Emotion", "Promotions"];
@@ -35,7 +36,7 @@ function Hero() {
             starts.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a href="/watchlist" className={`${btn.primary} w-full sm:w-auto`}>
+            <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
               Start your watchlist: €99 a month
             </a>
             <a href="/pricing" className={`${btn.link} hidden sm:inline`}>
@@ -112,7 +113,7 @@ function ToneFeed({ isAuthenticated }) {
       </div>
       <p className="mt-6 text-sm text-slate-600">
         A preview of the top labels.{" "}
-        <a href="/watchlist" className={btn.link}>
+        <a href="/pricing" className={btn.link}>
           Full data for the brands you follow comes with Watchlist&nbsp;→
         </a>
       </p>

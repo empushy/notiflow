@@ -8,7 +8,6 @@ import { TRACKER_BILLING, WATCHLIST } from "../../flags.js";
 import { TRACKER_BUY_URL } from "../../constants.js";
 import { api as watchlistApi } from "../../utils/watchlist";
 
-const SAMPLE_URL = "https://www.empushy.com/tracker#sample";
 
 function Card({ title, body, children }) {
   return (
@@ -47,19 +46,16 @@ export default function StartHere({ getToken }) {
             </Link>
           </Card>
         ) : (
-          <Card title="Your market, every Monday." body="A two-page digest of what your market pushed last week. €99 a month.">
+          <Card title="Follow up to five competitors." body="See what they push each week, with alerts when a campaign or sale starts. €99 a month.">
             {TRACKER_BILLING ? (
               <Link to="/pricing" className={btn.primary}>
-                See the tracker
+                See Watchlist
               </Link>
             ) : (
               <a href={TRACKER_BUY_URL} className={btn.primary}>
-                See the tracker
+                See Watchlist
               </a>
             )}
-            <a href={SAMPLE_URL} className={`${btn.link} text-sm`}>
-              See a sample
-            </a>
           </Card>
         )}
         <Card title="Find any push." body="Search tracked push text by brand, category and date.">
