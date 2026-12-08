@@ -60,7 +60,7 @@ body {
     radial-gradient(circle at 90% 18%, rgba(253, 193, 42, 0.08) 0, transparent 28%);
 }
 
-.empushy-canvas-wrap--contained {
+.empushy-canvas-wrap.empushy-canvas-wrap--contained {
   position: absolute;
 }
 

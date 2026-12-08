@@ -122,7 +122,7 @@ export function brandSections(page, { prefix = "" } = {}) {
         heading: h("Offers named in the last 7 days"),
         columns: [
           { key: "offer", label: "Offer", unit: "label" },
-          { key: "first_seen", label: "First seen", unit: "label" }, // display text, e.g. "Sun 22 Nov"
+          { key: "first_seen", label: "First named", unit: "label" }, // display text, e.g. "Sun 22 Nov"
           { key: "days_share", label: "Share of the 7 days", unit: "share" },
         ],
         rows: w.offers.map((x) => [x.label, x.first_seen || null, share(x.days_named || 0, 7)]),

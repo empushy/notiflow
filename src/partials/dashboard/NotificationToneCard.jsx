@@ -718,7 +718,6 @@ const EmotionalToneTrends = ({
                         </div>
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-slate-600">More analytics coming soon — brand frequency, text analysis, and engagement metrics.</p>
                   </div>
                 </div>
               </div>

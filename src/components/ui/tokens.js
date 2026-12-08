@@ -13,7 +13,8 @@ export const btn = {
     "inline-flex items-center justify-center w-full sm:w-auto sm:min-w-[15rem] rounded-xl bg-pink-700 px-5 py-3.5 text-lg font-bold text-white hover:bg-pink-800 disabled:opacity-60",
   secondary: `inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-base font-semibold text-slate-900 hover:border-slate-900 ${focus}`,
   link: "font-semibold text-pink-700 underline-offset-4 hover:underline hover:text-pink-800",
-  nav: "inline-flex items-center rounded-lg bg-pink-700 px-4 py-2 text-sm font-semibold text-white hover:bg-pink-800",
+  // Header "Sign in": quiet outline, so the page's one pink button is the only pink button in view (MINIMAL.md rule 2).
+  nav: "inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:border-slate-900",
 };
 
 export const card = {

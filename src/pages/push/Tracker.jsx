@@ -391,7 +391,7 @@ function OffersWeek({ o }) {
             <li key={x.label} className="min-w-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2 text-sm">
               <span className="min-w-0 font-semibold text-slate-900">{x.label}</span>
               <span className="text-slate-600">
-                first seen {x.first_seen}, named on {x.days_named} of 7 days{x.end_text ? `, ends ${x.end_text}` : ""}
+                first named {x.first_seen}, named on {x.days_named} of 7 days{x.end_text ? `, ends ${x.end_text}` : ""}
               </span>
             </li>
           ))}
