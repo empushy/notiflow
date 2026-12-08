@@ -138,7 +138,7 @@ const differentiators = [
 
 function About() {
   return (
-    <PublicShell title="About NotiFlow" description="Who builds NotiFlow and why: push notification intelligence for retail and media teams." path="/about" width="none">
+    <PublicShell title="About" description="Who builds NotiFlow and why: push notification intelligence for retail and media teams." path="/about" width="none">
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-pink-100 bg-white/50 backdrop-blur text-slate-900">
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
