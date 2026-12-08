@@ -2,7 +2,7 @@
 // Data: /tools/data/emoji.json from insights: {population, emoji: {char: {share, rank_bucket}}, note}.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Banner, Bar, Card, Caveat, Msg, PrivateNote, ToolFooter, ToolHero, ToolShell, btnPrimary, inputClass, labelClass,
+  Banner, Bar, Section, AboutData, Msg, PrivateNote, ToolFooter, ToolHero, ToolShell, btnPrimary, inputClass, labelClass,
 } from "../../components/tools/ToolParts";
 import { count, directional, isDemo, loadData, pctText, publicNote, reveal, useToolData } from "../../utils/tools/toolsCore";
 
@@ -116,12 +116,12 @@ function EmojiCheck() {
       description="Paste a push notification and see which of its emoji are common or rare in retail pushes, and which may render differently on some phones. Free, runs in your browser."
       path="/tools/emoji"
     >
-      <ToolHero lead="Paste a push. See which of its emoji are common or rare in retail pushes, and which may look different on some phones.">
+      <ToolHero lead="Paste a push to see which of its emoji are common or rare in retail.">
         Emoji <span className="nf-grad">check</span>
       </ToolHero>
       <Banner text={E && E.synthetic ? "Preview: these are sample numbers, not real data yet." : ""} />
 
-      <Card
+      <Section
         as="form"
         noValidate
         onSubmit={(e) => {
@@ -151,10 +151,10 @@ function EmojiCheck() {
             </span>
           </p>
         )}
-      </Card>
+      </Section>
 
       {found && (
-        <Card ref={resultsRef} tabIndex={-1} aria-labelledby="emo-results-h" className="focus:outline-none">
+        <Section ref={resultsRef} tabIndex={-1} aria-labelledby="emo-results-h" className="focus:outline-none">
           <h2 id="emo-results-h" className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-2">
             Your emoji
           </h2>
@@ -222,12 +222,12 @@ function EmojiCheck() {
             Shown in your own device's emoji font. Apple, Google, Samsung and Microsoft each draw emoji differently, so check the
             ones that matter on a real phone.
           </p>
-          <Caveat>{caveat}</Caveat>
-        </Card>
+          <AboutData>{caveat}</AboutData>
+        </Section>
       )}
-      {!found && <Caveat>{caveat}</Caveat>}
+      {!found && <AboutData>{caveat}</AboutData>}
 
-      <ToolFooter current="emoji" page="/tools/emoji" />
+      <ToolFooter />
     </ToolShell>
   );
 }

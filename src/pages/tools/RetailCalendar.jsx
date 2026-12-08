@@ -2,7 +2,7 @@
 // .ics download built in the browser. Data: /tools/data/calendar.json from insights:
 //   {events: [{key, name, dates | date_rule, median_lead_days, lead_days_quartiles, years_observed, named, note?}], note}
 import React, { useMemo, useState } from "react";
-import { Banner, Card, Caveat, Msg, ToolFooter, ToolHero, ToolShell, btnPrimary } from "../../components/tools/ToolParts";
+import { Banner, Section, AboutData, Msg, ToolFooter, ToolHero, ToolShell, btnPrimary } from "../../components/tools/ToolParts";
 import { count, directional, loadData, publicNote, useToolData } from "../../utils/tools/toolsCore";
 import { addDays, ics, iso, occurrences } from "../../utils/tools/calendarCore";
 
@@ -17,12 +17,6 @@ function leadText(ev, lead, d0) {
   else if (lead > 0) s = `Retail apps typically start pushing about ${days(lead)} before (median), so around ${fmt.format(addDays(d0, -lead))}.`;
   else if (lead === 0) s = "Retail apps typically name it on the day itself (median).";
   else s = `Retail apps typically start naming it about ${days(-lead)} after this date (median).`;
-  const q = ev.lead_days_quartiles;
-  if (lead != null && q && q.length === 2 && q[0] !== q[1]) {
-    const fq = (x) => (x === 0 ? "the day itself" : x < 0 ? `${days(-x)} after` : `${days(x)} before`);
-    s += ` Middle half of first mentions: ${fq(q[1])} to ${fq(q[0])}.`;
-  }
-  if (ev.years_observed) s += ` Based on ${ev.years_observed}${ev.years_observed === 1 ? " year." : " years."}`;
   return s;
 }
 
@@ -113,12 +107,12 @@ function RetailCalendar() {
       path="/tools/calendar"
       skipLabel="Skip to the calendar"
     >
-      <ToolHero lead="The key retail moments, and how many days before each one retail apps typically start pushing about it. Pick the ones you plan for and add them to your calendar.">
+      <ToolHero lead="Key retail moments and how early retail apps start pushing them. Add the ones you plan for to your calendar.">
         Retail push <span className="nf-grad">calendar</span>
       </ToolHero>
       <Banner text={data && data.synthetic ? "Preview: these are sample numbers, not real data yet." : ""} />
 
-      <Card aria-labelledby="cal-h">
+      <Section aria-labelledby="cal-h">
         <h2 id="cal-h" className="text-xl sm:text-2xl font-extrabold text-slate-950">
           Coming up
         </h2>
@@ -135,7 +129,6 @@ function RetailCalendar() {
           {data && !rows.length && <li className="py-3.5">No upcoming dates in this data yet.</li>}
           {rows.map((r, i) => {
             const ev = r.ev, d0 = r.occ[0], lead = roundLead(ev), id = `ev-${i}`;
-            const evNote = publicNote(ev.note);
             return (
               <li key={keyOf(r)} className="flex gap-3 items-start py-3.5 border-b border-slate-200 last:border-b-0">
                 <input
@@ -156,7 +149,6 @@ function RetailCalendar() {
                     </div>
                   )}
                   <div className="text-[15px] text-slate-600">{leadText(ev, lead, d0)}</div>
-                  {evNote && <div className="text-[15px] text-slate-600">{evNote}</div>}
                 </div>
               </li>
             );
@@ -176,10 +168,10 @@ function RetailCalendar() {
         <p className="text-sm text-slate-600">
           Works with Google Calendar, Apple Calendar and Outlook. The file is made on this page; nothing is sent to us.
         </p>
-        <Caveat>{caveat}</Caveat>
-      </Card>
+        <AboutData>{caveat}</AboutData>
+      </Section>
 
-      <ToolFooter current="calendar" page="/tools/calendar" />
+      <ToolFooter />
     </ToolShell>
   );
 }

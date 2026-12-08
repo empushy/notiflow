@@ -1,7 +1,7 @@
 // /tools/preview: type a title and message, see roughly how they look on the iPhone lock screen, an Android
 // heads-up and the Android shade (collapsed and expanded), and where each one cuts them off.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Card, Caveat, PrivateNote, ToolFooter, ToolHero, ToolShell, inputClass, labelClass } from "../../components/tools/ToolParts";
+import { Section, AboutData, PrivateNote, ToolFooter, ToolHero, ToolShell, inputClass, labelClass } from "../../components/tools/ToolParts";
 import { count } from "../../utils/tools/toolsCore";
 
 /* Surface models. ALL APPROXIMATE: neither platform publishes a character limit for what is visible.
@@ -202,11 +202,11 @@ function Preview() {
       path="/tools/preview"
       wide
     >
-      <ToolHero lead="Type a title and message and see roughly how they look on the iPhone lock screen, an Android heads-up and the Android notification shade, and where each one cuts them off.">
+      <ToolHero lead="Type a title and message to see where iPhone and Android cut them off.">
         Push preview &amp; <span className="nf-grad">truncation check</span>
       </ToolHero>
 
-      <Card as="form" noValidate onSubmit={(e) => e.preventDefault()}>
+      <Section as="form" noValidate onSubmit={(e) => e.preventDefault()}>
         <label htmlFor="pv-title" className={labelClass}>
           Title
         </label>
@@ -225,17 +225,13 @@ function Preview() {
           <strong>Your push stays in your browser.</strong> Nothing you type is sent to us or stored; we only count,
           anonymously, that the preview was used.
         </PrivateNote>
-      </Card>
+      </Section>
 
-      <Card aria-labelledby="pv-h">
+      <Section aria-labelledby="pv-h">
         <h2 id="pv-h" className="text-xl sm:text-2xl font-extrabold text-slate-950">
           How it looks
         </h2>
-        <p className="text-sm text-slate-600 mt-1">
-          All limits are <strong className="text-slate-900">approximate</strong>. Phones differ in screen size, font, text size
-          settings and OS version, and neither Apple nor Google publishes a fixed character limit. Use this as a guide, then test
-          on a real phone.
-        </p>
+        <p className="text-sm text-slate-600 mt-1">All limits are approximate: test on a real phone too.</p>
         <div className="nf-devices">
           <DeviceBox name={SURF.ios.name} natural={390} fit={fits.ios}>
             <div className="nf-screen nf-ios" role="img" aria-label={aria("ios")}>
@@ -283,20 +279,21 @@ function Preview() {
             </div>
           </DeviceBox>
         </div>
-        <h3 className="text-lg font-extrabold text-slate-950 mt-6">Where it gets cut</h3>
-        <p className="text-sm text-slate-600">
-          The marker shows where the shortest view (Android collapsed) stops; struck-through text is hidden there.
-        </p>
-        <CutView text={title} r={fits.sc.t} label="Title cut point" />
-        <CutView text={body} r={fits.sc.b} label="Message cut point" />
-        <Caveat>
-          Directional only: modelled on an iPhone 14-class screen (390 pt) and a Pixel-class screen (412 dp) at default text
+        <details className="mt-6">
+          <summary className="cursor-pointer font-bold text-slate-900">Where the shortest view cuts it</summary>
+          <p className="text-sm text-slate-600 mt-1">Struck-through text is hidden in the Android collapsed view.</p>
+          <CutView text={title} r={fits.sc.t} label="Title cut point" />
+          <CutView text={body} r={fits.sc.b} label="Message cut point" />
+        </details>
+        <AboutData summary="Approximate, modelled screens. About these limits">
+          Phones differ in screen size, font, text size settings and OS version, and neither Apple nor Google publishes a fixed
+          character limit. Modelled on an iPhone 14-class screen (390 pt) and a Pixel-class screen (412 dp) at default text
           size, with the system font this browser has. Put the offer and the product in the first 40 or so characters; that part
           shows everywhere.
-        </Caveat>
-      </Card>
+        </AboutData>
+      </Section>
 
-      <ToolFooter current="preview" page="/tools/preview" />
+      <ToolFooter />
     </ToolShell>
   );
 }

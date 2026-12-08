@@ -3,7 +3,7 @@
 // promo code. ?selftest shows the model's test-vector check; ?demo fills an example (local review only).
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Banner, Bar, Card, Caveat, Msg, PrivateNote, ToolFooter, ToolHero, ToolShell, btnPrimary, inputClass, labelClass,
+  Banner, Bar, Section, AboutData, Msg, PrivateNote, ToolFooter, ToolHero, ToolShell, btnPrimary, inputClass, labelClass,
 } from "../../components/tools/ToolParts";
 import { bench, count, eventsIn, isDemo, isSelfTest, loadData, pct, reveal, useToolData } from "../../utils/tools/toolsCore";
 import { predict, selfTest } from "../../utils/tools/decoderCore";
@@ -141,12 +141,12 @@ function Decoder() {
       description="Paste a push notification and a small model trained on retail pushes reads its offer type, discount and seasonal event. Free, no sign-up, runs in your browser."
       path="/tools/decoder"
     >
-      <ToolHero lead="Paste a push. A small model trained on retail pushes reads what kind of offer it is, the discount and any seasonal event.">
+      <ToolHero lead="Paste a push to see its offer type, discount and any seasonal event.">
         Push <span className="nf-grad">Decoder</span>
       </ToolHero>
       <Banner text={banner} />
 
-      <Card
+      <Section
         as="form"
         noValidate
         onSubmit={(e) => {
@@ -173,10 +173,10 @@ function Decoder() {
           <strong>Your push stays in your browser.</strong> The model runs on this page. Nothing you paste is sent to us or
           stored; we only count, anonymously, that the decoder was used.
         </PrivateNote>
-      </Card>
+      </Section>
 
       {out && (
-        <Card ref={resultsRef} tabIndex={-1} aria-labelledby="dec-results-h" className="focus:outline-none">
+        <Section ref={resultsRef} tabIndex={-1} aria-labelledby="dec-results-h" className="focus:outline-none">
           <h2 id="dec-results-h" className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-4">
             Our model says
           </h2>
@@ -220,12 +220,12 @@ function Decoder() {
               </div>
             ))}
           </dl>
-          <Caveat>{`Directional only: ${note.charAt(0).toLowerCase()}${note.slice(1)}`}</Caveat>
-        </Card>
+          <AboutData summary="Our model's best guess; treat as directional. About this model">{`Directional only: ${note.charAt(0).toLowerCase()}${note.slice(1)}`}</AboutData>
+        </Section>
       )}
-      {!out && M && <Caveat>{`Directional only: ${note.charAt(0).toLowerCase()}${note.slice(1)}`}</Caveat>}
+      {!out && M && <AboutData summary="Our model's best guess; treat as directional. About this model">{`Directional only: ${note.charAt(0).toLowerCase()}${note.slice(1)}`}</AboutData>}
 
-      <ToolFooter current="decoder" page="/tools/decoder" />
+      <ToolFooter />
     </ToolShell>
   );
 }

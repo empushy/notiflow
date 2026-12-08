@@ -2,7 +2,7 @@
 // send hour), plus one neutral suggestion about clarity or length. ?demo fills an example (local review only).
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Banner, Bar, Card, Caveat, Msg, PrivateNote, ToolFooter, ToolHero, ToolShell, btnPrimary, inputClass, labelClass,
+  Banner, Bar, Section, AboutData, Msg, PrivateNote, ToolFooter, ToolHero, ToolShell, btnPrimary, inputClass, labelClass,
 } from "../../components/tools/ToolParts";
 import { bench, count, directional, hh, isDemo, pct, reveal, useToolData } from "../../utils/tools/toolsCore";
 
@@ -116,12 +116,12 @@ function Grade() {
       description="Paste a push notification and see how it compares with the retail pushes NotiFlow tracks: length, emoji, offer, wording and send time. Free, no sign-up, nothing you paste leaves your browser."
       path="/tools/grade"
     >
-      <ToolHero lead="Paste a push and see how it compares with the retail pushes tracked by NotiFlow: length, emoji, offer, wording and send time.">
+      <ToolHero lead="Paste a push to compare its length, emoji, offer and send time with retail pushes.">
         Grade your <span className="nf-grad">push notification</span>
       </ToolHero>
       <Banner text={B && B.synthetic ? "Preview: these are sample numbers, not real benchmarks yet." : ""} />
 
-      <Card
+      <Section
         as="form"
         noValidate
         onSubmit={(e) => {
@@ -158,10 +158,10 @@ function Grade() {
           <strong>Your push stays in your browser.</strong> The grading happens on this page. Nothing you paste is sent to us
           or stored; we only count, anonymously, that the grader was used.
         </PrivateNote>
-      </Card>
+      </Section>
 
       {res && (
-        <Card ref={resultsRef} tabIndex={-1} aria-labelledby="gr-results-h" className="focus:outline-none">
+        <Section ref={resultsRef} tabIndex={-1} aria-labelledby="gr-results-h" className="focus:outline-none">
           <h2 id="gr-results-h" className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-4">
             How it compares
           </h2>
@@ -186,12 +186,12 @@ function Grade() {
             <div className="text-[13px] font-bold uppercase tracking-wider text-pink-800">One suggestion</div>
             <p className="mt-1 text-slate-900">{res.tip}</p>
           </div>
-          <Caveat>{caveat}</Caveat>
-        </Card>
+          <AboutData>{caveat}</AboutData>
+        </Section>
       )}
-      {!res && <Caveat>{caveat}</Caveat>}
+      {!res && <AboutData>{caveat}</AboutData>}
 
-      <ToolFooter current="grade" page="/tools/grade" />
+      <ToolFooter />
     </ToolShell>
   );
 }

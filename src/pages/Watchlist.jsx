@@ -35,11 +35,24 @@ const EVENT_STYLE = {
 
 function Card({ title, subtitle, children, id }) {
   return (
-    <section id={id} className="rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-sm shadow-sm p-5 min-w-0">
+    <section id={id} className="rounded-2xl border border-slate-200 bg-white p-5 min-w-0">
       {title ? <h2 className="text-base font-semibold text-slate-900">{title}</h2> : null}
       {subtitle ? <p className="text-xs text-slate-600 mt-0.5 mb-3">{subtitle}</p> : <div className="mb-3" />}
       {children}
     </section>
+  );
+}
+
+// Secondary detail, closed by default (MINIMAL.md rule 4). Never wraps a Card.
+function Fold({ summary, open = false, id, children }) {
+  return (
+    <details id={id} open={open} className="group border-t border-slate-200 pt-4">
+      <summary className="cursor-pointer list-none text-base font-semibold text-slate-900 flex items-center gap-2">
+        <span aria-hidden="true" className="text-slate-500 transition group-open:rotate-90">›</span>
+        {summary}
+      </summary>
+      <div className="mt-4">{children}</div>
+    </details>
   );
 }
 
@@ -107,12 +120,7 @@ function WeeklyIndex({ weeks }) {
         <BarChart data={data} margin={{ top: 14, right: 4, bottom: 0, left: -24 }}>
           <XAxis dataKey="week" tick={TICK} interval={2} />
           <YAxis tick={TICK} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} />
-          <ReferenceLine
-            y={100}
-            stroke={REF}
-            strokeWidth={1}
-            label={{ value: "brand's usual week", position: "insideTopRight", fontSize: 10, fill: "#475569" }}
-          />
+          <ReferenceLine y={100} stroke={REF} strokeWidth={1} />
           <Tooltip formatter={(v) => [`index ${v}`, "This brand vs its usual week"]} />
           <Bar dataKey="index" radius={[3, 3, 0, 0]}>
             {data.map((d, i) => (
@@ -192,16 +200,22 @@ function BrandPage({ p }) {
   const cs = p.campaign_share || {};
   return (
     <div className="space-y-6">
+      <section id="events" className="min-w-0">
+        <h2 className="text-base font-semibold text-slate-900">Changes in the last 30 days</h2>
+        <p className="text-xs text-slate-600 mt-0.5 mb-2">The same events go out as alerts.</p>
+        <EventList events={p.events} empty="Nothing new from this brand in the last 30 days." />
+      </section>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card id="cadence" title="Send cadence" subtitle={`Last 4 weeks to ${fmtDay(p.window?.to)}. Index 100 = the median brand in ${p.market_label}.`}>
+        <Card id="cadence" title="Send cadence" subtitle="Last 4 weeks.">
           <div className="grid grid-cols-2 gap-4 mb-3">
-            <Stat label="Send rate vs market (market median = 100)" value={c.index_vs_market ?? "–"} note={indexLabel(c.index_vs_market).replace(/^\d+ /, "")} />
+            <Stat label="Vs market (median = 100)" value={c.index_vs_market ?? "–"} note={indexLabel(c.index_vs_market).replace(/^\d+ /, "")} />
             <Stat label="Days with a push" value={pct(c.active_day_share)} note="of days in the window" />
           </div>
           <p className="text-xs font-semibold text-slate-600 mb-1">This brand vs its own usual week (12-week average = 100)</p>
           <WeeklyIndex weeks={c.weekly_index} />
         </Card>
-        <Card id="offers" title="Offer depth" subtitle="Offer fields v2.1 on the original text.">
+        <Card id="offers" title="Offer depth" subtitle="Last 4 weeks.">
           {o.enough_data ? (
             <>
               <div className="grid grid-cols-2 gap-4 mb-4">
@@ -223,7 +237,7 @@ function BrandPage({ p }) {
             <p className="text-sm text-slate-600">Not enough pushes in the last 4 weeks to read an offer pattern.</p>
           )}
         </Card>
-        <Card id="hours" title="Send hours" subtitle="Share of pushes by hour, Irish time. Dark bar: this brand's busiest hour. Line: the market's busiest hour.">
+        <Card id="hours" title="Send hours" subtitle="Irish time. Line: the market's busiest hour.">
           <HourBars hours={c.busiest_hours} peak={c.peak_hour} marketPeak={m.peak_hour} />
           <div className="grid grid-cols-2 gap-4 mt-3">
             <Stat label="Busiest hour" value={hourLabel(c.peak_hour)} />
@@ -232,8 +246,10 @@ function BrandPage({ p }) {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card id="timeline" title="Campaign timeline" subtitle="Themed campaigns on 2 or more days, last 12 weeks, newest first.">
+      <Fold id="more" summary="Campaign timeline and market comparison">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <section id="timeline" className="min-w-0">
+          <h3 className="text-sm font-semibold text-slate-900 mb-2">Campaign timeline (last 12 weeks)</h3>
           {p.campaigns && p.campaigns.length ? (
             <ol className="relative border-l border-pink-100 ml-2">
               {p.campaigns.map((x, i) => (
@@ -252,7 +268,7 @@ function BrandPage({ p }) {
           ) : (
             <p className="text-sm text-slate-600">No themed multi-day campaign in the last 12 weeks.</p>
           )}
-          <div className="mt-3 rounded-lg bg-gray-50 p-3">
+          <div className="mt-3">
             <p className="text-sm text-slate-900">
               Pushes that belong to a multi-day campaign:{" "}
               <strong>{atLeast(cs.brand_at_least) || "not enough data"}</strong>
@@ -261,8 +277,9 @@ function BrandPage({ p }) {
             </p>
             <p className="text-[11px] text-slate-600 mt-1">{cs.note}</p>
           </div>
-        </Card>
-        <Card id="compare" title={`Compared with ${p.market_label}`} subtitle={m.window ? `Market: median brand, ${m.window}.` : "Market: median brand."}>
+        </section>
+        <section id="compare" className="min-w-0">
+          <h3 className="text-sm font-semibold text-slate-900 mb-2">Compared with {p.market_label} (median brand{m.window ? `, ${m.window}` : ""})</h3>
           <table className="w-full">
             <thead>
               <tr>
@@ -284,12 +301,9 @@ function BrandPage({ p }) {
               <CompareRow label="Multi-day campaign share" brand={atLeast(cs.brand_at_least) || "–"} market={atLeast(cs.market_at_least) || "–"} note="beta" />
             </tbody>
           </table>
-        </Card>
+        </section>
       </div>
-
-      <Card id="events" title="Changes in the last 30 days" subtitle="New campaigns, sales or discounts, seasonal pushes and busy days. The same events go out as alerts.">
-        <EventList events={p.events} empty="Nothing new from this brand in the last 30 days." />
-      </Card>
+      </Fold>
     </div>
   );
 }
@@ -325,7 +339,11 @@ function AlertSettings({ me, onSave, saving, message }) {
   const [hook, setHook] = useState("");
   const kind = hook ? webhookKind(hook) : null;
   return (
-    <Card id="alerts" title="Competitor alerts" subtitle={`We alert you when we see a clear start of a new campaign, a sale or discount, a seasonal push or a busy day; smaller changes may not get an alert. Email, a Monday digest and an optional Slack or Teams channel. At most ${a.max_per_day || 3} alerts a day; anything more waits for the digest. Every message has an unsubscribe link.`}>
+    <div id="alerts">
+      <p className="text-sm text-slate-600 mb-4">
+        We alert you when we see a clear start of a new campaign, a sale or discount, a seasonal push or a busy day. At most{" "}
+        {a.max_per_day || 3} a day; every message has an unsubscribe link.
+      </p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-sm text-slate-900">
@@ -363,7 +381,7 @@ function AlertSettings({ me, onSave, saving, message }) {
           type="button"
           disabled={saving || (hook && !kind) || !types.length}
           onClick={() => onSave({ email, digest, types, ...(hook ? { webhook_url: hook } : {}) })}
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 disabled:opacity-50"
+          className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-800 disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save alert settings"}
         </button>
@@ -374,7 +392,7 @@ function AlertSettings({ me, onSave, saving, message }) {
         ) : null}
         {message ? <span className="text-sm text-slate-600">{message}</span> : null}
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -384,7 +402,8 @@ function Picker({ catalogue, picks, onSave, saving }) {
   useEffect(() => setSel(picks), [picks]);
   const shown = catalogue.filter((b) => !q || b.name.toLowerCase().includes(q.toLowerCase()));
   return (
-    <Card id="picker" title={`Your watchlist (${sel.length} of ${MAX_BRANDS})`} subtitle="Pick up to five brands. Each gets its own page and alerts.">
+    <div id="picker">
+      <p className="text-sm text-slate-600 mb-3">Pick up to {MAX_BRANDS} brands ({sel.length} picked). Brands are listed A to Z.</p>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brands" className="form-input w-full sm:w-72 text-sm mb-3" />
       <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
         {shown.map((b) => {
@@ -396,7 +415,8 @@ function Picker({ catalogue, picks, onSave, saving }) {
               type="button"
               disabled={full}
               onClick={() => setSel(togglePick(sel, b.slug))}
-              className={`px-3 py-1 rounded-full border text-xs font-semibold ${on ? "bg-pink-700 text-white border-pink-600" : "bg-white text-slate-700 border-gray-200 hover:border-pink-300"} ${full ? "opacity-40" : ""}`}
+              aria-pressed={on}
+              className={`min-h-[40px] px-3 py-1 rounded-full border text-xs font-semibold ${on ? "bg-pink-100 text-pink-800 border-pink-300" : "bg-white text-slate-700 border-slate-200 hover:border-pink-300"} ${full ? "opacity-40" : ""}`}
             >
               {b.name}
             </button>
@@ -404,12 +424,11 @@ function Picker({ catalogue, picks, onSave, saving }) {
         })}
       </div>
       <div className="flex items-center gap-3 mt-3">
-        <button type="button" disabled={saving} onClick={() => onSave(sel)} className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 disabled:opacity-50">
+        <button type="button" disabled={saving} onClick={() => onSave(sel)} className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-800 disabled:opacity-50">
           {saving ? "Saving..." : "Save watchlist"}
         </button>
-        <span className="text-xs text-slate-600">Brands are listed A to Z.</span>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -498,7 +517,7 @@ export function WatchlistHome() {
       <div>
         <p className="text-sm text-pink-700 font-semibold">Competitors</p>
         <h1 className="text-3xl font-semibold text-slate-900">Watchlist</h1>
-        <p className="text-slate-600">How the brands you watch send: cadence, offer depth, campaigns and what changed.{s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}</p>
+        <p className="text-slate-600">What changed at the brands you watch.{s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}</p>
         {s.preview ? <p className="text-xs text-amber-700 mt-1">Preview data (dev only).</p> : null}
       </div>
       {s.loading || s.error ? (
@@ -514,8 +533,9 @@ export function WatchlistHome() {
               ))}
             </div>
           ) : (
-            <Card title="Start your watchlist"><p className="text-sm text-slate-700">Pick up to five brands below.</p></Card>
+            <p className="text-slate-700">Pick up to five brands below to start your watchlist.</p>
           )}
+          <Fold id="edit" summary="Edit your watchlist" open={!pages.length}>
           <Picker
             catalogue={s.catalogue || []}
             picks={s.me.brands || []}
@@ -527,7 +547,9 @@ export function WatchlistHome() {
               setMsg(r.ok ? "" : "Could not save the watchlist.");
             }}
           />
+          </Fold>
           {s.me.alerts_enabled ? (
+            <Fold id="alert-settings" summary="Alert settings">
             <AlertSettings
               me={s.me}
               saving={saving}
@@ -539,6 +561,7 @@ export function WatchlistHome() {
                 setMsg(r.ok ? "Saved." : r.body?.hint || "Could not save the alert settings.");
               }}
             />
+            </Fold>
           ) : null}
           <p className="text-xs text-slate-600">{s.data?.caveat || CAVEAT}</p>
         </>

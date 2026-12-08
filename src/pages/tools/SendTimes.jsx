@@ -4,7 +4,7 @@
 // Keyboard: one cell is in the tab order (roving tabindex); arrow keys move, Home/End jump to the first/last hour.
 // The same numbers are in a table under "Show the numbers as a table".
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Banner, Card, Caveat, ToolFooter, ToolHero, ToolShell } from "../../components/tools/ToolParts";
+import { Banner, Section, AboutData, ToolFooter, ToolHero, ToolShell } from "../../components/tools/ToolParts";
 import { count, directional, hh, loadData, publicNote, useToolData } from "../../utils/tools/toolsCore";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -42,7 +42,7 @@ const pct1 = (v) => {
 function legendLabels(edges) {
   if (edges.length < 4) return [];
   return [
-    `under ${pct1(edges[0])}%`,
+    `0.1-${pct1(edges[0])}%`,
     `${pct1(edges[0])}-${pct1(edges[1])}%`,
     `${pct1(edges[1])}-${pct1(edges[2])}%`,
     `${pct1(edges[2])}-${pct1(edges[3])}%`,
@@ -201,12 +201,12 @@ function SendTimes() {
       path="/tools/send-times"
       skipLabel="Skip to the heatmap"
     >
-      <ToolHero lead="Each square is one hour of the week, Irish time. Darker means a bigger share of the retail pushes tracked by NotiFlow went out then. Outlined squares are quieter daytime slots worth a look.">
+      <ToolHero lead="Each square is one hour of the week, Irish time; darker means a bigger share of retail pushes.">
         When do retail apps <span className="nf-grad">push?</span>
       </ToolHero>
       <Banner text={D && D.synthetic ? "Preview: these are sample numbers, not real data yet." : ""} />
 
-      <Card aria-labelledby="hm-h">
+      <Section aria-labelledby="hm-h">
         <h2 id="hm-h" className="text-xl sm:text-2xl font-extrabold text-slate-950">
           Share of retail pushes by hour and weekday
         </h2>
@@ -241,12 +241,12 @@ function SendTimes() {
             </li>
           </ul>
         )}
-        <div className="mt-3.5 px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 min-h-[50px] text-slate-800" role="status" aria-live="polite">
+        <div className="mt-3.5 min-h-[50px] text-slate-800" role="status" aria-live="polite">
           {readout}
         </div>
 
-        <h3 className="text-lg font-extrabold text-slate-950 mt-5">Best quiet slots</h3>
-        <p className="text-sm text-slate-600">Daytime hours when fewer retail apps compete for the lock screen.</p>
+        <details className="mt-4">
+        <summary className="cursor-pointer font-bold text-slate-900">Quieter daytime slots</summary>
         <ul className="list-disc pl-5 mt-1.5 text-slate-800">
           {P && P.quietList.length
             ? P.quietList.map((q) => (
@@ -257,6 +257,7 @@ function SendTimes() {
               ))
             : P && <li>No quiet slots in this data yet.</li>}
         </ul>
+        </details>
 
         {P && (
           <details className="mt-4">
@@ -288,10 +289,10 @@ function SendTimes() {
             </div>
           </details>
         )}
-        <Caveat>{caveat}</Caveat>
-      </Card>
+        <AboutData>{caveat}</AboutData>
+      </Section>
 
-      <ToolFooter current="send-times" page="/tools/send-times" />
+      <ToolFooter />
     </ToolShell>
   );
 }

@@ -1,10 +1,9 @@
 // Shared pieces for the free tools (/tools): page shell (skip link, site header and footer), hero, cards,
-// the privacy note, the directional note, the optional recap sign-up and the "more free tools" links.
-import React, { useEffect, useRef, useState } from "react";
+// the privacy note, the directional note and the one-line footer.
+import React from "react";
 import { Link } from "react-router-dom";
 import PublicShell from "../layout/PublicShell";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "../../constants.js";
-import { TOOLS } from "../../utils/tools/toolsCore";
 import "./tools.css";
 
 export const btnPrimary =
@@ -60,6 +59,26 @@ export const Card = React.forwardRef(function Card({ as: Tag = "section", classN
   );
 });
 
+// A tool page's main block: no border or shadow (MINIMAL.md rule 6: whitespace over boxes, never card-in-card).
+export const Section = React.forwardRef(function Section({ as: Tag = "section", className = "", children, ...rest }, ref) {
+  return (
+    <Tag ref={ref} className={`pt-2 ${className}`} {...rest}>
+      {children}
+    </Tag>
+  );
+});
+
+// The data caveat, once per page, closed by default: the summary is the one-line disclaimer.
+export function AboutData({ summary = "Pushes tracked by NotiFlow; treat as directional. About this data", children }) {
+  if (!children) return null;
+  return (
+    <details className="mt-4 text-[13px] text-slate-600">
+      <summary className="cursor-pointer">{summary}</summary>
+      <p className="mt-2">{children}</p>
+    </details>
+  );
+}
+
 export function Banner({ text }) {
   if (!text) return null;
   return (
@@ -113,130 +132,6 @@ export function Bar({ fill, mark, legend, label }) {
   );
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-// Optional "send me the Black Friday recap". Only the email is sent, never what the visitor typed into the tool.
-export function RecapSignup({ page }) {
-  const [email, setEmail] = useState("");
-  const [hp, setHp] = useState("");
-  const [state, setState] = useState("idle"); // idle | sending | done
-  const [msg, setMsg] = useState(null);
-  const emailRef = useRef(null);
-  const thanksRef = useRef(null);
-
-  useEffect(() => {
-    if (state === "done" && thanksRef.current) thanksRef.current.focus();
-  }, [state]);
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setMsg(null);
-    const v = email.trim();
-    if (!EMAIL_RE.test(v)) {
-      setMsg({ text: "Please enter a valid email address.", err: true });
-      emailRef.current && emailRef.current.focus();
-      return;
-    }
-    setState("sending");
-    try {
-      const r = await fetch("/api/recap-signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: v, company_site: hp, page }),
-      });
-      if (r.status === 400) {
-        setMsg({ text: "Please enter a valid email address.", err: true });
-        setState("idle");
-        return;
-      }
-    } catch {
-      /* the visitor still gets the sample link */
-    }
-    setState("done");
-  };
-
-  return (
-    <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-7" aria-labelledby="recap-h">
-      <h2 id="recap-h" className="text-xl sm:text-2xl font-extrabold text-slate-950">
-        Send me the Black Friday recap
-      </h2>
-      <p className="text-sm text-slate-700 mt-1">
-        Optional. A free PDF on the pushes SHEIN and Temu sent from Black Friday week to Cyber Monday.
-      </p>
-      {state === "done" ? (
-        <div ref={thanksRef} tabIndex={-1} role="status" className="mt-4">
-          <p className="text-slate-900">
-            <strong>Thanks, you're on the list.</strong> The full recap goes out in the first week of December. Here's a sample now:
-          </p>
-          <a
-            className={`${btnPrimary} mt-4`}
-            href="https://www.empushy.com/recap/sample-shein-vs-temu.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open the SHEIN vs Temu sample (PDF)
-          </a>
-        </div>
-      ) : (
-        <form onSubmit={submit} noValidate className="mt-4">
-          <label htmlFor="recap-email" className={labelClass}>
-            Your work email
-          </label>
-          <input
-            id="recap-email"
-            ref={emailRef}
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            required
-            placeholder="you@company.com"
-            className={inputClass}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
-            <label htmlFor="recap-company-site">Leave this empty</label>
-            <input id="recap-company-site" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} />
-          </div>
-          <p className="text-sm text-slate-700 mt-2.5">
-            We'll email you the recap and the occasional NotiFlow update. Unsubscribe any time. Only your email is sent, never
-            anything you typed into the tool.
-          </p>
-          <button type="submit" className={`${btnPrimary} mt-4`} disabled={state === "sending"}>
-            {state === "sending" ? "Sending..." : "Send me the recap"}
-          </button>
-          <Msg msg={msg} />
-        </form>
-      )}
-    </section>
-  );
-}
-
-export function MoreTools({ current }) {
-  return (
-    <nav aria-labelledby="more-h" className="pt-4">
-      <h2 id="more-h" className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-3">
-        More free tools
-      </h2>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {TOOLS.filter((t) => t.key !== current).map((t) => (
-          <li key={t.key}>
-            <Link to={t.href} className="block h-full px-4 py-3.5 border border-slate-200 rounded-2xl bg-white hover:border-pink-500">
-              <span className="block font-extrabold text-slate-950">{t.name}</span>
-              <span className="block text-sm text-slate-600">{t.blurb}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="text-sm mt-3">
-        <Link to="/tools" className="font-semibold text-pink-700 underline">
-          All free tools
-        </Link>
-      </p>
-    </nav>
-  );
-}
-
 export function WhoNote() {
   return (
     <p className="text-sm text-slate-600 border-t border-slate-200 pt-5">
@@ -248,13 +143,18 @@ export function WhoNote() {
   );
 }
 
-// The bottom of every tool page: recap sign-up, other tools, contact.
-export function ToolFooter({ current, page }) {
+// The bottom of every tool page: one quiet line (MINIMAL.md: no repeated banners, no card grids).
+export function ToolFooter() {
   return (
-    <>
-      <RecapSignup page={page} />
-      <MoreTools current={current} />
-      <WhoNote />
-    </>
+    <p className="text-sm text-slate-600 border-t border-slate-200 pt-5">
+      <Link to="/tools" className="font-semibold text-pink-700 hover:underline">
+        More free tools →
+      </Link>
+      <span className="mx-2" aria-hidden="true">·</span>
+      Questions?{" "}
+      <a href={CONTACT_MAILTO} className="text-pink-700 underline">
+        {CONTACT_EMAIL}
+      </a>
+    </p>
   );
 }
