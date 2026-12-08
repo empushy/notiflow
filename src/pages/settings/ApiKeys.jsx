@@ -4,6 +4,7 @@ import { Eye, EyeOff, Copy } from "lucide-react";
 
 import AppShell from "../../components/layout/AppShell";
 import SettingsSidebar from "../../partials/settings/SettingsSidebar";
+import { CONTACT_EMAIL } from "../../constants.js";
 
 function ApiKeys() {
   const [apiKey, setApiKey] = useState("");
@@ -212,6 +213,12 @@ function ApiKeys() {
                       >
                         docs.notiflow.empushy.com
                       </a>
+                      . Your key is rate-limited. Routes tagged "Paid plan" in the docs answer a free key with 402 and an{" "}
+                      <code>upgrade_url</code>; for paid access, email{" "}
+                      <a href={`mailto:${CONTACT_EMAIL}`} className="text-pink-700 underline">
+                        {CONTACT_EMAIL}
+                      </a>
+                      .
                     </p>
                   </div>
 

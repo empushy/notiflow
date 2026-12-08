@@ -8,6 +8,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { maxPctOff } from "../../utils/trackerDigest";
 import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
 import { ErrorState } from "../../components/ui/States";
+import PaywallNotice from "../../components/ui/PaywallNotice";
 import { btn } from "../../components/ui/tokens";
 import { FEATURE_PUSH_PAGES, fmtDay, fmtHour } from "../../utils/pushSnapshot";
 import BrandRequestForm from "../../components/tracker/BrandRequestForm";
@@ -161,6 +162,7 @@ export function TrackerGate({ access, returnTo }) {
       </Panel>
     );
   }
+  if (error?.paywall) return <PaywallNotice paywall={error.paywall} />;
   if (error)
     return (
       <ErrorState title="We couldn't check your tracker access" onRetry={() => window.location.reload()}>
@@ -681,7 +683,9 @@ function Tracker() {
   if (!snap) {
     return (
       <PushPageShell app title="Your tracker" path="/tracker">
-        {error ? (
+        {error?.paywall ? (
+          <PaywallNotice paywall={error.paywall} />
+        ) : error ? (
           <ErrorState title="Your tracker couldn't load" onRetry={() => window.location.reload()}>
             Try again in a moment, or email{" "}
             <a className={btn.link} href={accessMailto}>

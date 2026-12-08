@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { trackerView } from "./trackerDigest";
 
 import { API_URL, IS_DEV, TRACKER as FEATURE_TRACKER, TRACKER_ALERTS as FEATURE_TRACKER_ALERTS } from "../flags.js";
+import { PaidPlanError, paywallFrom } from "./paywall.js";
 
 export { FEATURE_TRACKER, FEATURE_TRACKER_ALERTS };
 
@@ -53,6 +54,9 @@ async function call(getToken, path, init = {}) {
   } catch {
     body = {};
   }
+  // A 402 paid-plan answer carries an upgrade link: surface it instead of a generic error (utils/paywall.js).
+  const paywall = paywallFrom(res.status, body);
+  if (paywall) throw new PaidPlanError(paywall);
   return { status: res.status, body };
 }
 
