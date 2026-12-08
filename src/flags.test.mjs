@@ -5,8 +5,17 @@ import { readFileSync } from "node:fs";
 
 import * as flags from "./flags.js";
 
-test("every flag is off outside a Vite build", () => {
-  for (const [name, value] of Object.entries(flags.FLAGS)) assert.equal(value, false, name);
+test("outside a Vite build (env unset) only the launched flags are on", () => {
+  assert.deepEqual(
+    [...flags.DEFAULT_ON].sort(),
+    ["COPY_CHECK", "METHODOLOGY", "TRACKER", "TRACKER_COPY_CHECK", "TRACKER_EXPORT", "WATCHLIST"],
+  );
+  for (const [name, value] of Object.entries(flags.FLAGS)) {
+    assert.equal(value, flags.DEFAULT_ON.includes(name), name);
+  }
+  for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "DEMO", "PARTNER_KIT", "PII_STORAGE_LIVE"]) {
+    assert.equal(flags.FLAGS[name], false, name);
+  }
   assert.equal(flags.IS_DEV, false);
   assert.equal(flags.API_URL, "");
 });
@@ -27,4 +36,9 @@ test("every VITE_ name in flags.js is pinned in vite.config.js", () => {
 test("utils re-export the same values", async () => {
   const { FEATURE_WATCHLIST } = await import("./utils/watchlist.js");
   assert.equal(FEATURE_WATCHLIST, flags.WATCHLIST);
+});
+
+test("launched flags: unset/empty/1 = on, 0 (kill switch) = off", () => {
+  for (const v of [undefined, "", "1", " 1 "]) assert.equal(flags.onByDefault(() => v), true, String(v));
+  for (const v of ["0", " 0 ", "false", "OFF", "no"]) assert.equal(flags.onByDefault(() => v), false, v);
 });

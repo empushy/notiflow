@@ -1,4 +1,4 @@
-// Self-serve competitor tracker (/tracker, /tracker/digest). Off unless VITE_FEATURE_TRACKER=1 at build time.
+// Self-serve competitor tracker (/tracker, /tracker/digest). On by default; VITE_FEATURE_TRACKER=0 at build time turns it off.
 // Everything comes from the API, which serves it only to signed-in users whose verified email is allowlisted:
 //   GET /web/tracker/me      access + saved picks
 //   PUT /web/tracker/brands  save picks (max 4)

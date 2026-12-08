@@ -40,9 +40,9 @@ runs is documented in the private ops repo, not here.
 ## Access: flag + allowlist (free testers)
 | Where | Name | Value |
 |---|---|---|
-| Vercel (notiflow web, build time) | `VITE_FEATURE_TRACKER` | `1` adds the /tracker and /tracker/digest routes |
+| Vercel (notiflow web, build time) | `VITE_FEATURE_TRACKER` | on by default since 2026-12-08 (decision 18): unset adds the /tracker and /tracker/digest routes, `0` removes them |
 | Vercel | `VITE_NOTIFLOW_API_URL`, `VITE_AUTH0_*` | already set |
-| Render (notiflow-api) | `TRACKER_ENABLED` | `1` turns on `/web/tracker/*` (404 otherwise) |
+| Render (notiflow-api) | `TRACKER_ENABLED` | on by default since 2026-12-08: `/web/tracker/*` live unless `0` (then 404) |
 | Render | `TRACKER_ALLOWLIST` | comma-separated emails, case-insensitive, e.g. `a@tcd.ie,b@example.com` |
 
 API (`api/app/routes/tracker.py`, mounted at `/web/tracker`, Auth0 Bearer token):
@@ -149,8 +149,8 @@ API tests: `cd api && python -m pytest tests -q` (no network or database needed)
 
 ## Going live (Kieran)
 1. Data: the private daily build writes the tracker data (steps in the private ops repo).
-2. Push api (deploys) and set `TRACKER_ENABLED=1` + `TRACKER_ALLOWLIST` on Render.
-3. Push web and set `VITE_FEATURE_TRACKER=1` on Vercel, redeploy.
+2. Push api (deploys; `TRACKER_ENABLED` is on by default since 2026-12-08) and set `TRACKER_ALLOWLIST` on Render.
+3. Push web (`VITE_FEATURE_TRACKER` on by default; `0` on Vercel + redeploy turns it off).
 4. Sending the digest: a weekly job that reads users with `tracker.brands` and an allowlisted email, calls
    `buildDigest`, and sends via the existing SMTP settings; needs an unsubscribe link and a consent line at pick
    time before it sends.

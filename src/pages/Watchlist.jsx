@@ -1,5 +1,5 @@
 // Competitor watchlist: /watchlist (pick up to 5 brands, overview, alert settings) and /watchlist/:slug (one brand).
-// Behind VITE_FEATURE_WATCHLIST (routes are not registered when off). Data: GET /web/watchlist/* (API flag
+// Behind VITE_FEATURE_WATCHLIST (default on; "0" = routes not registered). Data: GET /web/watchlist/* (API flag
 // WATCHLIST_ENABLED). Dev-only preview with SYNTHETIC data: /watchlist?preview=1 (stripped from production builds).
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";

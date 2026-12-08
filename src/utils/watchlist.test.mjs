@@ -17,8 +17,8 @@ import {
 } from "./watchlist.js";
 import { SAMPLE, SAMPLE_ME } from "./watchlistSample.js";
 
-test("flag is off unless VITE_FEATURE_WATCHLIST=1", () => {
-  assert.equal(FEATURE_WATCHLIST, false);
+test("flag is on by default (decision 18; VITE_FEATURE_WATCHLIST=0 turns it off)", () => {
+  assert.equal(FEATURE_WATCHLIST, true);
 });
 
 test("picks stop at five and toggle off", () => {

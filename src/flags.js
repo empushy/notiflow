@@ -1,6 +1,7 @@
-// Every build-time feature flag, in one place. A flag is on only when its VITE_* var is exactly "1" at build time
-// (Vercel env for the web project). Launch set (DECISIONS 2026-12-08): TRACKER, WATCHLIST, TRACKER_EXPORT,
-// COPY_CHECK and METHODOLOGY on; TRACKER_BILLING, MARKET_TRACKER, the rest off.
+// Every build-time feature flag, in one place (Vercel env for the web project, read at build time).
+// - Launched features (decision 18, 2026-12-08): TRACKER, WATCHLIST, TRACKER_EXPORT, COPY_CHECK and METHODOLOGY are
+//   ON unless their VITE_* var is "0" at build time (kill switch: set to 0 in Vercel, then Redeploy).
+// - Every other flag (TRACKER_BILLING, TRACKER_ALERTS, MARKET_TRACKER, DEMO, ...) is on only when its var is exactly "1".
 //
 // Rules for this file:
 // - Read each var by its full name (import.meta.env.VITE_X). Never read the bare import.meta.env object: Vite then
@@ -14,6 +15,17 @@ function on(read) {
     return read() === "1";
   } catch {
     return false;
+  }
+}
+
+// Launched features: unset or empty = on; "0" (or false/off/no) = off. Under node (no import.meta.env) = unset = on.
+const OFF_VALUES = new Set(["0", "false", "off", "no"]);
+export function onByDefault(read) {
+  try {
+    const v = read();
+    return !OFF_VALUES.has(String(v ?? "").trim().toLowerCase());
+  } catch {
+    return true;
   }
 }
 
@@ -37,14 +49,14 @@ export const IS_DEV = (() => {
 // Public API base URL (not a secret). Empty under node.
 export const API_URL = str(() => import.meta.env.VITE_NOTIFLOW_API_URL);
 
-export const TRACKER = on(() => import.meta.env.VITE_FEATURE_TRACKER);
+export const TRACKER = onByDefault(() => import.meta.env.VITE_FEATURE_TRACKER);
 export const TRACKER_BILLING = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_BILLING);
 export const TRACKER_ALERTS = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_ALERTS);
 export const MARKET_TRACKER = TRACKER && on(() => import.meta.env.VITE_FEATURE_MARKET_TRACKER);
-export const TRACKER_EXPORT = on(() => import.meta.env.VITE_FEATURE_TRACKER_EXPORT);
-export const COPY_CHECK = on(() => import.meta.env.VITE_FEATURE_COPY_CHECK);
-export const WATCHLIST = on(() => import.meta.env.VITE_FEATURE_WATCHLIST);
-export const METHODOLOGY = on(() => import.meta.env.VITE_FEATURE_METHODOLOGY);
+export const TRACKER_EXPORT = onByDefault(() => import.meta.env.VITE_FEATURE_TRACKER_EXPORT);
+export const COPY_CHECK = onByDefault(() => import.meta.env.VITE_FEATURE_COPY_CHECK);
+export const WATCHLIST = onByDefault(() => import.meta.env.VITE_FEATURE_WATCHLIST);
+export const METHODOLOGY = onByDefault(() => import.meta.env.VITE_FEATURE_METHODOLOGY);
 export const PUSH_PAGES = on(() => import.meta.env.VITE_FEATURE_PUSH_PAGES);
 export const PUSH_ALERTS = on(() => import.meta.env.VITE_FEATURE_PUSH_ALERTS);
 export const STATE_OF_PUSH = on(() => import.meta.env.VITE_FEATURE_STATE_OF_PUSH);
@@ -55,6 +67,9 @@ export const PII_STORAGE_LIVE = on(() => import.meta.env.VITE_PII_STORAGE_LIVE);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
+
+// The launched set (default on); tests check every other flag stays default off.
+export const DEFAULT_ON = ["TRACKER", "TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK", "WATCHLIST", "METHODOLOGY"];
 
 export const FLAGS = {
   TRACKER,
