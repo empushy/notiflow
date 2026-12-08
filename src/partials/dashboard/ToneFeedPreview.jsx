@@ -1,13 +1,13 @@
 // Landing tone feed preview (decision 9, 2026-12-08; MINIMAL.md). The top 3 labels of the active tab: label, share
 // and a small sparkline of its weekly share. One quiet period line. No counts, no intensity. One featured push per tab
-// (API `_featured`) with the app's real icon.
+// (API `_featured`) drawn as a push-notification card with the app's real icon and a chip naming its label.
 // Desktop: three light cards in a row. Below 640px: a plain list of rows with hairline dividers (no boxes).
 // The signed-in /home keeps the full NotificationToneCard.
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { EmptyState, LoadingState } from "../../components/ui/States";
 import { formatPeriod } from "../../utils/tonePeriod";
-import { sparkPoints, summariseTone, topLabels } from "../../utils/toneFeed";
+import { relativeTime, sparkPoints, summariseTone, topLabels } from "../../utils/toneFeed";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
 const pct = (x) => (x > 0 && x < 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
@@ -33,7 +33,7 @@ export default function ToneFeedPreview({ trendType }) {
         const summary = summariseTone(trends);
         if (live) {
           setState({ loading: false, rows: topLabels(summary, 3), weeks: summary.data.map((d) => d.date),
-            featured: trends?._featured?.text ? trends._featured : null });
+            featured: trends?._featured?.text || trends?._featured?.body ? trends._featured : null });
         }
       })
       .catch(() => live && setState({ loading: false, rows: [], weeks: [], featured: null }));
@@ -70,21 +70,35 @@ export default function ToneFeedPreview({ trendType }) {
   );
 }
 
-// One example push for the tab's top label (chosen server-side: English, a retail/news/entertainment app with a Play
-// Store icon). The icon is a public Play CDN URL; the bell is only a fallback if it is missing or fails to load.
+// One example push for the tab, drawn as a generic lock-screen / web push card (not any OS's exact UI). Chosen
+// server-side: English, non-sensitive, a retail/entertainment/news app with a Play Store icon, no app twice across
+// tabs. The icon is a public Play CDN URL; the bell is only a fallback if it is missing or fails to load.
 function FeaturedPush({ push }) {
   const [broken, setBroken] = useState(false);
+  const title = push.title || "";
+  const body = push.body || push.text || "";
+  const when = relativeTime(push.posted);
   return (
-    <div className="mt-4 flex min-w-0 items-center gap-3 text-sm text-slate-600">
-      {push.icon && !broken ? (
-        <img src={push.icon} alt="" width="24" height="24" loading="lazy" referrerPolicy="no-referrer"
-          onError={() => setBroken(true)} className="h-6 w-6 shrink-0 rounded-md" />
-      ) : (
-        <Bell className="h-6 w-6 shrink-0 rounded-md bg-slate-100 p-1 text-slate-400" aria-hidden="true" />
-      )}
-      <span className="shrink-0 font-semibold text-slate-900">{push.appName}</span>
-      <span className="min-w-0 truncate" title={push.text}>{push.text}</span>
-      <span className="hidden shrink-0 text-xs text-slate-400 sm:inline">{push.label}</span>
+    <div className="mt-5 flex flex-col gap-2 sm:mt-6 sm:flex-row sm:items-center sm:gap-4">
+      <article aria-label={`Example push from ${push.appName}`}
+        className="relative w-full overflow-hidden rounded-[18px] border border-slate-200/80 bg-white/90 px-4 pb-3.5 pt-3 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.18)] backdrop-blur sm:max-w-[400px]">
+        <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400" aria-hidden="true" />
+        <header className="flex min-w-0 items-center gap-2 text-xs">
+          {push.icon && !broken ? (
+            <img src={push.icon} alt="" width="22" height="22" loading="lazy" referrerPolicy="no-referrer"
+              onError={() => setBroken(true)} className="h-[22px] w-[22px] shrink-0 rounded-[6px]" />
+          ) : (
+            <Bell className="h-[22px] w-[22px] shrink-0 rounded-[6px] bg-slate-100 p-1 text-slate-400" aria-hidden="true" />
+          )}
+          <span className="truncate font-medium text-slate-700">{push.appName}</span>
+          {when && <span className="shrink-0 text-slate-400">· {when}</span>}
+        </header>
+        {title && <p className="mt-2 truncate text-sm font-semibold text-slate-900">{title}</p>}
+        <p className={`${title ? "mt-0.5" : "mt-2"} line-clamp-2 text-sm leading-snug text-slate-600`}>{body}</p>
+      </article>
+      <span className="self-start rounded-full border border-slate-200 bg-white/70 px-2.5 py-0.5 text-xs font-medium text-slate-500 sm:self-center">
+        {push.label}
+      </span>
     </div>
   );
 }

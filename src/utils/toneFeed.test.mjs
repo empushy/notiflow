@@ -41,3 +41,13 @@ test("topLabels keeps the top three with a full weekly series", () => {
   assert.deepEqual(top[1].series, [0.4, 0]);
   assert.equal(top[0].share, 0.4);
 });
+
+test("relativeTime reads like a push timestamp", async () => {
+  const { relativeTime } = await import("./toneFeed.js");
+  assert.equal(relativeTime("Sun, 06 Dec 2026 10:00:00 GMT", TODAY), "2d ago");
+  assert.equal(relativeTime("2026-12-08T07:00:00Z", TODAY), "3h ago");
+  assert.equal(relativeTime("2026-11-10T10:00:00Z", TODAY), "4w ago");
+  assert.equal(relativeTime("2026-04-16T09:30:00Z", TODAY), "7mo ago");
+  assert.equal(relativeTime(null, TODAY), "");
+  assert.equal(relativeTime("nope", TODAY), "");
+});

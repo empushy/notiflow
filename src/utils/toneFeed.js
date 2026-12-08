@@ -65,3 +65,20 @@ export function topLabels(summary, n = 3) {
     series: data.map((row) => row[label] || 0),
   }));
 }
+
+// "just now", "5m ago", "3h ago", "2d ago", "3w ago", "4mo ago", "1y ago" for a push's posted time (Date, ISO or the
+// API's RFC 1123 string). "" when the time is missing or unparseable.
+export function relativeTime(posted, now = new Date()) {
+  const t = posted instanceof Date ? posted : new Date(posted);
+  if (!posted || Number.isNaN(t.getTime())) return "";
+  const m = Math.max(0, Math.floor((now - t) / 60000));
+  if (m < 1) return "just now";
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d}d ago`;
+  if (d < 30) return `${Math.floor(d / 7)}w ago`;
+  if (d < 365) return `${Math.floor(d / 30)}mo ago`;
+  return `${Math.floor(d / 365)}y ago`;
+}
