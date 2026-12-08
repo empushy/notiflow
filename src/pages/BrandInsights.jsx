@@ -1333,7 +1333,7 @@ function BrandInsights() {
                               />
                             ) : (
                               <span className="text-lg font-semibold text-pink-600">
-                                {brand ? brand.slice(0, 2).toUpperCase() : "—"}
+                                {brand ? brand.slice(0, 2).toUpperCase() : "-"}
                               </span>
                             );
                           })()}
@@ -1574,7 +1574,7 @@ function BrandInsights() {
                 </div>
                 <div>
                   <p className="text-lg font-semibold text-gray-900">No brand selected</p>
-                  <p className="text-sm text-gray-500">Pick a brand and date range above, then hit “Load insights”.</p>
+                  <p className="text-sm text-gray-500">Pick a brand and date range above, then select "Load insights".</p>
                 </div>
                 <div className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-pink-50 text-pink-700 border border-pink-100 text-xs font-semibold">
                   Tip: start typing to search your brands
