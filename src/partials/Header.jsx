@@ -4,7 +4,7 @@ import { NavLink } from "react-router-dom";
 import BrandLockup from "../components/ui/BrandLockup";
 import { btn } from "../components/ui/tokens";
 import { METHODOLOGY, WATCHLIST } from "../flags.js";
-import { BLOG_URL } from "../constants.js";
+
 
 // Site header for every page.
 // - Inside AppShell (signed in) it gets sidebarOpen/setSidebarOpen: the mobile menu button opens the sidebar.
@@ -69,9 +69,7 @@ function Header({ variant = "default", extraContent = null, sidebarOpen = false,
             Methodology
           </NavLink>
         )}
-        <a target="_blank" rel="noopener noreferrer" href={BLOG_URL} className={cls()} onClick={close}>
-          Blog
-        </a>
+        {/* Blog link removed (Kieran, 8 Dec 2026: the blog is broken); BLOG_URL stays in constants. */}
       </>
     );
 

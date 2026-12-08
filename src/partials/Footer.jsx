@@ -3,7 +3,7 @@
 // Under 640 px the pages sit in two centred columns with 44 px rows. No dot-separated strings.
 // Decision 19: the paid product link is Watchlist (/watchlist).
 import React from "react";
-import { BLOG_URL, CONTACT_EMAIL, CONTACT_MAILTO, DOCS_URL } from "../constants.js";
+import { CONTACT_EMAIL, CONTACT_MAILTO, DOCS_URL } from "../constants.js";
 import { METHODOLOGY } from "../flags.js";
 
 const TERMS_URL = "https://www.empushy.com/terms/tracker";
@@ -17,7 +17,6 @@ const NAV = [
   { label: "API docs", href: DOCS_URL },
   { label: "About", href: "/about" },
   { label: "Newsletter", href: "/newsletter" },
-  { label: "Blog", href: BLOG_URL },
 ];
 
 const META = [
