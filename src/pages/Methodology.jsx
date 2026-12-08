@@ -58,39 +58,16 @@ const GAPS = [
 const YEARS = [2021, 2022, 2023, 2024, 2025, 2026];
 const x = (m) => (m / T_END) * 1000;
 
+// Desktop: 1000 x 86 units. Mobile (below 640 px the svg is ~340 px wide): taller bars and 38-unit year labels so
+// they render at about 13 px (MINIMAL.md "Mobile": small print never under 13 px).
+const TL_DESKTOP = { h: 86, bar: 28, tick: 38, fs: 13, ty: 58 };
+const TL_MOBILE = { h: 150, bar: 60, tick: 72, fs: 38, ty: 118 };
+
 function CoverageTimeline() {
   return (
     <figure className="mt-2">
-      <svg viewBox="0 0 1000 86" className="w-full" role="img" aria-labelledby="tl-title tl-desc">
-        <title id="tl-title">What the data covers, Oct 2020 to Dec 2026</title>
-        <desc id="tl-desc">
-          Archive, early: Oct 2020 to Oct 2024. No usable data Oct 2024 to Jan 2025. Archive, benchmark: Jan 2025 to Apr
-          2026. No usable data Apr to mid-Oct 2026. Live: from mid-Oct 2026.
-        </desc>
-        <defs>
-          <pattern id="tl-gap" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" fill="#F1F5F9" />
-            <line x1="0" y1="0" x2="0" y2="6" stroke="#CBD5E1" strokeWidth="2" />
-          </pattern>
-        </defs>
-        {GAPS.map(([a, b]) => (
-          <rect key={a} x={x(a) + 1} y="8" width={x(b) - x(a) - 2} height="28" fill="url(#tl-gap)" />
-        ))}
-        {SEGMENTS.map((s) => (
-          <rect key={s.label} x={x(s.from) + 1} y="8" width={Math.max(4, x(s.to) - x(s.from) - 2)} height="28" rx="3" fill={s.fill} />
-        ))}
-        {YEARS.map((y) => {
-          const m = (y - 2020) * 12 - 9; // months from Oct 2020 to Jan of year y
-          return (
-            <g key={y}>
-              <line x1={x(m)} x2={x(m)} y1="38" y2="44" stroke="#94A3B8" />
-              <text x={x(m)} y="58" textAnchor="middle" fontSize="13" fill="#475569">
-                {y}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+      <TimelineSvg g={TL_DESKTOP} id="tl" className="hidden w-full sm:block" />
+      <TimelineSvg g={TL_MOBILE} id="tlm" className="w-full sm:hidden" />
       <figcaption className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-slate-600">
         {SEGMENTS.map((s) => (
           <span key={s.label} className="inline-flex items-center gap-1.5">
@@ -100,10 +77,45 @@ function CoverageTimeline() {
         ))}
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm border border-slate-300 bg-slate-100" aria-hidden="true" />
-          No usable data (a labelled break, never a zero)
+          No usable data<span className="max-sm:hidden">&nbsp;(a labelled break, never a zero)</span>
         </span>
       </figcaption>
     </figure>
+  );
+}
+
+function TimelineSvg({ g, id, className }) {
+  return (
+      <svg viewBox={`0 0 1000 ${g.h}`} className={className} role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+        <title id={`${id}-title`}>What the data covers, Oct 2020 to Dec 2026</title>
+        <desc id={`${id}-desc`}>
+          Archive, early: Oct 2020 to Oct 2024. No usable data Oct 2024 to Jan 2025. Archive, benchmark: Jan 2025 to Apr
+          2026. No usable data Apr to mid-Oct 2026. Live: from mid-Oct 2026.
+        </desc>
+        <defs>
+          <pattern id={`${id}-gap`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" fill="#F1F5F9" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#CBD5E1" strokeWidth="2" />
+          </pattern>
+        </defs>
+        {GAPS.map(([a, b]) => (
+          <rect key={a} x={x(a) + 1} y="8" width={x(b) - x(a) - 2} height={g.bar} fill={`url(#${id}-gap)`} />
+        ))}
+        {SEGMENTS.map((s) => (
+          <rect key={s.label} x={x(s.from) + 1} y="8" width={Math.max(4, x(s.to) - x(s.from) - 2)} height={g.bar} rx="3" fill={s.fill} />
+        ))}
+        {YEARS.map((y) => {
+          const m = (y - 2020) * 12 - 9; // months from Oct 2020 to Jan of year y
+          return (
+            <g key={y}>
+              <line x1={x(m)} x2={x(m)} y1={g.tick} y2={g.tick + 6} stroke="#94A3B8" />
+              <text x={x(m)} y={g.ty} textAnchor="middle" fontSize={g.fs} fill="#475569">
+                {y}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
   );
 }
 
@@ -151,20 +163,20 @@ export default function Methodology() {
         <span className="inline-block text-[13px] font-bold uppercase tracking-wider text-pink-700 bg-pink-100 rounded-full px-3 py-1">
           Methodology
         </span>
-        <h1 className="font-extrabold text-[2rem] leading-tight sm:text-5xl sm:leading-tight tracking-tight text-slate-950 mt-3 mb-3">
+        <h1 className="font-extrabold text-[2rem] leading-[1.15] sm:text-5xl sm:leading-tight tracking-tight text-slate-950 mt-3 mb-3">
           How NotiFlow data is built
         </h1>
-        <p className="text-lg text-slate-700">
+        <p className="text-[17px] leading-normal text-slate-700 sm:text-lg">
           NotiFlow tracks the push notifications apps send to their opted-in users. Here is which markets we cover, and
           how far to trust each figure.
         </p>
-        <p className="text-sm text-slate-500 mt-2">{VERSION}. Changes to these rules are dated here.</p>
+        <p className="text-[13px] text-slate-500 mt-2 sm:text-sm">{VERSION}. Changes to these rules are dated here.</p>
       </header>
 
       <section aria-labelledby="markets-h" id="markets">
         <h2 id="markets-h" className={h2}>Markets</h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="nf-stack w-full text-left text-sm">
             <thead>
               <tr className="text-slate-500">
                 <th className="py-2 pr-4 font-semibold">Market</th>
@@ -216,7 +228,7 @@ export default function Methodology() {
 
       <Section title="Three labelled periods">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="nf-stack w-full text-left text-sm">
             <thead>
               <tr className="text-slate-500">
                 <th className="py-2 pr-4 font-semibold">Period</th>
@@ -263,7 +275,7 @@ export default function Methodology() {
           grade among the first six.
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="nf-stack w-full text-left text-sm">
             <thead>
               <tr className="text-slate-500">
                 <th className="py-2 pr-4 font-semibold">Component</th>
@@ -277,8 +289,8 @@ export default function Methodology() {
                 <tr key={c} className="border-t border-slate-200">
                   <td className="py-2 pr-4 font-semibold text-slate-900">{c}</td>
                   <td className="py-2 pr-4">{w}</td>
-                  <td className="py-2 pr-4 whitespace-nowrap">{g}</td>
-                  <td className="py-2 whitespace-nowrap">{p}</td>
+                  <td className="py-2 pr-4 whitespace-nowrap" data-label="Good">{g}</td>
+                  <td className="py-2 whitespace-nowrap" data-label="Partial">{p}</td>
                 </tr>
               ))}
             </tbody>
@@ -340,8 +352,8 @@ export default function Methodology() {
           <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
             Start the market tracker
           </a>
-          <a href="/tools" className={`${btn.link} text-center sm:text-left`}>
-            Try the free tools →
+          <a href="/tools" className={`${btn.link} text-left`}>
+            Try the free tools&nbsp;→
           </a>
         </div>
       </section>

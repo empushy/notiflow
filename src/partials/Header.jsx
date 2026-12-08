@@ -103,7 +103,7 @@ function Header({ variant = "default", extraContent = null, sidebarOpen = false,
           : "max-lg:shadow-sm lg:before:bg-white/72"
       }`}
     >
-      <div className="px-4 sm:px-6 lg:px-10">
+      <div className="px-6 lg:px-10">
         <div className={`flex items-center justify-between h-16 gap-3 ${variant === "v2" || variant === "v3" ? "" : "lg:border-b border-pink-100"}`}>
           <div className="flex items-center gap-2">
             <button

@@ -39,10 +39,10 @@ export function ToolHero({ eyebrow = "Free tool", hub = false, children, lead })
           {eyebrow}
         </Link>
       )}
-      <h1 className="font-extrabold text-[2rem] leading-tight sm:text-5xl sm:leading-tight tracking-tight text-slate-950 mt-3 mb-3">
+      <h1 className="font-extrabold text-[2rem] leading-[1.15] sm:text-5xl sm:leading-tight tracking-tight text-slate-950 mt-3 mb-3">
         {children}
       </h1>
-      {lead && <p className="text-lg text-slate-700">{lead}</p>}
+      {lead && <p className="text-[17px] leading-normal text-slate-700 sm:text-lg">{lead}</p>}
     </header>
   );
 }
@@ -51,7 +51,7 @@ export const Card = React.forwardRef(function Card({ as: Tag = "section", classN
   return (
     <Tag
       ref={ref}
-      className={`rounded-2xl border border-slate-200 bg-white/95 p-5 sm:p-7 shadow-[0_6px_24px_rgba(15,23,42,0.06)] ${className}`}
+      className={`sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-white/95 sm:p-7 sm:shadow-[0_6px_24px_rgba(15,23,42,0.06)] ${className}`}
       {...rest}
     >
       {children}
@@ -123,7 +123,7 @@ export function Bar({ fill, mark, legend, label }) {
         {mark != null && <div className="mark" style={{ left: `${Math.max(1, Math.min(99, mark))}%` }} />}
       </div>
       {legend && (
-        <div className="flex justify-between text-xs text-slate-600" aria-hidden="true">
+        <div className="flex justify-between text-[13px] text-slate-600 sm:text-xs" aria-hidden="true">
           <span>{legend[0]}</span>
           <span>{legend[1]}</span>
         </div>
@@ -136,7 +136,7 @@ export function WhoNote() {
   return (
     <p className="text-sm text-slate-600 border-t border-slate-200 pt-5">
       Questions or ideas for another tool?{" "}
-      <a href={CONTACT_MAILTO} className="text-pink-700 underline">
+      <a href={CONTACT_MAILTO} className="block text-pink-700 underline sm:inline">
         {CONTACT_EMAIL}
       </a>
     </p>
@@ -146,15 +146,17 @@ export function WhoNote() {
 // The bottom of every tool page: one quiet line (MINIMAL.md: no repeated banners, no card grids).
 export function ToolFooter() {
   return (
-    <p className="text-sm text-slate-600 border-t border-slate-200 pt-5">
+    <p className="flex flex-col gap-2 border-t border-slate-200 pt-5 text-sm text-slate-600 sm:block">
       <Link to="/tools" className="font-semibold text-pink-700 hover:underline">
-        More free tools →
+        More free tools&nbsp;→
       </Link>
-      <span className="mx-2" aria-hidden="true">·</span>
-      Questions?{" "}
-      <a href={CONTACT_MAILTO} className="text-pink-700 underline">
-        {CONTACT_EMAIL}
-      </a>
+      <span className="mx-2 hidden sm:inline" aria-hidden="true">·</span>
+      <span>
+        Questions?{" "}
+        <a href={CONTACT_MAILTO} className="text-pink-700 underline">
+          {CONTACT_EMAIL}
+        </a>
+      </span>
     </p>
   );
 }

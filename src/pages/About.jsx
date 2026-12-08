@@ -3,9 +3,9 @@
 // urgency framing, and the only privacy claim is the methodology one ("personal details are masked").
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
-import { btn, eyebrow, type } from "../components/ui/tokens";
+import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
+import SampleFigure from "../components/ui/SampleFigure";
 import { ARCHIVE, ARCHIVE_TEXT, TRACKER_BUY_URL } from "../constants.js";
-import { SAMPLE } from "../utils/markets";
 import KieranImage from "../images/kieran_image.jpg";
 
 const NOT = [
@@ -21,7 +21,7 @@ function About() {
       description="NotiFlow tracks the push notifications apps send to their opted-in users, and turns that record into benchmarks and a Monday market digest."
       path="/about"
       width="max-w-5xl"
-      innerClassName="px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-14"
+      innerClassName="px-6 lg:px-8 pt-10 pb-16 space-y-14"
     >
       <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-5">
@@ -35,35 +35,31 @@ function About() {
             <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
               Start the market tracker
             </a>
-            <a href="/methodology" className={`${btn.link} text-center sm:text-left`}>
-              See how the data is built →
+            <a href="/methodology" className={`${btn.link} text-left`}>
+              See how the data is built&nbsp;→
             </a>
           </div>
-          <p className="text-sm text-slate-600">
+          <p className="text-[13px] text-slate-600 sm:hidden">
+            Archive: {ARCHIVE_TEXT.pushes} pushes, {ARCHIVE.period}
+          </p>
+          <p className="hidden text-sm text-slate-600 sm:block">
             {ARCHIVE_TEXT.pushes} pushes · {ARCHIVE_TEXT.brands} brands and apps · {ARCHIVE_TEXT.categories} app
             categories ({ARCHIVE.label}).
           </p>
         </div>
-        <figure className="mx-auto w-full max-w-xs">
-          <img
-            src={SAMPLE.src}
-            width={SAMPLE.width}
-            height={SAMPLE.height}
-            alt={SAMPLE.alt}
-            loading="lazy"
-            className="w-full rounded-2xl border border-slate-200 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.12)]"
-          />
-          <figcaption className="mt-2 text-sm text-slate-600">A real Monday digest: Entertainment &amp; video, week of 23 Nov 2026.</figcaption>
-        </figure>
+        <SampleFigure
+          className="mx-auto w-full max-w-xs"
+          caption="A real Monday digest: Entertainment & video, week of 23 Nov 2026."
+        />
       </section>
 
       <section aria-labelledby="not-h">
         <h2 id="not-h" className={type.h2}>
           What NotiFlow is not
         </h2>
-        <ul className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <ul className={`mt-5 grid grid-cols-1 gap-6 sm:grid-cols-3 ${ruleList.wrap}`}>
           {NOT.map((n) => (
-            <li key={n.title} className="border-l-4 border-pink-500 pl-4">
+            <li key={n.title} className={ruleList.item}>
               <p className="font-semibold text-slate-900">{n.title}</p>
               <p className="mt-1 text-sm text-slate-600">{n.body}</p>
             </li>
@@ -71,8 +67,8 @@ function About() {
         </ul>
       </section>
 
-      <section aria-labelledby="founder-h" className="flex flex-col gap-5 sm:flex-row sm:items-center">
-        <img src={KieranImage} alt="Kieran Fraser" width="96" height="96" loading="lazy" className="h-24 w-24 flex-none rounded-full object-cover" />
+      <section aria-labelledby="founder-h" className="flex flex-row items-start gap-4 sm:items-center sm:gap-5">
+        <img src={KieranImage} alt="Kieran Fraser" width="96" height="96" loading="lazy" className="h-16 w-16 flex-none rounded-full object-cover sm:h-24 sm:w-24" />
         <div>
           <h2 id="founder-h" className={type.h3}>
             Kieran Fraser, PhD, founder. Dublin.

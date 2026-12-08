@@ -53,7 +53,7 @@ function Newsletter() {
       description="One chart a week from the NotiFlow archive or live data, and one push worth a look. Free."
       path="/newsletter"
       width="max-w-2xl"
-      innerClassName="px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-6"
+      innerClassName="px-6 lg:px-8 pt-10 pb-16 space-y-6"
     >
       <p className={eyebrow}>NotiFlow Weekly</p>
       <h1 className={type.pageH1}>One push chart a week. Free.</h1>
@@ -82,7 +82,7 @@ function Newsletter() {
         <p role="status" aria-live="polite" className={`text-sm ${status === 'error' ? 'text-red-800' : 'text-slate-700'}`}>
           {message}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className={type.fine}>
           First issue in January 2027. One email a week, unsubscribe any time. We never share your address.
         </p>
       </form>

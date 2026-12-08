@@ -16,7 +16,7 @@ export default function PublicShell({
   width = "max-w-3xl",
   skipLabel = "Skip to content",
   className = "",
-  innerClassName = "px-4 sm:px-6 lg:px-8 pt-8 pb-12 space-y-6",
+  innerClassName = "px-6 lg:px-8 pt-8 pb-12 space-y-6",
   children,
 }) {
   usePageMeta({ title, description, path, image, noindex });

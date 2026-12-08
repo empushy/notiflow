@@ -241,7 +241,7 @@ function SendTimes() {
             </li>
           </ul>
         )}
-        <div className="mt-3.5 min-h-[50px] text-slate-800" role="status" aria-live="polite">
+        <div className="mt-3.5 min-h-[50px] text-slate-800 [text-wrap:pretty]" role="status" aria-live="polite">
           {readout}
         </div>
 

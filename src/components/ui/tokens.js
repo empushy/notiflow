@@ -29,17 +29,24 @@ export const iconTile = "flex-none w-11 h-11 rounded-xl bg-pink-100 text-pink-70
 export const eyebrow = "inline-block text-[13px] font-bold uppercase tracking-wider text-pink-700 bg-pink-100 rounded-full px-3 py-1";
 export const gradText = "nf-grad";
 
+// Mobile lists (MINIMAL.md "Mobile": no stacks of boxed or bordered blocks below 640 px). On desktop each item keeps
+// its pink left rule; on mobile the list is plain rows with hairline dividers.
+export const ruleList = {
+  wrap: "max-sm:!gap-0 max-sm:divide-y max-sm:divide-slate-200 max-sm:border-y max-sm:border-slate-200",
+  item: "border-l-4 border-pink-500 pl-4 max-sm:border-l-0 max-sm:pl-0 max-sm:py-4",
+};
+
 // Type scale (ui.md §0.3).
 export const type = {
-  display: "font-extrabold tracking-tight text-slate-950 text-4xl sm:text-5xl lg:text-6xl leading-tight",
-  pageH1: "font-extrabold tracking-tight text-slate-950 text-[2rem] leading-tight sm:text-5xl",
+  display: "font-extrabold tracking-tight text-slate-950 text-[2.125rem] leading-[1.15] sm:text-5xl sm:leading-tight lg:text-6xl",
+  pageH1: "font-extrabold tracking-tight text-slate-950 text-[2rem] leading-[1.15] sm:text-5xl sm:leading-tight",
   appH1: "text-2xl sm:text-3xl font-bold tracking-tight text-slate-950",
   h2: "text-xl sm:text-2xl font-semibold text-slate-900",
   h3: "text-lg font-semibold text-slate-900",
   kicker: "text-sm font-semibold text-pink-700",
-  lead: "text-lg text-slate-700",
+  lead: "text-[17px] leading-normal text-slate-700 sm:text-lg",
   body: "text-base text-slate-700",
   meta: "text-sm text-slate-600",
-  fine: "text-xs text-slate-500",
+  fine: "text-[13px] text-slate-500 sm:text-xs",
   number: "text-2xl sm:text-3xl font-bold text-slate-950 tabular-nums",
 };

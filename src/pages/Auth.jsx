@@ -23,11 +23,11 @@ const Auth = () => {
   if (isLoading || isAuthenticated) return <LoadingState full label={isAuthenticated ? "Opening NotiFlow…" : "Loading…"} />;
 
   return (
-    <main id="main" className="min-h-[100dvh] flex items-center justify-center px-4 py-10">
-      <div className="nf-panel-strong rounded-2xl border border-pink-100 p-8 max-w-md w-full">
-        <div className="text-center mb-8">
-          <img src={logo} alt="" className="w-14 h-14 mx-auto mb-4" width="56" height="56" />
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 mb-2">{copy.title}</h1>
+    <main id="main" className="min-h-[100dvh] flex items-center justify-center px-6 py-10">
+      <div className="nf-auth-card nf-panel-strong rounded-2xl border border-pink-100 p-8 max-w-md w-full">
+        <div className="mb-8 sm:text-center">
+          <img src={logo} alt="" className="mb-4 h-12 w-12 sm:mx-auto sm:h-14 sm:w-14" width="56" height="56" />
+          <h1 className="mb-2 text-[2rem] font-bold leading-[1.15] tracking-tight text-slate-950 sm:text-3xl">{copy.title}</h1>
           <p className="text-slate-700">{copy.body}</p>
         </div>
 
@@ -39,8 +39,8 @@ const Auth = () => {
           >
             Sign in
           </button>
-          <p className="text-center text-sm text-slate-600">New here? The same button creates your account.</p>
-          <p className="text-center text-sm text-slate-600">
+          <p className="text-sm text-slate-600 sm:text-center">New here? The same button creates your account.</p>
+          <p className="text-sm text-slate-600 sm:text-center">
             By signing in, you agree to our{" "}
             <a href="https://www.empushy.com/terms/tracker" className={btn.link}>
               Terms
@@ -51,7 +51,7 @@ const Auth = () => {
             </a>
             .
           </p>
-          <p className="text-center text-sm">
+          <p className="text-sm sm:text-center">
             <Link to="/" className={btn.link}>
               ← Back to NotiFlow
             </Link>

@@ -5,7 +5,7 @@
 // MINIMAL.md: one block, one pink button, Custom as one line, no feature checklists.
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
-import { btn, card, eyebrow, type } from "../components/ui/tokens";
+import { btn, card, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
 const SAMPLE_URL = "https://www.empushy.com/tracker#sample";
@@ -34,13 +34,15 @@ const TRUST = [
     body: (
       <>
         Kieran Fraser, trading as NotiFlow, Dublin.{" "}
-        <a href={TERMS_URL} className={btn.link}>
-          Terms
-        </a>{" "}
-        ·{" "}
-        <a href={PRIVACY_URL} className={btn.link}>
-          Privacy
-        </a>
+        <span className="whitespace-nowrap">
+          <a href={TERMS_URL} className={btn.link}>
+            Terms
+          </a>{" "}
+          ·{" "}
+          <a href={PRIVACY_URL} className={btn.link}>
+            Privacy
+          </a>
+        </span>
       </>
     ),
   },
@@ -53,7 +55,7 @@ function Pricing() {
       description="The NotiFlow market tracker: a two-page digest of your market every Monday. €99 a month per market, or €990 a year."
       path="/pricing"
       width="max-w-4xl"
-      innerClassName="px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-10"
+      innerClassName="px-6 lg:px-8 pt-10 pb-16 space-y-10"
     >
       <header className="space-y-3">
         <p className={eyebrow}>Pricing</p>
@@ -77,8 +79,8 @@ function Pricing() {
           <a href={TRACKER_BUY_URL} className={btn.primary}>
             Start the market tracker
           </a>
-          <a href={SAMPLE_URL} className={`${btn.link} text-center text-sm`}>
-            See a sample digest →
+          <a href={SAMPLE_URL} className={`${btn.link} text-left text-sm sm:text-center`}>
+            See a sample digest&nbsp;→
           </a>
         </div>
       </section>
@@ -91,12 +93,12 @@ function Pricing() {
         </a>
       </p>
 
-      <section aria-labelledby="trust-h" className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <section aria-labelledby="trust-h" className={`grid grid-cols-1 gap-6 sm:grid-cols-3 ${ruleList.wrap}`}>
         <h2 id="trust-h" className="sr-only">
           Before you buy
         </h2>
         {TRUST.map((t) => (
-          <div key={t.title} className="border-l-4 border-pink-500 pl-4">
+          <div key={t.title} className={ruleList.item}>
             <p className="text-sm font-semibold text-slate-900">{t.title}</p>
             <p className="mt-1 text-sm text-slate-600">{t.body}</p>
           </div>

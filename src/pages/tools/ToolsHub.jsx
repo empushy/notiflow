@@ -65,15 +65,18 @@ function ToolsHub() {
       <ul className="divide-y divide-slate-200 border-y border-slate-200">
         {HUB.map((t) => (
           <li key={t.key}>
-            <Link to={t.href} className="group flex gap-3.5 items-center py-4">
+            <Link to={t.href} className="group flex min-h-[44px] gap-3.5 items-center py-4">
               <span className="flex-none w-10 h-10 rounded-xl bg-pink-100 flex items-center justify-center" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24">
                   {ICONS[t.key]}
                 </svg>
               </span>
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="block font-extrabold text-lg text-slate-950 group-hover:text-pink-700">{t.name}</span>
                 <span className="block text-[15px] text-slate-600">{t.blurb}</span>
+              </span>
+              <span className="flex-none text-slate-400 group-hover:text-pink-700 sm:hidden" aria-hidden="true">
+                ›
               </span>
             </Link>
           </li>
@@ -87,7 +90,7 @@ function ToolsHub() {
 
       <p className="text-sm text-slate-600 border-t border-slate-200 pt-5">
         Questions or ideas for another tool?{" "}
-        <a href={CONTACT_MAILTO} className="text-pink-700 underline">
+        <a href={CONTACT_MAILTO} className="block text-pink-700 underline sm:inline">
           {CONTACT_EMAIL}
         </a>
       </p>
