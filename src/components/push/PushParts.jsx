@@ -1,6 +1,6 @@
 // Shared pieces for the public push pages. Charts are single-series CSS bars (no chart library):
 // one hue, baseline-anchored, rounded data ends, a native tooltip per bar, and a text summary for screen readers.
-import React from "react";
+import React, { useRef, useState } from "react";
 import AppShell from "../layout/AppShell";
 import PublicShell from "../layout/PublicShell";
 import { STANDARD_LINE } from "../../utils/siteNumbers";
@@ -31,22 +31,61 @@ export function Panel({ title, kicker, children, className = "" }) {
   );
 }
 
-// values: numbers; labels: same length (shown in tooltips); tick(i) -> axis label or "" to skip.
-export function Bars({ values, labels, tick, unit = "pushes", height = 140, summary }) {
-  const max = Math.max(1, ...values);
+// Single-series CSS bars (data-viz.md change 4).
+//   values   numbers; labels: same length (used in the readout and each bar's accessible name)
+//   tick(i)  axis label or "" to skip
+//   max      optional shared scale (e.g. the max across every brand on the page, so heights compare)
+//   format   value -> string for the readout (default "<v> <unit>")
+//   highlight indexes drawn in pink-700 (e.g. the top 3 hours)
+// Every bar is a button: tap, click or focus it (arrow keys move along) to show its value in the line above the
+// chart, so values work on touch and keyboard, not only in a mouse tooltip. Zero values draw a 2 px stub.
+export function Bars({ values, labels, tick, unit = "pushes", height = 140, summary, max, format, highlight = [], hint = "Tap a bar for its value." }) {
+  const top = Math.max(Number.EPSILON, max ?? Math.max(0, ...values));
+  const fmt = format || ((v) => `${v} ${unit}`);
+  const hi = new Set(highlight);
+  const [active, setActive] = useState(null);
+  const refs = useRef([]);
+  const move = (i, e) => {
+    const next = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
+    if (next == null || next < 0 || next >= values.length) return;
+    e.preventDefault();
+    refs.current[next]?.focus();
+  };
   return (
     <figure className="w-full">
-      <div className="flex items-end gap-[2px] border-b border-slate-300" style={{ height }} role="img" aria-label={summary}>
+      <p className="mb-1 min-h-[1.25rem] text-xs text-slate-600" aria-live="polite">
+        {active != null ? (
+          <>
+            <span className="font-semibold text-slate-900">{labels[active]}</span>: {fmt(values[active])}
+          </>
+        ) : (
+          hint
+        )}
+      </p>
+      <div className="flex items-end gap-[2px] border-b border-slate-300" style={{ height }} role="group" aria-label={summary}>
         {values.map((v, i) => (
-          <div key={i} className="flex-1 h-full flex items-end group" title={`${labels[i]}: ${v} ${unit}`}>
-            <div
-              className="w-full rounded-t-[4px] bg-pink-500 group-hover:bg-pink-700 transition-colors"
-              style={{ height: v ? `${Math.max(2, (v / max) * 100)}%` : 0 }}
+          <button
+            key={i}
+            type="button"
+            ref={(el) => (refs.current[i] = el)}
+            aria-label={`${labels[i]}: ${fmt(v)}`}
+            aria-pressed={active === i}
+            onClick={() => setActive(i)}
+            onFocus={() => setActive(i)}
+            onMouseEnter={() => setActive(i)}
+            onKeyDown={(e) => move(i, e)}
+            className="group flex h-full min-w-0 flex-1 items-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900"
+          >
+            <span
+              className={`block w-full rounded-t-[4px] transition-colors ${
+                v ? (hi.has(i) || active === i ? "bg-pink-700" : "bg-pink-400 group-hover:bg-pink-700") : "bg-slate-200"
+              }`}
+              style={{ height: v ? `${Math.max(2, Math.min(100, (v / top) * 100))}%` : 2 }}
             />
-          </div>
+          </button>
         ))}
       </div>
-      <div className="flex gap-[2px] mt-1 text-[11px] text-slate-500">
+      <div className="flex gap-[2px] mt-1 text-[11px] text-slate-500" aria-hidden="true">
         {values.map((_, i) => (
           <div key={i} className="flex-1 text-center whitespace-nowrap overflow-visible">
             {tick(i)}

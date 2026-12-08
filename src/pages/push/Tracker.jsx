@@ -7,13 +7,15 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { maxPctOff } from "../../utils/trackerDigest";
 import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
+import { ErrorState } from "../../components/ui/States";
+import { btn } from "../../components/ui/tokens";
 import { FEATURE_PUSH_PAGES, fmtDay, fmtHour } from "../../utils/pushSnapshot";
 import BrandRequestForm from "../../components/tracker/BrandRequestForm";
 import ExportButton from "../../components/tracker/ExportButton";
 import { brandExportDoc, trackerExportDoc } from "../../utils/trackerExport";
 import { FEATURE_COPY_CHECK } from "../../utils/trackerTools";
 import { FEATURE_TRACKER_BILLING, openPortal } from "../../utils/billing";
-import { CONTACT_EMAIL } from "../../constants.js";
+import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../../constants.js";
 import {
   FEATURE_MARKET_TRACKER,
   SAMPLE,
@@ -38,6 +40,19 @@ import {
 } from "../../utils/tracker";
 
 const CONTACT = CONTACT_EMAIL;
+const accessMailto = `mailto:${CONTACT}?subject=${encodeURIComponent("NotiFlow in-app tracker early access")}`;
+
+// ux.md change 4: every tracker state ends in a next action (one pink button, at most one quiet link).
+function Actions({ children }) {
+  return <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">{children}</div>;
+}
+function BuyerNote() {
+  return (
+    <p className="mt-3 text-sm text-slate-600">
+      Bought the market tracker on empushy.com? Your digest arrives by email every Monday; there is nothing to do here.
+    </p>
+  );
+}
 
 // Shared by /tracker and /tracker/digest: sign-in, allowlist check, saved picks.
 export function useTrackerAccess() {
@@ -132,22 +147,30 @@ export function TrackerGate({ access, returnTo }) {
   }
   if (!signedIn) {
     return (
-      <Panel kicker="Competitor tracker · early access" title="Track up to 4 competitor apps">
-        <p className="text-slate-700">
-          Pushes per day, send hours, offers and the latest pushes word for word, for the brands you choose, plus a
-          weekly email. Early access is by invitation while we test it.
-        </p>
-        <button
-          type="button"
-          onClick={() => login(returnTo)}
-          className="mt-4 px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition"
-        >
-          Sign in
-        </button>
+      <Panel kicker="Tracker" title="Sign in to open your tracker">
+        <p className="text-slate-700">The in-app tracker is in early access, by invitation.</p>
+        <BuyerNote />
+        <Actions>
+          <button type="button" onClick={() => login(returnTo)} className={btn.primary}>
+            Sign in
+          </button>
+          <a href={TRACKER_BUY_URL} className={btn.link}>
+            See the €99 market tracker →
+          </a>
+        </Actions>
       </Panel>
     );
   }
-  if (error) return <Loading error={error} />;
+  if (error)
+    return (
+      <ErrorState title="We couldn't check your tracker access" onRetry={() => window.location.reload()}>
+        Try again in a moment, or email{" "}
+        <a className={btn.link} href={accessMailto}>
+          {CONTACT}
+        </a>
+        .
+      </ErrorState>
+    );
   if (!me) return <Loading />;
   if (me.access) return null;
   if (activating) {
@@ -177,32 +200,63 @@ export function TrackerGate({ access, returnTo }) {
           year,{" "}
           {FEATURE_MARKET_TRACKER ? "and you pick your market on the plans page." : "and you pick your brands straight after paying."}
         </p>
-        <Link
-          to="/pricing"
-          className="inline-block mt-4 px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition"
-        >
-          See plans
-        </Link>
+        <Actions>
+          <Link to="/pricing" className={btn.primary}>
+            See plans
+          </Link>
+          <Link to="/home" className={btn.link}>
+            Back to home
+          </Link>
+        </Actions>
       </Panel>
     );
   }
-  const msg = {
-    not_on_allowlist: (
-      <>
-        {me.email ? <>{me.email} isn't</> : <>This account isn't</>} on the early-access list yet. Email{" "}
-        <a className="text-pink-700 font-semibold hover:underline" href={`mailto:${CONTACT}?subject=NotiFlow tracker access`}>
-          {CONTACT}
-        </a>{" "}
-        to ask for access.
-      </>
-    ),
-    email_not_verified: <>Please verify your email address (use the link in your sign-up email), then reload this page.</>,
-    email_unavailable: <>We couldn't read the email address on this account. Please sign out and sign in again.</>,
-    disabled: <>The tracker isn't open yet.</>,
-  }[me.reason] || <>The tracker isn't available for this account.</>;
+  // Signed in without access. Each reason gets its own next step.
+  if (me.reason === "email_not_verified" || me.reason === "email_unavailable") {
+    const verify = me.reason === "email_not_verified";
+    return (
+      <Panel kicker="Tracker" title={verify ? "Verify your email first" : "Sign in again"}>
+        <p className="text-slate-700">
+          {verify
+            ? "Use the link in your sign-up email, then reload this page."
+            : "We couldn't read the email address on this account."}
+        </p>
+        <Actions>
+          {verify ? (
+            <button type="button" onClick={() => window.location.reload()} className={btn.primary}>
+              I've verified: reload
+            </button>
+          ) : (
+            <button type="button" onClick={() => login(returnTo)} className={btn.primary}>
+              Sign in again
+            </button>
+          )}
+          <a href={accessMailto} className={btn.link}>
+            Email {CONTACT}
+          </a>
+        </Actions>
+      </Panel>
+    );
+  }
+  // not_on_allowlist, disabled or anything else: the in-app tracker isn't open to this account yet.
   return (
-    <Panel kicker="Competitor tracker · early access" title="No access yet">
-      <p className="text-slate-700">{msg}</p>
+    <Panel kicker="Tracker" title="The in-app tracker opens soon">
+      <p className="text-slate-700">
+        {me.email ? <>{me.email} isn't</> : <>This account isn't</>} on the early-access list yet. Want in? Email us and
+        we'll add you.
+      </p>
+      <BuyerNote />
+      <Actions>
+        <a href={TRACKER_BUY_URL} className={btn.primary}>
+          See the €99 market tracker
+        </a>
+        <a href={accessMailto} className={btn.link}>
+          Email {CONTACT}
+        </a>
+        <Link to="/tools" className={btn.link}>
+          Try the free tools
+        </Link>
+      </Actions>
     </Panel>
   );
 }
@@ -244,7 +298,15 @@ function Picker({ snap, initial, onSave, onCancel }) {
         The tracker covers {categoryText(snap)}. A brand is listed once we have enough of its pushes to show a
         pattern: {ruleText(snap.tracker?.rule)}.
       </p>
-      {!brands.length && <p className="mt-4 text-slate-700">No brand has enough data right now. Please check back soon.</p>}
+      {!brands.length && (
+        <p className="mt-4 text-slate-700">
+          No brand has enough data right now. Tell us the brand you need:{" "}
+          <a className={btn.link} href={accessMailto}>
+            {CONTACT}
+          </a>
+          .
+        </p>
+      )}
       <div className="mt-4 space-y-4">
         {byCat.map(([cat, list]) => (
           <fieldset key={cat}>
@@ -368,7 +430,7 @@ function AlertsPanel({ state }) {
   );
 }
 
-function BrandTimeline({ page, getToken }) {
+function BrandTimeline({ page, getToken, dayMax }) {
   const o = page.offers;
   const weeks = page.days.length / 7;
   const top = maxPctOff(o);
@@ -385,31 +447,19 @@ function BrandTimeline({ page, getToken }) {
         <Stat value={top ? `${top}%` : "–"} label="Biggest % off named" />
       </div>
 
-      <h3 className="mt-6 mb-2 text-sm font-semibold text-slate-800">Pushes per day, {span}</h3>
+      <h3 className="mt-6 text-sm font-semibold text-slate-800">Pushes per day, {span}</h3>
+      <p className="mb-2 text-xs text-slate-600">Same scale for every brand you track (top of the chart = {dayMax} a day).</p>
       <Bars
         values={page.per_day}
         labels={page.days.map((d) => fmtDay(d))}
         tick={(i) => (i % 7 === 0 ? fmtDay(page.days[i], { day: "numeric", month: "short" }) : "")}
         height={110}
-        summary={`${page.name} pushes per day, ${span}: ${page.pushes} in total.`}
+        max={dayMax}
+        format={(v) => `${v} ${v === 1 ? "push" : "pushes"}`}
+        summary={`${page.name} pushes per day, ${span}, on the same scale as the other brands you track.`}
       />
 
-      {page.hours && (
-        <>
-          <h3 className="mt-6 mb-2 text-sm font-semibold text-slate-800">
-            Send hours (Dublin){page.busiest_hours.length ? `: busiest ${page.busiest_hours.map(fmtHour).join(", ")}` : ""}
-          </h3>
-          <Bars
-            values={page.hours}
-            labels={page.hours.map((_, h) => fmtHour(h))}
-            tick={(h) => (h % 3 === 0 ? String(h).padStart(2, "0") : "")}
-            height={80}
-            summary={`${page.name} pushes by hour of day over ${page.days.length} days. Busiest: ${page.busiest_hours
-              .map(fmtHour)
-              .join(", ")}.`}
-          />
-        </>
-      )}
+      {page.hours && <HourShares page={page} />}
 
       <h3 className="mt-6 mb-2 text-sm font-semibold text-slate-800">Offers</h3>
       <p className="text-sm text-slate-700">
@@ -430,6 +480,35 @@ function BrandTimeline({ page, getToken }) {
         </p>
       )}
     </Panel>
+  );
+}
+
+// Send hours as shares of the brand's pushes (data-viz.md change 4): no raw hour counts, top 3 hours highlighted.
+function HourShares({ page }) {
+  const total = page.hours.reduce((a, v) => a + v, 0) || 1;
+  const shares = page.hours.map((v) => v / total);
+  const top3 = shares
+    .map((v, h) => [v, h])
+    .filter(([v]) => v > 0)
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 3)
+    .map(([, h]) => h);
+  const busiest = top3.map(fmtHour).join(", ");
+  return (
+    <>
+      <h3 className="mt-6 mb-2 text-sm font-semibold text-slate-800">
+        Share of pushes by hour (Dublin){busiest ? `: busiest ${busiest}` : ""}
+      </h3>
+      <Bars
+        values={shares}
+        labels={page.hours.map((_, h) => fmtHour(h))}
+        tick={(h) => (h % 3 === 0 ? String(h).padStart(2, "0") : "")}
+        height={80}
+        format={(v) => `${Math.round(v * 100)}% of pushes`}
+        highlight={top3}
+        summary={`Share of ${page.name}'s pushes by hour of day (Dublin) over ${page.days.length} days. Busiest: ${busiest || "none"}.`}
+      />
+    </>
   );
 }
 
@@ -602,7 +681,17 @@ function Tracker() {
   if (!snap) {
     return (
       <PushPageShell app title="Your tracker" path="/tracker">
-        <Loading error={error} />
+        {error ? (
+          <ErrorState title="Your tracker couldn't load" onRetry={() => window.location.reload()}>
+            Try again in a moment, or email{" "}
+            <a className={btn.link} href={accessMailto}>
+              {CONTACT}
+            </a>
+            .
+          </ErrorState>
+        ) : (
+          <Loading />
+        )}
       </PushPageShell>
     );
   }
@@ -614,6 +703,8 @@ function Tracker() {
   const dropped = (access.me.brands || []).filter((s) => !picks.includes(s));
   const choosing = editing || !picks.length;
   const pending = picks.some((s) => !pages[s]); // just saved new picks; their data is on its way
+  // One per-day scale for every tracked brand, so equal heights mean equal sends (data-viz.md change 4).
+  const dayMax = Math.max(1, ...picks.flatMap((s) => pages[s]?.per_day || []));
 
   const feed = picks
     .filter((s) => pages[s])
@@ -704,7 +795,7 @@ function Tracker() {
             )}
           </Panel>
           {picks.map((s) => (
-            <BrandTimeline key={s} page={pages[s]} getToken={access.getToken} />
+            <BrandTimeline key={s} page={pages[s]} getToken={access.getToken} dayMax={dayMax} />
           ))}
         </>
       )}
