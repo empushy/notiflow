@@ -1,22 +1,18 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import Header from "../../partials/Header";
+import AppShell from "../../components/layout/AppShell";
+import { LoadingState } from "../../components/ui/States";
+import { btn } from "../../components/ui/tokens";
 import CopyCheck from "../../components/tracker/CopyCheck";
 import { TOOLS_PREVIEW } from "../../utils/trackerTools";
 
 // /tracker/copy-check (VITE_FEATURE_COPY_CHECK): a tracker tool for signed-in tracker users.
 export default function CopyCheckPage() {
   const { isAuthenticated, isLoading, loginWithRedirect, getAccessTokenSilently } = useAuth0();
-  useEffect(() => {
-    document.title = "Copy check | NotiFlow";
-  }, []);
   const signedIn = TOOLS_PREVIEW || isAuthenticated;
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
-      <Header />
-      <main className="flex-1">
-        <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 py-8 space-y-6">
+    <AppShell title="Copy check" path="/tracker/copy-check" width="max-w-4xl" className="space-y-6">
           <header className="space-y-2">
             <p className="text-sm font-semibold text-pink-700">Competitor tracker</p>
             <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">Copy check</h1>
@@ -27,7 +23,7 @@ export default function CopyCheckPage() {
             </p>
           </header>
           {!TOOLS_PREVIEW && isLoading ? (
-            <p className="text-sm text-slate-600">Loading...</p>
+            <LoadingState />
           ) : signedIn ? (
             <CopyCheck getToken={getAccessTokenSilently} />
           ) : (
@@ -35,13 +31,11 @@ export default function CopyCheckPage() {
               <p className="text-sm text-slate-700">Sign in with your tracker account to check a draft.</p>
               <button type="button"
                 onClick={() => loginWithRedirect({ appState: { returnTo: "/tracker/copy-check" } })}
-                className="mt-3 rounded-xl bg-pink-600 px-4 py-2 text-sm font-semibold text-white hover:bg-pink-700">
+                className={`mt-3 ${btn.primary}`}>
                 Sign in
               </button>
             </div>
           )}
-        </div>
-      </main>
-    </div>
+    </AppShell>
   );
 }

@@ -17,10 +17,10 @@ function TrackerDigest() {
     document.title = "Weekly email preview | NotiFlow tracker";
   }, []);
 
-  if (!access.me?.access) return <PushPageShell>{<TrackerGate access={access} returnTo="/tracker/digest" />}</PushPageShell>;
+  if (!access.me?.access) return <PushPageShell app title="Monday digest preview" path="/tracker/digest">{<TrackerGate access={access} returnTo="/tracker/digest" />}</PushPageShell>;
   if (!snap) {
     return (
-      <PushPageShell>
+      <PushPageShell app title="Monday digest preview" path="/tracker/digest">
         <Loading error={error} />
       </PushPageShell>
     );
@@ -28,7 +28,7 @@ function TrackerDigest() {
   const digest = buildDigest(snap, access.me.brands || [], { appUrl: `${window.location.origin}/tracker` });
 
   return (
-    <PushPageShell>
+    <PushPageShell app title="Monday digest preview" path="/tracker/digest">
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-600">
           <Link to={back} className="hover:underline">

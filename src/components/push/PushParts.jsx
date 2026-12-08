@@ -1,29 +1,30 @@
 // Shared pieces for the public push pages. Charts are single-series CSS bars (no chart library):
 // one hue, baseline-anchored, rounded data ends, a native tooltip per bar, and a text summary for screen readers.
-import React, { useState } from "react";
-import Header from "../../partials/Header";
-import Footer from "../../partials/Footer";
+import React from "react";
+import AppShell from "../layout/AppShell";
+import PublicShell from "../layout/PublicShell";
 import { STANDARD_LINE } from "../../utils/siteNumbers";
 
-export function PushPageShell({ children }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+// Public push pages (this week, brand pages, alerts) and the pricing page: public layout, max-w-5xl.
+// Signed-in tracker pages use AppShell instead (pass `app`), so they keep the sidebar.
+export function PushPageShell({ app = false, title, description, path, children }) {
+  if (app)
+    return (
+      <AppShell title={title} description={description} path={path} width="max-w-5xl" className="space-y-8">
+        {children}
+      </AppShell>
+    );
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
-        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        <main className="grow">
-          <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-5xl mx-auto space-y-8">{children}</div>
-        </main>
-        <Footer />
-      </div>
-    </div>
+    <PublicShell title={title} description={description} path={path} width="max-w-5xl" innerClassName="px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {children}
+    </PublicShell>
   );
 }
 
 export function Panel({ title, kicker, children, className = "" }) {
   return (
     <section className={`rounded-2xl border border-white/85 bg-white/90 backdrop-blur-sm p-5 sm:p-6 shadow-sm ${className}`}>
-      {kicker && <p className="text-sm font-semibold text-pink-600">{kicker}</p>}
+      {kicker && <p className="text-sm font-semibold text-pink-700">{kicker}</p>}
       {title && <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 mb-4">{title}</h2>}
       {children}
     </section>
@@ -79,7 +80,7 @@ export function RecapCta() {
       </p>
       <a
         href="https://www.empushy.com/recap"
-        className="inline-block mt-4 px-5 py-3 rounded-xl font-semibold bg-pink-500 text-white hover:bg-pink-600 transition"
+        className="inline-block mt-4 px-5 py-3 rounded-xl font-semibold bg-pink-700 text-white hover:bg-pink-800 transition"
       >
         empushy.com/recap
       </a>

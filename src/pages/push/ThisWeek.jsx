@@ -9,7 +9,7 @@ function ThisWeek() {
   const { data: snap, error } = useSnapshot();
   if (!snap) {
     return (
-      <PushPageShell>
+      <PushPageShell title="This week in push" path="/this-week">
         <Loading error={error} />
       </PushPageShell>
     );
@@ -21,7 +21,7 @@ function ThisWeek() {
   const dayLabels = w.days.map((d) => fmtDay(d));
 
   return (
-    <PushPageShell>
+    <PushPageShell title="This week in push" path="/this-week">
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-600">This week in retail push</p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">

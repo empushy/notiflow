@@ -28,14 +28,14 @@ function BrandPushes() {
 
   if (!snap) {
     return (
-      <PushPageShell>
+      <PushPageShell title="Brand pushes">
         <Loading error={error} />
       </PushPageShell>
     );
   }
   if (!page) {
     return (
-      <PushPageShell>
+      <PushPageShell title="Brand pushes">
         <h1 className="text-2xl font-semibold text-slate-900">No page for this brand yet</h1>
         <p className="text-slate-700">
           Brand pages appear once an app has sent 20 or more pushes in 30 days.{" "}
@@ -51,7 +51,7 @@ function BrandPushes() {
   const o = page.offers;
   const perWeek = (page.pushes / (page.days.length / 7)).toFixed(1);
   return (
-    <PushPageShell>
+    <PushPageShell title="Brand pushes">
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-600">
           <Link to="/this-week" className="hover:underline">

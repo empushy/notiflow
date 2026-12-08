@@ -3,9 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth0 } from "@auth0/auth0-react";
 import moment from "moment";
 
-import Header from "../partials/Header";
+import AppShell from "../components/layout/AppShell";
 import Footer from "../partials/Footer";
-import Sidebar from "../partials/Sidebar";
 import NotificationStatCard from "../partials/dashboard/NotificationStatCard";
 import EmotionalToneTrends from "../partials/dashboard/NotificationToneCard";
 import Loader from "../partials/dashboard/Loader";
@@ -258,7 +257,6 @@ const NotificationSystem = () => {
 
 function Home() {
   const { user, isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
-    const [sidebarOpen, setSidebarOpen] = useState(false);
     const [totalStats, setTotalStats] = useState();
   const [loadingStats, setLoadingStats] = useState(true);
   const [starredBrands, setStarredBrands] = useState([]);
@@ -438,17 +436,7 @@ function Home() {
   }
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
-
-      {/* Sidebar */}
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      {/* Content area */}
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
-        {/* Site header */}
-        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} isAuthenticated={isAuthenticated} />
-
-        <main className="grow">
+    <AppShell title="Dashboard" path="/home" width="none">
           <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto">
 
             {/* Recent Notifications Section */}
@@ -673,9 +661,8 @@ function Home() {
               itemsPerPage={itemsPerPage}/>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        
+    </AppShell>
   );
 }
 

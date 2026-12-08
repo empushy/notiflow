@@ -4,8 +4,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import moment from "moment";
 import { Search as SearchIcon, ChevronDown } from "lucide-react";
 
-import Header from "../partials/Header";
-import Sidebar from "../partials/Sidebar";
+import AppShell from "../components/layout/AppShell";
 import Loader from "../partials/dashboard/Loader";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
@@ -522,7 +521,6 @@ function Search() {
     return () => window.removeEventListener('keydown', handler);
   }, [modalOpen]);
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [allNotifications, setAllNotifications] = useState([]);
   const [filteredNotifications, setFilteredNotifications] = useState([]);
@@ -698,16 +696,7 @@ function Search() {
   const hasActiveFilters = (selectedBrands.length > 0) || (selectedGenres.length > 0) || selectedType || sortBy !== "relevance";
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
-      {/* Sidebar */}
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      {/* Content area */}
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
-        {/* Site header */}
-        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="grow flex flex-col">
+    <AppShell title="Search tracked pushes" path="/search" width="none" mainClassName="flex flex-col">
           <div className="px-4 sm:px-6 lg:px-8 pt-4 text-center text-xs text-gray-500">
             Note: Search results cover the past 90 days.
           </div>
@@ -1009,8 +998,7 @@ function Search() {
               )}
             </div>
           )}
-        </main>
-      </div>
+        
       {/* Modal */}
       <AnimatePresence>
         {modalOpen && selectedNotification && (
@@ -1149,7 +1137,7 @@ function Search() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </AppShell>
   );
 }
 

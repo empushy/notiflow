@@ -1,7 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import Header from "../partials/Header";
-import Footer from "../partials/Footer";
+import PublicShell from "../components/layout/PublicShell";
 import { ARCHIVE_YEARS, COUNTS_CAVEAT, archiveLabels } from "../utils/siteNumbers";
 import KieranImage from "../images/kieran_image.jpg";
 
@@ -139,10 +138,7 @@ const differentiators = [
 
 function About() {
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
-      <Header />
-
-      <main className="flex-1">
+    <PublicShell title="About NotiFlow" description="Who builds NotiFlow and why: push notification intelligence for retail and media teams." path="/about" width="none">
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-pink-100 bg-white/50 backdrop-blur text-slate-900">
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -390,9 +386,7 @@ function About() {
             </div>
           </section>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </PublicShell>
   );
 }
 

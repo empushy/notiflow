@@ -1,47 +1,27 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from "react";
+import { Link } from "react-router-dom";
+import PublicShell from "../../components/layout/PublicShell";
+import { btn, type } from "../../components/ui/tokens";
 
-import Sidebar from '../../partials/Sidebar';
-import Header from '../../partials/Header';
-
-import NotFoundImage from '../../images/404-illustration.svg';
-
+// Catch-all 404 (also catches the removed template URLs). Public layout, noindex.
 function PageNotFound() {
-
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
-      {/* Sidebar */}
-      {/* <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} variant="v2" /> */}
-
-      {/* Content area */}
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden ">
-        {/*  Site header */}
-        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} variant="v3" />
-
-        <main className="grow">
-          <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto">
-            <div className="max-w-2xl m-auto mt-16">
-              <div className="text-center px-4">
-                <div className="inline-flex mb-8">
-                  <img src={NotFoundImage} width="176" height="176" alt="404 illustration" />
-                </div>
-                <div className="mb-6">Hmm...this page doesn't exist. Try searching for something else!</div>
-                <Link to="/" className="btn bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 text-white hover:from-pink-600 hover:to-amber-500 shadow-lg shadow-pink-500/30">
-                  Back To Dashboard
-                </Link>
-              </div>
-            </div>
-          </div>
-        </main>
+    <PublicShell title="Page not found" noindex innerClassName="px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center space-y-6">
+      <h1 className={type.pageH1}>This page doesn't exist.</h1>
+      <p className={type.lead}>It may have moved when we tidied up the dashboard.</p>
+      <div className="flex flex-col sm:flex-row gap-3 justify-center">
+        <Link to="/pricing" className={btn.primary}>
+          Market tracker
+        </Link>
+        <Link to="/tools" className={btn.secondary}>
+          Free tools
+        </Link>
+        <Link to="/" className={btn.secondary}>
+          Go to the NotiFlow home
+        </Link>
       </div>
-    </div>
+    </PublicShell>
   );
 }
 
 export default PageNotFound;
-
-
-
-

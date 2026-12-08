@@ -3,8 +3,7 @@ import moment from "moment";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useSearchParams } from "react-router-dom";
 
-import Header from "../partials/Header";
-import Sidebar from "../partials/Sidebar";
+import AppShell from "../components/layout/AppShell";
 import Loader from "../partials/dashboard/Loader";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
@@ -819,7 +818,6 @@ const DailyHeatmap = ({ items }) => {
 };
 
 function BrandInsights() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [brand, setBrand] = useState("");
   const [startDate, setStartDate] = useState(moment.utc().subtract(7, "days").format("YYYY-MM-DD"));
   const [endDate, setEndDate] = useState(moment.utc().format("YYYY-MM-DD"));
@@ -1172,15 +1170,7 @@ function BrandInsights() {
   }, [filteredNotifications, brand]);
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      {/* Content area */}
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
-        {/* Site header */}
-        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="grow">
+    <AppShell title="Brand Insights" path="/brand-insights" width="none">
           <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-7xl mx-auto space-y-6">
             <div className="flex flex-col gap-3">
               <div>
@@ -1583,9 +1573,8 @@ function BrandInsights() {
               )}
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        
+    </AppShell>
   );
 }
 

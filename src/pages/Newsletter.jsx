@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import Header from '../partials/Header';
-import Footer from '../partials/Footer';
+import PublicShell from "../components/layout/PublicShell";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL || '';
 
@@ -59,11 +58,7 @@ function Newsletter() {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Site header */}
-      <Header />
-
-      <main className="flex-grow bg-transparent">
+    <PublicShell title="Newsletter" description="A short email on what retail apps pushed this week, from NotiFlow." path="/newsletter" width="none">
         {/* Hero + Form */}
         <section className="relative overflow-hidden py-16 sm:py-20 bg-white/50 backdrop-blur border-b border-pink-100 text-slate-900">
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -206,11 +201,7 @@ function Newsletter() {
             </div>
           </div>
         </section>
-      </main>
-
-      {/* Site footer */}
-      <Footer />
-    </div>
+      </PublicShell>
   );
 }
 

@@ -556,14 +556,14 @@ function Tracker() {
   }, []);
 
   const gate = <TrackerGate access={access} returnTo="/tracker" />;
-  if (!access.me?.access) return <PushPageShell>{gate}</PushPageShell>;
+  if (!access.me?.access) return <PushPageShell app title="Your tracker" path="/tracker">{gate}</PushPageShell>;
 
   // Market tracker: a subscriber without brand picks sees only their market (no brand data needed).
   // Allowlisted testers can still open the brand picker from here.
   if (FEATURE_MARKET_TRACKER && !(access.me.brands || []).length && !editing) {
     const billing = access.me.billing;
     return (
-      <PushPageShell>
+      <PushPageShell app title="Your tracker" path="/tracker">
         <header className="space-y-2">
           <p className="text-sm font-semibold text-pink-700">
             {billing?.source === "stripe" ? "Market tracker" : "Market tracker · early access"}
@@ -600,7 +600,7 @@ function Tracker() {
 
   if (!snap) {
     return (
-      <PushPageShell>
+      <PushPageShell app title="Your tracker" path="/tracker">
         <Loading error={error} />
       </PushPageShell>
     );
@@ -621,7 +621,7 @@ function Tracker() {
     .slice(0, 8);
 
   return (
-    <PushPageShell>
+    <PushPageShell app title="Your tracker" path="/tracker">
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-600">
           {access.me.billing?.source === "stripe" ? "Competitor tracker" : "Competitor tracker · early access"}

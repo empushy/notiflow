@@ -2,12 +2,10 @@
 // the privacy note, the directional note, the optional recap sign-up and the "more free tools" links.
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import Header from "../../partials/Header";
-import Footer from "../../partials/Footer";
+import PublicShell from "../layout/PublicShell";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "../../constants.js";
 import { TOOLS } from "../../utils/tools/toolsCore";
 import "./tools.css";
-
-const SITE = "https://notiflow.empushy.com";
 
 export const btnPrimary =
   "inline-flex justify-center w-full sm:w-auto sm:min-w-[15rem] px-5 py-3.5 rounded-xl text-lg font-bold bg-pink-700 text-white hover:bg-pink-800 disabled:opacity-60 disabled:cursor-default";
@@ -15,66 +13,19 @@ export const inputClass =
   "w-full text-base sm:text-[17px] px-3.5 py-3 border border-slate-500 rounded-xl bg-white text-slate-900 placeholder:text-slate-500 focus:border-slate-900 focus:ring-0";
 export const labelClass = "block font-bold text-[15px] text-slate-900 mb-1.5";
 
-function setMeta(selector, attr, value, create) {
-  let el = document.head.querySelector(selector);
-  if (!el && create) {
-    el = create();
-    document.head.appendChild(el);
-  }
-  if (el) el.setAttribute(attr, value);
-  return el;
-}
-
-// Title, description and canonical for a tool page (the app is a SPA, so set them on mount).
-function useToolMeta({ title, description, path }) {
-  useEffect(() => {
-    const prevTitle = document.title;
-    document.title = `${title} | NotiFlow`;
-    const desc = setMeta('meta[name="description"]', "content", description, () => {
-      const m = document.createElement("meta");
-      m.setAttribute("name", "description");
-      return m;
-    });
-    const canon = setMeta('link[rel="canonical"]', "href", SITE + path, () => {
-      const l = document.createElement("link");
-      l.setAttribute("rel", "canonical");
-      return l;
-    });
-    return () => {
-      document.title = prevTitle;
-      desc && desc.remove();
-      canon && canon.remove();
-    };
-  }, [title, description, path]);
-}
-
+// Tool pages use the shared public layout; `nf-tools` scopes the tool styles (tools.css).
 export function ToolShell({ title, description, path, skipLabel = "Skip to the tool", wide = false, children }) {
-  useToolMeta({ title, description, path });
-  const mainRef = useRef(null);
-  const skip = (e) => {
-    e.preventDefault();
-    mainRef.current && mainRef.current.focus();
-    mainRef.current && mainRef.current.scrollIntoView();
-  };
   return (
-    <div className="nf-tools flex h-[100dvh] overflow-hidden">
-      <a
-        href="#main"
-        onClick={skip}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-slate-900 focus:text-white focus:font-semibold"
-      >
-        {skipLabel}
-      </a>
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
-        <Header />
-        <main id="main" ref={mainRef} tabIndex={-1} className="grow focus:outline-none">
-          <div className={`px-4 sm:px-6 lg:px-8 pt-8 pb-12 w-full mx-auto space-y-6 ${wide ? "max-w-5xl" : "max-w-3xl"}`}>
-            {children}
-          </div>
-        </main>
-        <Footer />
-      </div>
-    </div>
+    <PublicShell
+      title={title}
+      description={description}
+      path={path}
+      skipLabel={skipLabel}
+      width={wide ? "max-w-5xl" : "max-w-3xl"}
+      className="nf-tools"
+    >
+      {children}
+    </PublicShell>
   );
 }
 
@@ -290,8 +241,8 @@ export function WhoNote() {
   return (
     <p className="text-sm text-slate-600 border-t border-slate-200 pt-5">
       Questions or ideas for another tool?{" "}
-      <a href="mailto:hello@empushy.com" className="text-pink-700 underline">
-        hello@empushy.com
+      <a href={CONTACT_MAILTO} className="text-pink-700 underline">
+        {CONTACT_EMAIL}
       </a>
     </p>
   );

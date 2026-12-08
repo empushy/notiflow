@@ -297,7 +297,7 @@ function TrackerPricing() {
   const starting = checkout.status === "starting";
 
   return (
-    <PushPageShell>
+    <PushPageShell title="Pricing: market tracker, EUR 99 a month" description="The NotiFlow market tracker: a two-page digest of your market every Monday. EUR 99 a month per market, cancel any time." path="/pricing">
       <header className="space-y-3 text-center max-w-3xl mx-auto">
         <p className="text-sm font-semibold text-pink-700">Pricing</p>
         <h1 className="font-extrabold text-3xl sm:text-5xl text-slate-950 leading-tight">

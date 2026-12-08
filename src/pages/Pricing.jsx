@@ -1,6 +1,5 @@
-﻿import React from "react";
-import Header from "../partials/Header";
-import Footer from "../partials/Footer";
+import React from "react";
+import PublicShell from "../components/layout/PublicShell";
 
 const plans = [
   {
@@ -72,10 +71,7 @@ function Pricing() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
-      <Header />
-
-      <main className="flex-1">
+    <PublicShell title="Pricing" description="The NotiFlow market tracker: a two-page digest of your market every Monday. EUR 99 a month per market." path="/pricing" width="none">
         {/* Hero */}
         <section className="relative overflow-hidden bg-white/50 backdrop-blur border-b border-pink-100 text-slate-900">
           <div className="absolute inset-0 pointer-events-none">
@@ -226,10 +222,7 @@ function Pricing() {
             </div>
           </div>
         </section>
-      </main>
-
-      <Footer />
-    </div>
+      </PublicShell>
   );
 }
 

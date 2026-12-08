@@ -4,8 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import moment from "moment";
 import { LockIcon } from "lucide-react";
 
-import Header from "../partials/Header";
-import Footer from "../partials/Footer";
+import PublicShell from "../components/layout/PublicShell";
 import NotificationStatCard from "../partials/dashboard/NotificationStatCard";
 import EmotionalToneTrends from "../partials/dashboard/NotificationToneCard";
 import Loader from "../partials/dashboard/Loader";
@@ -34,7 +33,6 @@ function Dashboard() {
   const PARTIAL_FILTERS = ["Emotional Tone", "Context Awareness"];
   const itemsPerPage = 6;
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [totalStats, setTotalStats] = useState();
   const [loadingStats, setLoadingStats] = useState(true);
   const [selectedFilter, setSelectedFilter] = useState("Emotional Tone");
@@ -100,13 +98,7 @@ function Dashboard() {
   };
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
-      {/* Content area */}
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
-        {/* Site header */}
-        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="grow">
+    <PublicShell path="/" width="none">
           <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-7xl mx-auto">
             {/* HERO SECTION */}
             <section className="relative w-full rounded-3xl mb-20 overflow-hidden border border-white/70 ring-1 ring-pink-200/55 bg-white/34 backdrop-blur-md shadow-[0_24px_80px_-30px_rgba(245,63,133,0.24)] text-slate-900">
@@ -356,10 +348,7 @@ function Dashboard() {
               </div>
             </section>
           </div>
-          <Footer />
-        </main>
-      </div>
-    </div>
+    </PublicShell>
   );
 }
 

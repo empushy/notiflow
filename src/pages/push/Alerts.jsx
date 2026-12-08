@@ -20,7 +20,7 @@ function Alerts() {
 
   if (!snap) {
     return (
-      <PushPageShell>
+      <PushPageShell title="Push alerts" path="/alerts">
         <Loading error={error} />
       </PushPageShell>
     );
@@ -53,7 +53,7 @@ function Alerts() {
   };
 
   return (
-    <PushPageShell>
+    <PushPageShell title="Push alerts" path="/alerts">
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-600">Competitor push alerts</p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">Get an email when a brand sends a push</h1>

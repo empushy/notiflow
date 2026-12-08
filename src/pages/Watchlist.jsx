@@ -6,8 +6,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
 
-import Header from "../partials/Header";
-import Sidebar from "../partials/Sidebar";
+import AppShell from "../components/layout/AppShell";
 import {
   CAVEAT,
   EVENT_LABEL,
@@ -411,18 +410,11 @@ function useWatchlist() {
   return { ...state, save };
 }
 
-function Shell({ children }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+function Shell({ children, title = "Watchlist" }) {
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
-        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        <main className="grow">
-          <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-7xl mx-auto space-y-6">{children}</div>
-        </main>
-      </div>
-    </div>
+    <AppShell title={title} path="/watchlist" width="max-w-7xl" className="space-y-6">
+      {children}
+    </AppShell>
   );
 }
 

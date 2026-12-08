@@ -2,8 +2,7 @@
 import moment from "moment";
 import { motion, AnimatePresence } from "framer-motion";
 
-import Header from "../partials/Header";
-import Sidebar from "../partials/Sidebar";
+import AppShell from "../components/layout/AppShell";
 import Loader from "../partials/dashboard/Loader";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
@@ -395,7 +394,6 @@ const CampaignCard = ({ campaign, onClick, iconOverride }) => {
 };
 
 function CampaignInsights() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [filters, setFilters] = useState(() => {
     const today = moment.utc().format("YYYY-MM-DD");
@@ -637,15 +635,7 @@ function CampaignInsights() {
 
   return (
     <>
-      <div className="flex h-[100dvh] overflow-hidden">
-        <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      {/* Content area */}
-      <div className="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
-        {/* Site header */}
-        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="grow">
+      <AppShell title="Campaign Insights" path="/campaign-insights" width="none">
           <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto space-y-8">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between gap-3">
@@ -928,9 +918,8 @@ function CampaignInsights() {
               )}
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        
+    </AppShell>
       <AnimatePresence>
         {modalOpen && (
           <motion.div
