@@ -1,13 +1,42 @@
 import { useCallback, useEffect, useState, useRef } from "react";
-import moment from "moment";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useSearchParams } from "react-router-dom";
 
 import AppShell from "../components/layout/AppShell";
+import { ErrorState } from "../components/ui/States";
+import { btn } from "../components/ui/tokens";
 import { fetchStarred as getStarred, saveStarred } from "../utils/starred";
-import Loader from "../partials/dashboard/Loader";
+import { API_URL } from "../flags.js";
+import { dublinDayKey, dublinHour, dublinToday, fmtDublinDate, fmtDublinDayShort, toDate } from "../utils/dublinTime";
 
-const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
+// Rules for this page (2026-12 rebuild): one time zone (Europe/Dublin), and no absolute counts. Every figure is a
+// share of this brand's own pushes in the window, or an index against its own average day (= 100).
+const tsOf = (n = {}) => n.timestamp || n.posted || n.created_at;
+const dayOf = (n) => dublinDayKey(tsOf(n));
+const timeOf = (n) => {
+  const d = toDate(tsOf(n));
+  if (!d) return "";
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Dublin", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+};
+const pctText = (v) => (v > 0 && v < 0.005 ? "<1%" : `${Math.round(v * 100)}%`);
+
+// Server-written summary lines: keep embargoed framing words out of this page (KNOWN A7).
+const cleanSummary = (text = "") =>
+  String(text)
+    .replace(/urgency-driven promos/gi, "promos")
+    .replace(/scarcity or promo language/gi, "promo language")
+    .replace(/\burgen\w*\s*/gi, "");
+
+
+// Calendar days (YYYY-MM-DD) from start to end inclusive.
+const daysBetween = (start, end) => {
+  const out = [];
+  const s = toDate(start);
+  const e = toDate(end);
+  if (!s || !e) return out;
+  for (let t = s.getTime(); t <= e.getTime() && out.length < 400; t += 86400000) out.push(new Date(t).toISOString().slice(0, 10));
+  return out;
+};
 const NF_FALLBACK =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5'/%3E%3Cpath d='M13 21a3 3 0 11-6 0'/%3E%3C/svg%3E";
 
@@ -59,15 +88,6 @@ const pickPromotionLabel = (notif = {}) => {
   ];
   const found = candidates.find((t) => typeof t === "string" && t.trim().length > 0);
   return found ? found.trim() : "Unknown";
-};
-
-const heatColor = (count, max) => {
-  if (count <= 0) return "bg-gray-100 text-slate-600";
-  const ratio = count / (max || 1);
-  if (ratio > 0.75) return "bg-emerald-200 text-emerald-800";
-  if (ratio > 0.5) return "bg-emerald-100 text-emerald-700";
-  if (ratio > 0.25) return "bg-amber-100 text-amber-700";
-  return "bg-amber-50 text-amber-600";
 };
 
 const buildIcon = (notif = {}, brand = "") => {
@@ -127,7 +147,8 @@ const SingleSelect = ({ options = [], value = "", onChange, placeholder = "Selec
     setInputValue(value || "");
   }, [value]);
 
-  const filtered = options.filter((o) => o.toLowerCase().includes((inputValue || "").toLowerCase()));
+  // The brand list is long (all names, A to Z): render the first 200 matches only.
+  const filtered = options.filter((o) => o.toLowerCase().includes((inputValue || "").toLowerCase())).slice(0, 200);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -146,7 +167,11 @@ const SingleSelect = ({ options = [], value = "", onChange, placeholder = "Selec
   return (
     <div ref={dropdownRef} className="relative z-[60]">
       <input
-        className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white border border-gray-200 text-sm text-slate-900 placeholder:text-slate-600"
+        id="bi-brand"
+        role="combobox"
+        aria-expanded={open}
+        aria-autocomplete="list"
+        className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder:text-slate-600"
         value={inputValue}
         placeholder={placeholder}
         onFocus={() => setOpen(true)}
@@ -164,12 +189,12 @@ const SingleSelect = ({ options = [], value = "", onChange, placeholder = "Selec
         </div>
       )}
       {open && (
-        <div className="absolute z-[3000] mt-2 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-auto">
+        <div className="absolute z-[3000] mt-2 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-64 overflow-auto">
           <div className="p-3 pt-2 space-y-1">
             {filtered.map((opt) => (
               <label
                 key={opt}
-                className="flex items-center gap-2 px-2 py-1 hover:bg-gray-50 rounded cursor-pointer text-sm"
+                className="flex items-center gap-2 px-2 py-1 hover:bg-slate-50 rounded cursor-pointer text-sm"
               >
                 <input
                   type="radio"
@@ -194,112 +219,14 @@ const SingleSelect = ({ options = [], value = "", onChange, placeholder = "Selec
   );
 };
 
-const TextBlock = ({ title, icon = "", accent = "indigo", content }) => {
-  const accentMap = {
-    indigo: {
-      badge: "bg-pink-50 text-pink-700 border-pink-100",
-      bg: "bg-gradient-to-br from-indigo-50 via-white to-white",
-      stops: ["#f9faff", "#fcfdff", "#f1f5ff"],
-      shadow: "rgba(79, 70, 229, 0.22)",
-    },
-    amber: {
-      badge: "bg-amber-50 text-amber-700 border-amber-100",
-      bg: "bg-gradient-to-br from-amber-50 via-white to-white",
-      stops: ["#fffaf3", "#fffdfb", "#fff4dc"],
-      shadow: "rgba(217, 119, 6, 0.2)",
-    },
-    emerald: {
-      badge: "bg-emerald-50 text-emerald-700 border-emerald-100",
-      bg: "bg-gradient-to-br from-emerald-50 via-white to-white",
-      stops: ["#f5fffa", "#fcfffe", "#e3fbf1"],
-      shadow: "rgba(16, 185, 129, 0.18)",
-    },
-    sky: {
-      badge: "bg-sky-50 text-sky-700 border-sky-100",
-      bg: "bg-gradient-to-br from-sky-50 via-white to-white",
-      stops: ["#f6fbff", "#fcfdff", "#e6f5ff"],
-      shadow: "rgba(14, 165, 233, 0.2)",
-    },
-  };
-  const cfg = accentMap[accent] || accentMap.indigo;
-  const iconNode = typeof icon === "string" ? icon : icon;
-  return (
-    <div
-      className={`rounded-2xl border border-white/70 ${cfg.bg} shadow-xl p-6 backdrop-blur-sm`}
-      style={
-        cfg.stops
-          ? {
-              backgroundImage: `linear-gradient(135deg, ${cfg.stops[0]}, ${cfg.stops[1]}, ${cfg.stops[2]})`,
-            }
-          : undefined
-      }
-    >
-      <div className="flex items-center gap-4 mb-3">
-        <span
-          className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${cfg.badge} text-sm font-semibold shadow-sm`}
-          title={title}
-        >
-          {iconNode}
-        </span>
-        <div className="flex flex-col">
-          <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold" title={title}>
-            {title}
-          </p>
-          <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
-        </div>
-      </div>
-      <p className="text-base text-slate-900 leading-relaxed font-medium">
-        {content || "Not available"}
-      </p>
-    </div>
-  );
-};
-
-const RiskList = ({ risks }) => (
-  <div
-    className="rounded-2xl border border-transparent bg-gradient-to-br from-rose-50 via-white to-white shadow-xl p-5"
-    style={{ backgroundImage: "linear-gradient(135deg, #fff3f6, #fffdfd, #ffe9ef)" }}
-  >
-    <div className="flex items-center gap-2 mb-2">
-      <span
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border bg-rose-50 text-rose-700 border-rose-100 text-sm font-semibold shadow-sm"
-        title="Risks"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3m0 4h.01M4.93 19h14.14c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.2 16c-.77 1.33.19 3 .73 3z" />
-        </svg>
-      </span>
-      <div className="flex flex-col">
-        <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Risk signals</p>
-        <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
-      </div>
-    </div>
-    {risks.length === 0 ? (
-      <p className="text-base text-slate-900 leading-relaxed font-medium">No obvious risks detected.</p>
-    ) : (
-      <ul className="list-disc list-inside space-y-2 text-base text-slate-900 leading-relaxed font-medium">
-        {risks.map((r, idx) => (
-          <li key={idx}>{r}</li>
-        ))}
-      </ul>
-    )}
-  </div>
-);
-
 const Timeline = ({ items, onLoadMore, loadingMore }) => {
   if (!items || items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-slate-600 text-center">
+      <div className="rounded-2xl border border-dashed border-slate-200 bg-white/86 p-4 text-sm text-slate-600 text-center">
         No timeline data.
       </div>
     );
   }
-  const palette = ["from-indigo-50 to-indigo-100", "from-sky-50 to-sky-100", "from-emerald-50 to-emerald-100"];
-  const dayCounts = items.reduce((acc, item) => {
-    const key = item.date || "Unknown";
-    acc[key] = (acc[key] || 0) + 1;
-    return acc;
-  }, {});
   return (
     <div className="rounded-2xl bg-transparent border-0 shadow-none p-0">
       <div className="flex items-center gap-2 mb-2">
@@ -309,8 +236,8 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
           </svg>
         </div>
         <div className="flex flex-col">
-          <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Timeline</p>
-          <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
+          <p className="text-sm font-semibold text-slate-900">Latest pushes, word for word (Dublin time)</p>
+          <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-slate-300/80 via-slate-200 to-transparent mt-1"></div>
         </div>
       </div>
       <div className="relative py-4">
@@ -318,7 +245,6 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
           {items.map((i, idx) => {
             const isLeft = idx % 2 === 0;
             const nextIsLeft = (idx + 1) % 2 === 0;
-            const color = palette[idx % palette.length];
             const timeLabel = i.time ? `${i.date || ""} ${i.time}`.trim() : i.date || "";
             const text = pickText(i);
             const iconUrl = buildIcon(i, i.brand);
@@ -332,22 +258,16 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
               <div key={i.date || idx} className="space-y-1">
                 {dateChanged && i.date && (
                   <div className="flex items-center gap-3 text-xs text-slate-600 mb-2 px-4 md:px-10">
-                    <div className="flex-1 h-px bg-gray-200" />
-                    <span className="px-3 py-1 rounded-full bg-white text-slate-600 border border-gray-200 flex items-center gap-2 shadow-sm">
+                    <div className="flex-1 h-px bg-slate-200" />
+                    <span className="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 flex items-center gap-2 shadow-sm">
                       <span className="inline-flex items-center gap-1 text-pink-700">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V5m8 2V5m-9 4h10M5 11h14v8a2 2 0 01-2 2H7a2 2 0 01-2-2v-8z" />
                         </svg>
-                        {i.date}
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-100">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                        </svg>
-                        <span>{dayCounts[i.date] || 0}</span>
+                        {fmtDublinDate(i.date)}
                       </span>
                       {holidayLabel ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold-100 text-yellow-800 border border-gold-200">
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M8 3v4m8-4v4M3 9h18M5 9v12h14V9" />
                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 15l1.5 1.5L15 12" />
@@ -356,7 +276,7 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
                         </span>
                       ) : null}
                     </span>
-                    <div className="flex-1 h-px bg-gray-200" />
+                    <div className="flex-1 h-px bg-slate-200" />
                   </div>
                 )}
                 <div
@@ -388,17 +308,17 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
                               <span className="flex items-center gap-2">
                                 {i.brand || i.appName || "Unknown brand"}
                               </span>
-                              {displayTime ? <span className="text-xs text-pink-500 font-medium">{displayTime}</span> : null}
+                              {displayTime ? <span className="text-xs text-pink-700 font-medium">{displayTime}</span> : null}
                             </div>
                             <div className="flex flex-wrap gap-2 text-xs text-slate-700">
                               {typeTag && (
                                 <span className="px-2 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-100">{typeTag}</span>
                               )}
                               {roleTag && (
-                                <span className="px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">{roleTag}</span>
+                                <span className="px-2 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">{roleTag}</span>
                               )}
                               {normalizeLabel(i.cta) && (
-                                <span className="px-2 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-100">
+                                <span className="px-2 py-1 rounded-full bg-gold-100 text-yellow-800 border border-gold-200">
                                   {normalizeLabel(i.cta)}
                                 </span>
                               )}
@@ -416,7 +336,7 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
 
                   {/* Center NF with alternating date */}
                   <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center px-10 gap-3 pointer-events-none z-0">
-                    <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-amber-50 border-2 border-amber-300 shadow flex-shrink-0 flex items-center justify-center text-amber-600">
+                    <div className="w-10 h-10 rounded-full bg-pink-50 border-2 border-pink-200 flex-shrink-0 flex items-center justify-center text-pink-700">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         className="w-6 h-6"
@@ -456,17 +376,17 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
                             <span className="flex items-center gap-2">
                               {i.brand || i.appName || "Unknown brand"}
                             </span>
-                            {displayTime ? <span className="text-xs text-pink-500 font-medium">{displayTime}</span> : null}
+                            {displayTime ? <span className="text-xs text-pink-700 font-medium">{displayTime}</span> : null}
                           </div>
                           <div className="flex flex-wrap gap-2 justify-end text-xs text-slate-700">
                             {typeTag && (
                               <span className="px-2 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-100">{typeTag}</span>
                             )}
                             {roleTag && (
-                              <span className="px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">{roleTag}</span>
+                              <span className="px-2 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">{roleTag}</span>
                             )}
                             {normalizeLabel(i.cta) && (
-                              <span className="px-2 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-100">
+                              <span className="px-2 py-1 rounded-full bg-gold-100 text-yellow-800 border border-gold-200">
                                 {normalizeLabel(i.cta)}
                               </span>
                             )}
@@ -480,71 +400,6 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
                   )}
                 </div>
 
-                {idx < items.length - 1 && (
-                  <div className="relative -mt-2 mb-1 h-16">
-                    <svg
-                      className={`pointer-events-none absolute left-1/2 -translate-x-1/2 w-full max-w-2xl ${nextIsLeft ? "" : "scale-x-[-1]"}`}
-                      viewBox="0 0 320 140"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <defs>
-                        <linearGradient id={`squiggle-${idx}`} x1="0" y1="140" x2="320" y2="10" gradientUnits="userSpaceOnUse">
-                          <stop stopColor="#22d3ee" stopOpacity="0.9" />
-                          <stop offset="0.5" stopColor="#a855f7" stopOpacity="0.85" />
-                          <stop offset="1" stopColor="#fbbf24" stopOpacity="0.8" />
-                        </linearGradient>
-                        <marker id={`squiggle-head-${idx}`} viewBox="0 0 12 12" refX="6" refY="6" markerWidth="8" markerHeight="8" orient="auto">
-                          <path d="M 0 0 L 12 6 L 0 12 Q 5 6 0 0 Z" fill="#a855f7" />
-                        </marker>
-                      </defs>
-                      <path
-                        d="M 20 120 C 90 130 140 60 200 90 S 280 50 300 20"
-                        stroke={`url(#squiggle-${idx})`}
-                        strokeWidth="3.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        markerEnd={`url(#squiggle-head-${idx})`}
-                        style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.05))", opacity: 0.6 }}
-                      />
-                    </svg>
-                    {/* Decorative floating icons */}
-                    {(() => {
-                      const iconSets = [
-                        [
-                          { icon: "??", top: "10%", left: "30%" },
-                          { icon: "??", top: "55%", left: "65%" },
-                          { icon: "??", top: "35%", left: "80%" },
-                        ],
-                        [
-                          { icon: "??", top: "25%", left: "20%" },
-                          { icon: "??", top: "60%", left: "55%" },
-                          { icon: "??", top: "40%", left: "75%" },
-                        ],
-                        [
-                          { icon: "??", top: "20%", left: "25%" },
-                          { icon: "??", top: "50%", left: "50%" },
-                          { icon: "??", top: "70%", left: "70%" },
-                        ],
-                      ];
-                      const set = iconSets[idx % iconSets.length];
-                      return set.map((d, j) => (
-                        <span
-                          key={`${idx}-deco-${j}`}
-                          className="pointer-events-none absolute text-base"
-                          style={{
-                            top: d.top,
-                            left: d.left,
-                            transform: "translate(-50%, -50%)",
-                            opacity: 0.6,
-                          }}
-                        >
-                          {d.icon}
-                        </span>
-                      ));
-                    })()}
-                  </div>
-                )}
               </div>
             );
           })}
@@ -577,255 +432,145 @@ const Timeline = ({ items, onLoadMore, loadingMore }) => {
   );
 };
 
-const EmotionBreakdown = ({ items }) => {
+// One horizontal share bar per label: the share of this brand's pushes in the window. Never a count.
+const ShareBars = ({ items, empty = "No labels in this window." }) => {
   const [showAll, setShowAll] = useState(false);
-
-  if (!items || items.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-slate-600 text-center">
-        No emotion breakdown available.
-      </div>
-    );
-  }
-  const sorted = [...items].sort((a, b) => (b.count || 0) - (a.count || 0));
-  const visible = showAll ? sorted : sorted.slice(0, 5);
-  const max = Math.max(...sorted.map((i) => i.count || 0), 1);
+  if (!items || items.length === 0) return <p className="text-sm text-slate-600">{empty}</p>;
+  const visible = showAll ? items : items.slice(0, 5);
+  const max = Math.max(...items.map((i) => i.share), 0.0001);
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white/92 backdrop-blur-sm shadow-sm p-5">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <div
-            className="h-9 w-9 rounded-xl flex items-center justify-center text-rose-700 text-sm font-semibold shadow-sm"
-            style={{ backgroundColor: "#fff1f2", border: "1px solid #fecdd3" }}
-            title="Top call-to-emotion intents"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-6-4.35-6-9a6 6 0 1112 0c0 4.65-6 9-6 9z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 11.5a1.5 1.5 0 00-3 0M18 11.5a1.5 1.5 0 00-3 0" />
-            </svg>
+    <div className="space-y-3">
+      {visible.map((i) => (
+        <div key={i.label} className="space-y-1">
+          <div className="flex items-center justify-between gap-3 text-sm text-slate-900">
+            <span className="font-medium min-w-0 truncate">{i.label}</span>
+            <span className="text-slate-600 tabular-nums">{pctText(i.share)}</span>
           </div>
-          <div className="flex flex-col">
-            <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Call to emotion</p>
-            <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
+          <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-full bg-pink-500" style={{ width: `${Math.round((i.share / max) * 100)}%` }} />
           </div>
         </div>
-        {sorted.length > 5 && (
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="px-3 py-1 rounded-full text-xs font-semibold transition"
-            style={{
-              border: "1px solid #fecdd3",
-              color: "#be123c",
-              backgroundColor: "#fff1f2",
-            }}
-          >
-            {showAll ? "Show less" : "Show more"}
-          </button>
-        )}
-      </div>
-      <div className="space-y-3">
-        {visible.map((i, idx) => (
-          <div key={`${i.label}-${idx}`} className="space-y-1">
-            <div className="flex items-center justify-between text-sm text-slate-900">
-              <span className="font-semibold">{i.label || "Unknown"}</span>
-              <span className="text-slate-600">{i.count?.toLocaleString?.()}</span>
-            </div>
-            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div
-                className="h-full"
-                style={{
-                  width: `${Math.round(((i.count || 0) / max) * 100)}%`,
-                  backgroundColor: "#fb7185",
-                }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const CampaignTypesCard = ({ items }) => {
-  const [showAll, setShowAll] = useState(false);
-
-  if (!items || items.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-slate-600 text-center">
-        No campaign type data available.
-      </div>
-    );
-  }
-  const sorted = [...items].sort((a, b) => (b.count || 0) - (a.count || 0));
-  const visible = showAll ? sorted : sorted.slice(0, 5);
-  const max = Math.max(...sorted.map((i) => i.count || 0), 1);
-  return (
-    <div className="rounded-2xl border border-gray-200 bg-white/92 backdrop-blur-sm shadow-sm p-5">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <div
-            className="h-9 w-9 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-700 text-sm font-semibold shadow-sm"
-            title="Campaign types"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M7 4h10l-1 4H8L7 4zM8 8v10m8-10v10m-9 0h10" />
-            </svg>
-          </div>
-          <div className="flex flex-col">
-            <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Campaign types</p>
-            <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
-          </div>
-        </div>
-        {sorted.length > 5 && (
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="px-3 py-1 rounded-full text-xs font-semibold border border-indigo-200 text-pink-700 bg-pink-50 hover:bg-pink-100 transition"
-          >
-            {showAll ? "Show less" : "Show more"}
-          </button>
-        )}
-      </div>
-      <div className="space-y-3">
-        {visible.map((i, idx) => (
-          <div key={`${i.label}-${idx}`} className="space-y-1">
-            <div className="flex items-center justify-between text-sm text-slate-900">
-              <span className="font-semibold">{i.label || "Unknown"}</span>
-              <span className="text-slate-600">{i.count?.toLocaleString?.()}</span>
-            </div>
-            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-pink-500"
-                style={{ width: `${Math.round(((i.count || 0) / max) * 100)}%` }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const GenericBreakdownCard = ({ title, icon, accent = "indigo", items, buttonAccent = "indigo" }) => {
-  const [showAll, setShowAll] = useState(false);
-
-  if (!items || items.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-gray-200 bg-white/86 p-4 text-sm text-slate-600 text-center">
-        No data available.
-      </div>
-    );
-  }
-  const sorted = [...items].sort((a, b) => (b.count || 0) - (a.count || 0));
-  const visible = showAll ? sorted : sorted.slice(0, 5);
-  const max = Math.max(...sorted.map((i) => i.count || 0), 1);
-  const accentMap = {
-    indigo: { bg: "bg-pink-50 border-pink-100 text-pink-700", bar: "bg-pink-500", btnBorder: "border-pink-200", btnText: "text-pink-700", btnBg: "bg-pink-50", btnHover: "hover:bg-pink-100" },
-    amber: { bg: "bg-amber-50 border-amber-100 text-amber-700", bar: "bg-amber-500", btnBorder: "border-amber-200", btnText: "text-amber-700", btnBg: "bg-amber-50", btnHover: "hover:bg-amber-100" },
-    emerald: { bg: "bg-emerald-50 border-emerald-100 text-emerald-700", bar: "bg-emerald-500", btnBorder: "border-emerald-200", btnText: "text-emerald-700", btnBg: "bg-emerald-50", btnHover: "hover:bg-emerald-100" },
-    sky: { bg: "bg-sky-50 border-sky-100 text-sky-700", bar: "bg-sky-500", btnBorder: "border-sky-200", btnText: "text-sky-700", btnBg: "bg-sky-50", btnHover: "hover:bg-sky-100" },
-    rose: { bg: "bg-rose-50 border-rose-100 text-rose-700", bar: "bg-rose-500", btnBorder: "border-rose-200", btnText: "text-rose-700", btnBg: "bg-rose-50", btnHover: "hover:bg-rose-100" },
-  };
-  const colors = accentMap[accent] || accentMap.indigo;
-  const btnClasses = `px-3 py-1 rounded-full text-xs font-semibold border ${colors.btnBorder} ${colors.btnText} ${colors.btnBg} ${colors.btnHover} transition`;
-
-  return (
-    <div className="rounded-2xl border border-gray-200 bg-white/92 backdrop-blur-sm shadow-sm p-5">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <div className={`h-9 w-9 rounded-xl ${colors.bg} border flex items-center justify-center text-sm font-semibold shadow-sm`}>
-            {icon}
-          </div>
-          <div className="flex flex-col">
-            <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">{title}</p>
-            <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
-          </div>
-        </div>
-        {sorted.length > 5 && (
-          <button type="button" onClick={() => setShowAll((prev) => !prev)} className={btnClasses}>
-            {showAll ? "Show less" : "Show more"}
-          </button>
-        )}
-      </div>
-      <div className="space-y-3">
-        {visible.map((i, idx) => (
-          <div key={`${i.label}-${idx}`} className="space-y-1">
-            <div className="flex items-center justify-between text-sm text-slate-900">
-              <span className="font-semibold">{i.label || "Unknown"}</span>
-              <span className="text-slate-600">{i.count?.toLocaleString?.()}</span>
-            </div>
-            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div className={`h-full ${colors.bar}`} style={{ width: `${Math.round(((i.count || 0) / max) * 100)}%` }} />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const DailyHeatmap = ({ items }) => {
-  const [showAll, setShowAll] = useState(false);
-  const maxCount = Math.max(...items.map((x) => x.count || 0), 1);
-  const visible = showAll ? items : items.slice(0, 18);
-  return (
-    <div className="rounded-2xl border border-gray-200 bg-white/92 backdrop-blur-sm shadow-sm p-5">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <div className="h-9 w-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 text-sm font-semibold shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 10v4a2 2 0 002 2h3l5 3V5l-5 3H6a2 2 0 00-2 2z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M18 10.5a3.5 3.5 0 010 3" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 9a5 5 0 010 6" />
-            </svg>
-          </div>
-          <div className="flex flex-col">
-            <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Campaigns</p>
-            <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-600">{items.length} days</span>
-          {items.length > 18 && (
-            <button
-              type="button"
-              onClick={() => setShowAll((p) => !p)}
-              className="px-3 py-1 rounded-full text-xs font-semibold border border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
-            >
-              {showAll ? "Show less" : "Show more"}
-            </button>
-          )}
-        </div>
-      </div>
-      {items.length === 0 ? (
-        <p className="text-sm text-slate-600">No timeline data</p>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          {visible.map((t, idx) => {
-            const colorClass = heatColor(t.count || 0, maxCount);
-            return (
-              <div key={`${t.date}-${idx}`} className={`p-3 rounded-xl border border-gray-100 ${colorClass}`}>
-                <p className="text-xs font-semibold">{t.date}</p>
-                <p className="text-lg font-semibold">{t.count?.toLocaleString?.() ?? 0}</p>
-                <p className="text-[11px] opacity-70">notifications</p>
-              </div>
-            );
-          })}
-        </div>
+      ))}
+      {items.length > 5 && (
+        <button type="button" onClick={() => setShowAll((v) => !v)} className={`text-sm ${btn.link}`}>
+          {showAll ? "Show less" : "Show more"}
+        </button>
       )}
     </div>
   );
 };
 
+// The breakdowns, one at a time behind tabs (MINIMAL.md: secondary detail behind tabs).
+const BreakdownTabs = ({ tabs }) => {
+  const [active, setActive] = useState(tabs[0]?.key);
+  const current = tabs.find((t) => t.key === active) || tabs[0];
+  return (
+    <section aria-labelledby="bi-breakdowns" className="space-y-4">
+      <h2 id="bi-breakdowns" className="text-lg font-semibold text-slate-900">
+        What the pushes were about (share of this brand&apos;s pushes)
+      </h2>
+      <div role="tablist" aria-label="Breakdowns" className="flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={t.key === current.key}
+            onClick={() => setActive(t.key)}
+            className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition ${
+              t.key === current.key ? "bg-pink-700 border-pink-700 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-slate-500"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" className="max-w-2xl">
+        <ShareBars items={current.items} />
+      </div>
+    </section>
+  );
+};
+
+// Headline chart: each day against this brand's own average day in the window (= 100), Dublin days.
+const DailyIndex = ({ days }) => {
+  if (!days.length) return null;
+  const max = Math.max(...days.map((d) => d.index), 100);
+  const step = days.length > 14 ? 7 : 1;
+  return (
+    <figure className="w-full">
+      <div className="relative">
+        <div
+          className="flex items-end gap-[2px] border-b border-slate-300 h-40"
+          role="img"
+          aria-label={`Pushes per day as an index, ${days.length} days, the brand's average day = 100. Highest: ${Math.max(
+            ...days.map((d) => d.index)
+          )}.`}
+        >
+          {days.map((d) => (
+            <div key={d.date} className="flex-1 h-full flex items-end" title={`${fmtDublinDate(d.date)}: ${d.index}`}>
+              {d.index > 0 ? (
+                <div className="w-full rounded-t-[4px] bg-pink-300" style={{ height: `${Math.max(2, (d.index / max) * 100)}%` }} />
+              ) : (
+                <div className="w-full h-[2px] bg-slate-200" />
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="pointer-events-none absolute left-0 right-0 border-t border-slate-700" style={{ bottom: `${(100 / max) * 100}%` }}>
+          <span className="absolute right-0 -top-5 text-[11px] text-slate-600 bg-white/80 px-1">average day = 100</span>
+        </div>
+      </div>
+      <div className="flex gap-[2px] mt-1 text-[11px] text-slate-600">
+        {days.map((d, i) => (
+          <div key={d.date} className="flex-1 text-center whitespace-nowrap overflow-visible">
+            {i % step === 0 ? fmtDublinDayShort(d.date) : ""}
+          </div>
+        ))}
+      </div>
+    </figure>
+  );
+};
+
+// "YYYY-MM-DD" of the Dublin day `n` days before today.
+const dublinDaysAgo = (n) => dublinDayKey(new Date(Date.now() - n * 86400000));
+
+const sortNotifications = (items = []) => {
+  const toMillis = (n = {}) => {
+    const d = toDate(tsOf(n));
+    return d ? d.getTime() : 0;
+  };
+  return [...items].sort((a, b) => toMillis(b) - toMillis(a));
+};
+
+// label -> share of the brand's pushes in the window, largest first, unknown labels dropped.
+const sharesBy = (list, pick) => {
+  if (!list.length) return [];
+  const acc = {};
+  list.forEach((n) => {
+    const key = normalizeLabel(pick(n));
+    acc[key] = (acc[key] || 0) + 1;
+  });
+  return Object.entries(acc)
+    .filter(([label]) => isValidLabel(label))
+    .map(([label, c]) => ({ label, share: c / list.length }))
+    .sort((a, b) => b.share - a.share);
+};
+
+const SkeletonCard = ({ title }) => (
+  <div className="space-y-2">
+    <p className="text-sm font-semibold text-slate-900">{title}</p>
+    <div className="h-40 rounded-2xl bg-slate-100 animate-pulse" />
+  </div>
+);
+
 function BrandInsights() {
   const [brand, setBrand] = useState("");
-  const [startDate, setStartDate] = useState(moment.utc().subtract(7, "days").format("YYYY-MM-DD"));
-  const [endDate, setEndDate] = useState(moment.utc().format("YYYY-MM-DD"));
-  const [chartWindowDays, setChartWindowDays] = useState(7);
+  const [chartWindowDays, setChartWindowDays] = useState(30);
+  const [startDate, setStartDate] = useState(() => dublinDaysAgo(29));
+  const [endDate, setEndDate] = useState(() => dublinToday());
   const [starSaving, setStarSaving] = useState(false);
   const [starred, setStarred] = useState([]);
-  const [starError, setStarError] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState(null);
@@ -835,31 +580,88 @@ function BrandInsights() {
   const [brandOptions, setBrandOptions] = useState([]);
   const [brandsLoading, setBrandsLoading] = useState(false);
   const [brandMeta, setBrandMeta] = useState(null);
-  const [brandMetaLoading, setBrandMetaLoading] = useState(false);
   const { user, isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialBrandLoaded = useRef(false);
   const userEmail = (user?.email || user?.sub || "").toLowerCase();
+  const windowDays = Math.max(parseInt(chartWindowDays, 10) || 30, 1);
+
+  // Brand picker: the full A to Z list from /web/brands (cached by the API), filtered as you type.
+  const fetchBrands = useCallback(async () => {
+    try {
+      setBrandsLoading(true);
+      const res = await fetch(`${API_URL}/web/brands`);
+      if (!res.ok) throw new Error("Failed to load brands");
+      const json = await res.json();
+      setBrandOptions((json.data || []).filter((b) => typeof b === "string" && b.trim()));
+    } catch (err) {
+      console.error(err);
+      setBrandOptions([]);
+    } finally {
+      setBrandsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBrands();
+  }, [fetchBrands]);
+
+  const fetchBrandMeta = useCallback(async (metaBrand) => {
+    setBrandMeta(null);
+    if (!metaBrand) return;
+    try {
+      const res = await fetch(`${API_URL}/web/brands/metadata?brand=${encodeURIComponent(metaBrand)}`);
+      if (res.ok) {
+        const json = await res.json();
+        setBrandMeta(json.data || null);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
+
+  const loadInsights = async (brandOverride) => {
+    const override = typeof brandOverride === "string" ? brandOverride : "";
+    const normalized = (override || brand || "").trim();
+    if (!normalized) {
+      setError("Pick a brand first.");
+      return;
+    }
+    setBrand(normalized);
+    setSearchParams({ brand: normalized });
+    fetchBrandMeta(normalized);
+    setLoading(true);
+    setError("");
+    const startStr = dublinDaysAgo(Math.max(windowDays - 1, 0));
+    const endStr = dublinToday();
+    setStartDate(startStr);
+    setEndDate(endStr);
+    try {
+      const params = new URLSearchParams({ brand: normalized, start_date: startStr, end_date: endStr });
+      const [res, notifRes] = await Promise.all([
+        fetch(`${API_URL}/web/brands/insights?${params.toString()}`),
+        fetch(`${API_URL}/web/notifications/list?${new URLSearchParams({ brand: normalized, start_date: startStr, end_date: endStr, limit: "200" })}`),
+      ]);
+      if (!res.ok) throw new Error("insights");
+      setData(await res.json());
+      setNotifications(notifRes.ok ? sortNotifications((await notifRes.json()).data || []) : []);
+      setTimelineDayPage(0);
+    } catch (err) {
+      setError("load");
+      setData(null);
+      setNotifications([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const loadMoreNotifications = useCallback(async () => {
     if (!brand) return;
-
-    // First, if we already have hidden days locally, just reveal them without another fetch.
-    const uniqueDates = Array.from(
-      new Set(
-        notifications.map((n) => {
-          const ts = n.timestamp || n.posted || n.created_at;
-          const m = moment(ts);
-          return m.isValid() ? m.utc().format("YYYY-MM-DD") : null;
-        }).filter(Boolean)
-      )
-    );
-    const shownDates = (timelineDayPage + 1) * 2;
-    if (uniqueDates.length > shownDates) {
+    const uniqueDates = Array.from(new Set(notifications.map(dayOf).filter(Boolean)));
+    if (uniqueDates.length > (timelineDayPage + 1) * 2) {
       setTimelineDayPage((p) => p + 1);
       return;
     }
-
     if (loading || loadingMoreNotifs) return;
     try {
       setLoadingMoreNotifs(true);
@@ -872,8 +674,7 @@ function BrandInsights() {
       });
       const notifRes = await fetch(`${API_URL}/web/notifications/list?${notifParams.toString()}`);
       if (notifRes.ok) {
-        const notifJson = await notifRes.json();
-        const more = notifJson.data || [];
+        const more = (await notifRes.json()).data || [];
         if (more.length > 0) {
           setNotifications((prev) => sortNotifications([...prev, ...more]));
           setTimelineDayPage((p) => p + 1);
@@ -882,134 +683,9 @@ function BrandInsights() {
     } finally {
       setLoadingMoreNotifs(false);
     }
-  }, [API_URL, brand, endDate, startDate, notifications, loading, loadingMoreNotifs, timelineDayPage]);
+  }, [brand, endDate, startDate, notifications, loading, loadingMoreNotifs, timelineDayPage]);
 
-  const fetchBrands = useCallback(async (search = "") => {
-    try {
-      setBrandsLoading(true);
-      const res = await fetch(`${API_URL}/web/campaigns/brands?limit=500${search ? `&q=${encodeURIComponent(search)}` : ""}`);
-      if (!res.ok) throw new Error("Failed to load brands");
-      const json = await res.json();
-      setBrandOptions(json.data || []);
-    } catch (err) {
-      console.error(err);
-      setBrandOptions([]);
-    } finally {
-      setBrandsLoading(false);
-    }
-  }, []);
-
-  const sortNotifications = (items = []) => {
-    const toMillis = (n = {}) => {
-      const ts = n.timestamp || n.posted || n.created_at;
-      if (ts) {
-        const ms = new Date(ts).getTime();
-        if (!Number.isNaN(ms)) return ms;
-      }
-      if (n.date || n.time) {
-        const combined = `${n.date || ""} ${n.time || ""}`.trim();
-        const ms = new Date(combined).getTime();
-        if (!Number.isNaN(ms)) return ms;
-      }
-      return 0;
-    };
-    return [...items].sort((a, b) => toMillis(b) - toMillis(a));
-  };
-
-  useEffect(() => {
-    fetchBrands();
-  }, [fetchBrands]);
-
-  const fetchBrandMeta = useCallback(
-    async (targetBrand) => {
-      const metaBrand = targetBrand || brand;
-      setBrandMeta(null);
-      if (!metaBrand) {
-        return;
-      }
-      try {
-        setBrandMetaLoading(true);
-        const path = `${API_URL}/web/brands/metadata?brand=${encodeURIComponent(metaBrand)}`;
-        let meta = null;
-        const res = await fetch(path);
-        if (res.ok) {
-          const json = await res.json();
-          meta = json.data || null;
-        }
-
-        setBrandMeta(meta);
-      } catch (e) {
-        console.error(e);
-        setBrandMeta(null);
-      } finally {
-        setBrandMetaLoading(false);
-      }
-    },
-    [API_URL, brand]
-  );
-
-  const loadInsights = async (brandOverride) => {
-    const override = typeof brandOverride === "string" ? brandOverride : "";
-    const normalized = (override || brand || "").trim();
-    if (!normalized) {
-      setError("Please enter a brand to fetch insights.");
-      return;
-    }
-    // Persist the selected brand in the URL so the query is correct for deep links
-    setBrand(normalized);
-    setSearchParams({ brand: normalized });
-    // Reset metadata and fetch for the selected brand when loading insights
-    setBrandMeta(null);
-    await fetchBrandMeta(normalized);
-    setLoading(true);
-    setError("");
-    try {
-      const end = moment.utc();
-      const start = end.clone().subtract(Math.max(windowDays - 1, 0), "days");
-      const startStr = start.format("YYYY-MM-DD");
-      const endStr = end.format("YYYY-MM-DD");
-      setStartDate(startStr);
-      setEndDate(endStr);
-
-      const params = new URLSearchParams({
-        brand: normalized,
-        start_date: startStr,
-        end_date: endStr,
-      });
-      const res = await fetch(`${API_URL}/web/brands/insights?${params.toString()}`);
-      if (!res.ok) {
-        const msg = await res.text();
-        throw new Error(msg || "Failed to load insights");
-      }
-      const json = await res.json();
-      setData(json);
-      // Fetch notifications directly for the timeline
-      const notifParams = new URLSearchParams({
-        brand: normalized,
-        start_date: startStr,
-        end_date: endStr,
-        limit: "200",
-      });
-      const notifRes = await fetch(
-        `${API_URL}/web/notifications/list?${notifParams.toString()}`
-      );
-      if (notifRes.ok) {
-        const notifJson = await notifRes.json();
-        setNotifications(sortNotifications(notifJson.data || []));
-        setTimelineDayPage(0);
-      } else {
-        setNotifications([]);
-      }
-    } catch (err) {
-      setError(err.message || "Unable to load insights");
-      setData(null);
-      setNotifications([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Prefill brand from URL query and auto-load once
+  // Prefill brand from the URL and load once.
   useEffect(() => {
     const queryBrand = searchParams.get("brand");
     if (queryBrand && !initialBrandLoaded.current) {
@@ -1017,7 +693,8 @@ function BrandInsights() {
       setBrand(queryBrand);
       loadInsights(queryBrand);
     }
-  }, [searchParams, loadInsights]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const fetchStarred = useCallback(async () => {
     if (!userEmail || !isAuthenticated) return;
@@ -1032,7 +709,7 @@ function BrandInsights() {
     fetchStarred();
   }, [fetchStarred]);
 
-  const addStarredBrand = async () => {
+  const toggleStar = async () => {
     if (!brand || !userEmail || !isAuthenticated) return;
     setStarSaving(true);
     try {
@@ -1046,532 +723,271 @@ function BrandInsights() {
     }
   };
 
-  useEffect(() => {
-    setTimelineDayPage(0);
-  }, [chartWindowDays]);
-
-  // When brand changes, clear existing insight data so charts disappear until reload
+  // A new brand clears the old results.
   useEffect(() => {
     setData(null);
     setNotifications([]);
-    setError(null);
+    setError("");
     setTimelineDayPage(0);
   }, [brand]);
 
   useEffect(() => {
-    if (brand && !loading) {
-      loadInsights();
-    }
+    if (brand && data && !loading) loadInsights();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chartWindowDays]);
 
-  const endWindow = (() => {
-    const m = moment.utc(endDate, "YYYY-MM-DD", true);
-    return m.isValid() ? m.endOf("day") : moment.utc().endOf("day");
-  })();
-  const windowDays = Math.max(parseInt(chartWindowDays, 10) || 30, 1);
-  const startWindow = endWindow.clone().subtract(windowDays - 1, "days").startOf("day");
-
-  const filteredNotifications = notifications.filter((n) => {
-    const ts = n.timestamp || n.posted || n.created_at;
-    if (!ts) return false;
-    const m = moment(ts);
-    if (!m.isValid()) return false;
-    return m.isBetween(startWindow, endWindow, undefined, "[]");
+  // Everything below is computed in Dublin days, from the pushes in the window.
+  const windowList = notifications.filter((n) => {
+    const d = dayOf(n);
+    return d && d >= startDate && d <= endDate;
   });
-
-  const dailyCounts = filteredNotifications.reduce((acc, n) => {
-    const ts = n.timestamp || n.posted || n.created_at;
-    if (!ts) return acc;
-    const m = moment(ts);
-    if (!m.isValid()) return acc;
-    const key = m.utc().format("YYYY-MM-DD");
-    acc[key] = (acc[key] || 0) + 1;
+  const perDay = windowList.reduce((acc, n) => {
+    const k = dayOf(n);
+    acc[k] = (acc[k] || 0) + 1;
     return acc;
   }, {});
-  const dailyItems = Object.entries(dailyCounts)
-    .map(([date, count]) => ({ date, count }))
-    .sort((a, b) => (a.date > b.date ? 1 : -1));
+  const allDays = daysBetween(startDate, endDate);
+  const avgDay = allDays.length ? windowList.length / allDays.length : 0;
+  const dailyIndex = allDays.map((date) => ({ date, index: avgDay ? Math.round(((perDay[date] || 0) / avgDay) * 100) : 0 }));
+  const activeShare = allDays.length ? allDays.filter((d) => perDay[d]).length / allDays.length : 0;
+  const busiestDay = dailyIndex.reduce((m, d) => (d.index > (m?.index ?? -1) ? d : m), null);
+  const hourCounts = Array.from({ length: 24 }, () => 0);
+  windowList.forEach((n) => {
+    const h = dublinHour(tsOf(n));
+    if (h != null) hourCounts[h] += 1;
+  });
+  const busiestHour = windowList.length ? hourCounts.indexOf(Math.max(...hourCounts)) : null;
+  const busiestHourShare = busiestHour != null ? hourCounts[busiestHour] / windowList.length : 0;
 
-  const campaignTypeItems = filteredNotifications.reduce((acc, n) => {
-    const key = n.campaign_type || "Unknown";
-    acc[key] = (acc[key] || 0) + 1;
-    return acc;
-  }, {});
-  const campaignTypesArray = Object.entries(campaignTypeItems)
-    .map(([label, count]) => ({ label: normalizeLabel(label), count }))
-    .filter((i) => isValidLabel(i.label));
+  const tabs = [
+    { key: "types", label: "Campaign types", items: sharesBy(windowList, (n) => n.campaign_type || "Unknown") },
+    { key: "context", label: "Context", items: sharesBy(windowList, pickContextLabel) },
+    { key: "triggers", label: "Behavioral triggers", items: sharesBy(windowList, pickTriggerLabel) },
+    { key: "promotions", label: "Promotions", items: sharesBy(windowList, pickPromotionLabel) },
+    { key: "emotion", label: "Call to emotion", items: sharesBy(windowList, pickEmotionLabel) },
+  ];
 
-  const emotionItems = filteredNotifications.reduce((acc, n) => {
-    const key = pickEmotionLabel(n);
-    acc[key] = (acc[key] || 0) + 1;
-    return acc;
-  }, {});
-  const emotionArray = Object.entries(emotionItems)
-    .map(([label, count]) => ({ label: normalizeLabel(label), count }))
-    .filter((i) => isValidLabel(i.label));
+  const timelineItems = (() => {
+    const allowed = Array.from(new Set(windowList.map(dayOf).filter(Boolean))).slice(0, (timelineDayPage + 1) * 2);
+    return windowList
+      .filter((n) => allowed.includes(dayOf(n)))
+      .map((n) => ({ ...n, date: dayOf(n), time: timeOf(n) }));
+  })();
 
-  const contextItems = filteredNotifications.reduce((acc, n) => {
-    const key = pickContextLabel(n);
-    acc[key] = (acc[key] || 0) + 1;
-    return acc;
-  }, {});
-  const contextArray = Object.entries(contextItems)
-    .map(([label, count]) => ({ label: normalizeLabel(label), count }))
-    .filter((i) => isValidLabel(i.label));
-
-  const triggerItems = filteredNotifications.reduce((acc, n) => {
-    const key = pickTriggerLabel(n);
-    acc[key] = (acc[key] || 0) + 1;
-    return acc;
-  }, {});
-  const triggerArray = Object.entries(triggerItems)
-    .map(([label, count]) => ({ label: normalizeLabel(label), count }))
-    .filter((i) => isValidLabel(i.label));
-
-  const promoItems = filteredNotifications.reduce((acc, n) => {
-    const key = pickPromotionLabel(n);
-    acc[key] = (acc[key] || 0) + 1;
-    return acc;
-  }, {});
-  const promoArray = Object.entries(promoItems)
-    .map(([label, count]) => ({ label: normalizeLabel(label), count }))
-    .filter((i) => isValidLabel(i.label));
-
-  const exportTableAsCsv = useCallback(() => {
-    const rowsToExport = filteredNotifications.slice(0, 10);
+  const exportTableAsCsv = () => {
+    const rowsToExport = windowList.slice(0, 10);
     if (!rowsToExport.length) return;
-    const headers = ["Date", "Time", "Notification"];
+    const headers = ["Date (Dublin)", "Time (Dublin)", "Push"];
     const rows = rowsToExport.map((n) => {
-      const ts = n.timestamp || n.posted || n.created_at;
-      const m = moment(ts);
-      const date = m.isValid() ? m.utc().format("YYYY-MM-DD") : n.date || "";
-      const time = m.isValid() ? m.utc().format("HH:mm") : n.time || "";
       const text = (pickText(n) || "No text").replace(/"/g, '""');
-      return [date, time, `"${text}"`].join(",");
+      return [dayOf(n) || "", timeOf(n), `"${text}"`].join(",");
     });
-    // Prefix BOM to preserve emoji/UTF-8 when opened in Excel
-    const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+    const csv = "﻿" + [headers.join(","), ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${brand || "notifications"}-table.csv`;
+    link.download = `${brand || "pushes"}-latest.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-  }, [filteredNotifications, brand]);
+  };
+
+  const summary = data
+    ? [cleanSummary(data.primary_strategy), cleanSummary(data.default_playbook)].filter((t) => t && t.trim())
+    : [];
+  const showResults = loading || data;
 
   return (
     <AppShell title="Brand Insights" path="/brand-insights" width="none">
-          <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-7xl mx-auto space-y-6">
-            <div className="flex flex-col gap-3">
-              <div>
-                <p className="text-sm text-pink-700 font-semibold">Brands</p>
-                <h1 className="text-3xl font-semibold text-slate-900">Brand Insights</h1>
-                <p className="text-slate-600">
-                  What is the push strategy of a brand?
-                </p>
-              </div>
-              <div className="rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-sm shadow-sm p-4 relative z-[3000] flex flex-col gap-3">
-                <div className="flex flex-col gap-2">
-                  <label className="block text-sm font-semibold text-slate-700">Brand</label>
-                  <SingleSelect
-                    options={brandOptions}
-                    value={brand}
-                    onChange={(val) => setBrand(val)}
-                    placeholder="Search brands..."
-                    onSearch={(q) => fetchBrands(q)}
-                    loading={brandsLoading}
-                  />
-                  {starred.length > 0 ? (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {starred.map((b) => (
-                        <button
-                          key={b}
-                          type="button"
-                          onClick={() => {
-                            setBrand(b);
-                            loadInsights(b);
-                          }}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-100 text-xs font-semibold hover:bg-pink-100"
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                          </svg>
-                          {b}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-slate-600">Pick a brand and load insights.</p>
-                  <button
-                    onClick={loadInsights}
-                    className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-700 transition"
-                  >
-                    Load insights
-                  </button>
-                </div>
-                {error && <p className="text-sm text-red-600">{error}</p>}
-              </div>
-            </div>
+      <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-5xl mx-auto space-y-8">
+        <header className="space-y-1">
+          <h1 className="text-3xl font-semibold text-slate-900">Brand insights</h1>
+          <p className="text-slate-600">How often one brand pushes, when, and what about.</p>
+        </header>
 
-            <div className="relative">
-              {data ? (
-            <div className="space-y-5">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-slate-600 shadow-sm">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V5m8 2V5m-9 4h10M5 11h14v8a2 2 0 01-2 2H7a2 2 0 01-2-2v-8z" />
-                      </svg>
-                    </span>
-                    <select
-                      className="form-select text-sm"
-                      value={chartWindowDays}
-                      onChange={(e) => setChartWindowDays(parseInt(e.target.value, 10))}
-                    >
-                      <option value={7}>Last 7 days</option>
-                      <option value={14}>Last 14 days</option>
-                      <option value={30}>Last 30 days</option>
-                      <option value={90}>Last 3 months</option>
-                    </select>
-                    {loading ? (
-                      <span className="inline-flex items-center justify-center h-8 w-8 text-pink-500">
-                        <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4"></path>
-                        </svg>
-                      </span>
-                    ) : null}
-                  </div>
-                  <button
-                    onClick={addStarredBrand}
-                    disabled={!brand || starSaving || !userEmail || !isAuthenticated}
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500 text-white text-sm font-semibold shadow-sm hover:bg-amber-600 disabled:opacity-60 transition"
-                  >
-                    {starSaving ? (
-                      <>
-                        <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4"></path>
-                        </svg>
-                        <span>Saving...</span>
-                      </>
-                    ) : starred.includes(brand) ? (
-                      <>
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                        </svg>
-                        <span>Unstar brand</span>
-                      </>
-                    ) : (
-                      <>
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                        </svg>
-                        <span>Star this brand</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              <div className="relative">
-                <div className={`space-y-5 ${loading ? "pointer-events-none blur-[1.5px]" : ""}`}>
-                  <div
-                    className="rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-sm shadow-sm p-5 relative overflow-hidden"
-                    style={
-                      brandMeta?.headerImage
-                        ? {
-                            backgroundImage: `linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(255,255,255,1) 60%, rgba(255,255,255,0.75) 78%, rgba(255,255,255,0.5) 90%, rgba(255,255,255,0.25) 100%), url(${brandMeta.headerImage})`,
-                            backgroundSize: "auto",
-                            backgroundRepeat: "no-repeat",
-                            backgroundPosition: "right center",
-                          }
-                        : undefined
-                    }
-                  >
-                    <div className="flex flex-col gap-4">
-                      <div className="flex items-start gap-3">
-                        <div className="h-14 w-14 min-w-[56px] min-h-[56px] rounded-full bg-pink-50 border border-pink-100 flex items-center justify-center overflow-hidden">
-                          {(() => {
-                            const iconSrc =
-                              brandMeta?.icon ||
-                              faviconFromBrand(brand) ||
-                              brandMeta?.headerImage ||
-                              "";
-                            return iconSrc ? (
-                              <img
-                                src={iconSrc}
-                                alt={brand || "brand"}
-                                className="block w-full h-full object-cover rounded-full"
-                                onError={(e) => {
-                                  e.currentTarget.onerror = null;
-                                  const fallback = faviconFromBrand(brand) || NF_FALLBACK;
-                                  if (e.currentTarget.src !== fallback) {
-                                    e.currentTarget.src = fallback;
-                                  }
-                                }}
-                              />
-                            ) : (
-                              <span className="text-lg font-semibold text-pink-700">
-                                {brand ? brand.slice(0, 2).toUpperCase() : "-"}
-                              </span>
-                            );
-                          })()}
-                        </div>
-                        <div className="space-y-1">
-                          <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Brand overview</p>
-                          <h2 className="text-xl font-semibold text-slate-900">
-                            {brandMeta?.title || brand || "Select a brand"}
-                          </h2>
-                          <p className="text-sm text-slate-900 line-clamp-3">
-                            {brandMetaLoading
-                              ? "Loading brand details..."
-                              : brandMeta?.summary || brandMeta?.description || "Quick details about this brand will appear here."}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-2 pt-1 justify-between">
-                            <div className="flex flex-wrap gap-2">
-                              {brandMeta?.developer && (
-                                <span className="px-2 py-1 rounded-full bg-gray-50 border border-gray-200 text-xs text-slate-700">
-                                  {brandMeta.developer}
-                                </span>
-                              )}
-                              {brandMeta?.overall_category && (
-                                <span className="px-2 py-1 rounded-full bg-pink-50 border border-pink-100 text-xs text-pink-700">
-                                  {brandMeta.overall_category}
-                                </span>
-                              )}
-                            </div>
-                            {brandMeta?.url && (
-                              <a
-                                href={brandMeta.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-pink-50 border border-pink-100 text-pink-700 text-xs font-semibold hover:bg-pink-100"
-                              >
-                                See more
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
-                                </svg>
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <TextBlock
-                  title="Primary strategy"
-                  icon={
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-pink-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 18h6m-4 3h2m-5.5-9.5A5.5 5.5 0 1116.5 14c0 1.455-.556 2.769-1.467 3.75a2 2 0 00-.533 1.333V20a1 1 0 01-1 1h-3a1 1 0 01-1-1v-.917c0-.5-.186-.984-.533-1.333A5.495 5.495 0 017 14.5z" />
-                      </svg>
-                    }
-                    accent="indigo"
-                    content={data.primary_strategy || "Not available"}
-                  />
-                  <TextBlock
-                    title="Typical cadence"
-                    icon={
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    }
-                    accent="amber"
-                    content={data.typical_cadence || "Not available"}
-                  />
-                  <TextBlock
-                    title="Default playbook"
-                    icon={
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4h16a2 2 0 012 2v11a2 2 0 01-2 2H6.5A2.5 2.5 0 004 21.5v-17A.5.5 0 014.5 4z" />
-                      </svg>
-                    }
-                    accent="emerald"
-                    content={data.default_playbook || "Not available"}
-                  />
-                  <RiskList risks={data.risk_signals || []} />
-                </div>
+        {/* Pick a brand: the one input on this page */}
+        <div className="relative z-[3000] flex flex-col sm:flex-row sm:items-end gap-3">
+          <div className="flex-1 min-w-0">
+            <label htmlFor="bi-brand" className="block text-sm font-semibold text-slate-700 mb-1">
+              Brand
+            </label>
+            <SingleSelect
+              options={brandOptions}
+              value={brand}
+              onChange={(val) => setBrand(val)}
+              placeholder="Search brands"
+              loading={brandsLoading}
+            />
+          </div>
+          <div>
+            <label htmlFor="bi-window" className="block text-sm font-semibold text-slate-700 mb-1">
+              Window
+            </label>
+            <select
+              id="bi-window"
+              className="form-select text-sm w-full sm:w-auto"
+              value={chartWindowDays}
+              onChange={(e) => setChartWindowDays(parseInt(e.target.value, 10))}
+            >
+              <option value={7}>Last 7 days</option>
+              <option value={14}>Last 14 days</option>
+              <option value={30}>Last 30 days</option>
+              <option value={90}>Last 3 months</option>
+            </select>
+          </div>
+          <button type="button" onClick={() => loadInsights()} disabled={loading} className={btn.primary}>
+            {loading ? "Loading…" : "Load insights"}
+          </button>
+        </div>
+        {starred.length > 0 && (
+          <p className="text-sm text-slate-600 -mt-4">
+            Starred:{" "}
+            {starred.map((b, i) => (
+              <span key={b}>
+                {i > 0 ? ", " : ""}
+                <button type="button" onClick={() => loadInsights(b)} className={btn.link}>
+                  {b}
+                </button>
+              </span>
+            ))}
+          </p>
+        )}
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                  <div className="lg:col-span-2 space-y-4">
-                    <DailyHeatmap items={dailyItems} />
-                    <Timeline
-                      items={(() => {
-                        const timelineItems = filteredNotifications;
-                        const uniqueDates = Array.from(
-                          new Set(
-                            timelineItems.map((n) => {
-                              const ts = n.timestamp || n.posted || n.created_at;
-                              const m = moment(ts);
-                              return m.isValid() ? m.utc().format("YYYY-MM-DD") : null;
-                            }).filter(Boolean)
-                          )
-                        );
-                        const maxDays = (timelineDayPage + 1) * 2;
-                        const allowedDates = uniqueDates.slice(0, maxDays);
-                        return timelineItems.filter((n) => {
-                          const ts = n.timestamp || n.posted || n.created_at;
-                          const m = moment(ts);
-                          if (!m.isValid()) return false;
-                          const key = m.utc().format("YYYY-MM-DD");
-                          return allowedDates.includes(key);
-                        });
-                      })()}
-                      onLoadMore={loadMoreNotifications}
-                      loadingMore={loadingMoreNotifs}
-                    />
-                  </div>
-                  <div className="space-y-4">
-                    <CampaignTypesCard items={campaignTypesArray} />
-                    <GenericBreakdownCard
-                      title="Context awareness"
-                      icon={
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 6a6 6 0 100 12 6 6 0 000-12zm0 0V4m0 16v-2m6-6h2M4 12H2m2.93-5.07l1.42 1.42m11.2 11.2l-1.42-1.42m0-8.36l1.42-1.42M6.35 17.65l1.42-1.42" />
-                        </svg>
-                      }
-                      accent="sky"
-                      items={contextArray}
-                      buttonAccent="sky"
-                    />
-                    <GenericBreakdownCard
-                      title="Behavioral triggers"
-                      icon={
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 12a8 8 0 1116 0 8 8 0 01-16 0z" />
-                        </svg>
-                      }
-                      accent="emerald"
-                      items={triggerArray}
-                      buttonAccent="emerald"
-                    />
-                    <GenericBreakdownCard
-                      title="Promotions"
-                      icon={
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h16v8H4z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01" />
-                        </svg>
-                      }
-                      accent="amber"
-                      items={promoArray}
-                      buttonAccent="amber"
-                    />
-                    <EmotionBreakdown items={emotionArray} />
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-sm shadow-sm p-4 relative overflow-hidden">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="h-9 w-9 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center text-slate-700 text-sm font-semibold shadow-sm">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 7h18M3 12h18M3 17h18" />
-                      </svg>
-                    </div>
-                    <div className="flex flex-col">
-                      <p className="text-sm uppercase tracking-[0.12em] text-slate-600 font-semibold">Notifications</p>
-                      <div className="w-12 h-[3px] rounded-full bg-gradient-to-r from-gray-300/80 via-gray-200 to-transparent mt-1"></div>
-                    </div>
-                  </div>
-                  <div className="relative">
-                    <div className="relative">
-                      <table className="w-full text-sm text-slate-900 relative z-0">
-                        <thead className="text-xs uppercase text-slate-600">
-                          <tr>
-                            <th className="text-left py-2 pr-4">Date</th>
-                            <th className="text-left py-2 pr-4">Time</th>
-                            <th className="text-left py-2">Notification</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                          {filteredNotifications.slice(0, 10).map((n, idx) => {
-                            const text = pickText(n) || "No text";
-                            const ts = n.timestamp || n.posted || n.created_at;
-                            const m = moment(ts);
-                            const date = m.isValid() ? m.utc().format("YYYY-MM-DD") : n.date || "";
-                            const time = m.isValid() ? m.utc().format("HH:mm") : n.time || "";
-                            return (
-                              <tr key={idx} className="hover:bg-gray-50">
-                                <td className="py-2 pr-4 whitespace-nowrap">{date}</td>
-                                <td className="py-2 pr-4 whitespace-nowrap">{time}</td>
-                                <td className="py-2 text-slate-900">{text}</td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                      <div
-                        className="pointer-events-none absolute left-0 right-0 bottom-0 z-10"
-                        style={{
-                          top: "120px",
-                          background:
-                            "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 18%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0.7) 72%, rgba(255,255,255,0.97) 100%)",
-                          backdropFilter: "blur(8px)",
-                          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%)",
-                          maskImage: "linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%)",
-                        }}
-                      />
-                      <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-auto">
-                        <button
-                          type="button"
-                          onClick={exportTableAsCsv}
-                          className="px-4 py-2 rounded-full text-xs font-semibold border border-gray-300 bg-white text-slate-900 shadow-sm transition pointer-events-auto transform hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring focus:ring-indigo-200"
-                        >
-                          Export CSV
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+        {error && !loading ? (
+          error === "load" ? (
+            <ErrorState title="We couldn't load this brand" onRetry={() => loadInsights()}>
+              Try again, or pick another brand.
+            </ErrorState>
+          ) : (
+            <p className="text-sm text-red-700">{error}</p>
+          )
+        ) : null}
 
-                </div>
-                {loading && (
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(to bottom, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.78) 35%, rgba(255,255,255,0.9) 70%, rgba(255,255,255,0.95) 100%)",
-                        backdropFilter: "blur(6px)",
-                        WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%)",
-                        maskImage: "linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%)",
+        {showResults ? (
+          <section aria-busy={loading ? "true" : "false"} aria-labelledby="bi-brand-h" className="space-y-8">
+            <p role="status" aria-live="polite" className="sr-only">
+              {loading ? `Loading ${brand}'s last ${windowDays} days. This can take up to 20 seconds.` : `${brand} loaded.`}
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {(() => {
+                  const iconSrc = brandMeta?.icon || faviconFromBrand(brand) || "";
+                  return iconSrc ? (
+                    <img
+                      src={iconSrc}
+                      alt=""
+                      className="h-10 w-10 rounded-full border border-slate-200 object-cover"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = NF_FALLBACK;
                       }}
                     />
-                    <div className="relative z-10">
-                      <Loader />
-                    </div>
-                  </div>
-                )}
-              </div>
-              </div>
-              ) : (
-              <div className="rounded-2xl border border-gray-200 bg-white/80 shadow-sm p-8 flex flex-col items-center gap-3 text-center">
-                <div className="h-12 w-12 rounded-full bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-700 shadow-sm">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-lg font-semibold text-slate-900">No brand selected</p>
-                  <p className="text-sm text-slate-600">Pick a brand and date range above, then select "Load insights".</p>
-                </div>
-                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-pink-50 text-pink-700 border border-pink-100 text-xs font-semibold">
-                  Tip: start typing to search your brands
+                  ) : null;
+                })()}
+                <div className="min-w-0">
+                  <h2 id="bi-brand-h" className="text-xl font-semibold text-slate-900 truncate">
+                    {brandMeta?.title || brand}
+                  </h2>
+                  <p className="text-sm text-slate-600">
+                    {fmtDublinDate(startDate)} to {fmtDublinDate(endDate)} (Dublin)
+                    {brandMeta?.overall_category ? ` · ${brandMeta.overall_category}` : ""}
+                  </p>
                 </div>
               </div>
+              {isAuthenticated && (
+                <button type="button" onClick={toggleStar} disabled={!brand || starSaving} className={`text-sm ${btn.link} disabled:opacity-60`}>
+                  {starSaving ? "Saving…" : starred.includes(brand) ? "Unstar this brand" : "Star this brand"}
+                </button>
               )}
             </div>
+
+            {loading ? (
+              <div className="space-y-6">
+                <SkeletonCard title="Pushes per day against this brand's average day" />
+                <SkeletonCard title="What the pushes were about" />
+              </div>
+            ) : (
+              <>
+                {/* Headline chart first */}
+                <section aria-labelledby="bi-daily" className="space-y-3">
+                  <h2 id="bi-daily" className="text-lg font-semibold text-slate-900">
+                    Pushes per day against this brand&apos;s average day (= 100)
+                  </h2>
+                  {windowList.length ? (
+                    <DailyIndex days={dailyIndex} />
+                  ) : (
+                    <p className="text-sm text-slate-600">No pushes from this brand in this window. Try the last 3 months.</p>
+                  )}
+                </section>
+
+                {windowList.length > 0 && (
+                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4">
+                      <dt className="text-sm text-slate-600">Days with a push</dt>
+                      <dd className="text-2xl font-bold text-slate-950 tabular-nums">{pctText(activeShare)}</dd>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white p-4">
+                      <dt className="text-sm text-slate-600">Busiest day (index)</dt>
+                      <dd className="text-2xl font-bold text-slate-950 tabular-nums">
+                        {busiestDay ? `${busiestDay.index}` : "–"}
+                        <span className="ml-2 text-sm font-medium text-slate-600">{busiestDay ? fmtDublinDayShort(busiestDay.date) : ""}</span>
+                      </dd>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white p-4">
+                      <dt className="text-sm text-slate-600">Busiest hour (Dublin)</dt>
+                      <dd className="text-2xl font-bold text-slate-950 tabular-nums">
+                        {busiestHour != null ? `${String(busiestHour).padStart(2, "0")}:00` : "–"}
+                        <span className="ml-2 text-sm font-medium text-slate-600">
+                          {busiestHour != null ? `${pctText(busiestHourShare)} of pushes` : ""}
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+                )}
+
+                {summary.length > 0 && (
+                  <ul className="list-disc pl-5 space-y-1 text-slate-700">
+                    {summary.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {windowList.length > 0 && <BreakdownTabs tabs={tabs} />}
+
+                {windowList.length > 0 && (
+                  <details className="group border-t border-slate-200 pt-4">
+                    <summary className="cursor-pointer list-none flex items-center justify-between font-semibold text-slate-900">
+                      Show the latest pushes, word for word
+                      <span aria-hidden="true" className="text-slate-500 group-open:rotate-180 transition">▾</span>
+                    </summary>
+                    <div className="mt-4 space-y-4">
+                      <Timeline items={timelineItems} onLoadMore={loadMoreNotifications} loadingMore={loadingMoreNotifs} />
+                      <button type="button" onClick={exportTableAsCsv} className={btn.secondary}>
+                        Export the latest 10 (CSV)
+                      </button>
+                    </div>
+                  </details>
+                )}
+
+                <p className="text-xs text-slate-500">
+                  Pushes tracked by NotiFlow, Dublin time. Brands segment and personalise sends, so treat every figure as
+                  directional.
+                </p>
+              </>
+            )}
+          </section>
+        ) : !error ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 px-5 py-8 text-center">
+            <p className="text-base font-semibold text-slate-900">No brand selected</p>
+            <p className="mt-1 text-sm text-slate-600">Pick a brand and date range above, then select "Load insights".</p>
           </div>
-        
+        ) : null}
+      </div>
     </AppShell>
   );
 }
 
 export default BrandInsights;
-
-
