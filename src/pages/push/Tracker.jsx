@@ -129,7 +129,7 @@ export function TrackerGate({ access, returnTo }) {
           {FEATURE_MARKET_TRACKER
             ? "A market digest by email, with alerts when volume, themes, offers or send times move. "
             : "Pushes per day, send hours, offers and the latest pushes word for word, for the brands you choose. "}
-          €99 a month, or €990 a year.
+          €99 a month.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <button
@@ -198,8 +198,7 @@ export function TrackerGate({ access, returnTo }) {
     return (
       <Panel kicker="Competitor tracker" title="Start your tracker">
         <p className="text-slate-700">
-          {me.email ? <>{me.email} doesn't</> : <>This account doesn't</>} have the tracker yet. It's €99 a month, or €990 a
-          year,{" "}
+          {me.email ? <>{me.email} doesn't</> : <>This account doesn't</>} have the tracker yet. It's €99 a month,{" "}
           {FEATURE_MARKET_TRACKER ? "and you pick your market on the plans page." : "and you pick your brands straight after paying."}
         </p>
         <Actions>

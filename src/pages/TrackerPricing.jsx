@@ -1,5 +1,5 @@
 // /pricing when VITE_FEATURE_TRACKER_BILLING=1 (otherwise the old Pricing page renders). Three plans:
-// Free (tools + weekly snapshot email), Tracker (€99/month or €990/year via Stripe Checkout), Custom (talk to us).
+// Free (tools + weekly snapshot email), Tracker (€99/month via Stripe Checkout; monthly only, decision 20), Custom (talk to us).
 // Prices are final (not VAT-registered). The brands a subscriber can pick come from the API catalogue, never
 // from this repo. See docs/tracker.md.
 // With VITE_FEATURE_MARKET_TRACKER=1 the paid card sells the market tracker instead: the buyer picks one market
@@ -46,25 +46,6 @@ function Features({ items, tone }) {
   );
 }
 
-function IntervalToggle({ value, onChange }) {
-  const opt = (v, text) => (
-    <label
-      className={`relative cursor-pointer px-4 py-2 rounded-full text-sm font-semibold transition ${
-        value === v ? "bg-slate-900 text-white" : "text-slate-700 hover:text-slate-900"
-      }`}
-    >
-      <input type="radio" name="interval" value={v} checked={value === v} onChange={() => onChange(v)} className="sr-only" />
-      {text}
-    </label>
-  );
-  return (
-    <fieldset className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white p-1">
-      <legend className="sr-only">Billing period</legend>
-      {opt("monthly", "Monthly")}
-      {opt("annual", "Annual · 2 months free")}
-    </fieldset>
-  );
-}
 
 function WeeklySignup() {
   const [email, setEmail] = useState("");
@@ -237,7 +218,7 @@ function MarketSample({ markets }) {
 function TrackerPricing() {
   const { isAuthenticated, isLoading, loginWithRedirect, getAccessTokenSilently } = useAuth0();
   const [params, setParams] = useSearchParams();
-  const [interval, setIntervalState] = useState(params.get("plan") === "annual" ? "annual" : "monthly");
+  const interval = "monthly"; // monthly only (decision 20); no annual plan is offered
   const [checkout, setCheckout] = useState({ status: DEV_PREVIEW && params.get("preview") === "checkout" ? "starting" : "idle", error: null });
   const [catalogue, setCatalogue] = useState(undefined);
   const [markets, setMarkets] = useState(MARKETS);
@@ -283,7 +264,7 @@ function TrackerPricing() {
   useEffect(() => {
     if (params.get("checkout") === "start" && isAuthenticated && !autoStarted.current) {
       autoStarted.current = true;
-      const which = params.get("plan") === "annual" ? "annual" : "monthly";
+      const which = "monthly";
       const mk = MARKETS.some((m) => m.key === params.get("market")) ? params.get("market") : market;
       setParams({}, { replace: true });
       begin(which, mk);
@@ -307,9 +288,6 @@ function TrackerPricing() {
             : "Their push notifications word for word, when they send them and which offers they lead with. "}
           Prices are in euro and final: nothing is added at checkout.
         </p>
-        <div className="pt-2">
-          <IntervalToggle value={interval} onChange={setIntervalState} />
-        </div>
       </header>
 
       {cancelled && (

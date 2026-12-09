@@ -15,6 +15,7 @@ const DEMO_DATA_URL = "/data/tracker-data.sample.json"; // synthetic, dev previe
 // Prices are final: NotiFlow is not VAT-registered, so nothing is added at checkout.
 export const PLANS = {
   monthly: { price: "€99", per: "/month", note: "Billed monthly. Cancel any time." },
+  // Not offered (decision 20: monthly only). Kept so Settings > Billing can still describe an older annual subscription.
   annual: { price: "€990", per: "/year", note: "€82.50 a month, billed yearly: 2 months free." },
 };
 

@@ -44,6 +44,6 @@ export const ARCHIVE_TEXT = Object.freeze({
 // Default page meta (index.html carries the same values for crawlers that do not run JS).
 export const DEFAULT_TITLE = "NotiFlow: push notification intelligence";
 export const DEFAULT_DESCRIPTION =
-  "See what your market pushes, every Monday: volume against a normal week, send hours, offers and themes, with a coverage label on every figure. Market tracker €99 a month.";
+  "See what your market pushes, every Monday: volume against a normal week, send hours, offers and themes, with a coverage label on every figure.";
 // Placeholder social card (1200x630). Replace public/og/notiflow-og.png with the final design; keep the path.
 export const OG_IMAGE = "/og/notiflow-og.png";
