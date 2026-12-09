@@ -31,6 +31,16 @@ const EVENT_NAMES = [
   ["Singles' Day", /singles|11\.11/i], ["Back to school", /school/i], ["Summer sale", /summer/i],
 ];
 
+const QUOTES = /^['"‘’“”]+|['"‘’“”]+$/g;
+// "code: BIG50" / "Use code BIG50" / "promo code BIG50" -> "BIG50" (a model span is normally the token already)
+const CODE_LEAD = /^(?:(?:use|enter|apply|redeem)\s+)?(?:(?:the|promo|discount|voucher|coupon)\s+)?(?:code)\s*[:\-–]?\s*/i;
+function modelCodeToken(codes) {
+  const m = codes.find((x) => !x.rule);
+  if (!m) return null;
+  const tok = m.text.replace(QUOTES, "").replace(CODE_LEAD, "").replace(QUOTES, "");
+  return tok || null;
+}
+
 // modelSpans: the API's field spans ({field, start, end, label, text, kind?, score}). Returns {labels, spans} like
 // rulesDetector.detect(). ruleSpans (optional): the rules' field spans (detectors.js); a rule span is kept where the model
 // has no span of the same label over it (the model's span wins where both found it, e.g. the code "xmas" over "Use 'xmas'").
@@ -71,7 +81,9 @@ export function toResult(title, body, modelSpans, ruleSpans = null) {
       headline_pct: pct,
       pct_named: pct != null || disc.some((x) => /half/i.test(x.text)),
       up_to: disc.some((x) => /up\s*to/i.test(x.text)) || /up\s*to\s+(?:an?\s+)?(?:extra\s+)?\d{1,2}\s?%/i.test(allText),
-      code: codes.length ? codes[0].text.replace(/^['"‘’“”]+|['"‘’“”]+$/g, "") : null,
+      // the code token from the model's span only; a rule span is the whole phrase ("code: BIG50", "Use code X"), so
+      // where only the rules found the code, withRuleLabels() takes the rules' own token (rules.labels.code)
+      code: modelCodeToken(codes),
       personal_reasons: reasons,
       personal_hint: reasons.length === 0 && /\b(?:your|you|yours)\b/i.test(allText),
       urgency: by("urgency").length > 0,

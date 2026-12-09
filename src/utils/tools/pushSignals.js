@@ -39,7 +39,8 @@ function spanOf(s, start, end, label, kind) {
 }
 
 // ---- Discounts --------------------------------------------------------------------------------------
-const P = "(?<![\\d.,])(\\d{1,2})\\s?[%％]";
+// not part of a longer number or a decimal ("120%", "1.5%"), but "...20% off" after an ellipsis or full stop counts
+const P = "(?<!\\d[.,])(?<!\\d)(\\d{1,2})\\s?[%％]";
 const PCT_RES = [
   // 50% off / 50% sale / 40% discount / 30% savings
   new RegExp(`${P}\\s?(?:off|discount|sale|savings?|reduction|markdown|price\\s+drop)\\b`, "giu"),

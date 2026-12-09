@@ -132,3 +132,13 @@ test("events: one shared list", () => {
   assert.deepEqual(eventsIn("Order in time for Christmas"), ["Christmas", "Christmas delivery"]);
   assert.deepEqual(eventsIn("Black Friday week"), ["Black Friday"]);
 });
+
+test("discount after an ellipsis or full stop counts; decimals and longer numbers don't", () => {
+  for (const b of ["Last day...20% off everything", "Ends tonight.20% off", "Hurry…30% off"]) {
+    assert.equal(rulesDetector.detect("", b).labels.discount, true, b);
+  }
+  assert.equal(rulesDetector.detect("", "Last day...20% off everything").labels.headline_pct, 20);
+  for (const b of ["Rates from 1.5% APR off peak", "Up 120% off the charts", "Was 2,5% off"]) {
+    assert.equal(rulesDetector.detect("", b).labels.headline_pct, null, b);
+  }
+});

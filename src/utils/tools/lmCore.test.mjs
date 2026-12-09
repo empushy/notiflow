@@ -83,3 +83,19 @@ test("tagWithModel: gives up after the timeout and aborts the request", async ()
   assert.ok(Date.now() - t0 < 400);
   assert.ok(aborted);
 });
+
+test("code token: a rule span is the whole phrase, so the rules' own token is used ('code: BIG50' -> BIG50)", async () => {
+  for (const [t, b, want] of [
+    ["Weekend deal", "Shop now with code: BIG50 for 50% off", "BIG50"],
+    ["", "Use code TOMORROW at checkout", "TOMORROW"],
+  ]) {
+    // the model found no code (as on the held-out set); the shipped result must still give the token only
+    const r = await tagWithModel(t, b, {}, { base: "https://api.example", fetchImpl: reply(200, { spans: [] }) });
+    assert.equal(r.labels.code, want);
+    assert.ok(r.spans.some((s) => s.label === "promo_code" && s.rule)); // the rule's highlight stays
+  }
+  // a model span that carries the lead-in is cut to the token too
+  const b = "Enter code: SAVE10 today";
+  const r = toResult("", b, [span("body", b, "code: SAVE10", "promo_code")]);
+  assert.equal(r.labels.code, "SAVE10");
+});
