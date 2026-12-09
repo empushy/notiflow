@@ -58,7 +58,7 @@ function ToolsHub() {
       path="/tools"
       skipLabel="Skip to the tools"
     >
-      <ToolHero hub eyebrow="Free tools" lead="No sign-up. What you paste stays in your browser.">
+      <ToolHero hub eyebrow="Free tools" lead="No sign-up. Nothing you paste is stored.">
         Free tools for <span className="nf-grad">retail push</span>
       </ToolHero>
 

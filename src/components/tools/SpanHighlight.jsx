@@ -11,7 +11,7 @@ const STYLE = {
   promo_code: { cls: "bg-violet-200 text-violet-950", key: "Promo code" },
   personalised: { cls: "bg-sky-200 text-sky-950", key: "Personalised" },
   seasonal: { cls: "bg-emerald-200 text-emerald-950", key: "Seasonal" },
-  // labels only the in-browser push tagger (pushTagger.js) finds
+  // labels only the push tagger (our API, pushTagger.js) finds
   urgency: { cls: "bg-rose-200 text-rose-950", key: "Urgency" },
   cta: { cls: "bg-indigo-200 text-indigo-950", key: "Call to action" },
   social_proof: { cls: "bg-lime-200 text-lime-950", key: "Social proof" },

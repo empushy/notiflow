@@ -1,50 +1,42 @@
-// Unit tests for the push tagger's pure logic (no model needed). The model itself: scripts/tools/check_tagger.mjs.
+// Unit tests for the push tagger's browser side (decision 28: the model runs on the API). No network: fetch is faked.
+// Tokenizer, model and span guards are tested in the api repo (tests/test_push_tagger.py).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decodeSpans, joinFields, loadVocab, signalList, toResult, windows, wordpiece } from "./lmCore.js";
+import { signalList, toResult, withRuleLabels } from "./lmCore.js";
+import { tagWithModel, MODEL_DETECTOR_ID } from "./pushTagger.js";
+import { rulesDetector } from "./detectors.js";
 
-const V = loadVocab(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "hi", "ao", "##ife", ",", "50", "%", "sale", "today", "use", "'", "xm", "##as", "."].join("\n"));
+const T = "Merry Christmas", B = "Hi Aoife, welcome back. Enjoy a 50% sale in store today. Use 'xmas'";
+const span = (field, src, text, label, kind) => {
+  const start = src.indexOf(text);
+  return { field, start, end: start + text.length, label, text, score: 0.9, ...(kind ? { kind } : {}) };
+};
+// what the API answers for Kieran's case B (with a neutral name)
+const API_SPANS = [
+  span("title", T, "Merry Christmas", "seasonal"),
+  span("body", B, "Hi Aoife", "personalised", "first_name"),
+  span("body", B, "welcome back", "personalised", "welcome_back"),
+  span("body", B, "50% sale", "discount"),
+  span("body", B, "today", "urgency"),
+  span("body", B, "xmas", "promo_code"),
+];
 
-test("wordpiece: lowercases, splits punctuation, keeps UTF-16 offsets", () => {
-  const r = wordpiece(V, "Hi Aoife, 50% sale 🎄 today");
-  assert.deepEqual(r.ids, [4, 5, 6, 7, 8, 9, 10, 1, 11]);
-  assert.deepEqual(r.offsets[1], [3, 5]);
-  assert.deepEqual(r.offsets[2], [5, 8]);
-  assert.deepEqual(r.offsets[7], [19, 21]); // emoji is 2 UTF-16 units, [UNK]
-  assert.deepEqual(r.cont, [false, false, true, false, false, false, false, false, false]);
-});
-
-test("windows cover long inputs with overlap", () => {
-  assert.deepEqual(windows(10, 64, 16), [[0, 10]]);
-  const w = windows(130, 64, 16);
-  assert.equal(w[0][0], 0);
-  assert.equal(w[w.length - 1][1], 130);
-  for (let i = 1; i < w.length; i++) assert.ok(w[i][0] < w[i - 1][1]);
-});
-
-test("joinFields matches the training format", () => {
-  assert.equal(joinFields("Merry Christmas", "Hi").text, "Merry Christmas. Hi");
-  assert.equal(joinFields("Sale!", "Hi").text, "Sale! Hi");
-  assert.equal(joinFields("", "Hi").text, "Hi");
-});
-
-test("decodeSpans + toResult map spans back to title and message", () => {
-  const tags = ["O", "B-seasonal", "I-seasonal", "B-personalised", "I-personalised", "B-promo_code", "I-promo_code"];
-  const t = "Xmas", b = "Hi Aoife, use 'xmas'";
-  const text = joinFields(t, b).text; // "Xmas. Hi Aoife, use 'xmas'"
-  const V2 = loadVocab(["[PAD]", "[UNK]", "[CLS]", "[SEP]", "xm", "##as", ".", "hi", "ao", "##ife", ",", "use", "'"].join("\n"));
-  const pieces = wordpiece(V2, text);
-  // xm ##as . hi ao ##ife , use ' xm ##as '
-  const want = [1, 2, 0, 3, 4, 4, 0, 0, 0, 5, 6, 0];
-  const probs = want.map((k) => tags.map((_, j) => (j === k ? 0.9 : 0.1 / 6)));
-  const spans = decodeSpans(text, pieces, probs, tags);
-  const r = toResult(t, b, spans);
-  assert.deepEqual(r.spans.map((s) => [s.field, s.label, s.text]), [
-    ["title", "seasonal", "Xmas"], ["body", "personalised", "Hi Aoife"], ["body", "promo_code", "xmas"],
-  ]);
+test("toResult: API field spans + rule spans -> the detector Result", () => {
+  const rules = rulesDetector.detect(T, B);
+  const r = withRuleLabels(toResult(T, B, API_SPANS, rules.spans), rules);
+  assert.ok(r.labels.personalised && r.labels.discount && r.labels.promo_code && r.labels.urgency);
   assert.equal(r.labels.code, "xmas");
-  assert.deepEqual(r.labels.personal_reasons, ["first-name greeting"]);
+  assert.equal(r.labels.headline_pct, 50);
   assert.deepEqual(r.labels.seasonal, ["Christmas"]);
+  assert.deepEqual(r.labels.personal_reasons, ["first-name greeting", "welcome back"]);
+  // the model's code span "xmas" wins over a rule span on the same words; spans are in title-then-body order
+  assert.equal(r.spans.filter((s) => s.label === "promo_code").length, 1);
+  assert.equal(r.spans[0].field, "title");
+});
+
+test("toResult ignores spans that don't point at the text on screen", () => {
+  const bad = [{ field: "body", start: 0, end: 4, label: "discount", text: "nope", score: 1 }, { field: "x", start: 0, end: 1, label: "cta", text: "M" }];
+  assert.deepEqual(toResult(T, B, bad).spans, []);
 });
 
 test("signalList lists only the extra wording signals", () => {
@@ -52,18 +44,42 @@ test("signalList lists only the extra wording signals", () => {
   assert.deepEqual(signalList(det), [{ label: "urgency", name: "Urgency", texts: ["today"] }]);
 });
 
-test("toResult drops spans that only look like offers", () => {
-  const sp = (text, label, src) => {
-    const start = src.indexOf(text);
-    return { start, end: start + text.length, label, text, score: 0.9 };
+const reply = (status, body) => async () => ({ ok: status === 200, status, json: async () => body });
+
+test("tagWithModel: a good answer is merged with the rules", async () => {
+  let sent;
+  const fetchImpl = async (url, init) => {
+    sent = { url, init };
+    return reply(200, { labels: {}, spans: API_SPANS })();
   };
-  let t = "Only 10% of tickets left", b = "Grab yours.";
-  let J = joinFields(t, b).text;
-  assert.deepEqual(toResult(t, b, [sp("Only 10%", "discount", J)]).spans, []);
-  t = "Use APPLE PAY at checkout"; b = "Faster checkout."; J = joinFields(t, b).text;
-  assert.deepEqual(toResult(t, b, [sp("APPLE", "promo_code", J)]).spans, []);
-  t = "See you soon"; b = ""; J = joinFields(t, b).text;
-  assert.deepEqual(toResult(t, b, [sp("See you", "personalised", J)]).spans, []);
-  t = "Use SAVE20 at checkout"; b = "20% off today"; J = joinFields(t, b).text;
-  assert.deepEqual(toResult(t, b, [sp("SAVE20", "promo_code", J)]).spans.map((s) => s.text), ["SAVE20"]);
+  const r = await tagWithModel(` ${T} `, B, {}, { base: "https://api.example", fetchImpl });
+  assert.equal(r.detector, MODEL_DETECTOR_ID);
+  assert.equal(r.labels.code, "xmas");
+  assert.equal(sent.url, "https://api.example/web/tools/tag");
+  assert.equal(sent.init.method, "POST");
+  assert.deepEqual(JSON.parse(sent.init.body), { title: T, body: B }); // trimmed, nothing else sent
+});
+
+test("tagWithModel: 503, 429, error, bad JSON, no API or empty push -> null (rules stay)", async () => {
+  const o = (fetchImpl) => ({ base: "https://api.example", fetchImpl });
+  assert.equal(await tagWithModel(T, B, {}, o(reply(503, { error: "warming" }))), null);
+  assert.equal(await tagWithModel(T, B, {}, o(reply(429, { error: "slow down" }))), null);
+  assert.equal(await tagWithModel(T, B, {}, o(async () => { throw new Error("offline"); })), null);
+  assert.equal(await tagWithModel(T, B, {}, o(reply(200, { nope: 1 }))), null);
+  assert.equal(await tagWithModel(T, B, {}, { base: "", fetchImpl: reply(200, { spans: API_SPANS }) }), null);
+  assert.equal(await tagWithModel(" ", "", {}, o(reply(200, { spans: API_SPANS }))), null);
+});
+
+test("tagWithModel: gives up after the timeout and aborts the request", async () => {
+  let aborted = false;
+  const fetchImpl = (url, init) =>
+    new Promise((resolve) => {
+      init.signal.addEventListener("abort", () => (aborted = true));
+      setTimeout(() => resolve({ ok: true, status: 200, json: async () => ({ spans: API_SPANS }) }), 500);
+    });
+  const t0 = Date.now();
+  const r = await tagWithModel(T, B, {}, { base: "https://api.example", fetchImpl, timeoutMs: 50 });
+  assert.equal(r, null);
+  assert.ok(Date.now() - t0 < 400);
+  assert.ok(aborted);
 });

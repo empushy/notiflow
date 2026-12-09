@@ -1,8 +1,9 @@
-// Shared logic for the free tools under /tools. Client-side only: nothing a visitor types leaves the browser.
-// The only requests the tools make are
+// Shared logic for the free tools under /tools. The only requests the tools make are
 //   - GET of the aggregate data files in /tools/data/ (built by insights: no push text, no brand names),
 //   - POST /api/count {e: "<tool>"}: an anonymous use count (one per page view, never the text),
-//   - POST /api/recap-signup: only if the visitor types an email into the optional recap form.
+//   - POST /api/recap-signup: only if the visitor types an email into the optional recap form,
+//   - Push Decoder and Grade only: POST {title, body} to the API's /web/tools/tag (our language model, decision 28).
+//     The API keeps no text: no log, no store; it counts checks and timings only.
 import { useEffect, useState } from "react";
 import { EVENTS_RE, eventsIn } from "./pushSignals.js";
 import { rulesDetector } from "./detectors.js";

@@ -22,12 +22,12 @@ function Grade() {
   const bodyRef = useRef(null);
   const resultsRef = useRef(null);
   const demoRan = useRef(false);
-  // The push tagger refines a result already on screen once it has loaded.
-  const lm = useTagger(() => res && run(res.title, res.body, res.time, true));
+  // The rules answer at once; the push tagger (on our API) refines the result if it answers within 2 s.
+  const lm = useTagger();
 
   const n = Array.from(bench.joined(title.trim(), body.trim())).length;
 
-  const run = async (t, b, tm, refine = false) => {
+  const run = async (t, b, tm, refined = null) => {
     setMsg(null);
     if (!B) return;
     t = t.trim();
@@ -38,7 +38,8 @@ function Grade() {
       return;
     }
     // Same detector as the Push Decoder (detectors.js; the rules by default), with highlighted spans.
-    const det = await runDetector(t, b, { personalisedRe: B.re.personalised });
+    const ctx = { personalisedRe: B.re.personalised };
+    const det = refined || (await runDetector(t, b, ctx));
     const g = grade(B, t, b, tm, det);
     const sig = signalList(det);
     if (sig.length) {
@@ -47,7 +48,10 @@ function Grade() {
       g.rows.splice(at < 0 ? g.rows.length : at, 0, row);
     }
     setRes({ ...g, title: t, body: b, time: tm });
-    if (!refine) count("grade"); // anonymous, event name only, never the text
+    if (!refined) {
+      count("grade"); // anonymous, event name only, never the text
+      lm.refine(t, b, ctx, (d) => run(t, b, tm, d));
+    }
   };
 
   useEffect(() => {
@@ -70,7 +74,7 @@ function Grade() {
   return (
     <ToolShell
       title="Grade your push notification"
-      description="Paste a push notification and see how it compares with the retail pushes NotiFlow tracks: length, emoji, offer, wording and send time. Free, no sign-up, nothing you paste leaves your browser."
+      description="Paste a push notification and see how it compares with the retail pushes NotiFlow tracks: length, emoji, offer, wording and send time. Free, no sign-up, nothing you paste is stored."
       path="/tools/grade"
     >
       <ToolHero lead="Paste a push to compare its length, emoji, offer and send time with retail pushes.">
@@ -110,11 +114,11 @@ function Grade() {
             {!B && !error ? "Loading benchmarks..." : "Grade my push"}
           </button>
         </div>
-        <TaggerStatus state={lm} />
+        <TaggerStatus state={lm.state} />
         <Msg msg={error ? { text: "Sorry, the benchmarks didn't load. Please refresh the page.", err: true } : msg} />
         <PrivateNote>
-          <strong>Your push stays in your browser.</strong> The grading happens on this page. Nothing you paste is sent to us
-          or stored; we only count, anonymously, that the grader was used.
+          <strong>Your push is not stored.</strong> The grading happens on this page; our language model checks the wording
+          on our server and keeps nothing. We only count, anonymously, that the grader was used.
         </PrivateNote>
       </Section>
 

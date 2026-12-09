@@ -1,77 +1,42 @@
-// The push tagger as a detector (detectors.js interface). Loads lazily in a Web Worker, only on the tool pages; until
-// it is ready (or if it fails) the rules answer. Text is tagged inside the browser and never sent anywhere.
-import { rulesDetector, setDetector } from "./detectors.js";
-import { joinFields, toResult, withRuleLabels } from "./lmCore.js";
+// The push tagger for the free tools (decision 28): our language model runs on the API (POST /web/tools/tag). The
+// rules (detectors.js) answer on the page straight away; tagWithModel() then asks the API and, if it answers within
+// TAG_TIMEOUT_MS, returns the refined Result (model spans + the rules' spans and readings). On an error, a 503 (model
+// warming up or busy), a 429 or a timeout it returns null and the rules' result stays. The API does not store the text.
+import { API_URL } from "../../flags.js";
+import { rulesDetector } from "./detectors.js";
+import { toResult, withRuleLabels } from "./lmCore.js";
 
-let worker = null;
-let loading = null;
-let seq = 0;
-const pending = new Map();
+export const TAG_TIMEOUT_MS = 2000;
+export const MODEL_DETECTOR_ID = "push-tagger-1";
 
-function start() {
-  if (loading) return loading;
-  loading = new Promise((resolve, reject) => {
-    try {
-      worker = new Worker(new URL("./pushTaggerWorker.js", import.meta.url), { type: "module" });
-    } catch (e) {
-      reject(e);
-      return;
-    }
-    worker.onmessage = (e) => {
-      const m = e.data || {};
-      if (m.type === "ready") resolve(m);
-      else if (m.type === "tagged" && pending.has(m.id)) {
-        pending.get(m.id).resolve(m.spans);
-        pending.delete(m.id);
-      } else if (m.type === "error") {
-        if (m.id != null && pending.has(m.id)) {
-          pending.get(m.id).reject(new Error(m.message));
-          pending.delete(m.id);
-        } else reject(new Error(m.message));
-      }
-    };
-    worker.onerror = (e) => reject(new Error(e.message || "worker error"));
-    worker.postMessage({ type: "load" });
+export async function tagWithModel(title, body, ctx = {}, { base = API_URL, fetchImpl = globalThis.fetch, timeoutMs = TAG_TIMEOUT_MS } = {}) {
+  const t = String(title || "").trim(), b = String(body || "").trim();
+  if (!base || !fetchImpl || (!t && !b)) return null;
+  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      if (ctl) ctl.abort();
+      resolve(null);
+    }, timeoutMs);
   });
-  loading.catch(() => {
-    if (worker) worker.terminate();
-    worker = null;
-  });
-  return loading;
-}
-
-function tagText(text) {
-  return new Promise((resolve, reject) => {
-    const id = ++seq;
-    pending.set(id, { resolve, reject });
-    worker.postMessage({ type: "tag", id, text });
-    setTimeout(() => {
-      if (pending.has(id)) {
-        pending.delete(id);
-        reject(new Error("timeout"));
-      }
-    }, 10000);
-  });
-}
-
-export const modelDetector = {
-  id: "push-tagger-1",
-  name: "Push tagger (in-browser model)",
-  async detect(title, body, ctx = {}) {
-    await start();
-    const { text } = joinFields(title, body);
-    const spans = await tagText(text);
-    // Model spans first; the rules add what the model missed (they are high precision on offers, codes, names and
-    // events), and their exact reading of the headline % and offer type wins.
-    const rules = rulesDetector.detect(title, body, ctx);
-    return withRuleLabels(toResult(title, body, spans, rules.spans), rules);
-  },
-};
-
-// Starts the model download; resolves {ms, version} once the model is the active detector, rejects (rules stay) on failure.
-export function activateTagger() {
-  return start().then((m) => {
-    setDetector(modelDetector);
-    return m;
-  });
+  const ask = (async () => {
+    // text/plain keeps this a simple request (no CORS preflight round trip); the API reads the JSON body either way
+    const r = await fetchImpl(`${base}/web/tools/tag`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ title: t, body: b }),
+      signal: ctl ? ctl.signal : undefined,
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (!d || !Array.isArray(d.spans)) return null;
+    const rules = rulesDetector.detect(t, b, ctx);
+    return { ...withRuleLabels(toResult(t, b, d.spans, rules.spans), rules), detector: MODEL_DETECTOR_ID };
+  })().catch(() => null);
+  try {
+    return await Promise.race([ask, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
