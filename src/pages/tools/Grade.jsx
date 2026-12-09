@@ -11,6 +11,7 @@ import { runDetector } from "../../utils/tools/detectors";
 import HighlightedPush from "../../components/tools/SpanHighlight";
 import TaggerStatus, { useTagger } from "../../components/tools/TaggerStatus";
 import { signalList } from "../../utils/tools/lmCore";
+import SimilarPushes from "../../components/tools/SimilarPushes";
 
 function Grade() {
   const { data: B, error } = useToolData(() => bench.load());
@@ -149,6 +150,7 @@ function Grade() {
             <div className="text-[13px] font-bold uppercase tracking-wider text-pink-800">One suggestion</div>
             <p className="mt-1 text-slate-900">{res.tip}</p>
           </div>
+          <SimilarPushes title={res.title} body={res.body} />
           <AboutData>{caveat}</AboutData>
         </Section>
       )}

@@ -14,6 +14,7 @@ import HighlightedPush from "../../components/tools/SpanHighlight";
 import TaggerStatus, { TaggerPerf, useTagger } from "../../components/tools/TaggerStatus";
 import { signalList } from "../../utils/tools/lmCore";
 import { MODEL_DETECTOR_ID } from "../../utils/tools/pushTagger";
+import SimilarPushes from "../../components/tools/SimilarPushes";
 
 // Display names for the model's class labels when the file has no `display`. Unknown labels are tidied.
 const NAMES = {
@@ -266,6 +267,7 @@ function Decoder() {
               </div>
             ))}
           </dl>
+          <SimilarPushes title={out.t} body={out.b} />
           <AboutData summary="Our model's best guess; treat as directional. About this model" extra={<TaggerPerf />}>{`Directional only: ${note.charAt(0).toLowerCase()}${note.slice(1)}`}</AboutData>
         </Section>
       )}
