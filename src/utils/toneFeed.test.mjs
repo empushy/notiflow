@@ -123,3 +123,25 @@ test("tone feed data: one shared request for all tabs, cached, per-tab fallback 
   assert.equal(seen.length, 6);
   assert.ok(seen.some((u) => u.includes("filter=Call-To-Emotion&months=3")));
 });
+
+test("tone feed data: a warming API (503) is retried, never replaced by empty tabs", async () => {
+  const D = await import("./toneFeedData.js");
+  D._resetToneFeedCache();
+  const seen = [];
+  const warm = (n) => async (u) => {
+    seen.push(u);
+    return seen.length <= n
+      ? { ok: false, status: 503, headers: { get: () => "5" } }
+      : { ok: true, status: 200, json: async () => ({ months: 3, tabs: { promotions: {} } }) };
+  };
+  const data = await D.loadToneFeed("https://api", { fetchImpl: warm(2), force: true, delayMs: 1 });
+  assert.deepEqual(Object.keys(data.tabs), ["promotions"]);
+  assert.equal(seen.length, 3);
+  assert.ok(seen.every((u) => u.endsWith("/web/tone-feed?months=3")));     // no per-tab fallback on 503
+
+  D._resetToneFeedCache();
+  seen.length = 0;
+  await assert.rejects(D.loadToneFeed("https://api", { fetchImpl: warm(99), force: true, delayMs: 1 }));
+  assert.equal(seen.length, D.WARM_TRIES);
+  assert.equal(D.cachedToneFeed(), null);                                    // nothing cached after a failure
+});
