@@ -51,3 +51,19 @@ test("signalList lists only the extra wording signals", () => {
   const det = { spans: [{ label: "urgency", text: "today" }, { label: "discount", text: "50% off" }, { label: "urgency", text: "today" }] };
   assert.deepEqual(signalList(det), [{ label: "urgency", name: "Urgency", texts: ["today"] }]);
 });
+
+test("toResult drops spans that only look like offers", () => {
+  const sp = (text, label, src) => {
+    const start = src.indexOf(text);
+    return { start, end: start + text.length, label, text, score: 0.9 };
+  };
+  let t = "Only 10% of tickets left", b = "Grab yours.";
+  let J = joinFields(t, b).text;
+  assert.deepEqual(toResult(t, b, [sp("Only 10%", "discount", J)]).spans, []);
+  t = "Use APPLE PAY at checkout"; b = "Faster checkout."; J = joinFields(t, b).text;
+  assert.deepEqual(toResult(t, b, [sp("APPLE", "promo_code", J)]).spans, []);
+  t = "See you soon"; b = ""; J = joinFields(t, b).text;
+  assert.deepEqual(toResult(t, b, [sp("See you", "personalised", J)]).spans, []);
+  t = "Use SAVE20 at checkout"; b = "20% off today"; J = joinFields(t, b).text;
+  assert.deepEqual(toResult(t, b, [sp("SAVE20", "promo_code", J)]).spans.map((s) => s.text), ["SAVE20"]);
+});

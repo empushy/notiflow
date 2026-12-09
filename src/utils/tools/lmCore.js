@@ -254,10 +254,16 @@ const EVENT_NAMES = [
 export function toResult(title, body, spans, ruleSpans = null) {
   const { titleLen, bodyAt } = joinFields(title, body);
   const t = String(title || "").trim(), b = String(body || "").trim();
+  const joined = joinFields(title, body).text;
   const out = [];
   for (const s of spans) {
     // a bare "you"/"your" is not personalisation (the hint covers it)
-    if (s.label === "personalised" && /^(?:you|your|yours)$/i.test(s.text)) continue;
+    if (s.label === "personalised" && /^(?:(?:see|thank|thanks)\s+)?(?:you|your|yours)$/i.test(s.text)) continue;
+    const after = joined.slice(s.end, s.end + 40);
+    // "Only 10% of tickets left" is scarcity, not a discount
+    if (s.label === "discount" && /^\s+of\s+(?:the\s+)?\w+\s+(?:left|remaining|gone|sold|claimed)\b/i.test(after)) continue;
+    // "Use APPLE PAY": a capitalised name, not a code
+    if (s.label === "promo_code" && /^\s+[A-Z]{2,}\b/.test(after)) continue;
     const label = LABEL_TO_SPAN[s.label] || s.label;
     const kind = s.label === "free_shipping" ? "free_shipping" : s.label === "personalised" ? PERSONAL_KIND(s.text) : undefined;
     const push = (field, src, a, z) => {

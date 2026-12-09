@@ -3,17 +3,18 @@
 //   1. tokenizer + logits parity with Python onnxruntime on the exported test vectors
 //      (scripts/tools/fixtures/push-tagger-vectors.json, written by the training repo's export_onnx.py),
 //   2. the reported cases (title/message -> spans) come out right.
-//   node scripts/tools/check_tagger.mjs
+//   node scripts/tools/check_tagger.mjs [MODEL_DIR [VECTORS.json]]   (defaults: public/tools/models, the fixture)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadVocab, runTagger, toResult, joinFields, wordpiece } from "../../src/utils/tools/lmCore.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const MODELS = path.join(ROOT, "public/tools/models");
-const ort = await import(pathToFileURL(path.join(MODELS, "ort/ort.wasm.min.mjs")).href);
+const RUNTIME = path.join(ROOT, "public/tools/models");
+const MODELS = process.argv[2] ? path.resolve(process.argv[2]) : RUNTIME;
+const ort = await import(pathToFileURL(path.join(RUNTIME, "ort/ort.wasm.min.mjs")).href);
 ort.env.wasm.numThreads = 1;
-ort.env.wasm.wasmPaths = pathToFileURL(path.join(MODELS, "ort/")).href;
+ort.env.wasm.wasmPaths = pathToFileURL(path.join(RUNTIME, "ort/")).href;
 
 const meta = JSON.parse(fs.readFileSync(path.join(MODELS, "push-tagger.json"), "utf8"));
 if (!fs.existsSync(path.join(MODELS, meta.model))) {
@@ -23,7 +24,7 @@ if (!fs.existsSync(path.join(MODELS, meta.model))) {
 }
 const vocab = loadVocab(fs.readFileSync(path.join(MODELS, meta.vocab), "utf8"));
 const session = await ort.InferenceSession.create(fs.readFileSync(path.join(MODELS, meta.model)));
-const vectors = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/tools/fixtures/push-tagger-vectors.json"), "utf8"));
+const vectors = JSON.parse(fs.readFileSync(process.argv[3] || path.join(ROOT, "scripts/tools/fixtures/push-tagger-vectors.json"), "utf8"));
 
 let pass = 0, fail = 0;
 const check = (ok, what) => {

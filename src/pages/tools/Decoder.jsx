@@ -11,7 +11,7 @@ import { predict, selfTest } from "../../utils/tools/decoderCore";
 import { decodePush } from "../../utils/tools/pushSignals";
 import { runDetector } from "../../utils/tools/detectors";
 import HighlightedPush from "../../components/tools/SpanHighlight";
-import TaggerStatus, { useTagger } from "../../components/tools/TaggerStatus";
+import TaggerStatus, { TaggerPerf, useTagger } from "../../components/tools/TaggerStatus";
 import { signalList } from "../../utils/tools/lmCore";
 
 // Display names for the model's class labels when the file has no `display`. Unknown labels are tidied.
@@ -175,7 +175,7 @@ function Decoder() {
         <TaggerStatus state={lm} />
         <Msg msg={error ? { text: "Sorry, the model didn't load. Please refresh the page.", err: true } : msg} />
         <PrivateNote>
-          <strong>Your push stays in your browser.</strong> The language model runs on this page, on your device. Nothing you
+          <strong>Your push stays in your browser.</strong> The language model runs on this page. Nothing you
           paste is sent to us or stored; we only count, anonymously, that the decoder was used.
         </PrivateNote>
       </Section>
@@ -260,10 +260,10 @@ function Decoder() {
               </div>
             ))}
           </dl>
-          <AboutData summary="Our model's best guess; treat as directional. About this model">{`Directional only: ${note.charAt(0).toLowerCase()}${note.slice(1)}`}</AboutData>
+          <AboutData summary="Our model's best guess; treat as directional. About this model" extra={<TaggerPerf />}>{`Directional only: ${note.charAt(0).toLowerCase()}${note.slice(1)}`}</AboutData>
         </Section>
       )}
-      {!out && M && <AboutData summary="Our model's best guess; treat as directional. About this model">{`Directional only: ${note.charAt(0).toLowerCase()}${note.slice(1)}`}</AboutData>}
+      {!out && M && <AboutData summary="Our model's best guess; treat as directional. About this model" extra={<TaggerPerf />}>{`Directional only: ${note.charAt(0).toLowerCase()}${note.slice(1)}`}</AboutData>}
 
       <ToolFooter />
     </ToolShell>

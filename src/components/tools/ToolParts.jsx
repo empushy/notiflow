@@ -69,12 +69,13 @@ export const Section = React.forwardRef(function Section({ as: Tag = "section", 
 });
 
 // The data caveat, once per page, closed by default: the summary is the one-line disclaimer.
-export function AboutData({ summary = "Pushes tracked by NotiFlow; treat as directional. About this data", children }) {
+export function AboutData({ summary = "Pushes tracked by NotiFlow; treat as directional. About this data", children, extra = null }) {
   if (!children) return null;
   return (
     <details className="mt-4 text-[13px] text-slate-600">
       <summary className="cursor-pointer">{summary}</summary>
       <p className="mt-2">{children}</p>
+      {extra}
     </details>
   );
 }

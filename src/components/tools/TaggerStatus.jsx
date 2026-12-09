@@ -30,6 +30,35 @@ const TEXT = {
   failed: "Our language model couldn't load here, so results use simple rules.",
 };
 
+// Measured 2026-12-09 for push-tagger-v2.int8.r128.l3 in headless Chromium: page CPU slowed 4x (a mid-range
+// mobile), DevTools Fast 4G / Slow 4G network presets, empty cache vs repeat visit, 100 varied pushes per check.
+// "Ready" counts from opening the page; results show from the rules straight away. Update with the model.
+export const TAGGER_PERF = {
+  rows: [
+    ["Download (one time)", "About 11 MB"],
+    ["Ready, first visit, fast 4G", "15 to 17 s"],
+    ["Ready, first visit, slow 4G", "About 70 s"],
+    ["Ready, repeat visit", "2 to 3 s"],
+    ["Each check", "Under 70 ms (95%)"],
+  ],
+};
+
+export function TaggerPerf() {
+  return (
+    <table className="mt-2 text-[13px] text-slate-600">
+      <caption className="text-left font-medium text-slate-700 mb-1">Performance (measured, mid-range mobile)</caption>
+      <tbody>
+        {TAGGER_PERF.rows.map(([k, v]) => (
+          <tr key={k}>
+            <th scope="row" className="font-normal text-left pr-4 py-0.5">{k}</th>
+            <td className="py-0.5 tabular-nums">{v}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export default function TaggerStatus({ state }) {
   return (
     <p className="text-[13px] text-slate-600 mt-2" role="status" aria-live="polite">
