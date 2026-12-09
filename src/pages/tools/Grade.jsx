@@ -9,6 +9,8 @@ import { bench, count, directional, isDemo, reveal, useToolData } from "../../ut
 import { grade } from "../../utils/tools/gradeCore";
 import { runDetector } from "../../utils/tools/detectors";
 import HighlightedPush from "../../components/tools/SpanHighlight";
+import TaggerStatus, { useTagger } from "../../components/tools/TaggerStatus";
+import { signalList } from "../../utils/tools/lmCore";
 
 function Grade() {
   const { data: B, error } = useToolData(() => bench.load());
@@ -20,10 +22,12 @@ function Grade() {
   const bodyRef = useRef(null);
   const resultsRef = useRef(null);
   const demoRan = useRef(false);
+  // The push tagger refines a result already on screen once it has loaded.
+  const lm = useTagger(() => res && run(res.title, res.body, res.time, true));
 
   const n = Array.from(bench.joined(title.trim(), body.trim())).length;
 
-  const run = async (t, b, tm) => {
+  const run = async (t, b, tm, refine = false) => {
     setMsg(null);
     if (!B) return;
     t = t.trim();
@@ -35,8 +39,15 @@ function Grade() {
     }
     // Same detector as the Push Decoder (detectors.js; the rules by default), with highlighted spans.
     const det = await runDetector(t, b, { personalisedRe: B.re.personalised });
-    setRes({ ...grade(B, t, b, tm, det), title: t, body: b, time: tm });
-    count("grade"); // anonymous, event name only, never the text
+    const g = grade(B, t, b, tm, det);
+    const sig = signalList(det);
+    if (sig.length) {
+      const row = { key: "signals", head: `Wording: ${sig.map((x) => `${x.name.toLowerCase()} (${x.texts.map((q) => `"${q}"`).join(", ")})`).join("; ")}.` };
+      const at = g.rows.findIndex((r) => r.key === "hour" || r.key === "upto");
+      g.rows.splice(at < 0 ? g.rows.length : at, 0, row);
+    }
+    setRes({ ...g, title: t, body: b, time: tm });
+    if (!refine) count("grade"); // anonymous, event name only, never the text
   };
 
   useEffect(() => {
@@ -99,6 +110,7 @@ function Grade() {
             {!B && !error ? "Loading benchmarks..." : "Grade my push"}
           </button>
         </div>
+        <TaggerStatus state={lm} />
         <Msg msg={error ? { text: "Sorry, the benchmarks didn't load. Please refresh the page.", err: true } : msg} />
         <PrivateNote>
           <strong>Your push stays in your browser.</strong> The grading happens on this page. Nothing you paste is sent to us

@@ -14,3 +14,6 @@ client_secret*.json
 *.pem
 *.p12
 *.keystore
+
+# Push tagger model: not in this public repo. scripts/fetch_model.mjs downloads it at build time (decision 27).
+public/tools/models/*.onnx

@@ -1,6 +1,7 @@
-// /tools/decoder: paste a push, a small TF-IDF + logistic regression model (runs in the browser) reads the
-// offer type and discount; shared features add the headline %, seasonal event, length, emoji, personalised and
-// promo code. ?selftest shows the model's test-vector check; ?demo fills an example (local review only).
+// /tools/decoder: paste a push; our push tagger (a small transformer, pushTagger.js, run in a Web Worker in the browser)
+// highlights and labels its spans: offer, discount, promo code, personalised, seasonal, urgency, call to action and
+// more. Until the tagger has loaded (or if it fails) the rules and the old TF-IDF word model answer instead.
+// ?selftest shows the word model's test-vector check; ?demo fills an example (local review only).
 import React, { useEffect, useRef, useState } from "react";
 import {
   Banner, Bar, Section, AboutData, Msg, PrivateNote, ToolFooter, ToolHero, ToolShell, btnPrimary, inputClass, labelClass,
@@ -10,6 +11,8 @@ import { predict, selfTest } from "../../utils/tools/decoderCore";
 import { decodePush } from "../../utils/tools/pushSignals";
 import { runDetector } from "../../utils/tools/detectors";
 import HighlightedPush from "../../components/tools/SpanHighlight";
+import TaggerStatus, { useTagger } from "../../components/tools/TaggerStatus";
+import { signalList } from "../../utils/tools/lmCore";
 
 // Display names for the model's class labels when the file has no `display`. Unknown labels are tidied.
 const NAMES = {
@@ -71,8 +74,9 @@ function Decoder() {
   const bodyRef = useRef(null);
   const resultsRef = useRef(null);
   const demoRan = useRef(false);
+  const lm = useTagger(() => out && decode(out.t, out.b, true));
 
-  const decode = async (t, b) => {
+  const decode = async (t, b, refine = false) => {
     setMsg(null);
     if (!M) return;
     t = t.trim();
@@ -90,8 +94,8 @@ function Decoder() {
     const det = await runDetector(t, b, B ? { personalisedRe: B.re.personalised } : {});
     const f = B ? bench.features(B, t, b, det) : null;
     const d = decodePush(M, p, f || { discountInfo: { named: !!det.labels.discount, offerType: det.labels.offer_type || "none" } });
-    setOut({ p, f, d, ev: det.labels.seasonal || [], spans: det.spans, t, b, chars: Array.from(text).length });
-    count("decoder");
+    setOut({ p, f, d, ev: det.labels.seasonal || [], spans: det.spans, t, b, chars: Array.from(text).length, det });
+    if (!refine) count("decoder");
   };
 
   useEffect(() => {
@@ -119,7 +123,10 @@ function Decoder() {
     if (out) reveal(resultsRef.current);
   }, [out]);
 
-  const note = (M && M.note) || "It reads words, not meaning, so it can be wrong; treat it as a second opinion.";
+  const note =
+    out && out.det.detector === "push-tagger-1"
+      ? "A small language model trained on real retail pushes reads the wording and marks what it found. It runs in your browser and can still be wrong, so treat it as a second opinion."
+      : (M && M.note) || "It reads words, not meaning, so it can be wrong; treat it as a second opinion.";
   const loading = !M && !error;
 
   let lenText = null;
@@ -165,10 +172,11 @@ function Decoder() {
         <button type="submit" className={`${btnPrimary} mt-5`} disabled={!M}>
           {loading ? "Loading the model..." : "Decode my push"}
         </button>
+        <TaggerStatus state={lm} />
         <Msg msg={error ? { text: "Sorry, the model didn't load. Please refresh the page.", err: true } : msg} />
         <PrivateNote>
-          <strong>Your push stays in your browser.</strong> The model runs on this page. Nothing you paste is sent to us or
-          stored; we only count, anonymously, that the decoder was used.
+          <strong>Your push stays in your browser.</strong> The language model runs on this page, on your device. Nothing you
+          paste is sent to us or stored; we only count, anonymously, that the decoder was used.
         </PrivateNote>
       </Section>
 
@@ -186,7 +194,12 @@ function Decoder() {
             </div>
           )}
           <div className="grid gap-5">
-            {Object.keys(M.models).map((name) => {
+            {out.det.detector === "push-tagger-1" ? (
+              <>
+                <Says k="Offer type" v={nice(M, "offer_type", out.det.labels.offer_type || "none")} />
+                <Says k="Discount" v={out.det.labels.discount ? "Names a discount" : "No discount named"} />
+              </>
+            ) : Object.keys(M.models).map((name) => {
               const p = out.p[name];
               // The offer or discount is written in the push but the model missed it: say what the text says.
               const fromText =
@@ -211,7 +224,19 @@ function Decoder() {
               <Says k="Headline discount" v={`${out.f.upTo ? "Up to " : ""}${out.f.headlinePct}%`} />
             )}
             <Says k="Seasonal event mentioned" v={out.ev.length ? out.ev.join(", ") : "None"} />
-            {out.p.matched_terms === 0 && (
+            {signalList(out.det).length > 0 && (
+              <div>
+                <div className="text-[13px] font-bold uppercase tracking-wider text-slate-600">Wording signals</div>
+                <ul className="mt-1 text-slate-900">
+                  {signalList(out.det).map((x) => (
+                    <li key={x.label}>
+                      <strong>{x.name}:</strong> {x.texts.map((t) => `"${t}"`).join(", ")}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {out.det.detector !== "push-tagger-1" && out.p.matched_terms === 0 && (
               <p className="text-sm text-slate-600">
                 None of these words are in the model's vocabulary, so it is guessing from what is most common.
               </p>

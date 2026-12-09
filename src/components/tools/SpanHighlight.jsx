@@ -11,8 +11,14 @@ const STYLE = {
   promo_code: { cls: "bg-violet-200 text-violet-950", key: "Promo code" },
   personalised: { cls: "bg-sky-200 text-sky-950", key: "Personalised" },
   seasonal: { cls: "bg-emerald-200 text-emerald-950", key: "Seasonal" },
+  // labels only the in-browser push tagger (pushTagger.js) finds
+  urgency: { cls: "bg-rose-200 text-rose-950", key: "Urgency" },
+  cta: { cls: "bg-indigo-200 text-indigo-950", key: "Call to action" },
+  social_proof: { cls: "bg-lime-200 text-lime-950", key: "Social proof" },
+  reward: { cls: "bg-orange-200 text-orange-950", key: "Reward" },
+  curiosity: { cls: "bg-fuchsia-200 text-fuchsia-950", key: "Curiosity" },
 };
-const ORDER = ["discount", "offer", "promo_code", "personalised", "seasonal"];
+const ORDER = ["discount", "offer", "promo_code", "personalised", "seasonal", "urgency", "cta", "social_proof", "reward", "curiosity"];
 
 function Marked({ text, spans }) {
   return spanSegments(text, spans).map((seg, i) => {

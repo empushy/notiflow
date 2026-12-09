@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/fetch_model.mjs",
     "build": "node scripts/check_utf8.mjs && vite build && node scripts/check_dist_secrets.mjs",
     "check:dist": "node scripts/check_dist_secrets.mjs",
     "test:dist-secrets": "node scripts/check_dist_secrets.mjs --self-test",

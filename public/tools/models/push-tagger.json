@@ -1,0 +1,50 @@
+{
+ "version": "1-7202517e98a6",
+ "model": "push-tagger-v1.int8.onnx",
+ "vocab": "push-tagger-vocab.txt",
+ "tags": [
+  "O",
+  "B-personalised",
+  "I-personalised",
+  "B-discount",
+  "I-discount",
+  "B-promo_code",
+  "I-promo_code",
+  "B-urgency",
+  "I-urgency",
+  "B-seasonal",
+  "I-seasonal",
+  "B-cta",
+  "I-cta",
+  "B-free_shipping",
+  "I-free_shipping",
+  "B-curiosity",
+  "I-curiosity",
+  "B-social_proof",
+  "I-social_proof",
+  "B-reward",
+  "I-reward"
+ ],
+ "labels": [
+  "personalised",
+  "discount",
+  "promo_code",
+  "urgency",
+  "seasonal",
+  "cta",
+  "free_shipping",
+  "curiosity",
+  "social_proof",
+  "reward"
+ ],
+ "max_len": 64,
+ "overlap": 16,
+ "min_score": 0.5,
+ "base": "sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0), fine-tuned by NotiFlow for push text spans",
+ "release": {
+  "repo": "empushy/notiflow-hub",
+  "tag": "push-tagger-v1",
+  "asset": "push-tagger-v1.int8.onnx"
+ },
+ "integrity": "sha256-cgJRfpim4fh1+ki8kjOa0C2OCs75bqJnPdCooH8EpGA="
+}

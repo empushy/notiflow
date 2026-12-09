@@ -40,7 +40,7 @@
 .nf-lead-bar .fill { position: absolute; right: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--t-gold), var(--t-pink)); }
 
 /* Heading accent, as on the original tools; both ends pass 4.5:1 on white (the gold of the original did not). */
-.nf-grad { background: linear-gradient(90deg, var(--t-pink-dark), #c2410c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nf-tools .nf-grad { background: linear-gradient(90deg, var(--t-pink-dark), #c2410c); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* ---- Send-times heatmap ---- */
 .nf-hm { display: grid; gap: 2px; margin-top: 12px; user-select: none; }
