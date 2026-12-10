@@ -15,7 +15,7 @@ import {
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
 
 // One aggregate per (path, params); re-fetches when they change. `auth` sends the token when signed in (Tone tiers).
-function useExplore(path, params, { auth = false } = {}) {
+export function useExplore(path, params, { auth = false } = {}) {
   const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
   const [state, setState] = useState({ loading: true });
   const [attempt, setAttempt] = useState(0);
@@ -46,20 +46,20 @@ function useExplore(path, params, { auth = false } = {}) {
   return { ...state, retry: () => setAttempt((a) => a + 1) };
 }
 
-function Loadable({ state, children }) {
+export function Loadable({ state, children }) {
   if (state.loading) return <LoadingState label="Loading…" />;
   if (state.error) return <ErrorState onRetry={state.retry}>The figures are being rebuilt. Please try again in a moment.</ErrorState>;
   return children(state.data);
 }
 
-const SectionHead = ({ title, note, id }) => (
+export const SectionHead = ({ title, note, id }) => (
   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h2 id={id} className="text-lg font-semibold text-slate-900">{title}</h2>
     {note && <p className="text-sm text-slate-600">{note}</p>}
   </div>
 );
 
-const Caveat = ({ children }) => <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">{children}</p>;
+export const Caveat = ({ children }) => <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">{children}</p>;
 
 // ------------------------------------------------------------------ Overview
 const KIND = { offers: "Offers", wording: "Wording", when: "When" };

@@ -71,6 +71,8 @@ export const ROUTES = [
   { path: "/explore", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreOverview") },
   { path: "/explore/when", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreWhen") },
   { path: "/explore/tone", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreTone") },
+  { path: "/explore/rankings", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreRankings") },
+  { path: "/explore/compare", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreCompare") },
   { path: "/explore/search", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreSearch") },
   { path: "/check", muted: true, Page: page(() => import("./pages/check/Check")) },
   // Campaign Insights: hidden until its labels are refreshed (decision 33). Kept behind VITE_FEATURE_CAMPAIGN_INSIGHTS;

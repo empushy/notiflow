@@ -11,8 +11,11 @@ const META = {
 };
 
 test("filters round-trip through the URL and fall back to safe defaults", () => {
-  assert.deepEqual(readFilters("", META), { market: "all", window: "8w", compare: true });
-  assert.deepEqual(readFilters("?market=games&window=8w&compare=off", META), { market: "games", window: "8w", compare: false });
+  assert.deepEqual(readFilters("", META), { market: "all", window: "8w", compare: true, brand: "" });
+  assert.deepEqual(readFilters("?market=games&window=8w&compare=off", META), { market: "games", window: "8w", compare: false, brand: "" });
+  assert.equal(readFilters("?brand=Sports-Direct", META).brand, "sports-direct");
+  assert.equal(readFilters("?brand=%3Cscript%3E", META).brand, "");
+  assert.equal(writeFilters({ market: "all", window: "8w", compare: true, brand: "temu" }, META), "?brand=temu");
   // a market that does not pass in that window, or an unknown window, falls back
   assert.equal(readFilters("?market=games&window=2w", META).market, "all");
   assert.equal(readFilters("?window=52w", META).window, "8w");
@@ -59,4 +62,14 @@ test("cleanJoin drops the full stop the title/body join added", async () => {
   assert.equal(cleanJoin("Wait... there is more"), "Wait... there is more");
   assert.equal(cleanJoin("Ends 12.30. Shop"), "Ends 12.30. Shop");
   assert.equal(cleanJoin(null), "");
+});
+
+test("ranking values and the brand picker list", async () => {
+  const { rankValue, toPicker } = await import("./explore.js");
+  assert.equal(rankValue("share", { value: 0.523 }), "52%");
+  assert.equal(rankValue("pct_off", { value: 70 }), "70% off");
+  assert.equal(rankValue("per_day", { value: 2 }), "2.0 a day");
+  assert.equal(rankValue("date", { value: "2026-10-18", by: true }), "by 18 Oct");
+  const picker = toPicker([{ key: "temu", name: "Temu", market: "retail", icon: null }], META);
+  assert.deepEqual(picker[0], { name: "Temu", slug: "temu", market: "Shopping & beauty", icon: null, marketKey: "retail" });
 });

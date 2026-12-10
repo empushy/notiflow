@@ -12,7 +12,9 @@ export function readFilters(search, meta) {
   const window = windows[q.get("window")] ? q.get("window") : def;
   const markets = (windows[window]?.markets || []).map((m) => m.key);
   const m = (q.get("market") || "all").toLowerCase();
-  return { market: markets.includes(m) ? m : "all", window, compare: q.get("compare") !== "off" };
+  // brand: a slug (the API checks it is a listed brand); one brand overlays its figures on its market
+  const b = (q.get("brand") || "").toLowerCase();
+  return { market: markets.includes(m) ? m : "all", window, compare: q.get("compare") !== "off", brand: /^[a-z0-9-]{1,80}$/.test(b) ? b : "" };
 }
 
 export function writeFilters(f, meta) {
@@ -20,6 +22,7 @@ export function writeFilters(f, meta) {
   if (f.market && f.market !== "all") q.set("market", f.market);
   if (f.window && f.window !== (meta?.default_window || "8w")) q.set("window", f.window);
   if (f.compare === false) q.set("compare", "off");
+  if (f.brand) q.set("brand", f.brand);
   const s = q.toString();
   return s ? `?${s}` : "";
 }
@@ -97,4 +100,62 @@ export function loadMeta(apiUrl, opts) {
 }
 export function _resetExploreCache() {
   metaMemo = null;
+}
+
+// ---------------------------------------------------------------- step 3: brands, compare, rankings
+// The picker list from /web/explore/brands as BrandCombobox wants it ({name, slug, market label}); memoized.
+let brandsMemo = null;
+export function loadExploreBrands(apiUrl, meta, opts) {
+  if (!brandsMemo)
+    brandsMemo = fetchExplore(apiUrl, "brands", {}, opts).catch((e) => ((brandsMemo = null), Promise.reject(e)));
+  return brandsMemo.then((r) => toPicker(r.brands, meta));
+}
+export function toPicker(brands, meta) {
+  const labels = Object.fromEntries((meta?.windows?.[meta?.default_window || "8w"]?.markets || []).map((m) => [m.key, m.label]));
+  return (brands || []).map((b) => ({ name: b.name, slug: b.key, market: labels[b.market] || "Other apps", icon: b.icon, marketKey: b.market }));
+}
+export function _resetBrandsMemo() {
+  brandsMemo = null;
+}
+
+// Metrics shared by the brand strip and Compare: [key, label, format, kind]. kind "share" draws a meter.
+export const BRAND_METRICS = [
+  ["per_day", "Pushes per day", (v) => (v == null ? "–" : v.toFixed(1)), "rate"],
+  ["emoji", "Pushes with an emoji", (v) => pct(v), "share"],
+  ["offer", "Name a price, % off or code", (v) => pct(v), "share"],
+  ["question", "Ask a question", (v) => pct(v), "share"],
+  ["offer_depth", "Typical % off named", (v) => (v == null ? "–" : `${Math.round(v)}%`), "rate"],
+  ["peak_hour", "Busiest hour", (v) => hh(v), "hour"],
+  ["hour_consistency", "Within an hour of it", (v) => pct(v), "share"],
+  ["quiet_share", "Sent 23:00 to 07:00", (v) => pct(v), "share"],
+  ["chars", "Typical length", (v) => (v == null ? "–" : `${v} chars`), "rate"],
+];
+
+// A ranking value as text, by the unit the builder gives it.
+export function rankValue(unit, row) {
+  const v = row?.value;
+  if (v == null) return "–";
+  if (unit === "share") return pct(v);
+  if (unit === "pct_off") return `${v}% off`;
+  if (unit === "per_day") return `${Number(v).toFixed(1)} a day`;
+  if (unit === "date") {
+    const d = new Date(`${v}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+    return row.by ? `by ${d}` : d;
+  }
+  return String(v);
+}
+
+// Download the paid CSV export (needs the token; the API answers 403 to everyone else).
+export async function downloadRankingsCsv(apiUrl, params, token, fetchImpl = globalThis.fetch) {
+  const q = new URLSearchParams(params);
+  const r = await fetchImpl(`${apiUrl}/web/explore/rankings.csv?${q}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new Error(`rankings.csv ${r.status}`);
+  const blob = await r.blob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `notiflow-rankings-${params.market || "all"}-${params.window || "8w"}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

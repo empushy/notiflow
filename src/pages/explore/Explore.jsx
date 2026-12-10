@@ -2,6 +2,8 @@
 //   /explore          Overview: findings, four headline shares vs a year ago, one card per market (weekly index)
 //   /explore/when     When a market pushes: hour x weekday heat map, weekday shares, cadence, length, night share
 //   /explore/tone     Tone: five tone families (top 3 free, all + weekly trend with Watchlist)
+//   /explore/compare  Brand vs brand and vs its market (2 brands free, up to 6 with Watchlist; decision 35)
+//   /explore/rankings Ranked tables per market (top 3 free, full + CSV export with Watchlist; decisions 34 + 35)
 //   /explore/search   Search pushes, word for word (sign-in needed: free)
 //   Campaigns joins as a tab only with VITE_FEATURE_CAMPAIGN_INSIGHTS=1 (labels refreshed); /campaign-insights.
 // Overview, When and Tone share the sticky filter bar (market, window, same weeks last year), kept in the URL.
@@ -12,13 +14,14 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import AppShell from "../../components/layout/AppShell";
 import FilterBar from "../../components/explore/FilterBar";
+import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../../components/explore/BrandSections";
 import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
 import { API_URL, CAMPAIGN_INSIGHTS } from "../../flags.js";
 import { MAIN_NAV, exploreTabs } from "../../nav.js";
-import { loadMeta, readFilters, writeFilters } from "../../utils/explore";
+import { loadExploreBrands, loadMeta, readFilters, writeFilters } from "../../utils/explore";
 import { authPath } from "../../utils/next.js";
 
 const Search = lazy(() => import("../Search"));
@@ -79,19 +82,36 @@ function useExploreFilters() {
       live = false;
     };
   }, [attempt]);
+  // the picker list (brands with a passing market); the bar works without it while it loads
+  const [brands, setBrands] = useState([]);
+  useEffect(() => {
+    let live = true;
+    if (meta) loadExploreBrands(API_URL, meta).then((b) => live && setBrands(b), () => live && setBrands([]));
+    return () => {
+      live = false;
+    };
+  }, [meta]);
   const filters = meta ? readFilters(search, meta) : null;
-  const setFilters = (f, to = pathname) => navigate(`${to}${writeFilters(f, meta)}`, { replace: to === pathname });
-  return { meta, filters, setFilters, error, retry: () => setAttempt((a) => a + 1) };
+  const setFilters = (f, to = pathname) => {
+    let q = writeFilters(f, meta);
+    // Compare keeps its own ?brands= list when the window changes
+    const keep = to === pathname ? new URLSearchParams(search).get("brands") : null;
+    if (keep) q = `${q ? `${q}&` : "?"}brands=${encodeURIComponent(keep)}`;
+    navigate(`${to}${q}`, { replace: to === pathname });
+  };
+  return { meta, filters, setFilters, brands, error, retry: () => setAttempt((a) => a + 1) };
 }
 
-function FilteredExplore({ path, title, heading, Section, overview = false }) {
-  const { meta, filters, setFilters, error, retry } = useExploreFilters();
+function FilteredExplore({ path, title, heading, Section, overview = false, strip = true, bar: barProps = {} }) {
+  const { meta, filters, setFilters, brands, error, retry } = useExploreFilters();
   const bar = meta ? (
     <FilterBar
       meta={meta}
       filters={filters}
-      // Overview is all markets; picking one opens that market's When view
-      onChange={(f) => setFilters(f, overview && f.market !== "all" ? "/explore/when" : path)}
+      brands={brands}
+      {...barProps}
+      // Overview is all markets; picking a market (not a brand) opens that market's When view
+      onChange={(f) => setFilters(f, overview && f.market !== "all" && f.brand === filters.brand ? "/explore/when" : path)}
     />
   ) : null;
   return (
@@ -101,7 +121,10 @@ function FilteredExplore({ path, title, heading, Section, overview = false }) {
       ) : !meta ? (
         <LoadingState label="Loading…" />
       ) : (
-        <Section meta={meta} filters={overview ? { ...filters, market: "all" } : filters} />
+        <div className="space-y-6">
+          {strip && filters.brand && <BrandStrip meta={meta} filters={filters} />}
+          <Section meta={meta} filters={overview ? { ...filters, market: "all" } : filters} brands={brands} />
+        </div>
       )}
     </ExploreShell>
   );
@@ -119,6 +142,20 @@ export function ExploreWhen() {
 
 export function ExploreTone() {
   return <FilteredExplore path="/explore/tone" title="Explore: tone" Section={ExploreToneSection} />;
+}
+
+export function ExploreCompare() {
+  return (
+    <FilteredExplore path="/explore/compare" title="Explore: compare brands" Section={ExploreCompareSection} strip={false}
+      bar={{ showMarket: false, showCompare: false, showBrand: false }} />
+  );
+}
+
+export function ExploreRankings() {
+  return (
+    <FilteredExplore path="/explore/rankings" title="Explore: rankings" Section={ExploreRankingsSection} strip={false}
+      bar={{ showCompare: false }} />
+  );
 }
 
 export function ExploreSearch() {

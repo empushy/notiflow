@@ -49,6 +49,8 @@ export const EXPLORE_TABS = [
   { to: "/explore", label: "Overview", end: true, filters: true },
   { to: "/explore/when", label: "When", filters: true },
   { to: "/explore/tone", label: "Tone", filters: true },
+  { to: "/explore/rankings", label: "Rankings", filters: true },
+  { to: "/explore/compare", label: "Compare brands" },
   { to: "/explore/search", label: "Search pushes" },
   { to: "/campaign-insights", label: "Campaigns", flag: "CAMPAIGN_INSIGHTS" },
 ];
