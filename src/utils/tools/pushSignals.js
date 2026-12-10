@@ -164,10 +164,24 @@ export function detectPromoCode(text) {
 }
 
 // ---- Personalisation --------------------------------------------------------------------------------
-// The benchmark's definition (insights' regex_js.personalised in benchmarks.json): basket, items they looked at,
-// "for you" picks, merge tags. benchmarks.json overrides this copy when loaded.
+// The benchmark's definition (insights' regex_js.personalised in benchmarks.json). benchmarks.json overrides this copy
+// when loaded, so keep the two identical. v3 definition (tagger GUIDE v3, 2026-12-09): the push is addressed to this
+// reader or refers to their own items, account or activity: their basket/bag/wishlist/order/account/points, items
+// they viewed or saved, "based on your ...", another user acting toward them, "where you left off", merge tags.
+// NOT generic offer framing sent to everyone: "for you", "picked for you", "recommended", "your coupon",
+// "your exclusive offer", "your 20% off", "this item".
 export const PERSONALISED_DEFAULT =
-  "\\byou (viewed|looked at|checked out|browsed|searched|saved|liked)\\b|\\byour (cart|basket|bag|wishlist|search|recent interests|personali[sz]ed feed|items?)\\b|\\bthis item\\b|\\bitems? in your\\b|picked for you|just for you|for you\\b|recommended|second look|found by you|calling your name|\\byour \\d{1,2} ?% off|\\byour (exclusive|discount|coupon|voucher)\\b|\\{\\{?\\s*\\w*name\\w*\\s*\\}?\\}|\\[\\s*first.?name\\s*\\]|%\\s*first.?name\\s*%";
+  "\\byou (?:viewed|looked at|checked out|browsed|searched for|left behind)\\b" +
+  "|\\b(?:items?|products?|styles?|pieces?|things) you(?:['’]ve)? (?:viewed|saved|liked|loved|browsed|looked at|left)\\b" +
+  "|\\b(?:your|ur) (?:cart|basket|bag|wishlist|watchlist|saved items?|recent (?:search(?:es)?|activity|interests|views)|personali[sz]ed feed|home feed|account|points(?: balance)?|balance|job alerts?|saves)\\b" +
+  // "your order" only as the reader's own order ("20% off your order" is offer framing sent to everyone)
+  "|\\byour (?:order|purchase)s?(?= (?:has|have|is on its way|is ready|is confirmed|is out for delivery|was|shipped|status|number|history|#))" +
+  "|\\bitems? in your (?:cart|basket|bag|wishlist)\\b" +
+  "|\\b(?:based on|inspired by) (?:your|you)\\b|\\bbecause you (?:viewed|liked|watched|searched|bought|read|follow(?:ed)?)\\b|\\breminded us of you\\b" +
+  "|\\b(?:invited|challenged|nudged|mentioned|tagged|followed) you\\b|\\bsent you (?:a|an|\\d)|\\bviewed your profile\\b|\\bchecked you out\\b|\\bwants to be your\\b" +
+  "|\\byou were (?:reading|watching|listening)\\b|\\bwhere you left off\\b|\\byou forgot (?:something|to)\\b" +
+  "|\\byou have (?:\\d+|a|an|one) (?:new|unused|unread|unclaimed)\\b" +
+  "|\\{\\{?\\s*\\w*name\\w*\\s*\\}?\\}|\\[\\s*first.?name\\s*\\]|%\\s*first.?name\\s*%";
 const PERSONALISED_RE = new RegExp(PERSONALISED_DEFAULT, "i");
 
 // Capitalised words after "Hi"/a comma that are not first names.
@@ -183,14 +197,19 @@ const NOT_NAMES = new Set(
     "ladies gents gentlemen darling babe beautiful bestie gorgeous lovely sweetie hun gang crew people world it " +
     "this that these here what why how when who where we they he she i just don't it's don’t it’s free extra save " +
     "deals deal offer offers order orders delivery ireland dublin london uk europe morning evening afternoon night " +
-    "congrats congratulations cheers yay hooray reminder alright attention stop wait go"
+    "congrats congratulations cheers yay hooray reminder alright attention stop wait go " +
+    // v3: product, brand and nickname words seen after a greeting ("Hello Kitty", "Hi racer", "Hey mommy")
+    "kitty fresh glory brief glow bliss juice jog racer racers mommy mummy mom mum dad daddy mama papa boss champ " +
+    "player players winner winners master queen king legend hero superstar star stars aries taurus gemini cancer leo " +
+    "virgo libra scorpio sagittarius capricorn aquarius pisces multibuy meatless earth dresses vip insider insiders together phew parents mums dads family fam kids carats"
   ).split(/\s+/)
 );
-const GREETING_RE = /(?:^|[\s.!?,;:(])(hi|hiya|hey|hello|dear|thanks|thank you|welcome back|welcome|congrats|congratulations|happy birthday|merry christmas|happy christmas|happy holidays|happy new year|good (?:morning|afternoon|evening)|morning|evening)[\s,]+(?:to\s+)?([^\s,!.?;:)]+)/giu;
+// v3: a bare "Morning"/"Evening"/"Welcome" opener and "Hi to <name>" (someone else) are not addressed to the reader.
+const GREETING_RE = /(?:^|[\s.!?,;:(])(hi|hiya|hey|hello|dear|thanks|thank you|welcome back|congrats|congratulations|happy birthday|merry christmas|happy christmas|happy holidays|happy new year|good (?:morning|afternoon|evening))[\s,]+([^\s,!.?;:)]+)/giu;
 // "Emma, your basket ..." at the start of the title, the message or a sentence, followed by words spoken to the
 // reader (so "Cork, Galway and Limerick" or "Breaking, ..." are not names).
 const NAME_COMMA_RE = /(?:^|[.!?…]\s+)(\p{Lu}[\p{L}'’-]{1,15}),\s+(?=(?:you|your|you['’](?:re|ve|ll|d)|yours|don['’]t|did|have|are|it['’]s|its|here['’]s|this|we|we['’]re|thanks|thank|welcome|happy|check|time|look|guess|remember|ready|just|still|good|great|treat|enjoy|grab|get|come)\b)/giu;
-const WELCOME_BACK_RE = /\bwelcome\s+back\b|\bgood\s+to\s+(?:see|have)\s+you\s+back\b|\bmissed\s+you\b|\bmisses\s+you\b/i;
+const WELCOME_BACK_RE = /\bwelcome\s+back\b|\bgood\s+to\s+(?:see|have)\s+you\s+back\b|\bmiss(?:ed|es|ing)?\s+(?:you|u)\b|\bit['’]s\s+been\s+a\s+while\b/i;
 const WEAK_RE = /\b(?:your|you|yours)\b/i;
 
 function isName(w) {

@@ -118,10 +118,31 @@ test("names: greetings and 'Name, ...' but not places or generic greetings", () 
   assert.equal(p("Monday, sorted"), false);
 });
 
+// Synthetic texts only (public repo). v3 definition: the reader as an individual, not generic offer framing.
+test("personalised v3: generic 'for you' / offer framing is not personalised", () => {
+  const p = (t, b = "") => pushSignals(t, b).personal.personalised;
+  for (const t of ["Picked for you", "Just for you: new jeans", "Recommended this week", "Your exclusive offer is here",
+    "Your 20% off is waiting", "Use your coupon today", "20% off your order", "Free shipping on your purchase",
+    "This item is trending", "Hello Kitty collab drops today", "Morning glory sale", "Hi to Milo from the team",
+    "Hey, Capricorn: your week ahead", "Don't miss your chance", "Groupon messaged you with deals"])
+    assert.equal(p(t), false, t);
+});
+test("personalised v3: the reader's own items, account and activity", () => {
+  const p = (t, b = "") => pushSignals(t, b).personal.personalised;
+  for (const t of ["Your basket is waiting", "Items in your bag are selling out", "The dress you viewed is back",
+    "Based on your recent searches", "Sam invited you to play", "Pick up where you left off", "Your order has shipped",
+    "You have 3 new messages", "We miss you", "Missing u already", "Your points balance is ready", "Hi Aoife, new in",
+    "Emma, your wishlist misses you", "{first_name}, it's time"])
+    assert.equal(p(t), true, t);
+});
+
 test("span segments for highlighting (overlaps keep both labels)", () => {
+  // "your voucher" is generic offer framing under the v3 definition, so the overlap is built by hand here
   const body = "Use your voucher code at checkout";
   const r = rulesDetector.detect("", body);
-  const segs = spanSegments(body, r.spans.filter((x) => x.field === "body"));
+  assert.equal(r.labels.personalised, false);
+  const spans = [...r.spans.filter((x) => x.field === "body"), { field: "body", start: 4, end: 16, label: "personalised", text: "your voucher" }];
+  const segs = spanSegments(body, spans);
   assert.equal(segs.map((x) => x.text).join(""), body);
   assert.deepEqual(segs.find((x) => x.text === "voucher").labels.sort(), ["personalised", "promo_code"]);
   assert.deepEqual(spanSegments("abc", []), [{ text: "abc", labels: [] }]);
