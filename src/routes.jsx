@@ -21,6 +21,7 @@ import {
   TRACKER_BILLING,
   TRACKER_COPY_CHECK,
   WATCHLIST,
+  CAMPAIGN_INSIGHTS,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -38,7 +39,6 @@ export const ROUTES = [
   { path: "/methodology", flag: METHODOLOGY, muted: true, Page: page(() => import("./pages/Methodology")) },
 
   // Free tools (public, no sign-in)
-  { path: "/tools", muted: true, Page: page(() => import("./pages/tools/ToolsHub")) },
   { path: "/tools/decoder", muted: true, Page: page(() => import("./pages/tools/Decoder")) },
   { path: "/tools/preview", muted: true, Page: page(() => import("./pages/tools/Preview")) },
   { path: "/tools/grade", muted: true, Page: page(() => import("./pages/tools/Grade")) },
@@ -61,13 +61,18 @@ export const ROUTES = [
   { path: "/tracker/digest", flag: TRACKER, muted: true, Page: page(() => import("./pages/push/TrackerDigest")) },
   { path: "/tracker/copy-check", flag: TRACKER_COPY_CHECK, muted: true, Page: page(() => import("./pages/tracker/CopyCheckPage")) },
 
-  // Signed in
-  { path: "/home", auth: true, muted: true, Page: page(() => import("./pages/Home")) },
-  { path: "/search", auth: true, muted: true, Page: page(() => import("./pages/Search")) },
-  { path: "/campaign-insights", auth: true, muted: true, Page: page(() => import("./pages/CampaignInsights")) },
-  { path: "/brand-insights", auth: true, muted: true, Page: page(() => import("./pages/BrandInsights")) },
-  { path: "/watchlist", flag: WATCHLIST, auth: true, preview: true, muted: true, Page: page(() => import("./pages/Watchlist"), "WatchlistHome") },
-  { path: "/watchlist/:slug", flag: WATCHLIST, auth: true, preview: true, muted: true, Page: page(() => import("./pages/Watchlist"), "WatchlistBrand") },
+  // Structure B, Watch · Explore · Check (decision 33, 2026-12-10). Watch, Explore and Check are public (signed-out
+  // visitors see what each does); the brand pages and Search need a free account.
+  { path: "/watch", preview: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchHome") },
+  { path: "/watch/brands", auth: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrands") },
+  { path: "/watch/:slug", auth: true, preview: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrand") },
+  { path: "/explore", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreNorms") },
+  { path: "/explore/tone", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreTone") },
+  { path: "/explore/search", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreSearch") },
+  { path: "/check", muted: true, Page: page(() => import("./pages/check/Check")) },
+  // Campaign Insights: hidden until its labels are refreshed (decision 33). Kept behind VITE_FEATURE_CAMPAIGN_INSIGHTS;
+  // with the flag off the URL lands on Explore (REDIRECTS).
+  { path: "/campaign-insights", flag: CAMPAIGN_INSIGHTS, auth: true, muted: true, Page: page(() => import("./pages/CampaignInsights")) },
 ].filter((r) => r.flag !== false);
 
 // Children of /settings (all signed in).
@@ -82,13 +87,17 @@ export const REDIRECTS = [
   { from: "/settings/plans", to: "/settings/billing" },
   { from: "/signin", to: "/auth" },
   { from: "/signup", to: "/auth" },
-  { from: "/campaign_insights", to: "/campaign-insights" },
-  { from: "/brand_insights", to: "/brand-insights" },
-  // Decision 19 (2026-12-08): with the tracker off, its URLs (nav, emails, bookmarks) land on the watchlist.
+  { from: "/campaign_insights", to: CAMPAIGN_INSIGHTS ? "/campaign-insights" : "/explore" },
+  ...(CAMPAIGN_INSIGHTS ? [] : [{ from: "/campaign-insights", to: "/explore" }]),
+  // Decision 19 (2026-12-08): with the tracker off, its URLs (nav, emails, bookmarks) land on Watch.
   ...(TRACKER
     ? []
-    : ["/tracker", "/tracker/digest", "/tracker/copy-check"].map((from) => ({ from, to: WATCHLIST ? "/watchlist" : "/pricing" }))),
+    : ["/tracker", "/tracker/digest", "/tracker/copy-check"].map((from) => ({ from, to: WATCHLIST ? "/watch" : "/pricing" }))),
 ];
+
+// Moved in decision 33 (structure B). These keep the query string and map params (App.jsx renders <Moved />, which
+// asks nav.js movedTarget): /home, /watchlist(/:slug), /brand-insights(?brand=), /search(?q=), /tools.
+export const MOVED_ROUTES = ["/home", "/watchlist", "/watchlist/:slug", "/brand-insights", "/brand_insights", "/search", "/tools"];
 
 // Background muted on these prefixes (data and app pages). Derived from the table plus /settings.
 export const MUTED_PREFIXES = ["/settings", ...new Set(ROUTES.filter((r) => r.muted).map((r) => r.path.split("/:")[0]))];

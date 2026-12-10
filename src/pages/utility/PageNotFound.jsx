@@ -13,7 +13,7 @@ function PageNotFound() {
         <Link to="/pricing" className={btn.primary}>
           Market tracker
         </Link>
-        <Link to="/tools" className={btn.secondary}>
+        <Link to="/check" className={btn.secondary}>
           Free tools
         </Link>
         <Link to="/" className={btn.secondary}>

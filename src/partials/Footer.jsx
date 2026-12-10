@@ -1,7 +1,7 @@
 // Site footer. Kieran, 8 Dec 2026: centred, clean and minimal, no "archive" line and no absolute counts.
 // Three centred rows at every width: the pages, then legal links and the contact address, then the trading name.
 // Under 640 px the pages sit in two centred columns with 44 px rows. No dot-separated strings.
-// Decision 19: the paid product link is Watchlist (/watchlist).
+// Decision 33 (structure B): Watch, Explore and Check lead the footer, then pricing and the detail pages.
 import React from "react";
 import { CONTACT_EMAIL, CONTACT_MAILTO, DOCS_URL } from "../constants.js";
 import { METHODOLOGY } from "../flags.js";
@@ -10,9 +10,10 @@ const TERMS_URL = "/terms/watchlist";
 const PRIVACY_URL = "https://www.empushy.com/privacy-policy";
 
 const NAV = [
-  { label: "Watchlist", href: "/watchlist" },
+  { label: "Watch", href: "/watch" },
+  { label: "Explore", href: "/explore" },
+  { label: "Check", href: "/check" },
   { label: "Pricing", href: "/pricing" },
-  { label: "Free tools", href: "/tools" },
   ...(METHODOLOGY ? [{ label: "Methodology", href: "/methodology" }] : []),
   { label: "API docs", href: DOCS_URL },
   { label: "About", href: "/about" },
@@ -30,7 +31,7 @@ const link =
 
 function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white/80 text-center">
+    <footer className="pb-16 lg:pb-0 border-t border-slate-200 bg-white/80 text-center">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-6 pt-4 pb-8 sm:gap-3.5 sm:pt-9 sm:pb-10 lg:px-8">
         <nav aria-label="Footer" className="w-full">
           <ul className="mx-auto grid w-full max-w-[340px] grid-cols-2 gap-x-3 text-[15px] font-medium text-slate-700 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-x-7 sm:gap-y-1.5 sm:text-sm">

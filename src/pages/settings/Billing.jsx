@@ -79,7 +79,7 @@ function PlanCard({ view, onPortal, portalState }) {
         <p className={`${type.body} mt-1`}>Up to five brands, with alerts when a campaign or sale starts.</p>
         <div className="mt-4 flex flex-col sm:flex-row gap-3">
           {WATCHLIST && (
-            <Link to="/watchlist" className={btn.primary}>
+            <Link to="/watch" className={btn.primary}>
               Open your watchlist
             </Link>
           )}
@@ -109,7 +109,7 @@ function PlanCard({ view, onPortal, portalState }) {
             Get Watchlist
           </a>
         )}
-        <Link to="/tools" className={btn.secondary}>
+        <Link to="/check" className={btn.secondary}>
           Open the free tools
         </Link>
       </div>

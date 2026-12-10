@@ -1,11 +1,11 @@
-// /tools: the free tools hub.
+// The free tools list. /tools redirects to /check (decision 33), which renders ToolList; ToolsHub is kept unrouted.
 import React from "react";
 import { Link } from "react-router-dom";
 import { AboutData, ToolHero, ToolShell } from "../../components/tools/ToolParts";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "../../constants.js";
 
 const P = { stroke: "#D10B57", strokeWidth: 2, strokeLinecap: "round", fill: "none" };
-const ICONS = {
+export const ICONS = {
   decoder: (
     <>
       <path d="M4 7h16M4 12h10M4 17h7" {...P} />
@@ -41,7 +41,7 @@ const ICONS = {
   ),
 };
 
-const HUB = [
+export const HUB = [
   { key: "decoder", href: "/tools/decoder", name: "Push Decoder", blurb: "Paste a push; see its offer type and discount." },
   { key: "preview", href: "/tools/preview", name: "Preview & truncation check", blurb: "See where iPhone and Android cut your push off." },
   { key: "grade", href: "/tools/grade", name: "Grade your push", blurb: "Length, emoji, offer and send time against retail pushes." },
@@ -49,6 +49,32 @@ const HUB = [
   { key: "calendar", href: "/tools/calendar", name: "Retail push calendar", blurb: "Key retail moments and how early apps start pushing." },
   { key: "emoji", href: "/tools/emoji", name: "Emoji check", blurb: "Which of your emoji are common or rare in retail." },
 ];
+
+// The tools as one list of rows (Check renders it; decision 33).
+export function ToolList() {
+  return (
+    <ul className="divide-y divide-slate-200 border-y border-slate-200">
+      {HUB.map((t) => (
+        <li key={t.key}>
+          <Link to={t.href} className="group flex min-h-[44px] gap-3.5 items-center py-4">
+            <span className="flex-none w-10 h-10 rounded-xl bg-pink-100 flex items-center justify-center" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                {ICONS[t.key]}
+              </svg>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold text-base text-slate-950 group-hover:text-pink-700">{t.name}</span>
+              <span className="block text-[15px] text-slate-600">{t.blurb}</span>
+            </span>
+            <span className="flex-none text-slate-500 group-hover:text-pink-700" aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function ToolsHub() {
   return (

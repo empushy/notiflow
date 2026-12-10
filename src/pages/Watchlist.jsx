@@ -1,12 +1,12 @@
-// Competitor watchlist: /watchlist (pick up to 5 brands, overview, alert settings) and /watchlist/:slug (one brand).
-// Behind VITE_FEATURE_WATCHLIST (default on; "0" = routes not registered). Data: GET /web/watchlist/* (API flag
-// WATCHLIST_ENABLED). Dev-only preview with SYNTHETIC data: /watchlist?preview=1 (stripped from production builds).
+// Watch parts (decision 33): the paid brand page, the rival rows, the picker, alert settings and the data hook.
+// Pages: src/pages/watch/Watch.jsx (/watch, /watch/:slug, /watch/brands). Data: GET /web/watchlist/* (API flag
+// WATCHLIST_ENABLED). Dev-only preview with SYNTHETIC data: ?preview=1 (stripped from production builds).
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
 
-import AppShell from "../components/layout/AppShell";
+import BrandCombobox from "../components/ui/BrandCombobox";
 import {
   CAVEAT,
   EVENT_LABEL,
@@ -24,6 +24,7 @@ import {
   togglePick,
   usualWeekLabel,
   webhookKind,
+  weeklyWithheld,
   withheldText,
 } from "../utils/watchlist";
 
@@ -36,7 +37,7 @@ const EVENT_STYLE = {
   burst: "bg-amber-50 text-amber-700 border-amber-100",
 };
 
-function Card({ title, subtitle, children, id }) {
+export function Card({ title, subtitle, children, id }) {
   return (
     <section id={id} className="rounded-2xl border border-slate-200 bg-white p-5 min-w-0">
       {title ? <h2 className="text-base font-semibold text-slate-900">{title}</h2> : null}
@@ -47,7 +48,7 @@ function Card({ title, subtitle, children, id }) {
 }
 
 // Secondary detail, closed by default (MINIMAL.md rule 4). Never wraps a Card.
-function Fold({ summary, open = false, id, children }) {
+export function Fold({ summary, open = false, id, children }) {
   return (
     <details id={id} open={open} className="group border-t border-slate-200 pt-4">
       <summary className="cursor-pointer list-none text-base font-semibold text-slate-900 flex items-center gap-2">
@@ -59,7 +60,7 @@ function Fold({ summary, open = false, id, children }) {
   );
 }
 
-function Stat({ label, value, note }) {
+export function Stat({ label, value, note }) {
   return (
     <div className="min-w-0">
       <p className="text-xs uppercase tracking-wide text-slate-600">{label}</p>
@@ -69,7 +70,7 @@ function Stat({ label, value, note }) {
   );
 }
 
-function EventChip({ type }) {
+export function EventChip({ type }) {
   return (
     <span className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-full border text-[11px] font-semibold ${EVENT_STYLE[type] || ""}`}>
       {EVENT_LABEL[type] || type}
@@ -77,7 +78,7 @@ function EventChip({ type }) {
   );
 }
 
-function EventList({ events, empty }) {
+export function EventList({ events, empty }) {
   if (!events || !events.length) return <p className="text-sm text-slate-600">{empty}</p>;
   return (
     <ul className="divide-y divide-gray-100">
@@ -98,7 +99,7 @@ function EventList({ events, empty }) {
 const BAR = "#F98EB7";
 const BAR_STRONG = "#D10B57";
 const REF = "#334155";
-const TICK = { fontSize: 10, fill: "#475569" };
+const TICK = { fontSize: 11, fill: "#475569" };
 const hh2 = (h) => String(h).padStart(2, "0");
 // Smallest "nice" share at or above v (0.05 steps up to 30%, then 0.1), so the top tick is a round %.
 function niceCeil(v) {
@@ -169,7 +170,7 @@ function HourBars({ hours, peak, marketPeak }) {
               x={marketPeak}
               stroke={REF}
               strokeWidth={1}
-              label={{ value: "market busiest", position: "top", fontSize: 10, fill: "#475569" }}
+              label={{ value: "market busiest", position: "top", fontSize: 11, fill: "#475569" }}
             />
           ) : null}
           <Tooltip formatter={(v) => [pct(v), "Share of pushes"]} labelFormatter={(h) => hourLabel(h)} />
@@ -197,7 +198,7 @@ function CompareRow({ label, brand, market, note }) {
   );
 }
 
-function BrandPage({ p }) {
+export function BrandPage({ p }) {
   const c = p.cadence || {};
   const o = p.offers || {};
   const m = p.market_compare || {};
@@ -216,7 +217,9 @@ function BrandPage({ p }) {
             <Stat label="Vs market (median = 100)" value={c.index_vs_market ?? "–"} note={indexLabel(c.index_vs_market).replace(/^\d+ /, "")} />
             <Stat label="Days with a push" value={pct(c.active_day_share)} note="of days in the window" />
           </div>
-          {showWeeklyBars(c.baseline_weeks) ? (
+          {weeklyWithheld(c) ? (
+            <p className="text-sm text-slate-700">{weeklyWithheld(c)}</p>
+          ) : showWeeklyBars(c.baseline_weeks) ? (
             <>
               <p className="text-xs font-semibold text-slate-600 mb-1">This brand vs its own {usualWeekLabel(c.baseline_weeks)}</p>
               <WeeklyIndex weeks={c.weekly_index} baselineWeeks={c.baseline_weeks} />
@@ -318,30 +321,53 @@ function BrandPage({ p }) {
   );
 }
 
-function OverviewCard({ p }) {
-  const c = p.cadence || {};
-  const o = p.offers || {};
-  const latest = (p.events || [])[0];
+// Watch home, one row per rival (storyboard B3): name, the latest change, the last 3 weeks against its own usual
+// week (or the neutral rebuild line), and "Open". A list, not cards: it scans faster and fits mobile unchanged.
+function MiniWeeks({ weeks }) {
+  const w = (weeks || []).filter((x) => Number.isFinite(x.index));
+  if (!w.length) return null;
+  const top = Math.max(150, ...w.map((x) => x.index));
+  const last = w[w.length - 1];
   return (
-    <Link to={`/watchlist/${p.slug}`} className="block rounded-2xl border border-gray-200 bg-white/90 shadow-sm p-5 hover:border-pink-300 transition min-w-0">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-slate-900 truncate">{p.name}</h3>
-          <p className="text-xs text-slate-600">{p.market_label}</p>
-        </div>
-        {latest ? <EventChip type={latest.type} /> : null}
-      </div>
-      <div className="grid grid-cols-3 gap-3 mt-4">
-        <Stat label="Send rate" value={c.index_vs_market ?? "–"} note="index, market = 100" />
-        <Stat label="Offer share" value={o.enough_data ? pct(o.offer_share) : "–"} />
-        <Stat label="Median % off" value={o.pct_off_median ? `${Math.round(o.pct_off_median)}%` : "–"} />
-      </div>
-      <p className="text-sm text-slate-700 mt-3 line-clamp-2">{latest ? latest.headline : "Nothing new in the last 30 days."}</p>
-    </Link>
+    <span className="inline-flex items-center gap-2" role="img" aria-label={`Last ${w.length} weeks against its usual week (100): ${w.map((x) => x.index).join(", ")}`}>
+      <span className="relative inline-flex h-8 items-end gap-[2px] border-b border-slate-300" aria-hidden="true">
+        <span className="pointer-events-none absolute inset-x-0 border-t border-slate-500" style={{ bottom: `${(100 / top) * 100}%` }} />
+        {w.map((x, i) => (
+          <span
+            key={x.week_start || i}
+            className="block w-5 rounded-t-[3px]"
+            style={{ height: `${Math.max(6, (x.index / top) * 100)}%`, background: i === w.length - 1 ? BAR_STRONG : BAR }}
+          />
+        ))}
+      </span>
+      <span className="w-10 text-right text-sm font-semibold tabular-nums text-slate-900">{last.index}</span>
+    </span>
   );
 }
 
-function AlertSettings({ me, onSave, saving, message }) {
+export function WatchRow({ p, href }) {
+  const c = p.cadence || {};
+  const latest = (p.events || [])[0];
+  const withheld = weeklyWithheld(c);
+  return (
+    <li>
+      <Link to={href} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 min-h-[60px] hover:bg-pink-50/60 focus-visible:bg-pink-50">
+        <span className="min-w-0 flex-1 sm:flex-none sm:w-48 truncate text-base font-semibold text-slate-900">{p.name}</span>
+        {latest ? (
+          <EventChip type={latest.type} />
+        ) : (
+          <span className="inline-flex whitespace-nowrap px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-700">Nothing new</span>
+        )}
+        <span className="flex w-full items-center justify-between gap-4 sm:ml-auto sm:w-auto sm:justify-end">
+          {withheld ? <span className="text-sm text-slate-600">{withheld}</span> : <MiniWeeks weeks={(c.weekly_index || []).slice(-3)} />}
+          <span className="whitespace-nowrap font-semibold text-pink-700">Open&nbsp;→</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+export function AlertSettings({ me, onSave, saving, message }) {
   const a = me.alerts || {};
   const [email, setEmail] = useState(!!a.email);
   const [digest, setDigest] = useState(!!a.digest);
@@ -406,43 +432,49 @@ function AlertSettings({ me, onSave, saving, message }) {
   );
 }
 
-function Picker({ catalogue, picks, onSave, saving }) {
+// Pick up to five rivals: the shared brand combobox (grouped by market, type to filter), never a wall of chips.
+// Picked brands are listed as removable rows; Save writes them.
+export function Picker({ catalogue, picks, onSave, saving, market = null }) {
   const [sel, setSel] = useState(picks);
-  const [q, setQ] = useState("");
   useEffect(() => setSel(picks), [picks]);
-  const shown = catalogue.filter((b) => !q || b.name.toLowerCase().includes(q.toLowerCase()));
+  const brands = useMemo(
+    () => (catalogue || []).filter((b) => !market || b.market_label === market).map((b) => ({ name: b.name, slug: b.slug, market: b.market_label || "Other apps" })),
+    [catalogue, market],
+  );
+  const name = Object.fromEntries((catalogue || []).map((b) => [b.slug, b.name]));
+  const full = sel.length >= MAX_BRANDS;
   return (
-    <div id="picker">
-      <p className="text-sm text-slate-600 mb-3">Pick up to {MAX_BRANDS} brands ({sel.length} picked). Brands are listed A to Z.</p>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brands" className="form-input w-full sm:w-72 text-sm mb-3" />
-      <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
-        {shown.map((b) => {
-          const on = sel.includes(b.slug);
-          const full = !on && sel.length >= MAX_BRANDS;
-          return (
-            <button
-              key={b.slug}
-              type="button"
-              disabled={full}
-              onClick={() => setSel(togglePick(sel, b.slug))}
-              aria-pressed={on}
-              className={`min-h-[40px] px-3 py-1 rounded-full border text-xs font-semibold ${on ? "bg-pink-100 text-pink-800 border-pink-300" : "bg-white text-slate-700 border-slate-200 hover:border-pink-300"} ${full ? "opacity-40" : ""}`}
-            >
-              {b.name}
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex items-center gap-3 mt-3">
-        <button type="button" disabled={saving} onClick={() => onSave(sel)} className="inline-flex items-center px-4 py-2 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-800 disabled:opacity-50">
-          {saving ? "Saving..." : "Save watchlist"}
-        </button>
-      </div>
+    <div id="picker" className="space-y-3">
+      <BrandCombobox
+        id="wl-pick"
+        label={full ? `Five rivals picked. Remove one to add another.` : `Add a rival (${sel.length} of ${MAX_BRANDS})`}
+        brands={brands}
+        exclude={sel}
+        disabled={full}
+        showRecent={false}
+        onPick={(b) => setSel(togglePick(sel, b.slug))}
+        className="sm:max-w-md"
+      />
+      {sel.length ? (
+        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 sm:max-w-md">
+          {sel.map((slug) => (
+            <li key={slug} className="flex min-h-[44px] items-center justify-between px-3">
+              <span className="text-sm font-medium text-slate-900">{name[slug] || slug}</span>
+              <button type="button" onClick={() => setSel(sel.filter((x) => x !== slug))} className="min-h-[44px] px-2 text-sm text-slate-600 underline hover:text-slate-900">
+                Remove<span className="sr-only"> {name[slug] || slug}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <button type="button" disabled={saving} onClick={() => onSave(sel)} className="inline-flex min-h-[44px] items-center px-4 rounded-lg bg-pink-700 text-white text-sm font-semibold shadow-sm hover:bg-pink-800 disabled:opacity-50">
+        {saving ? "Saving..." : "Save rivals"}
+      </button>
     </div>
   );
 }
 
-function useWatchlist() {
+export function useWatchlist() {
   const { getAccessTokenSilently } = useAuth0();
   const [params] = useSearchParams();
   const preview = PREVIEW && params.get("preview");
@@ -489,15 +521,7 @@ function useWatchlist() {
   return { ...state, save };
 }
 
-function Shell({ children, title = "Watchlist" }) {
-  return (
-    <AppShell title={title} path="/watchlist" width="max-w-7xl" className="space-y-6">
-      {children}
-    </AppShell>
-  );
-}
-
-function Status({ s }) {
+export function Status({ s }) {
   if (s.loading) return <p className="text-sm text-slate-600">Loading your watchlist...</p>;
   if (s.error === "no_access")
     return (
@@ -525,7 +549,7 @@ function Status({ s }) {
 }
 
 // Stale data (> 48 h, or no date): say so plainly with the date, under the page title.
-function StaleLine({ data }) {
+export function StaleLine({ data }) {
   const msg = data ? staleNotice(data.as_of, data.stale) : null;
   return msg ? (
     <p role="status" className="mt-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
@@ -533,97 +557,3 @@ function StaleLine({ data }) {
     </p>
   ) : null;
 }
-
-export function WatchlistHome() {
-  const s = useWatchlist();
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [params] = useSearchParams();
-  const pages = useMemo(() => {
-    const by = Object.fromEntries((s.data?.pages || []).map((p) => [p.slug, p]));
-    return (s.me?.brands || []).map((b) => by[b]).filter(Boolean);
-  }, [s.data, s.me]);
-  const suffix = s.preview ? `?preview=${params.get("preview")}` : "";
-  return (
-    <Shell>
-      <div>
-        <p className="text-sm text-pink-700 font-semibold">Competitors</p>
-        <h1 className="text-3xl font-semibold text-slate-900">Watchlist</h1>
-        <p className="text-slate-600">What changed at the brands you watch.{s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}</p>
-        <StaleLine data={s.data} />
-        {s.preview ? <p className="text-xs text-amber-700 mt-1">Preview data (dev only).</p> : null}
-      </div>
-      {s.loading || s.error ? (
-        <Status s={s} />
-      ) : (
-        <>
-          {pages.length ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {pages.map((p) => (
-                <div key={p.slug} onClickCapture={(e) => { if (suffix) { e.preventDefault(); window.location.href = `/watchlist/${p.slug}${suffix}`; } }}>
-                  <OverviewCard p={p} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-slate-700">Pick up to five brands below to start your watchlist.</p>
-          )}
-          <Fold id="edit" summary="Edit your watchlist" open={!pages.length}>
-          <Picker
-            catalogue={s.catalogue || []}
-            picks={s.me.brands || []}
-            saving={saving}
-            onSave={async (brands) => {
-              setSaving(true);
-              const r = await s.save("/brands", { brands });
-              setSaving(false);
-              setMsg(r.ok ? "" : "Could not save the watchlist.");
-            }}
-          />
-          </Fold>
-          {s.me.alerts_enabled ? (
-            <Fold id="alert-settings" summary="Alert settings">
-            <AlertSettings
-              me={s.me}
-              saving={saving}
-              message={msg}
-              onSave={async (body) => {
-                setSaving(true);
-                const r = await s.save("/alerts", body);
-                setSaving(false);
-                setMsg(r.ok ? "Saved." : r.body?.hint || "Could not save the alert settings.");
-              }}
-            />
-            </Fold>
-          ) : null}
-          <p className="text-xs text-slate-600">{s.data?.caveat || CAVEAT}</p>
-        </>
-      )}
-    </Shell>
-  );
-}
-
-export function WatchlistBrand() {
-  const { slug } = useParams();
-  const s = useWatchlist();
-  const nav = useNavigate();
-  const [params] = useSearchParams();
-  const p = (s.data?.pages || []).find((x) => x.slug === slug);
-  const suffix = s.preview ? `?preview=${params.get("preview")}` : "";
-  return (
-    <Shell>
-      <div className="flex flex-col gap-1">
-        <button type="button" onClick={() => nav(`/watchlist${suffix}`)} className="text-sm text-pink-700 text-left w-fit">
-          ← Watchlist
-        </button>
-        <h1 className="text-3xl font-semibold text-slate-900">{p ? p.name : "Brand"}</h1>
-        {p ? <p className="text-slate-600">{p.market_label} · last 4 weeks to {fmtDay(p.window?.to)}</p> : null}
-        <StaleLine data={s.data} />
-      </div>
-      {s.loading || s.error ? <Status s={s} /> : p ? <BrandPage p={p} /> : <Card title="Not on your watchlist"><p className="text-sm text-slate-700">Add this brand to your watchlist to see its page.</p></Card>}
-      {!s.loading && !s.error ? <p className="text-xs text-slate-600">{s.data?.caveat || CAVEAT}</p> : null}
-    </Shell>
-  );
-}
-
-export default WatchlistHome;

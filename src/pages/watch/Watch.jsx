@@ -1,0 +1,308 @@
+// Watch (decision 33, structure B): "what your rivals sent this week". The signed-in home.
+//   /watch          rivals list (Watchlist customers); the 3-step first visit (pick market, pick rivals, read the
+//                   week) when none are picked; the same 3 steps with a greyed sample and the price otherwise.
+//   /watch/:slug    one brand page for everyone (merges Brand Insights and the Watchlist brand page): the free
+//                   rhythm and top labels for any brand; changes, offers, send hours and the full labels for a
+//                   watched brand.
+//   /watch/brands   open any brand (the free brand picker).
+import React, { useEffect, useMemo, useState } from "react";
+import { useAuth0 } from "@auth0/auth0-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+
+import AppShell from "../../components/layout/AppShell";
+import BrandCombobox from "../../components/ui/BrandCombobox";
+import BrandRhythm from "../../components/watch/BrandRhythm";
+import { NextStep, PageHead } from "../../components/ui/PageHead";
+import { LoadingState } from "../../components/ui/States";
+import { btn } from "../../components/ui/tokens";
+import { API_URL } from "../../flags.js";
+import { MAIN_NAV, brandSlug } from "../../nav.js";
+import { findBySlug, loadBrands, pushRecent } from "../../utils/brands";
+import { CAVEAT, fmtDay } from "../../utils/watchlist";
+import { AlertSettings, BrandPage, Card, Fold, Picker, StaleLine, Status, WatchRow, useWatchlist } from "../Watchlist";
+
+const PURPOSE = MAIN_NAV[0].purpose;
+const STEPS = [
+  ["Pick your market", "shopping, streaming, comics or news"],
+  ["Pick up to five rivals", "type to find a brand"],
+  ["Read the week", "one row per rival, alerts by email"],
+];
+
+function Steps({ children }) {
+  return (
+    <ol className="space-y-3">
+      {STEPS.map(([t, d], i) => (
+        <li key={t} className="flex items-start gap-3">
+          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pink-700 text-sm font-bold text-white">{i + 1}</span>
+          <span className="text-base text-slate-800">
+            <strong className="font-semibold text-slate-950">{t}</strong> <span className="text-slate-600">{d}</span>
+            {children && children[i] ? <span className="mt-2 block">{children[i]}</span> : null}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// Greyed sample rows (placeholder brands, no data): what the page looks like once rivals are picked.
+function SampleRows() {
+  const rows = [
+    ["Brand A", "Sale or discount", [40, 46, 80]],
+    ["Brand B", "Nothing new", [50, 48, 52]],
+    ["Brand C", "Seasonal push", [38, 44, 60]],
+  ];
+  return (
+    <div aria-hidden="true" className="select-none opacity-60">
+      <p className="mb-2 text-sm text-slate-600">Sample (placeholder brands)</p>
+      <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        {rows.map(([n, chip, h]) => (
+          <li key={n} className="flex items-center gap-4 px-4 py-3">
+            <span className="w-28 font-semibold text-slate-700">{n}</span>
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600">{chip}</span>
+            <span className="ml-auto inline-flex h-8 items-end gap-[2px]">
+              {h.map((x, i) => (
+                <span key={i} className={`block w-5 rounded-t-[3px] ${i === 2 ? "bg-pink-300" : "bg-pink-100"}`} style={{ height: `${x}%` }} />
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Not a Watchlist customer (signed out, or signed in without access): what Watch does, 3 steps, one button.
+function Pitch({ signedIn }) {
+  return (
+    <>
+      <PageHead kicker="Watch" title="What your rivals sent this week" purpose="Pick up to five brands. We show what changed and alert you when a sale or campaign starts." />
+      <section className="max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <Steps />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Link to="/pricing" className={btn.primary}>
+            Start Watchlist: €99 a month
+          </Link>
+          {signedIn ? (
+            <Link to="/watch/brands" className={btn.link}>
+              Or open any brand for free&nbsp;→
+            </Link>
+          ) : (
+            <Link to="/auth?next=%2Fwatch" className={btn.link}>
+              Already a customer? Sign in&nbsp;→
+            </Link>
+          )}
+        </div>
+      </section>
+      <div className="max-w-2xl">
+        <SampleRows />
+      </div>
+      <NextStep to="/check">Not ready? Check a push for free</NextStep>
+    </>
+  );
+}
+
+// Watchlist customer, nothing picked yet: the same 3 steps, done in place.
+function FirstVisit({ s, onSave, saving }) {
+  const markets = useMemo(() => [...new Set((s.catalogue || []).map((b) => b.market_label).filter(Boolean))], [s.catalogue]);
+  const [market, setMarket] = useState(null);
+  return (
+    <section className="max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <Steps>
+        {[
+          <div key="m" role="radiogroup" aria-label="Market" className="flex flex-wrap gap-2">
+            {markets.map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={market === m}
+                onClick={() => setMarket(market === m ? null : m)}
+                className={`min-h-[40px] rounded-full border px-3 text-sm font-semibold ${market === m ? "border-pink-700 bg-pink-50 text-pink-800" : "border-slate-300 bg-white text-slate-800 hover:border-slate-600"}`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>,
+          <Picker key="p" catalogue={s.catalogue || []} picks={s.me.brands || []} saving={saving} onSave={onSave} market={market} />,
+          null,
+        ]}
+      </Steps>
+    </section>
+  );
+}
+
+function SignedInWatch() {
+  const s = useWatchlist();
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [params] = useSearchParams();
+  const suffix = s.preview ? `?preview=${params.get("preview")}` : "";
+  const pages = useMemo(() => {
+    const by = Object.fromEntries((s.data?.pages || []).map((p) => [p.slug, p]));
+    return (s.me?.brands || []).map((b) => by[b]).filter(Boolean);
+  }, [s.data, s.me]);
+
+  const saveBrands = async (brands) => {
+    setSaving(true);
+    const r = await s.save("/brands", { brands });
+    setSaving(false);
+    setMsg(r.ok ? "" : "Could not save your rivals.");
+  };
+
+  if (s.loading) return <LoadingState label="Loading your rivals…" />;
+  if (s.error === "no_access" && s.reason !== "email_not_verified") return <Pitch signedIn />;
+
+  return (
+    <>
+      <PageHead kicker="Watch" title="Your rivals this week" purpose={`${PURPOSE}${s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}`}>
+        <StaleLine data={s.data} />
+        {s.preview ? <p className="text-xs text-amber-800">Preview data (dev only).</p> : null}
+      </PageHead>
+      {s.error ? (
+        <Status s={s} />
+      ) : !pages.length ? (
+        <FirstVisit s={s} onSave={saveBrands} saving={saving} />
+      ) : (
+        <>
+          <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+            {pages.map((p) => (
+              <WatchRow key={p.slug} p={p} href={`/watch/${p.slug}${suffix}`} />
+            ))}
+          </ul>
+          {msg ? <p className="text-sm text-red-700">{msg}</p> : null}
+          <Fold id="edit" summary="Add or remove rivals">
+            <Picker catalogue={s.catalogue || []} picks={s.me.brands || []} saving={saving} onSave={saveBrands} />
+          </Fold>
+          {s.me.alerts_enabled ? (
+            <Fold id="alert-settings" summary="Alert settings">
+              <AlertSettings
+                me={s.me}
+                saving={saving}
+                message={msg}
+                onSave={async (body) => {
+                  setSaving(true);
+                  const r = await s.save("/alerts", body);
+                  setSaving(false);
+                  setMsg(r.ok ? "Saved." : r.body?.hint || "Could not save the alert settings.");
+                }}
+              />
+            </Fold>
+          ) : null}
+          <p className="text-xs text-slate-600">{s.data?.caveat || CAVEAT}</p>
+        </>
+      )}
+      <NextStep to="/explore">Compare with what is normal in your market</NextStep>
+    </>
+  );
+}
+
+export function WatchHome() {
+  const { isAuthenticated, isLoading } = useAuth0();
+  const [params] = useSearchParams();
+  const preview = import.meta.env.DEV && params.get("preview");
+  return (
+    <AppShell title="Watch" description="What your rivals sent this week." path="/watch" width="max-w-5xl" className="space-y-6" index={!isAuthenticated}>
+      {isLoading ? <LoadingState label="Loading…" /> : isAuthenticated || preview ? <SignedInWatch /> : <Pitch signedIn={false} />}
+    </AppShell>
+  );
+}
+
+// One brand page for everyone. A watched brand (Watchlist data for this slug) gets its changes, offers and send hours
+// first; every brand gets the rhythm and the labels (top 3 free, all for Watchlist customers, decided by the API).
+export function WatchBrand() {
+  const { slug } = useParams();
+  const s = useWatchlist();
+  const [brands, setBrands] = useState(null);
+  const [params] = useSearchParams();
+  const suffix = s.preview ? `?preview=${params.get("preview")}` : "";
+
+  useEffect(() => {
+    let live = true;
+    loadBrands(API_URL)
+      .then((b) => live && setBrands(b))
+      .catch(() => live && setBrands([]));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const watched = (s.data?.pages || []).find((x) => x.slug === slug) || null;
+  const known = brands ? findBySlug(brands, slug) || (watched ? findBySlug(brands, brandSlug(watched.name)) : null) : null;
+  const name = watched?.name || known?.name || null;
+  useEffect(() => {
+    if (known) pushRecent(known);
+  }, [known]);
+
+  const loading = s.loading || brands === null;
+  const sub = watched ? `${watched.market_label} · last 4 weeks to ${fmtDay(watched.window?.to)}` : known ? known.market : null;
+
+  return (
+    <AppShell title={name || "Brand"} path={`/watch/${slug}`} width="max-w-5xl" className="space-y-8">
+      <PageHead back={{ to: `/watch${suffix}`, label: "Watch" }} title={name || (loading ? "Loading…" : "Brand not found")} purpose={sub}>
+        {watched ? <StaleLine data={s.data} /> : null}
+      </PageHead>
+      {loading ? (
+        <LoadingState label="Loading this brand…" />
+      ) : !name ? (
+        <Card title="We don't track this brand">
+          <p className="text-sm text-slate-700">
+            Pick another one.{" "}
+            <Link to="/watch/brands" className="font-semibold text-pink-700 hover:underline">
+              Open a brand&nbsp;→
+            </Link>
+          </p>
+        </Card>
+      ) : (
+        <>
+          {watched ? (
+            <BrandPage p={watched} />
+          ) : (
+            <p className="text-sm text-slate-700">
+              Changes, offers and alerts for this brand come with Watchlist.{" "}
+              <Link to="/watch" className="font-semibold text-pink-700 hover:underline">
+                How Watch works&nbsp;→
+              </Link>
+            </p>
+          )}
+          {known || !watched ? <BrandRhythm brand={known?.name || name} /> : null}
+          <p className="text-xs text-slate-600">
+            Pushes tracked by NotiFlow, Irish time. Brands segment and personalise sends, so read every figure as directional.
+          </p>
+          <NextStep to={`/explore/search?brand=${encodeURIComponent(known?.name || name)}`}>See this brand&apos;s pushes, word for word</NextStep>
+        </>
+      )}
+    </AppShell>
+  );
+}
+
+// Open any brand: one combobox, grouped by market, nothing listed until you type.
+export function WatchBrands() {
+  const [brands, setBrands] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const nav = useNavigate();
+  useEffect(() => {
+    loadBrands(API_URL)
+      .then(setBrands)
+      .catch(() => setBrands([]))
+      .finally(() => setLoading(false));
+  }, []);
+  return (
+    <AppShell title="Open a brand" path="/watch/brands" width="max-w-3xl" className="space-y-6">
+      <PageHead back={{ to: "/watch", label: "Watch" }} title="Open a brand" purpose="How often one brand pushes, when, and what about. Free for any brand we track." />
+      <BrandCombobox
+        id="open-brand"
+        label="Brand"
+        brands={brands}
+        loading={loading}
+        onPick={(b) => {
+          pushRecent(b);
+          nav(`/watch/${b.slug}`);
+        }}
+        className="max-w-md"
+      />
+      <NextStep to="/watch">Watch up to five rivals every week</NextStep>
+    </AppShell>
+  );
+}
+
+export default WatchHome;

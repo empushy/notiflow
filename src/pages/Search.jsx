@@ -2,9 +2,13 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth0 } from "@auth0/auth0-react";
 import moment from "moment";
+import { Link, useSearchParams } from "react-router-dom";
+import { brandSlug } from "../nav.js";
 import { Search as SearchIcon, ChevronDown } from "lucide-react";
 
 import AppShell from "../components/layout/AppShell";
+import BrandCombobox from "../components/ui/BrandCombobox";
+import { loadBrands } from "../utils/brands";
 import Loader from "../partials/dashboard/Loader";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
@@ -497,7 +501,10 @@ const buildIcon = (notif = {}) => {
     return pieces;
   };
 
-function Search() {
+// Explore > Search pushes (decision 33). `embedded`: rendered inside the Explore page (no shell, no H1 of its own).
+// ?brand=<name> (from a brand page) opens that brand's latest pushes; ?q= runs a search.
+function Search({ embedded = false }) {
+  const [urlParams] = useSearchParams();
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -547,20 +554,17 @@ function Search() {
   ];
 
   // Fetch brand options (searchable)
-  const fetchBrands = useCallback(async (search = "") => {
+  // Brand filter: the shared brand list, grouped by market (one combobox, nothing listed until you type).
+  const fetchBrands = useCallback(async () => {
     try {
       setBrandLoading(true);
-      const res = await fetch(`${API_URL}/web/campaigns/brands?limit=500${search ? `&q=${encodeURIComponent(search)}` : ""}`);
-      if (!res.ok) throw new Error("Failed to load brands");
-      const json = await res.json();
-      setBrandOptions(json.data || []);
+      setBrandOptions(await loadBrands(API_URL));
     } catch (error) {
-      console.error("Error fetching brands:", error);
       setBrandOptions([]);
     } finally {
       setBrandLoading(false);
     }
-  }, [API_URL]);
+  }, []);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -587,10 +591,12 @@ function Search() {
     fetchBrands();
   }, [fetchBrands]);
 
-  const buildSearchParams = (rawQuery) => {
+  const buildSearchParams = (rawQuery, brandFilter = []) => {
     const params = new URLSearchParams();
-    const searchPhrase = rawQuery.trim().startsWith('"') ? rawQuery.trim() : `"${rawQuery.trim()}"`;
+    const raw = rawQuery.trim();
+    const searchPhrase = raw.startsWith('"') || /[*?]/.test(raw) ? raw : `"${raw}"`;
     params.set("q", searchPhrase);
+    (brandFilter || []).forEach((b) => params.append("brand", b));
     if (selectedType) {
       params.set("type", selectedType);
     }
@@ -663,14 +669,14 @@ function Search() {
     }
   };
 
-  const performSearch = async (query) => {
+  const performSearch = async (query, brandFilter = []) => {
     setSearchQuery(query);
     setHasSearched(true);
     setLoading(true);
 
     try {
       const at = await getAccessTokenSilently();
-      const params = buildSearchParams(query);
+      const params = buildSearchParams(query, brandFilter);
       const response = await fetch(`${API_URL}/web/notification-text?${params}`, {
         method: "GET",
         headers: { Authorization: `Bearer ${at}` },
@@ -686,6 +692,18 @@ function Search() {
     }
   };
 
+  useEffect(() => {
+    const b = urlParams.get("brand");
+    const q = urlParams.get("q");
+    if (b) {
+      setSelectedBrands([b]);
+      performSearch(q || "*", [b]);
+    } else if (q) {
+      performSearch(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const clearFilters = () => {
     setSelectedBrands([]);
     setSelectedGenres([]);
@@ -696,37 +714,23 @@ function Search() {
   const hasActiveFilters = (selectedBrands.length > 0) || (selectedGenres.length > 0) || selectedType || sortBy !== "relevance";
 
   return (
-    <AppShell title="Search tracked pushes" path="/search" width="none" mainClassName="flex flex-col">
-          <div className="px-4 sm:px-6 lg:px-8 pt-4 text-center text-xs text-slate-600">
-            Note: Search results cover the past 90 days.
-          </div>
+    <Wrap embedded={embedded}>
+          <p className="text-sm text-slate-600">Search the pushes brands sent in the last 90 days, word for word.</p>
           {!hasSearched ? (
             // ChatGPT-like minimalist home state
-            <div className="flex flex-col items-center px-4 pt-16">
+            <div className="flex flex-col pt-4">
               <div className="w-full max-w-xl">
-                {/* Logo/Icon */}
-                <div className="mb-10 text-center">
-                  <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-100 to-blue-200 rounded-full mb-4">
-                    <SearchIcon className="w-8 h-8 text-pink-700" />
-                  </div>
-                  <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 mb-2">
-                    Search Notifications
-                  </h1>
-                  <p className="text-slate-600 text-lg">
-                    Find the notifications you're looking for
-                  </p>
-                </div>
 
                 {/* Search Box */}
-                <form onSubmit={handleSearch} className="mb-12">
+                <form onSubmit={handleSearch} className="mb-6">
                   <div className="relative">
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search by keyword, brand, or message..."
-                      className="w-full px-5 py-3.5 text-base rounded-xl bg-white/86 backdrop-blur-sm border border-white/80 text-slate-900 placeholder-gray-400 shadow-md focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-200 transition-all duration-200"
-                      autoFocus
+                      aria-label="Search pushes"
+                      placeholder="A word or phrase, e.g. free delivery"
+                      className="w-full px-4 py-3 text-base rounded-xl bg-white border border-slate-400 text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-pink-700 focus:ring-1 focus:ring-pink-700"
                     />
                     <button
                       type="submit"
@@ -739,26 +743,18 @@ function Search() {
 
                 {/* Suggested searches */}
                 <div className="space-y-3">
-                  <p className="text-sm text-slate-600 font-medium text-center mb-4">
-                    Popular searches
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {[
-                      "Sales",
-                      "Promotions",
-                      "Updates",
-                      "Alerts",
-                    ].map((suggestion) => (
-                      <button
-                        key={suggestion}
-                        onClick={() => performSearch(suggestion)}
-                        className="px-4 py-3 text-sm rounded-xl bg-white/80 border border-white/75 hover:bg-white text-slate-700 font-medium transition-colors text-left"
-                      >
-                        {suggestion}
-                      </button>
+                  <p className="text-sm text-slate-700">
+                    Try:{" "}
+                    {["free delivery", "last chance", "% off", "Christmas"].map((suggestion, i) => (
+                      <span key={suggestion}>
+                        {i ? ", " : ""}
+                        <button type="button" onClick={() => performSearch(suggestion)} className="font-semibold text-pink-700 hover:underline">
+                          {suggestion}
+                        </button>
+                      </span>
                     ))}
-                  </div>
-                  <p className="text-xs text-slate-500 text-center mt-6 pt-4 border-t border-gray-200">
+                  </p>
+                  <p className="text-sm text-slate-600 mt-2">
                     Tip: Use wildcards like sale* or *discount for pattern matching. Wrap in quotes for exact phrases.
                   </p>
                 </div>
@@ -766,16 +762,17 @@ function Search() {
             </div>
           ) : (
             // Results view
-            <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto flex-1">
+            <div className={`${embedded ? "pt-4" : "px-4 sm:px-6 lg:px-8 py-8"} w-full max-w-9xl mx-auto flex-1`}>
               {/* Search bar */}
               <form onSubmit={handleSearch} className="mb-8">
-                <div className="relative max-w-2xl mx-auto">
+                <div className="relative max-w-2xl">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search by keyword, brand, or message..."
-                    className="w-full px-5 py-3 text-base rounded-xl bg-white/86 backdrop-blur-sm border border-white/80 text-slate-900 placeholder-gray-400 shadow-md focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-200 transition-all duration-200"
+                    aria-label="Search pushes"
+                    placeholder="A word or phrase, e.g. free delivery"
+                    className="w-full px-4 py-3 text-base rounded-xl bg-white border border-slate-400 text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-pink-700 focus:ring-1 focus:ring-pink-700"
                   />
                   <button
                     type="submit"
@@ -816,21 +813,35 @@ function Search() {
                   <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="mb-8 bg-white/90 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-white/80"
+                    className="relative z-20 mb-8 bg-white/90 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-white/80"
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                       {/* Brand Filter */}
                       <div>
-                        <label className="block text-sm font-semibold text-slate-700 mb-2">
-                          Brand
-                        </label>
-                        <MultiSelect
-                          options={brandOptions}
-                          selected={selectedBrands}
-                          setSelected={setSelectedBrands}
-                          placeholder="Select Brands"
-                          onSearch={(q) => fetchBrands(q)}
+                        <BrandCombobox
+                          id="search-brand"
+                          label="Brand"
+                          brands={brandOptions}
+                          loading={brandLoading}
+                          exclude={brandOptions.filter((b) => selectedBrands.includes(b.name)).map((b) => b.slug)}
+                          onPick={(b) => setSelectedBrands((prev) => (prev.includes(b.name) ? prev : [...prev, b.name]))}
                         />
+                        {selectedBrands.length > 0 && (
+                          <ul className="mt-2 flex flex-wrap gap-1.5">
+                            {selectedBrands.map((b) => (
+                              <li key={b}>
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedBrands((prev) => prev.filter((x) => x !== b))}
+                                  className="inline-flex min-h-[32px] items-center gap-1 rounded-full bg-pink-50 px-2.5 text-xs font-semibold text-pink-800 hover:bg-pink-100"
+                                >
+                                  {b} <span aria-hidden="true">×</span>
+                                  <span className="sr-only">Remove {b}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
 
                       {/* Genre Filter */}
@@ -1095,48 +1106,30 @@ function Search() {
                   </div>
                 </div>
 
-                  {/* Empushy Analytics */}
-                <div className="mt-6">
-                    <h4 className="text-sm font-semibold text-slate-700 mb-3">Empushy Analytics</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="md:col-span-2 bg-white border border-gray-200 rounded-lg p-4">
-                        <div className="text-xs text-slate-600 mb-2">Notification frequency (last 7 days)</div>
-                        <div className="h-36 flex items-end gap-2">
-                          <div className="flex-1 h-6 rounded-t-lg bg-pink-100" />
-                          <div className="flex-1 h-12 rounded-t-lg bg-pink-300" />
-                          <div className="flex-1 h-20 rounded-t-lg bg-pink-400" />
-                          <div className="flex-1 h-10 rounded-t-lg bg-pink-300" />
-                          <div className="flex-1 h-8 rounded-t-lg bg-pink-200" />
-                          <div className="flex-1 h-22 rounded-t-lg bg-pink-400" />
-                          <div className="flex-1 h-14 rounded-t-lg bg-pink-300" />
-                        </div>
-                        <div className="mt-3 text-xs text-slate-600">Static sample chart - real charts will replace this using Empushy analytics data.</div>
-                      </div>
-                      <div className="md:col-span-1 bg-white border border-gray-200 rounded-lg p-4">
-                        <div className="space-y-3">
-                          <div>
-                            <div className="text-xs text-slate-600">Total notifications</div>
-                            <div className="text-xl font-semibold text-slate-900">1,234</div>
-                          </div>
-                          <div>
-                            <div className="text-xs text-slate-600">Avg / day</div>
-                            <div className="text-xl font-semibold text-slate-900">176</div>
-                          </div>
-                          <div>
-                            <div className="text-xs text-slate-600">Top keywords</div>
-                            <div className="text-sm text-slate-700">sale / update / promo</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <p className="mt-3 text-xs text-slate-600">More analytics coming soon - brand frequency, text analysis, and engagement metrics.</p>
-                  </div>
+                  {/* The brand's real figures live on its brand page (decision 33: no static sample charts). */}
+                <p className="mt-6 text-sm">
+                  <Link
+                    to={`/watch/${brandSlug(selectedNotification.displayAppName || selectedNotification.appName || "")}`}
+                    className="font-semibold text-pink-700 hover:underline"
+                  >
+                    How often {selectedNotification.displayAppName || selectedNotification.appName || "this brand"} pushes, and when&nbsp;→
+                  </Link>
+                </p>
                 </div>
               </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+    </Wrap>
+  );
+}
+
+function Wrap({ embedded, children }) {
+  if (embedded) return <div className="flex flex-col">{children}</div>;
+  return (
+    <AppShell title="Search pushes" path="/explore/search" width="none" mainClassName="flex flex-col">
+      {children}
     </AppShell>
   );
 }

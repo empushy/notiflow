@@ -205,7 +205,7 @@ export function TrackerGate({ access, returnTo }) {
           <Link to="/pricing" className={btn.primary}>
             See plans
           </Link>
-          <Link to="/home" className={btn.link}>
+          <Link to="/watch" className={btn.link}>
             Back to home
           </Link>
         </Actions>

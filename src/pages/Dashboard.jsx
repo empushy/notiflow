@@ -129,7 +129,7 @@ function Dashboard() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated) navigate("/home", { replace: true });
+    if (isAuthenticated) navigate("/watch", { replace: true });
   }, [isAuthenticated, navigate]);
 
   return (

@@ -96,7 +96,8 @@ function prepare(D) {
   return { days, S, max, busiest, quietList, quiet, edges: binEdges(S) };
 }
 
-function SendTimes() {
+// `embedded`: the Explore > Market norms tab (decision 33) shows the same heatmap without the tool page around it.
+export function SendTimes({ embedded = false }) {
   const { data: D, error } = useToolData(() => loadData("send-times.json"));
   const P = useMemo(() => (D ? prepare(D) : null), [D]);
   const narrow = useNarrow();
@@ -194,18 +195,9 @@ function SendTimes() {
     }
   }
 
-  return (
-    <ToolShell
-      title="When do retail apps send push notifications?"
-      description="A heatmap of when retail apps send push notifications, by hour and weekday (Irish time), from NotiFlow's archive, with the quieter slots marked. Free, aggregates only."
-      path="/tools/send-times"
-      skipLabel="Skip to the heatmap"
-    >
-      <ToolHero lead="Each square is one hour of the week, Irish time; darker means a bigger share of retail pushes.">
-        When do retail apps <span className="nf-grad">push?</span>
-      </ToolHero>
+  const body = (
+    <>
       <Banner text={D && D.synthetic ? "Preview: these are sample numbers, not real data yet." : ""} />
-
       <Section aria-labelledby="hm-h">
         <h2 id="hm-h" className="text-xl sm:text-2xl font-extrabold text-slate-950">
           Share of retail pushes by hour and weekday
@@ -291,6 +283,21 @@ function SendTimes() {
         )}
         <AboutData>{caveat}</AboutData>
       </Section>
+    </>
+  );
+  if (embedded) return <div className="nf-tools space-y-4">{body}</div>;
+
+  return (
+    <ToolShell
+      title="When do retail apps send push notifications?"
+      description="A heatmap of when retail apps send push notifications, by hour and weekday (Irish time), from NotiFlow's archive, with the quieter slots marked. Free, aggregates only."
+      path="/tools/send-times"
+      skipLabel="Skip to the heatmap"
+    >
+      <ToolHero lead="Each square is one hour of the week, Irish time; darker means a bigger share of retail pushes.">
+        When do retail apps <span className="nf-grad">push?</span>
+      </ToolHero>
+      {body}
 
       <ToolFooter />
     </ToolShell>

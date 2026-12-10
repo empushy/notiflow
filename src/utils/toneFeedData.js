@@ -5,7 +5,7 @@
 // FRESH_MS is shown and refreshed behind it. A 503 "warming" answer is retried after Retry-After (fetchWarm). Only
 // if the API has no /web/tone-feed (404) are the five per-tab calls made in parallel instead. A failed load is
 // never cached.
-// /home (NotificationToneCard) needs every label of a tab, so it keeps the per-tab call, cached per tab here.
+// Explore > Tone (ToneExplorer) needs every label of a tab, so it keeps the per-tab call, cached per tab here.
 
 export const TAB_KEYS = ["emotional_tone", "context_awareness", "behavioral_triggers", "call_to_emotion", "promotions"];
 const TAB_NAMES = ["Emotional Tone", "Context Awareness", "Behavioral Triggers", "Call-To-Emotion", "Promotions"];
@@ -112,7 +112,7 @@ export function prefetchToneFeed(apiUrl) {
   else setTimeout(go, 200);
 }
 
-// /home: one tab with every label (per-tab route), cached in memory for the session.
+// Explore > Tone: one tab with every label (per-tab route), cached in memory for the session.
 const tabMemo = new Map();
 export function loadToneTab(apiUrl, trendType, { fetchImpl = globalThis.fetch, delayMs } = {}) {
   const key = tabKey(trendType);

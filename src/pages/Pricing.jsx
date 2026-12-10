@@ -40,7 +40,7 @@ const FAQ = [
     "How do I start?",
     <>
       Pay by card, then sign in at{" "}
-      <a href="/watchlist" className={btn.link}>
+      <a href="/watch" className={btn.link}>
         notiflow.empushy.com
       </a>{" "}
       with the same email and pick up to five brands.

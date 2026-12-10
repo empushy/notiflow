@@ -102,6 +102,14 @@ export function togglePick(picks, slug, max = MAX_BRANDS) {
   return [...picks, slug];
 }
 
+// The builder withholds the weekly index while a brand's usual week is rebuilt after the 8 Dec 2026 fix
+// (cadence.weekly_index_withheld == "baseline_reset"). The builder sends no date: the fix day plus 3 post-fix weeks
+// is 28 Dec 2026, held here. One neutral line, shown instead of the weekly bars.
+export const BASELINE_RESET_LINE = "Usual week being rebuilt; back on 28 Dec";
+export function weeklyWithheld(cadence) {
+  return cadence && cadence.weekly_index_withheld === "baseline_reset" ? BASELINE_RESET_LINE : null;
+}
+
 export function withheldText(reason) {
   if (!reason) return null;
   if (reason === "min_apps") return "withheld: too few brands in this market";

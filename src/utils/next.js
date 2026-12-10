@@ -1,7 +1,7 @@
 // Where to send a user after sign-in (ux.md change 2). Only same-site paths are accepted, so ?next= can never
 // redirect off NotiFlow (no "//host", no "/\host", no scheme). Pure helpers: `node --test src/utils/next.test.mjs`.
 
-export const DEFAULT_NEXT = "/home";
+export const DEFAULT_NEXT = "/watch";
 
 export function safeNext(value) {
   if (typeof value !== "string" || !value) return null;
@@ -20,7 +20,11 @@ export function authPath(path) {
 // Gate copy for /auth, keyed by where the user is going.
 export function gateCopy(next) {
   const n = next || "";
-  if (n.startsWith("/watchlist"))
+  if (n.startsWith("/watch/"))
+    return { title: "Sign in to open this brand", body: "How often it pushes, when, and what about. Free with an account." };
+  if (n.startsWith("/explore/search"))
+    return { title: "Sign in to search pushes", body: "The pushes brands sent in the last 90 days, word for word. Free with an account." };
+  if (n.startsWith("/watchlist") || n.startsWith("/watch"))
     return {
       title: "Sign in to see your watchlist",
       body: "Your watched brands, what changed this week and your alert settings.",

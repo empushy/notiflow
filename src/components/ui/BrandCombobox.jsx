@@ -1,0 +1,143 @@
+// The one brand picker (decision 33, K2): a searchable combobox grouped by market.
+// - Nothing is listed until you type (recent picks only), so the covered-brand list is never shown at a glance.
+// - Type to filter: names that start with the text come first, at most 8 per market group.
+// - Keyboard: arrows move, Enter picks, Escape closes. Rows are 44 px tall for touch. The list never grows past
+//   the viewport (max-height from the dynamic viewport, scrolls inside).
+//   <BrandCombobox id="x" label="Brand" brands={[{name, slug, market}]} onPick={(b) => ...} exclude={[slug]} />
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { filterBrands, recentBrands } from "../../utils/brands";
+
+export default function BrandCombobox({
+  id,
+  label = "Brand",
+  hideLabel = false,
+  brands = [],
+  onPick,
+  exclude = [],
+  placeholder = "Type a brand name",
+  loading = false,
+  disabled = false,
+  showRecent = true,
+  className = "",
+}) {
+  const auto = useId().replace(/:/g, "");
+  const inputId = id || `bc-${auto}`;
+  const listId = `${inputId}-list`;
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const wrap = useRef(null);
+  const input = useRef(null);
+
+  const groups = useMemo(() => {
+    if (q.trim()) return filterBrands(brands, q, { exclude });
+    if (!showRecent) return [];
+    const known = new Set(brands.map((b) => b.slug));
+    const rec = recentBrands().filter((b) => !exclude.includes(b.slug) && (!brands.length || known.has(b.slug)));
+    return rec.length ? [{ market: "Recent", items: rec }] : [];
+  }, [q, brands, exclude, showRecent]);
+  const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+
+  useEffect(() => setActive(0), [q]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => wrap.current && !wrap.current.contains(e.target) && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  const pick = (b) => {
+    if (!b) return;
+    onPick && onPick(b);
+    setQ("");
+    setOpen(false);
+  };
+
+  const onKey = (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      setActive((i) => Math.min(flat.length - 1, i + 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => Math.max(0, i - 1));
+    } else if (e.key === "Enter") {
+      if (open && flat[active]) {
+        e.preventDefault();
+        pick(flat[active]);
+      }
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  };
+
+  let idx = -1;
+  const showList = open && !disabled;
+  const hint = loading ? "Loading brands…" : q.trim() ? (flat.length ? null : "No brand matches. Try fewer letters.") : "Type to find a brand.";
+
+  return (
+    <div ref={wrap} className={`relative ${className}`}>
+      <label htmlFor={inputId} className={hideLabel ? "sr-only" : "block text-sm font-semibold text-slate-700 mb-1"}>
+        {label}
+      </label>
+      <input
+        ref={input}
+        id={inputId}
+        type="text"
+        role="combobox"
+        aria-expanded={showList}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={showList && flat[active] ? `${listId}-${active}` : undefined}
+        autoComplete="off"
+        disabled={disabled}
+        value={q}
+        placeholder={placeholder}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={onKey}
+        className="w-full min-h-[44px] rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900 placeholder:text-slate-600 focus:border-pink-700 focus:ring-pink-700 disabled:opacity-60"
+      />
+      {showList && (
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={`${label} suggestions`}
+          className="absolute left-0 right-0 top-full z-50 mt-1 max-h-[min(22rem,calc(100dvh-12rem))] overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
+        >
+          {hint ? <p className="px-3 py-2.5 text-sm text-slate-600">{hint}</p> : null}
+          {groups.map((g) => (
+            <div key={g.market} role="group" aria-labelledby={`${listId}-g-${g.market.replace(/\W+/g, "")}`}>
+              <p id={`${listId}-g-${g.market.replace(/\W+/g, "")}`} className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                {g.market}
+              </p>
+              {g.items.map((b) => {
+                idx += 1;
+                const me = idx;
+                return (
+                  <div
+                    key={b.slug}
+                    id={`${listId}-${me}`}
+                    role="option"
+                    aria-selected={me === active}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => pick(b)}
+                    onMouseEnter={() => setActive(me)}
+                    className={`flex min-h-[44px] cursor-pointer items-center rounded-md px-3 text-base ${
+                      me === active ? "bg-pink-50 text-pink-800" : "text-slate-900"
+                    }`}
+                  >
+                    {b.name}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

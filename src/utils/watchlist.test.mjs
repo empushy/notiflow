@@ -106,3 +106,11 @@ test("short baselines: bars shown by default, hidden under 3 weeks with the flag
   for (const n of [undefined, null, 0, 1, 2]) assert.equal(showWeeklyBars(n, true), false, `flag ${n}`);
   for (const n of [3, 4, 12]) assert.equal(showWeeklyBars(n, true), true, `flag ${n}`);
 });
+
+test("baseline reset shows one neutral line (decision 33)", async () => {
+  const { weeklyWithheld, BASELINE_RESET_LINE, BANNED_WORDS } = await import("./watchlist.js");
+  assert.equal(weeklyWithheld({ weekly_index_withheld: "baseline_reset" }), "Usual week being rebuilt; back on 28 Dec");
+  assert.equal(weeklyWithheld({ weekly_index_withheld: null }), null);
+  assert.equal(weeklyWithheld(undefined), null);
+  assert.equal(BANNED_WORDS.test(BASELINE_RESET_LINE), false);
+});

@@ -1,0 +1,234 @@
+// The free part of the brand page (decision 33; was Brand Insights): how often one brand pushes, when, and what
+// about. One call, GET /web/brands/breakdown?brand=&days= (shares and indices only). The server decides the tier
+// from the sign-in token: free sees the top 3 labels per tab, Watchlist customers see every label. Tabs with no
+// labels in the window are not sent, so none shows empty.
+import React, { useEffect, useState } from "react";
+import { useAuth0 } from "@auth0/auth0-react";
+import { Link } from "react-router-dom";
+import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { API_URL } from "../../flags.js";
+import { fmtDublinDate, fmtDublinDayShort } from "../../utils/dublinTime";
+import { ErrorState } from "../ui/States";
+
+const BAR = "#F98EB7"; // pink-300: the days
+const BAR_STRONG = "#D10B57"; // pink-700: the busiest day (emphasis)
+const REF = "#334155"; // slate-700: the brand's average day
+const TICK = { fontSize: 12, fill: "#475569" }; // slate-600 on white: 7.6:1
+const WINDOWS = [
+  [7, "7 days"],
+  [14, "14 days"],
+  [30, "30 days"],
+  [90, "3 months"],
+];
+const pctText = (v) => (v > 0 && v < 0.005 ? "<1%" : `${Math.round((v || 0) * 100)}%`);
+const hh = (h) => `${String(h).padStart(2, "0")}:00`;
+
+async function fetchBreakdown(brand, days, token) {
+  const r = await fetch(`${API_URL}/web/brands/breakdown?${new URLSearchParams({ brand, days: String(days) })}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!r.ok) throw new Error(`breakdown ${r.status}`);
+  return r.json();
+}
+
+// Each day against the brand's own average day (= 100). One series: bars in one hue, the busiest day emphasised,
+// a labelled solid reference line at 100, y ticks every 100, a date tick each week.
+export function DailyIndexChart({ days, busiest }) {
+  const data = (days || []).map((d) => ({ ...d, label: fmtDublinDayShort(d.date) }));
+  const top = Math.max(200, ...data.map((d) => d.index || 0));
+  const ticks = [];
+  for (let t = 0; t <= Math.ceil(top / 100) * 100; t += 100) ticks.push(t);
+  const every = data.length > 31 ? 14 : data.length > 14 ? 7 : data.length > 7 ? 2 : 1;
+  const xticks = data.filter((_, i) => (data.length - 1 - i) % every === 0).map((d) => d.label);
+  const aria = `Pushes per day as an index, the brand's average day = 100, ${data.length} days.${
+    busiest ? ` Busiest: ${fmtDublinDate(busiest.date)}, ${busiest.index}.` : ""
+  }`;
+  return (
+    <figure className="w-full">
+      <div className="h-56 w-full" role="img" aria-label={aria}>
+      <ResponsiveContainer>
+        <BarChart data={data} margin={{ top: 12, right: 20, bottom: 0, left: -12 }} barCategoryGap={2}>
+          <XAxis dataKey="label" ticks={xticks} interval={0} tick={TICK} tickLine={false} axisLine={{ stroke: "#cbd5e1" }} />
+          <YAxis tick={TICK} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickLine={false} axisLine={false} width={44} />
+          <ReferenceLine
+            y={100}
+            stroke={REF}
+            strokeWidth={1}
+          />
+          <Tooltip cursor={{ fill: "rgba(15,23,42,0.05)" }} formatter={(v) => [`${v}`, "Index (average day = 100)"]} labelFormatter={(l, p) => (p && p[0] ? fmtDublinDate(p[0].payload.date) : l)} />
+          <Bar dataKey="index" radius={[4, 4, 0, 0]} minPointSize={0} isAnimationActive={false}>
+            {data.map((d) => (
+              <Cell key={d.date} fill={busiest && d.date === busiest.date ? BAR_STRONG : BAR} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+      </div>
+      <figcaption className="mt-1 flex items-center gap-2 text-xs text-slate-600">
+        <span className="inline-block h-px w-5 bg-slate-700" aria-hidden="true" />
+        The line is this brand's average day (100).
+      </figcaption>
+    </figure>
+  );
+}
+
+// One label per row: name, a bar on one shared baseline, the share. Text in slate, never the bar colour.
+export function ShareBars({ items }) {
+  const max = Math.max(...items.map((i) => i.share), 0.0001);
+  return (
+    <ul className="space-y-3">
+      {items.map((i) => (
+        <li key={i.label}>
+          <div className="flex items-center justify-between gap-3 text-sm text-slate-900">
+            <span className="min-w-0 truncate font-medium">{i.label}</span>
+            <span className="tabular-nums text-slate-700">{pctText(i.share)}</span>
+          </div>
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-full rounded-full bg-pink-500" style={{ width: `${Math.max(2, Math.round((i.share / max) * 100))}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Breakdown({ tabs, tier }) {
+  const [active, setActive] = useState(tabs[0]?.key);
+  const current = tabs.find((t) => t.key === active) || tabs[0];
+  if (!current) return null;
+  return (
+    <section aria-labelledby="bp-about" className="space-y-4">
+      <h2 id="bp-about" className="text-lg font-semibold text-slate-900">
+        What the pushes were about
+      </h2>
+      <div role="tablist" aria-label="Breakdowns" className="flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            id={`bp-tab-${t.key}`}
+            type="button"
+            role="tab"
+            aria-selected={t.key === current.key}
+            aria-controls="bp-panel"
+            onClick={() => setActive(t.key)}
+            className={`min-h-[40px] rounded-full border px-3 text-sm font-semibold transition ${
+              t.key === current.key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-800 hover:border-slate-600"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div id="bp-panel" role="tabpanel" aria-labelledby={`bp-tab-${current.key}`} className="max-w-2xl space-y-3">
+        <p className="text-sm text-slate-600">Share of this brand&apos;s pushes{tier === "paid" ? "" : ", top labels"}.</p>
+        <ShareBars items={current.items} />
+        {current.limited ? (
+          <p className="text-sm text-slate-700">
+            The full breakdown comes with Watchlist.{" "}
+            <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">
+              See pricing&nbsp;→
+            </Link>
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+export default function BrandRhythm({ brand }) {
+  const { getAccessTokenSilently, isAuthenticated } = useAuth0();
+  const [days, setDays] = useState(30);
+  const [state, setState] = useState({ loading: true });
+
+  useEffect(() => {
+    let live = true;
+    setState({ loading: true });
+    (async () => {
+      let token = null;
+      if (isAuthenticated) {
+        try {
+          token = await getAccessTokenSilently();
+        } catch {
+          token = null;
+        }
+      }
+      try {
+        const data = await fetchBreakdown(brand, days, token);
+        live && setState({ loading: false, data });
+      } catch {
+        live && setState({ loading: false, error: true });
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [brand, days, isAuthenticated, getAccessTokenSilently]);
+
+  const d = state.data;
+  return (
+    <div className="space-y-8">
+      <section aria-labelledby="bp-rhythm" className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="bp-rhythm" className="text-lg font-semibold text-slate-900">
+              Pushes per day against its average day
+            </h2>
+            {d?.window ? (
+              <p className="text-sm text-slate-600">
+                {fmtDublinDate(d.window.from)} to {fmtDublinDate(d.window.to)}, Irish time
+              </p>
+            ) : null}
+          </div>
+          <div role="group" aria-label="Window" className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
+            {WINDOWS.map(([n, label]) => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={days === n}
+                onClick={() => setDays(n)}
+                className={`min-h-[40px] rounded-md px-3 text-sm font-semibold ${days === n ? "bg-pink-50 text-pink-800" : "text-slate-700 hover:text-slate-950"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {state.loading ? (
+          <div className="h-56 animate-pulse rounded-xl bg-slate-100" aria-busy="true" aria-label="Loading" />
+        ) : state.error ? (
+          <ErrorState title="We couldn't load this brand" onRetry={() => setDays((x) => x)}>
+            Try again in a moment.
+          </ErrorState>
+        ) : !d.has_data ? (
+          <p className="text-sm text-slate-700">No pushes from this brand in this window. Try 3 months.</p>
+        ) : (
+          <>
+            <DailyIndexChart days={d.days} busiest={d.busiest_day} />
+            <dl className="grid grid-cols-3 gap-4 border-t border-slate-200 pt-4">
+              <div>
+                <dt className="text-sm text-slate-600">Days with a push</dt>
+                <dd className="text-2xl font-bold tabular-nums text-slate-950">{pctText(d.active_day_share)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-slate-600">Busiest day (average = 100)</dt>
+                <dd className="text-2xl font-bold tabular-nums text-slate-950">
+                  {d.busiest_day ? d.busiest_day.index : "–"}
+                  <span className="ml-1.5 text-sm font-medium text-slate-600">{d.busiest_day ? fmtDublinDayShort(d.busiest_day.date) : ""}</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-slate-600">Busiest hour</dt>
+                <dd className="text-2xl font-bold tabular-nums text-slate-950">
+                  {d.busiest_hour ? hh(d.busiest_hour.hour) : "–"}
+                  <span className="ml-1.5 text-sm font-medium text-slate-600">{d.busiest_hour ? pctText(d.busiest_hour.share) : ""}</span>
+                </dd>
+              </div>
+            </dl>
+          </>
+        )}
+      </section>
+
+      {d && d.tabs && d.tabs.length ? <Breakdown key={brand} tabs={d.tabs} tier={d.tier} /> : null}
+    </div>
+  );
+}

@@ -1,10 +1,11 @@
-// Signed-in layout: sidebar (flag-gated nav) + header + main, normal document scroll.
-//   <AppShell title="Brand Insights" description="..." path="/brand-insights">...</AppShell>
+// App layout (decision 33): desktop sidebar (Watch · Explore · Check) + header (Account menu) + main; mobile: header +
+// bottom tab bar (the header renders it), with the page padded by the bar's height.
+//   <AppShell title="Watch" description="..." path="/watch">...</AppShell>
 // width: a max-w-* class for the padded content column, or "none" to put children straight into <main>
 // (mainClassName then styles <main>).
-// Page meta comes from usePageMeta (signed-in pages are noindex). A signed-out visitor (for example a tracker gate)
-// gets the header only, so they never see signed-in navigation.
-import React, { useState } from "react";
+// Page meta comes from usePageMeta (app pages are noindex unless `index` is set). A signed-out visitor gets the
+// header nav instead of the sidebar, and the footer.
+import React from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import Header from "../../partials/Header";
 import Footer from "../../partials/Footer";
@@ -21,15 +22,16 @@ export default function AppShell({
   mainClassName = "",
   footer = false,
   forceSidebar = false,
+  index = false,
   children,
 }) {
   const { isAuthenticated } = useAuth0();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  usePageMeta({ title, description, path, noindex: true });
+  usePageMeta({ title, description, path, noindex: !index });
 
   // Dev-only previews (?preview=1) render signed-out; show the sidebar there too so the layout can be reviewed.
   const preview = IS_DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("preview");
   const withSidebar = isAuthenticated || forceSidebar || preview;
+  const withFooter = footer || !withSidebar;
 
   return (
     <div className="flex min-h-[100dvh]">
@@ -39,13 +41,13 @@ export default function AppShell({
       >
         Skip to content
       </a>
-      {withSidebar && <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />}
+      {withSidebar && <Sidebar />}
       <div className="relative flex flex-col flex-1 min-w-0">
-        {withSidebar ? <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} /> : <Header />}
-        <main id="main" tabIndex={-1} className={`grow focus:outline-none ${mainClassName}`}>
+        <Header inApp={withSidebar} />
+        <main id="main" tabIndex={-1} className={`grow focus:outline-none ${withFooter ? "" : "pb-16 lg:pb-0"} ${mainClassName}`}>
           {width === "none" ? children : <div className={`px-4 sm:px-6 lg:px-8 py-8 w-full ${width} mx-auto ${className}`}>{children}</div>}
         </main>
-        {footer || !withSidebar ? <Footer /> : null}
+        {withFooter ? <Footer /> : null}
       </div>
     </div>
   );

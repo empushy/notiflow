@@ -12,7 +12,7 @@ test("safeNext keeps same-site paths only", () => {
 
 test("authPath encodes next and drops the default", () => {
   assert.equal(authPath("/watchlist/acme"), "/auth?next=%2Fwatchlist%2Facme");
-  assert.equal(authPath("/home"), "/auth");
+  assert.equal(authPath("/watch"), "/auth");
   assert.equal(authPath("//evil.example"), "/auth");
 });
 

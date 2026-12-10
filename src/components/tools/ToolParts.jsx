@@ -1,7 +1,8 @@
 // Shared pieces for the free tools (/tools): page shell (skip link, site header and footer), hero, cards,
 // the privacy note, the directional note and the one-line footer.
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { toolNext } from "../../nav.js";
 import PublicShell from "../layout/PublicShell";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "../../constants.js";
 import "./tools.css";
@@ -35,7 +36,7 @@ export function ToolHero({ eyebrow = "Free tool", hub = false, children, lead })
       {hub ? (
         <span className={pill}>{eyebrow}</span>
       ) : (
-        <Link to="/tools" className={`${pill} hover:underline`}>
+        <Link to="/check" className={`${pill} hover:underline`}>
           {eyebrow}
         </Link>
       )}
@@ -144,20 +145,33 @@ export function WhoNote() {
   );
 }
 
-// The bottom of every tool page: one quiet line (MINIMAL.md: no repeated banners, no card grids).
+// The bottom of every tool page (decision 33, K4: the tools link to each other and to Watch): the next check, Watch
+// and all checks, then the contact line. Rows of 44 px on mobile, one line on desktop.
 export function ToolFooter() {
+  const { pathname } = useLocation();
+  const next = toolNext(pathname);
+  const link = "inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline sm:min-h-0";
   return (
-    <p className="flex flex-col gap-2 border-t border-slate-200 pt-5 text-sm text-slate-600 sm:block">
-      <Link to="/tools" className="font-semibold text-pink-700 hover:underline">
-        More free tools&nbsp;→
-      </Link>
-      <span className="mx-2 hidden sm:inline" aria-hidden="true">·</span>
-      <span>
+    <div className="space-y-2 border-t border-slate-200 pt-5 text-sm text-slate-600">
+      <p className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-5">
+        {next ? (
+          <Link to={next.to} className={link}>
+            Next: {next.label}&nbsp;→
+          </Link>
+        ) : null}
+        <Link to="/watch" className={link}>
+          Watch your rivals this week&nbsp;→
+        </Link>
+        <Link to="/check" className={link}>
+          All checks&nbsp;→
+        </Link>
+      </p>
+      <p>
         Questions?{" "}
         <a href={CONTACT_MAILTO} className="text-pink-700 underline">
           {CONTACT_EMAIL}
         </a>
-      </span>
-    </p>
+      </p>
+    </div>
   );
 }
