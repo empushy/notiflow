@@ -19,8 +19,9 @@ export function Tile({ label, value, delta, foot, wide = false }) {
   );
 }
 
-// One row of a meter list: label, bar (share of `max`), optional tick (comparison), value.
-export function Meter({ label, value, tick, max = 1, valueText, muted = false }) {
+// One row of a meter list: label, bar (share of `max`), optional tick (comparison), optional dot (the picked brand),
+// value. `markText` names the dot's value for screen readers.
+export function Meter({ label, value, tick, mark, markText, max = 1, valueText, muted = false }) {
   const w = (v) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
   return (
     <li className="grid grid-cols-[minmax(4.5rem,9rem)_1fr_3rem] items-center gap-3 py-1.5 text-sm">
@@ -28,8 +29,14 @@ export function Meter({ label, value, tick, max = 1, valueText, muted = false })
       <span className="relative h-2.5 rounded-full bg-slate-100" aria-hidden="true">
         <span className="absolute inset-y-0 left-0 rounded-full bg-pink-700" style={{ width: w(value) }} />
         {tick != null && <span className="absolute -top-1.5 h-5 w-0.5 bg-slate-900" style={{ left: w(tick) }} />}
+        {mark != null && (
+          <span className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-900 bg-white" style={{ left: w(mark) }} />
+        )}
       </span>
-      <span className="text-right font-semibold tabular-nums text-slate-900">{valueText}</span>
+      <span className="text-right font-semibold tabular-nums text-slate-900">
+        {valueText}
+        {markText && <span className="sr-only"> ({markText})</span>}
+      </span>
     </li>
   );
 }

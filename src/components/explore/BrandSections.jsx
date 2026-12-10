@@ -10,7 +10,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import BrandCombobox from "../ui/BrandCombobox";
 import { btn } from "../ui/tokens";
 import { API_URL } from "../../flags.js";
-import { BRAND_METRICS, WINDOW_LABEL, downloadRankingsCsv, marketLabel, pct, rankValue, writeFilters } from "../../utils/explore";
+import { BRAND_METRICS, WINDOW_LABEL, cardScope, downloadRankingsCsv, marketLabel, pct, rankValue, writeFilters } from "../../utils/explore";
 import { Caveat, Loadable, SectionHead, useExplore } from "./Sections";
 import { Meter, box } from "./parts";
 
@@ -42,9 +42,9 @@ function familyLabel(meta, k) {
 }
 
 // ------------------------------------------------------------------ one brand over its market (filter bar overlay)
-export function BrandStrip({ meta, filters }) {
-  const state = useExplore("brand", { brand: filters.brand, window: filters.window }, { auth: true });
-  if (!filters.brand) return null;
+// `state` is the one /brand call made in Explore.jsx (the cards below share it); `scope` its scope line.
+export function BrandStrip({ meta, filters, state, scope }) {
+  if (!filters.brand || state.skipped) return null;
   return (
     <Loadable state={state}>
       {(d) => {
@@ -59,7 +59,7 @@ export function BrandStrip({ meta, filters }) {
               <div>
                 <h2 id="ex-brand" className="text-lg font-semibold text-slate-900">{b.name}</h2>
                 <p className="text-sm text-slate-600">
-                  {WINDOW_LABEL[filters.window].toLowerCase()}, against {mName} (tick)
+                  {scope || WINDOW_LABEL[filters.window]} · tick: {mName}
                 </p>
               </div>
             </div>
@@ -128,7 +128,10 @@ export function ExploreCompareSection({ meta, filters, brands }) {
   const cap = state.data?.max_brands || 2;
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Compare brands</h2>
+      <div>
+        <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Compare brands</h2>
+        <p className="text-sm text-slate-600">{cardScope("compare", "table", { filters, meta })} · each brand against its own market</p>
+      </div>
       <section className={`${box} space-y-3`}>
         <div className="flex flex-wrap items-center gap-2">
           {keys.map((k) => (
@@ -315,7 +318,7 @@ export function ExploreRankingsSection({ meta, filters }) {
                 <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">
                   Rankings: {label === "All markets" ? "every market" : label.toLowerCase()}
                 </h2>
-                <p className="text-sm text-slate-600">{WINDOW_LABEL[filters.window]}; brands with 20 or more pushes in these weeks.</p>
+                <p className="text-sm text-slate-600">{cardScope("rankings", "tables", { filters, meta })} · brands with 20 or more pushes in these weeks</p>
               </div>
               {d.tier === "paid" && (
                 <div className="flex items-center gap-3">

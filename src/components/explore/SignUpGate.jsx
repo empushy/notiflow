@@ -17,7 +17,10 @@ const TITLE = {
   compare: "Comparing brands is free with an account",
   search: "Search is free with an account",
   brand: "Brand views are free with an account",
+  filters: "More markets, brands and look-backs are free with an account",
 };
+// The filter gate (signed out: all markets, last 8 weeks) has its own line; every other section uses LOCKED_LINE.
+const LINE = { filters: "Create a free account to open every market, brand and look-back, plus rankings, compare brands and tone." };
 
 export function LockIcon({ className = "h-3.5 w-3.5" }) {
   return (
@@ -102,7 +105,7 @@ export function SignUpSheet({ section, returnTo, onClose }) {
             <LockIcon className="h-4 w-4 text-pink-700" />
             {TITLE[section] || TITLE.rankings}
           </h2>
-          <p className="text-sm text-slate-700">{LOCKED_LINE}</p>
+          <p className="text-sm text-slate-700">{LINE[section] || LOCKED_LINE}</p>
         </div>
         <Ways returnTo={returnTo} autoFocus />
         <button type="button" onClick={onClose} className="absolute right-2 top-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100" aria-label="Close">
@@ -126,7 +129,7 @@ export function LockedSection({ section, returnTo }) {
             <LockIcon className="h-4 w-4 text-pink-700" />
             {TITLE[section] || TITLE.rankings}
           </h2>
-          <p className="text-sm text-slate-700">{LOCKED_LINE}</p>
+          <p className="text-sm text-slate-700">{LINE[section] || LOCKED_LINE}</p>
           <div className="flex justify-center">
             <Ways returnTo={returnTo} />
           </div>

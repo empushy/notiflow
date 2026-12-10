@@ -1,7 +1,10 @@
 // Explore v2 (decision 33 follow-up; insights spec 2026-12-10): filters in the URL, the /web/explore/* calls and
 // small formatters. Pure except the fetch helpers, so `node --test` can import it.
 
-export const WINDOW_LABEL = { "2w": "Last 2 weeks", "4w": "Last 4 weeks", "8w": "Last 8 weeks" };
+// Labels for every look-back the builder may publish; the bar lists only the windows meta has.
+export const WINDOW_LABEL = {
+  "2w": "Last 2 weeks", "4w": "Last 4 weeks", "8w": "Last 8 weeks", "12w": "Last 12 weeks", "13w": "Last quarter", "52w": "Last year",
+};
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 // Filters <-> URL (?market=&window=&compare=): links and shared views reproduce the same view.
@@ -158,4 +161,117 @@ export async function downloadRankingsCsv(apiUrl, params, token, fetchImpl = glo
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ---------------------------------------------------------------- filter matrix (Kieran via coordinator, 2026-12-10)
+// Every Explore card either responds to a filter or says its fixed scope in its header; filters a tab cannot use are
+// disabled with a reason, never left live and ignored. Signed out: all markets and the default window only (the API
+// answers 401 sign_up for anything else); the other options show locked and open the sign-up sheet.
+export const FILTER_KEYS = ["market", "brand", "window", "compare"];
+
+// true = the filter applies on this tab; a string = disabled, with this reason as the tooltip.
+export const TAB_FILTERS = {
+  overview: { market: true, brand: true, window: true, compare: true },
+  when: { market: true, brand: true, window: true, compare: true },
+  tone: { market: true, brand: true, window: true, compare: true },
+  rankings: {
+    market: true,
+    brand: "Rankings are per market; brand doesn't apply.",
+    window: true,
+    compare: "Rankings cover the chosen weeks only; there is no year-ago ranking.",
+  },
+  compare: {
+    market: "Each brand is set against its own market; pick brands below.",
+    brand: "Pick the brands to compare below the bar.",
+    window: true,
+    compare: "Brand comparisons cover the chosen weeks only.",
+  },
+};
+
+// Cards per tab: the filters each responds to, and the fixed scope it states for the others. marketAs / brandAs say
+// how a response reads in the card's scope line ({b} = the brand's name; "" = no extra words).
+const STRIP = { responds: ["brand", "window"], fixed: { market: "against the brand's own market", compare: "no year-ago view" } };
+export const CARDS = {
+  overview: {
+    strip: STRIP,
+    findings: { responds: ["market", "window"], fixed: { brand: "all brands", compare: "always against last year" } },
+    tiles: { responds: ["market", "brand", "window", "compare"], marketAs: "with", brandAs: "{b} under each figure", fixed: {} },
+    markets: { responds: ["market", "brand", "window"], marketAs: "highlight", brandAs: "", fixed: { compare: "no year-ago line" } },
+  },
+  when: {
+    strip: STRIP,
+    heat: { responds: ["market", "window", "compare"], fixed: { brand: "all brands in the market" } },
+    weekday: { responds: ["market", "window", "compare"], fixed: { brand: "all brands in the market" } },
+    tiles: { responds: ["market", "brand", "window", "compare"], brandAs: "{b} under each figure", fixed: {} },
+  },
+  tone: {
+    strip: STRIP,
+    families: { responds: ["market", "brand", "window", "compare"], brandAs: "dot: {b}", fixed: {} },
+    trend: { responds: ["market", "window"], fixed: { brand: "all brands in the market", compare: "no year-ago line" } },
+  },
+  rankings: { tables: { responds: ["market", "window"], fixed: {} } },
+  compare: { table: { responds: ["window"], fixed: {} } },
+};
+
+const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+
+// The scope line under a card's title, e.g. "Shopping & beauty · last 8 weeks · vs same weeks last year".
+export function cardScope(tab, card, { filters, meta, brandName = "" }) {
+  const def = CARDS[tab]?.[card];
+  const applies = TAB_FILTERS[tab] || {};
+  if (!def || !filters) return "";
+  const on = (f) => def.responds.includes(f);
+  const parts = [];
+  if (applies.market === true) {
+    const label = marketLabel(meta, filters.window, filters.market);
+    const all = label === "All markets";
+    if (!on("market")) parts.push(def.fixed.market);
+    else if (def.marketAs === "with") parts.push(all ? label : "all markets, with " + label);
+    else if (def.marketAs === "highlight") parts.push(all ? label : label + " highlighted");
+    else parts.push(label);
+  }
+  parts.push((WINDOW_LABEL[filters.window] || filters.window || "").toLowerCase());
+  if (applies.compare === true && filters.compare) parts.push(on("compare") ? "vs same weeks last year" : def.fixed.compare);
+  if (applies.brand === true && filters.brand && brandName) {
+    const t = on("brand") ? (def.brandAs ?? "").replace("{b}", brandName) : def.fixed.brand;
+    if (t) parts.push(t);
+  }
+  return cap(parts.filter(Boolean).join(" · "));
+}
+
+// The one summary line under the bar.
+export function filterSummary(tab, filters, meta, brandName = "") {
+  const applies = TAB_FILTERS[tab] || TAB_FILTERS.overview;
+  const parts = [];
+  if (applies.market === true) parts.push(marketLabel(meta, filters.window, filters.market));
+  else parts.push("the brands you pick, each against its own market");
+  if (applies.brand === true && filters.brand && brandName) parts.push(brandName + " vs its market");
+  const win = (WINDOW_LABEL[filters.window] || filters.window || "").toLowerCase();
+  parts.push(applies.compare === true && filters.compare ? win + " vs same weeks last year" : win);
+  return "Showing: " + parts.join(" · ");
+}
+
+export const defaultFilters = (meta) => ({ market: "all", window: meta?.default_window || "8w", compare: true, brand: "" });
+
+export function isDefaultFilters(f, meta) {
+  const d = defaultFilters(meta);
+  return !!f && f.market === d.market && f.window === d.window && f.compare === d.compare && !f.brand;
+}
+
+// Signed out: only all markets, the default window and no brand. needsAccount says a URL asks for more.
+export function needsAccount(f, meta) {
+  const d = defaultFilters(meta);
+  return !!f && (f.market !== "all" || f.window !== d.window || !!f.brand);
+}
+export function openFilters(f, meta) {
+  const d = defaultFilters(meta);
+  return { ...f, market: "all", window: d.window, brand: "" };
+}
+
+// Is this option locked for the visitor? ("all" markets and the default window never are.)
+export function lockedOption(kind, value, meta, signedOut) {
+  if (!signedOut) return false;
+  if (kind === "market") return value !== "all";
+  if (kind === "window") return value !== (meta?.default_window || "8w");
+  return kind === "brand";
 }

@@ -2,12 +2,16 @@
 // When (date presets) and Compare (same weeks last year). Every section reads it; it lives in the URL. Each choice
 // opens a bottom sheet on phones and a popover from sm up, never taller than the viewport (K3). On phones the chips
 // wrap onto a second row rather than scroll off the screen.
+// Filter clarity (Kieran via coordinator, 2026-12-10): a filter the tab cannot use is shown disabled with its reason
+// (utils/explore TAB_FILTERS), never live and ignored; one "Showing: ..." line sums up the view, with Reset. Signed
+// out, only all markets and the default window are open: the other options show with a lock and open the sign-up
+// sheet (onLocked gets the filters the visitor tried, so sign-up returns them there).
 import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import BrandCombobox from "../ui/BrandCombobox";
 import { LockIcon } from "./SignUpGate";
-import { WINDOW_LABEL, marketLabel } from "../../utils/explore";
+import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption } from "../../utils/explore";
 
 const isWide = () => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 640px)").matches;
 const chip = (on) =>
@@ -84,29 +88,35 @@ function Menu({ label, text, on = false, render, panelClass = "w-64", tall = fal
   );
 }
 
-function ChoiceMenu({ label, value, options, onPick, on = false }) {
+// Options may be locked (signed out): they show a lock and "Sign up free to unlock"; picking one calls onLocked.
+function ChoiceMenu({ label, value, options, onPick, onLocked, on = false }) {
   const current = options.find((o) => o.value === value)?.label || value;
   return (
     <Menu
       label={label}
       text={current}
       on={on}
+      panelClass="w-72"
       render={(close) => (
         <ul role="listbox" aria-label={label}>
           {options.map((o) => (
-            <li key={o.value} role="option" aria-selected={o.value === value}>
+            <li key={o.value} role="option" aria-selected={o.value === value} aria-disabled={o.locked || undefined}>
               <button
                 type="button"
                 onClick={() => {
-                  onPick(o.value);
                   close();
+                  if (o.locked) onLocked?.(o.value);
+                  else onPick(o.value);
                 }}
-                className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 text-left text-sm ${
-                  o.value === value ? "bg-pink-50 font-semibold text-pink-800" : "text-slate-800 hover:bg-slate-50"
+                className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-left text-sm ${
+                  o.value === value ? "bg-pink-50 font-semibold text-pink-800" : o.locked ? "text-slate-600 hover:bg-slate-50" : "text-slate-800 hover:bg-slate-50"
                 }`}
               >
-                {o.label}
-                {o.value === value && <span aria-hidden="true">✓</span>}
+                <span>
+                  {o.label}
+                  {o.locked && <span className="block text-xs text-slate-600">Sign up free to unlock</span>}
+                </span>
+                {o.locked ? <LockIcon className="h-3.5 w-3.5 flex-none text-slate-600" /> : o.value === value && <span aria-hidden="true">✓</span>}
               </button>
             </li>
           ))}
@@ -116,38 +126,76 @@ function ChoiceMenu({ label, value, options, onPick, on = false }) {
   );
 }
 
-export default function FilterBar({
-  meta, filters, onChange, brands = [], showMarket = true, showCompare = true, showBrand = true, brandLocked = false, onLockedBrand,
-}) {
+// A filter this tab cannot use: visible, greyed, and says why (hover, focus or tap).
+function Off({ label, text, why }) {
+  const [tip, setTip] = useState(false);
+  const id = useId();
+  return (
+    <span className="group relative shrink-0">
+      <button
+        type="button"
+        aria-disabled="true"
+        aria-describedby={id}
+        title={why}
+        onClick={() => setTip((t) => !t)}
+        onBlur={() => setTip(false)}
+        className="inline-flex min-h-[40px] cursor-not-allowed items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-slate-300 bg-slate-50 px-4 text-sm font-semibold text-slate-600"
+      >
+        <span className="sr-only">{label} (not used here): </span>
+        {text}
+      </button>
+      <span
+        id={id}
+        role="tooltip"
+        className={`${tip ? "block" : "hidden"} absolute left-0 top-full z-30 mt-1 w-44 rounded-lg sm:w-60 bg-slate-900 px-3 py-2 text-xs font-normal leading-snug text-white shadow-lg group-hover:block group-focus-within:block`}
+      >
+        {why}
+      </span>
+    </span>
+  );
+}
+
+const Label = ({ children, first = false }) => <span className={`${first ? "" : "ml-1 "}hidden text-sm text-slate-600 sm:inline`}>{children}</span>;
+
+export default function FilterBar({ meta, filters, onChange, brands = [], tab = "overview", signedOut = false, onLocked }) {
+  const applies = TAB_FILTERS[tab] || TAB_FILTERS.overview;
   const windows = Object.keys(meta?.windows || {}).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const markets = meta?.windows?.[filters.window]?.markets || [];
-  const marketOpts = [{ value: "all", label: "All markets" }, ...markets.map((m) => ({ value: m.key, label: m.label }))];
-  const windowOpts = windows.map((w) => ({ value: w, label: WINDOW_LABEL[w] || w }));
+  const marketOpts = [{ value: "all", label: "All markets" }, ...markets.map((m) => ({ value: m.key, label: m.label }))].map((o) => ({
+    ...o,
+    locked: lockedOption("market", o.value, meta, signedOut),
+  }));
+  const windowOpts = windows.map((w) => ({ value: w, label: WINDOW_LABEL[w] || w, locked: lockedOption("window", w, meta, signedOut) }));
   const set = (patch) => onChange({ ...filters, ...patch });
-  const brand = brandLocked ? null : brands.find((b) => b.slug === filters.brand);
+  const brandLocked = lockedOption("brand", null, meta, signedOut);
+  const brand = brandLocked || applies.brand !== true ? null : brands.find((b) => b.slug === filters.brand);
   const pickBrand = (b) => {
     // the brand's market becomes the market, when that market passes in this window
     const ok = markets.some((m) => m.key === b.marketKey);
     set({ brand: b.slug, market: ok ? b.marketKey : "all" });
   };
+  const summary = filterSummary(tab, filters, meta, brand?.name || "");
   return (
     <div className="sticky top-16 z-20 -mx-4 border-y border-slate-200 bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-sm">
       <div role="group" aria-label="Filters" className="flex flex-wrap items-center gap-2">
-        {showMarket && (
-          <>
-            <span className="hidden text-sm text-slate-600 sm:inline">Market</span>
-            <ChoiceMenu
-              label="Market"
-              value={filters.market}
-              options={marketOpts}
-              on={filters.market !== "all"}
-              onPick={(v) => set({ market: v, brand: brand && brand.marketKey !== v ? "" : filters.brand })}
-            />
-          </>
+        <Label first>Market</Label>
+        {applies.market !== true ? (
+          <Off label="Market" text="Each brand's market" why={applies.market} />
+        ) : (
+          <ChoiceMenu
+            label="Market"
+            value={filters.market}
+            options={marketOpts}
+            on={filters.market !== "all"}
+            onLocked={(v) => onLocked?.({ market: v })}
+            onPick={(v) => set({ market: v, brand: brand && brand.marketKey !== v ? "" : filters.brand })}
+          />
         )}
-        {showBrand && <span className="ml-1 hidden text-sm text-slate-600 sm:inline">Brand</span>}
-        {!showBrand ? null : brandLocked ? (
-          <button type="button" onClick={onLockedBrand} className={chip(false)} aria-label="Brand (free account)">
+        <Label>Brand</Label>
+        {applies.brand !== true ? (
+          <Off label="Brand" text="Any brand" why={applies.brand} />
+        ) : brandLocked ? (
+          <button type="button" onClick={() => onLocked?.({ brand: "pick" })} className={chip(false)} aria-label="Brand (sign up free to unlock)">
             <LockIcon />
             Any brand
           </button>
@@ -184,37 +232,50 @@ export default function FilterBar({
             )}
           />
         )}
-        <span className="ml-1 hidden text-sm text-slate-600 sm:inline">When</span>
+        <Label>When</Label>
         <ChoiceMenu
           label="When"
           value={filters.window}
           options={windowOpts}
+          onLocked={(v) => onLocked?.({ window: v })}
           onPick={(v) => {
             const ok = (meta?.windows?.[v]?.markets || []).some((m) => m.key === filters.market);
             set({ window: v, market: ok ? filters.market : "all" });
           }}
         />
-        {showCompare && (
-          <>
-            <span className="ml-1 hidden text-sm text-slate-600 sm:inline">Compare</span>
-            <button
-              type="button"
-              aria-pressed={filters.compare}
-              onClick={() => set({ compare: !filters.compare })}
-              className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition ${
-                filters.compare ? "border border-slate-900 bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-900 hover:border-slate-900"
-              }`}
-            >
-              <span className="sm:hidden">vs last year</span>
-              <span className="hidden sm:inline">Same weeks last year</span>
-            </button>
-          </>
+        <Label>Compare</Label>
+        {applies.compare !== true ? (
+          <Off label="Compare" text={<><span className="sm:hidden">vs last year</span><span className="hidden sm:inline">Same weeks last year</span></>} why={applies.compare} />
+        ) : (
+          <button
+            type="button"
+            aria-pressed={filters.compare}
+            onClick={() => set({ compare: !filters.compare })}
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition ${
+              filters.compare ? "border border-slate-900 bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-900 hover:border-slate-900"
+            }`}
+          >
+            <span className="sm:hidden">vs last year</span>
+            <span className="hidden sm:inline">Same weeks last year</span>
+          </button>
         )}
       </div>
-      <p className="sr-only" aria-live="polite">
-        Showing {brand ? `${brand.name}, ` : ""}
-        {marketLabel(meta, filters.window, filters.market)}, {WINDOW_LABEL[filters.window] || filters.window}
-        {filters.compare ? ", compared with the same weeks last year" : ""}.
+      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-3 text-sm text-slate-700" aria-live="polite">
+        <span>{summary}</span>
+        {!isDefaultFilters({ ...filters, brand: brand ? filters.brand : "" }, meta) && (
+          <button type="button" onClick={() => onChange(defaultFilters(meta))} className="min-h-[32px] font-semibold text-pink-700 underline-offset-2 hover:underline">
+            Reset
+          </button>
+        )}
+        {signedOut && (
+          <button type="button" onClick={() => onLocked?.({})} className="min-h-[32px] text-left font-semibold text-pink-700 underline-offset-2 hover:underline">
+            <span className="inline-flex items-center gap-1">
+              <LockIcon />
+              <span className="sm:hidden">Sign up free for more</span>
+              <span className="hidden sm:inline">More markets, brands and look-backs: sign up free</span>
+            </span>
+          </button>
+        )}
       </p>
     </div>
   );

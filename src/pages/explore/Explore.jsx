@@ -6,7 +6,8 @@
 //   /explore/rankings Ranked tables per market (top 3 free, full + CSV export with Watchlist; decisions 34 + 35)
 //   /explore/search   Search pushes, word for word (sign-in needed: free)
 //   Campaigns joins as a tab only with VITE_FEATURE_CAMPAIGN_INSIGHTS=1 (labels refreshed); /campaign-insights.
-// Overview, When and Tone share the sticky filter bar (market, window, same weeks last year), kept in the URL.
+// Every filtered tab shares the sticky filter bar (market, brand, window, same weeks last year), kept in the URL.
+// Filters a tab cannot use show disabled with the reason; each card says its scope (utils/explore CARDS).
 // Figures come pre-built from /web/explore/* (hub/pipelines/explore/build_explore.py); nothing is computed here.
 // Decision 36 (sign-up gate): signed out, only Overview and When open. Tone, Rankings, Compare brands, Search pushes
 // and the brand overlay show a lock and a sign-up sheet (components/explore/SignUpGate.jsx); the API answers 401.
@@ -18,12 +19,12 @@ import AppShell from "../../components/layout/AppShell";
 import FilterBar from "../../components/explore/FilterBar";
 import { LockIcon, LockedSection, SignUpSheet } from "../../components/explore/SignUpGate";
 import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../../components/explore/BrandSections";
-import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection } from "../../components/explore/Sections";
+import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExplore } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { API_URL, CAMPAIGN_INSIGHTS } from "../../flags.js";
 import { MAIN_NAV, exploreTabs } from "../../nav.js";
-import { loadExploreBrands, loadMeta, readFilters, writeFilters } from "../../utils/explore";
+import { TAB_FILTERS, cardScope, loadExploreBrands, loadMeta, needsAccount, openFilters, readFilters, writeFilters } from "../../utils/explore";
 
 const Search = lazy(() => import("../Search"));
 
@@ -39,7 +40,7 @@ export function ExploreTabs() {
   const [sheet, setSheet] = useState(null);         // the locked tab the visitor tapped
   // the filters (and only they) travel with the tabs that read them
   const q = new URLSearchParams(useLocation().search);
-  const kept = new URLSearchParams([...q].filter(([k]) => ["market", "window", "compare"].includes(k))).toString();
+  const kept = new URLSearchParams([...q].filter(([k]) => ["market", "window", "compare", "brand"].includes(k))).toString();
   return (
     <nav aria-label="Explore" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
       <ul className="flex gap-2">
@@ -117,23 +118,37 @@ function useExploreFilters() {
   return { meta, filters, setFilters, brands, error, retry: () => setAttempt((a) => a + 1) };
 }
 
-function FilteredExplore({ path, title, heading, Section, overview = false, strip = true, bar: barProps = {}, account = null }) {
-  const { meta, filters, setFilters, brands, error, retry } = useExploreFilters();
+// One tab under the filter bar. `tab` keys utils/explore TAB_FILTERS + CARDS: which filters apply here and what each
+// card responds to. Signed out, a URL asking for another market, window or a brand shows the open view (all markets,
+// default window) with the sign-up sheet over it; the API answers 401 for those anyway.
+function FilteredExplore({ path, title, heading, Section, tab, strip = true, account = null }) {
+  const { meta, filters: asked, setFilters, brands, error, retry } = useExploreFilters();
   const { isAuthenticated, isLoading } = useAuth0();
   const { pathname, search } = useLocation();
-  const [brandSheet, setBrandSheet] = useState(false);
+  const [sheet, setSheet] = useState(null);            // {section, returnTo}
   const signedOut = !isAuthenticated && !isLoading;
+  const locked = !!asked && signedOut && needsAccount(asked, meta);
+  const applies = TAB_FILTERS[tab];
+  let filters = locked ? openFilters(asked, meta) : asked;
+  if (filters && applies.brand !== true) filters = { ...filters, brand: "" };
+  useEffect(() => {
+    if (locked) setSheet({ section: "filters", returnTo: pathname + search });
+  }, [locked, pathname, search]);
+  // the one brand overlay, shared by the strip and every card that can take it
+  const brandState = useExplore("brand", { brand: filters?.brand, window: filters?.window }, { auth: true, skip: !filters?.brand || !isAuthenticated });
+  const brand = filters?.brand && brandState.data && !brandState.data.figures?.withheld ? brandState.data : null;
+  const brandName = brands.find((b) => b.slug === filters?.brand)?.name || brandState.data?.brand?.name || "";
   const bar = meta ? (
     <FilterBar
       meta={meta}
       filters={filters}
       brands={brands}
-      // the brand overlay is an account feature (decision 36): signed out, the picker shows a lock
-      brandLocked={signedOut}
-      onLockedBrand={() => setBrandSheet(true)}
-      {...barProps}
-      // Overview is all markets; picking a market (not a brand) opens that market's When view
-      onChange={(f) => setFilters(f, overview && f.market !== "all" && f.brand === filters.brand ? "/explore/when" : path)}
+      tab={tab}
+      signedOut={signedOut}
+      onLocked={(patch) =>
+        setSheet({ section: "filters", returnTo: `${path}${writeFilters({ ...filters, ...patch, brand: patch.brand === "pick" ? "" : patch.brand ?? filters.brand }, meta)}` })
+      }
+      onChange={(f) => setFilters(f, path)}
     />
   ) : null;
   return (
@@ -146,40 +161,40 @@ function FilteredExplore({ path, title, heading, Section, overview = false, stri
         <LockedSection section={account} returnTo={pathname + search} />
       ) : (
         <div className="space-y-6">
-          {strip && filters.brand && isAuthenticated && <BrandStrip meta={meta} filters={filters} />}
-          <Section meta={meta} filters={overview ? { ...filters, market: "all" } : filters} brands={brands} />
+          {strip && filters.brand && isAuthenticated && (
+            <BrandStrip meta={meta} filters={filters} state={brandState} scope={cardScope(tab, "strip", { filters, meta, brandName })} />
+          )}
+          <Section meta={meta} filters={filters} brands={brands} brand={brand} brandName={brand ? brandName : ""} tab={tab} />
         </div>
       )}
-      {brandSheet && <SignUpSheet section="brand" returnTo={pathname + search} onClose={() => setBrandSheet(false)} />}
+      {sheet && <SignUpSheet section={sheet.section} returnTo={sheet.returnTo} onClose={() => setSheet(null)} />}
     </ExploreShell>
   );
 }
 
 export function ExploreOverview() {
   return (
-    <FilteredExplore path="/explore" title="Explore: every market" heading="Push across every market" Section={ExploreOverviewSection} overview />
+    <FilteredExplore path="/explore" title="Explore: every market" heading="Push across every market" Section={ExploreOverviewSection} tab="overview" />
   );
 }
 
 export function ExploreWhen() {
-  return <FilteredExplore path="/explore/when" title="Explore: when markets push" Section={ExploreWhenSection} />;
+  return <FilteredExplore path="/explore/when" title="Explore: when markets push" Section={ExploreWhenSection} tab="when" />;
 }
 
 export function ExploreTone() {
-  return <FilteredExplore path="/explore/tone" title="Explore: tone" Section={ExploreToneSection} account="tone" />;
+  return <FilteredExplore path="/explore/tone" title="Explore: tone" Section={ExploreToneSection} tab="tone" account="tone" />;
 }
 
 export function ExploreCompare() {
   return (
-    <FilteredExplore path="/explore/compare" title="Explore: compare brands" Section={ExploreCompareSection} strip={false}
-      bar={{ showMarket: false, showCompare: false, showBrand: false }} account="compare" />
+    <FilteredExplore path="/explore/compare" title="Explore: compare brands" Section={ExploreCompareSection} tab="compare" strip={false} account="compare" />
   );
 }
 
 export function ExploreRankings() {
   return (
-    <FilteredExplore path="/explore/rankings" title="Explore: rankings" Section={ExploreRankingsSection} strip={false}
-      bar={{ showCompare: false }} account="rankings" />
+    <FilteredExplore path="/explore/rankings" title="Explore: rankings" Section={ExploreRankingsSection} tab="rankings" strip={false} account="rankings" />
   );
 }
 

@@ -1,5 +1,8 @@
 // Explore v2 sections (insights spec 2026-12-10, frames E1/E2/E5): Overview (all markets), When (heat map + weekday)
 // and Tone (five families). Each reads one pre-built aggregate from /web/explore/*; shares, indices and rates only.
+// Filter clarity (2026-12-10): every card states its scope under its title (utils/explore cardScope); a card that
+// cannot take a filter says so there instead of ignoring it. The picked brand (one /brand call in Explore.jsx) is
+// added wherever its figures exist: under the tiles, as a dot on the tone bars.
 // Not built on purpose: "Your brand", "Copy as slide", brand-named example pushes (no control, no placeholder).
 import React, { useEffect, useMemo, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -10,17 +13,22 @@ import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
 import { API_URL } from "../../flags.js";
 import {
-  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, deltaPts, fetchExplore, hh, marketLabel, marketNoun, pct, writeFilters,
+  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, fetchExplore, hh, marketLabel, marketNoun, pct, writeFilters,
 } from "../../utils/explore";
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
 
 // One aggregate per (path, params); re-fetches when they change. `auth` sends the token when signed in (Tone tiers).
-export function useExplore(path, params, { auth = false } = {}) {
+// `skip` fetches nothing (state stays empty), e.g. the brand overlay with no brand picked.
+export function useExplore(path, params, { auth = false, skip = false } = {}) {
   const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
   const [state, setState] = useState({ loading: true });
   const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify(params);
   useEffect(() => {
+    if (skip) {
+      setState({ skipped: true });
+      return undefined;
+    }
     if (auth && isLoading) return undefined;
     let live = true;
     setState({ loading: true });
@@ -42,7 +50,7 @@ export function useExplore(path, params, { auth = false } = {}) {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, key, auth, isAuthenticated, isLoading, attempt]);
+  }, [path, key, auth, skip, isAuthenticated, isLoading, attempt]);
   return { ...state, retry: () => setAttempt((a) => a + 1) };
 }
 
@@ -64,31 +72,59 @@ export const Caveat = ({ children }) => <p className="border-t border-slate-200 
 // ------------------------------------------------------------------ Overview
 const KIND = { offers: "Offers", wording: "Wording", when: "When" };
 
-export function ExploreOverviewSection({ meta, filters }) {
+// A tile foot: the base line, then the picked market and brand on their own line when they have the figure.
+function Foot({ base, extra }) {
+  return (
+    <>
+      {base}
+      {extra && <span className="block font-medium text-slate-800">{extra}</span>}
+    </>
+  );
+}
+
+// Overview responds to every filter: findings narrow to the picked market, the tiles add the market and the brand
+// under each all-markets figure, and the market grid puts the picked market first and highlights it.
+export function ExploreOverviewSection({ meta, filters, brand, brandName = "" }) {
   const state = useExplore("overview", { window: filters.window });
-  const win = WINDOW_LABEL[filters.window].toLowerCase();
+  const ctx = { filters, meta, brandName };
+  const label = marketLabel(meta, filters.window, filters.market);
+  const one = filters.market !== "all";
+  const BF = brand?.figures || null;
   return (
     <Loadable state={state}>
       {(d) => {
         const t = d.tiles || {};
         const yago = filters.compare;
-        const share = (k, label) => (
+        const mk = one ? (d.markets || []).find((m) => m.key === filters.market) : null;
+        const extra = (k, fmt) =>
+          [mk && mk[k] != null ? `${label} ${fmt(mk[k])}` : null, BF && BF[k] != null ? `${brandName} ${fmt(BF[k])}` : null]
+            .filter(Boolean)
+            .join(" · ");
+        const share = (k, lbl) => (
           <Tile
             key={k}
-            label={label}
+            label={lbl}
             value={pct(t[k]?.value)}
             delta={yago ? deltaPts(t[k]?.value, t[k]?.year_ago) : null}
-            foot={yago && t[k]?.year_ago != null ? `the average app · a year ago ${pct(t[k].year_ago)}` : "the average app"}
+            foot={<Foot base={yago && t[k]?.year_ago != null ? `the average app · a year ago ${pct(t[k].year_ago)}` : "the average app"} extra={extra(k, (v) => pct(v))} />}
           />
         );
         const ph = t.peak_hour || {};
+        const allFindings = d.findings || [];
+        const mine = one ? allFindings.filter((f) => f.market === filters.market) : allFindings;
+        const findings = mine.length ? mine : allFindings;
+        const findingsScope = cardScope("overview", "findings", mine.length ? ctx : { ...ctx, filters: { ...filters, market: "all" } });
+        const markets = [...(d.markets || [])].sort((a, b) => (b.key === filters.market) - (a.key === filters.market));
         return (
           <div className="space-y-8">
-            {d.findings?.length > 0 && (
+            {findings.length > 0 && (
               <section className="space-y-3" aria-labelledby="ex-findings">
-                <h2 id="ex-findings" className="text-lg font-semibold text-slate-900">What changed</h2>
+                <SectionHead title="What changed" note={findingsScope} id="ex-findings" />
+                {one && !mine.length && (
+                  <p className="text-sm text-slate-700">Nothing flagged for {label.toLowerCase()} in these weeks, so here is every market.</p>
+                )}
                 <ul className="grid gap-3 md:grid-cols-3">
-                  {d.findings.map((f) => (
+                  {findings.map((f) => (
                     <li key={f.text} className={box}>
                       <p className="text-xs font-bold uppercase tracking-wider text-pink-700">{KIND[f.kind] || "Finding"}</p>
                       <p className="mt-2 text-base leading-snug text-slate-900">{f.text}</p>
@@ -105,15 +141,16 @@ export function ExploreOverviewSection({ meta, filters }) {
             )}
 
             <section className="space-y-3" aria-labelledby="ex-all">
-              <SectionHead title="All markets" note={yago ? `${win}, against the same weeks a year ago` : win} id="ex-all" />
+              <SectionHead title="The average app" note={cardScope("overview", "tiles", ctx)} id="ex-all" />
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Tile
                   label="Busiest hour"
                   value={ph.holds ? hh(ph.value) : "No clear peak"}
                   foot={
-                    ph.holds
-                      ? yago && ph.year_ago_holds ? `a year ago ${hh(ph.year_ago)}` : "Irish time"
-                      : "no hour leads clearly"
+                    <Foot
+                      base={ph.holds ? (yago && ph.year_ago_holds ? `a year ago ${hh(ph.year_ago)}` : "Irish time") : "no hour leads clearly"}
+                      extra={extra("peak_hour", hh)}
+                    />
                   }
                 />
                 {share("emoji", "Pushes with an emoji")}
@@ -123,26 +160,34 @@ export function ExploreOverviewSection({ meta, filters }) {
             </section>
 
             <section className="space-y-3" aria-labelledby="ex-markets">
-              <SectionHead title="Market by market" note="each line: pushes per app per week, usual week = 100" id="ex-markets" />
+              <SectionHead title="Market by market" note={cardScope("overview", "markets", ctx)} id="ex-markets" />
+              <p className="text-sm text-slate-600">Each line: pushes per app per week, usual week = 100.</p>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {(d.markets || []).map((m) => (
-                  <li key={m.key}>
-                    <Link
-                      to={`/explore/when${writeFilters({ ...filters, market: m.key }, meta)}`}
-                      className={`${box} block h-full transition hover:border-slate-900`}
-                    >
-                      <p className="font-semibold text-slate-900">{m.label}</p>
-                      <div className="mt-2">
-                        <Spark rows={m.weekly_index} label={`${m.label}: weekly index, usual week 100`} />
-                      </div>
-                      <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-slate-700">
-                        {m.peak_hour != null && <span>Peak {hh(m.peak_hour)}</span>}
-                        <span>Emoji {pct(m.emoji)}</span>
-                        <span>Price or % off {pct(m.offer)}</span>
-                      </p>
-                    </Link>
-                  </li>
-                ))}
+                {markets.map((m) => {
+                  const picked = m.key === filters.market;
+                  return (
+                    <li key={m.key}>
+                      <Link
+                        to={`/explore/when${writeFilters({ ...filters, market: m.key }, meta)}`}
+                        aria-current={picked ? "true" : undefined}
+                        className={`${box} block h-full transition hover:border-slate-900 ${picked ? "border-pink-700 ring-2 ring-pink-700" : ""}`}
+                      >
+                        <p className="flex items-center justify-between gap-2 font-semibold text-slate-900">
+                          {m.label}
+                          {picked && <span className="rounded-full bg-pink-700 px-2 py-0.5 text-xs font-semibold text-white">Picked</span>}
+                        </p>
+                        <div className="mt-2">
+                          <Spark rows={m.weekly_index} label={`${m.label}: weekly index, usual week 100`} />
+                        </div>
+                        <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-slate-700">
+                          {m.peak_hour != null && <span>Peak {hh(m.peak_hour)}</span>}
+                          <span>Emoji {pct(m.emoji)}</span>
+                          <span>Price or % off {pct(m.offer)}</span>
+                        </p>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
             <Caveat>
@@ -202,9 +247,11 @@ function HeatMap({ block, title }) {
   );
 }
 
-export function ExploreWhenSection({ meta, filters }) {
+export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
   const state = useExplore("when", { market: filters.market, window: filters.window });
   const label = marketLabel(meta, filters.window, filters.market);
+  const ctx = { filters, meta, brandName };
+  const BF = brand?.figures || null;
   return (
     <Loadable state={state}>
       {(d) => {
@@ -212,7 +259,9 @@ export function ExploreWhenSection({ meta, filters }) {
         const Y = filters.compare && d.year_ago && !d.year_ago.withheld ? d.year_ago : null;
         if (L.withheld) return <Withheld reason={L.withheld} />;
         const one = filters.market !== "all";
-        const tick = one ? L.weekday_all : Y?.weekday;
+        // the tick follows the compare switch: a year ago when it is on, else (one market) all markets
+        const tick = Y ? Y.weekday : one ? L.weekday_all : null;
+        const tickNote = Y ? "bar: now · tick: same weeks last year" : one ? "bar: this market · tick: all markets" : null;
         const max = Math.max(...L.weekday, ...(tick || [0])) * 1.15;
         const peak = L.peak_hour_holds ? (
           <>Busiest hour <strong className="text-slate-900">{hh(L.peak_hour)}</strong>.</>
@@ -221,36 +270,38 @@ export function ExploreWhenSection({ meta, filters }) {
         );
         const ago = Y ? (Y.peak_hour_holds ? ` A year ago it was ${hh(Y.peak_hour)}.` : " A year ago no hour led clearly either.") : "";
         const rate = (v) => (v == null ? "–" : v.toFixed(2));
+        const mine = (k, fmt) => (BF && BF[k] != null ? `${brandName} ${fmt(BF[k])}` : null);
         return (
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">When {marketNoun(label)} push</h2>
             <div className="grid gap-4 lg:grid-cols-[3fr_2fr] lg:items-start">
               <section className={`${box} space-y-3`}>
-                <SectionHead title="Share of pushes by hour and weekday" note="Irish time · each app counts equally" />
+                <SectionHead title="Share of pushes by hour and weekday" note={`${cardScope("when", "heat", ctx)} · Irish time`} />
                 <HeatMap block={L} title={`When ${marketNoun(label)} push, ${WINDOW_LABEL[filters.window].toLowerCase()}`} />
                 <p className="text-sm text-slate-700">{peak}{ago}</p>
               </section>
               <div className="space-y-4">
                 <section className={`${box} space-y-2`}>
-                  <SectionHead
-                    title="Share of the week by day"
-                    note={one ? "bar: this market · tick: all markets" : Y ? "bar: now · tick: a year ago" : null}
-                  />
+                  <SectionHead title="Share of the week by day" note={cardScope("when", "weekday", ctx)} />
+                  {tickNote && <p className="text-sm text-slate-600">{tickNote}</p>}
                   <ul>
                     {L.weekday.map((v, i) => (
                       <Meter key={i} label={WEEKDAYS[i]} value={v} tick={tick?.[i]} max={max} valueText={pct(v)} />
                     ))}
                   </ul>
                 </section>
+                <p className="text-sm text-slate-600">{cardScope("when", "tiles", ctx)}</p>
                 <div className="grid grid-cols-2 gap-3">
-                  <Tile label="Pushes per app per day" value={rate(L.cadence)} foot={Y?.cadence != null ? `median app · a year ago ${rate(Y.cadence)}` : "median app"} />
-                  <Tile label="Typical length" value={L.chars == null ? "–" : `${L.chars} chars`} foot={Y?.chars != null ? `a year ago ${Y.chars}` : "median app"} />
+                  <Tile label="Pushes per app per day" value={rate(L.cadence)}
+                    foot={<Foot base={Y?.cadence != null ? `median app · a year ago ${rate(Y.cadence)}` : "median app"} extra={mine("per_day", rate)} />} />
+                  <Tile label="Typical length" value={L.chars == null ? "–" : `${L.chars} chars`}
+                    foot={<Foot base={Y?.chars != null ? `a year ago ${Y.chars}` : "median app"} extra={mine("chars", (v) => `${v} chars`)} />} />
                   <Tile
                     wide
                     label="Sent 23:00 to 07:00"
                     value={pct(L.quiet_share)}
                     delta={Y ? deltaPts(L.quiet_share, Y.quiet_share) : null}
-                    foot="the average app"
+                    foot={<Foot base="the average app" extra={mine("quiet_share", (v) => pct(v))} />}
                   />
                 </div>
               </div>
@@ -299,11 +350,13 @@ function ToneTrend({ weekly, family }) {
   );
 }
 
-export function ExploreToneSection({ meta, filters }) {
+export function ExploreToneSection({ meta, filters, brand, brandName = "" }) {
   const state = useExplore("tone", { market: filters.market, window: filters.window }, { auth: true });
   const [picked, setPicked] = useState(null);
   const label = marketLabel(meta, filters.window, filters.market);
   const others = useMemo(() => meta?.families || [], [meta]);
+  const ctx = { filters, meta, brandName };
+  const BT = brand?.figures?.tone || null;
   return (
     <Loadable state={state}>
       {(d) => {
@@ -312,18 +365,22 @@ export function ExploreToneSection({ meta, filters }) {
         const Y = filters.compare && d.year_ago?.families ? Object.fromEntries(d.year_ago.families.map((f) => [f.key, f.share])) : null;
         const fam = L.families.find((f) => f.key === picked) || L.families[0];
         const hidden = others.filter((f) => !L.families.some((x) => x.key === f.key));
-        const scale = Math.max(...L.families.map((f) => f.share), ...Object.values(Y || {})) * 1.1;
+        const scale = Math.max(...L.families.map((f) => f.share), ...Object.values(Y || {}), ...Object.values(BT || {})) * 1.1;
+        const legend = [
+          `bar: ${filters.market === "all" ? "all markets" : "this market"}`,
+          Y ? "tick: same weeks last year" : null,
+          BT ? `dot: ${brandName}${d.tier === "paid" ? "" : " (its leading three, nearest 5 points)"}` : null,
+        ].filter(Boolean).join(" · ");
         return (
           <div className="space-y-6">
             <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">The tone {marketNoun(label)} take</h2>
             <section className={`${box} space-y-3`}>
-              <SectionHead
-                title="Leading tone, share of pushes"
-                note={`bar: ${WINDOW_LABEL[filters.window].toLowerCase()}${Y ? " · tick: same weeks a year ago" : ""}`}
-              />
+              <SectionHead title="Leading tone, share of pushes" note={cardScope("tone", "families", ctx)} />
+              <p className="text-sm text-slate-600">{legend}</p>
               <ul>
                 {L.families.map((f) => (
-                  <Meter key={f.key} label={f.label} value={f.share} tick={Y?.[f.key]} max={scale} valueText={pct(f.share)} />
+                  <Meter key={f.key} label={f.label} value={f.share} tick={Y?.[f.key]} mark={BT?.[f.key]}
+                    markText={BT?.[f.key] != null ? `${brandName} ${pct(BT[f.key])}` : undefined} max={scale} valueText={pct(f.share)} />
                 ))}
               </ul>
               {d.limited ? (
@@ -336,6 +393,7 @@ export function ExploreToneSection({ meta, filters }) {
               ) : (
                 L.weekly?.length > 0 && (
                   <div className="space-y-2 pt-2">
+                    <p className="text-sm text-slate-600">Weekly line: {cardScope("tone", "trend", ctx)}</p>
                     <div className="flex flex-wrap gap-2" role="group" aria-label="Tone family for the weekly line">
                       {L.families.map((f) => (
                         <button
