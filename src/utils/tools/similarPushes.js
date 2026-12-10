@@ -11,6 +11,20 @@ export function monthYear(r) {
   return r && r.month >= 1 && r.month <= 12 && r.year ? `${MONTHS[r.month - 1]} ${r.year}` : "";
 }
 
+// App icon from the API: only a plain https URL on a Google Play image host, else null (the panel shows an initial).
+const ICON_HOST = /^(play-lh\.googleusercontent\.com|lh[0-9]\.googleusercontent\.com|lh[0-9]\.ggpht\.com)$/;
+export function safeIcon(u) {
+  if (typeof u !== "string" || u.length > 512) return null;
+  let url;
+  try {
+    url = new URL(u);
+  } catch {
+    return null;
+  }
+  const plain = url.protocol === "https:" && !url.username && !url.password && !url.port && !url.search && !url.hash;
+  return plain && ICON_HOST.test(url.hostname) && /^\/[A-Za-z0-9_\-./=]*$/.test(url.pathname) ? url.href : null;
+}
+
 // Keep only well-formed rows, and only the fields the panel shows.
 export function cleanResults(d) {
   if (!d || !Array.isArray(d.results)) return null;
@@ -19,6 +33,7 @@ export function cleanResults(d) {
     .slice(0, 5)
     .map((r) => ({
       brand: r.brand,
+      icon: safeIcon(r.icon),
       title: typeof r.title === "string" ? r.title : "",
       text: r.text,
       when: monthYear(r),
