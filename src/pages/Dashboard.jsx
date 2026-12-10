@@ -23,7 +23,7 @@ export const HOW_TO = [
   {
     to: "/check",
     title: "Check a push before you send it",
-    body: "Paste a title and message. See where phones cut it off, how it compares with retail pushes, and similar real pushes.",
+    body: "Paste a title and message. See where phones cut it off, how it compares with pushes in your market, and similar real pushes.",
     cta: "Check a push",
   },
   {
