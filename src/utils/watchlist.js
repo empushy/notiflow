@@ -3,9 +3,9 @@
 // Flag here: VITE_FEATURE_WATCHLIST=1 (default off: the routes are not registered).
 // Shares, indices and rates only: no counts, no click or open rates, no persuasion fields.
 
-import { API_URL, WATCHLIST as FEATURE_WATCHLIST } from "../flags.js";
+import { API_URL, WATCHLIST as FEATURE_WATCHLIST, WATCHLIST_HIDE_SHORT_BASELINE } from "../flags.js";
 
-export { FEATURE_WATCHLIST };
+export { FEATURE_WATCHLIST, WATCHLIST_HIDE_SHORT_BASELINE };
 export const MAX_BRANDS = 5;
 export const EVENT_TYPES = ["new_campaign", "sale", "seasonal", "burst"];
 export const EVENT_LABEL = {
@@ -48,6 +48,33 @@ export function usualWeekLabel(n) {
   if (!Number.isInteger(n) || n < 1) return "usual week = 100";
   if (n === 1) return "usual week = 100, from 1 week of data so far";
   return `usual week = 100, average of the last ${n} weeks`;
+}
+
+// Stale guard (same rule as the API's data_freshness): as_of is the last complete day in the build; the data is
+// stale when that day ended more than 48 h ago, or when there is no as_of. The API also sends `stale`; either wins.
+export const STALE_HOURS = 48;
+export function dataAgeHours(asOf, now = new Date()) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(asOf || ""));
+  if (!m) return null;
+  const end = Date.UTC(+m[1], +m[2] - 1, +m[3] + 1);
+  return (now.getTime() - end) / 3600000;
+}
+export function isStale(asOf, apiStale = false, now = new Date()) {
+  const age = dataAgeHours(asOf, now);
+  return apiStale === true || age === null || age > STALE_HOURS;
+}
+// Plain wording for the page header when the data is stale (null when fresh).
+export function staleNotice(asOf, apiStale = false, now = new Date()) {
+  if (!isStale(asOf, apiStale, now)) return null;
+  if (dataAgeHours(asOf, now) === null) return "We can't confirm how recent this data is. Alerts are paused until it is refreshed.";
+  return `This data runs to ${fmtDay(asOf)} and has not been refreshed since. Alerts are paused until it is.`;
+}
+
+// Short baselines: with the flag on, the weekly bars are hidden until a brand has MIN_BASELINE_WEEKS baseline weeks.
+export const MIN_BASELINE_WEEKS = 3;
+export function showWeeklyBars(baselineWeeks, hideShort = WATCHLIST_HIDE_SHORT_BASELINE) {
+  if (!hideShort) return true;
+  return Number.isInteger(baselineWeeks) && baselineWeeks >= MIN_BASELINE_WEEKS;
 }
 
 export function hourLabel(h) {

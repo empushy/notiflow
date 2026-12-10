@@ -10,6 +10,11 @@ import {
   bannedStrings,
   hourLabel,
   indexLabel,
+  isStale,
+  dataAgeHours,
+  showWeeklyBars,
+  staleNotice,
+  STALE_HOURS,
   usualWeekLabel,
   pct,
   togglePick,
@@ -74,4 +79,30 @@ test("usual week label says how many weeks the 100 averages (never a fixed 12)",
   assert.equal(usualWeekLabel(1), "usual week = 100, from 1 week of data so far");
   assert.equal(usualWeekLabel(undefined), "usual week = 100");
   assert.equal(usualWeekLabel(0), "usual week = 100");
+});
+
+// Stale guard (request 2026-12-10 item 1): same 48 h rule as the API.
+test("stale notice: fresh, 49 h old and missing data", () => {
+  const now = new Date(Date.UTC(2026, 11, 10, 8, 30));
+  assert.equal(STALE_HOURS, 48);
+  assert.equal(dataAgeHours("2026-12-09", now), 8.5);
+  assert.equal(isStale("2026-12-09", false, now), false);
+  assert.equal(staleNotice("2026-12-09", false, now), null);
+  assert.equal(isStale("2026-12-09", true, now), true, "the API's stale flag wins");
+  const old = new Date(Date.UTC(2026, 11, 12, 1, 0)); // 9 Dec ended 10 Dec 00:00 -> 49 h
+  assert.equal(dataAgeHours("2026-12-09", old), 49);
+  const msg = staleNotice("2026-12-09", false, old);
+  assert.match(msg, /runs to Wed,? 9 Dec/);
+  assert.match(msg, /Alerts are paused/);
+  for (const missing of [null, undefined, "", "soon"]) {
+    assert.equal(isStale(missing, false, now), true);
+    assert.match(staleNotice(missing, false, now), /can't confirm how recent/);
+  }
+  assert.deepEqual(bannedStrings([msg, staleNotice(null)]), []);
+});
+
+test("short baselines: bars shown by default, hidden under 3 weeks with the flag", () => {
+  for (const n of [undefined, 0, 1, 2, 3, 7]) assert.equal(showWeeklyBars(n), true, `default ${n}`);
+  for (const n of [undefined, null, 0, 1, 2]) assert.equal(showWeeklyBars(n, true), false, `flag ${n}`);
+  for (const n of [3, 4, 12]) assert.equal(showWeeklyBars(n, true), true, `flag ${n}`);
 });
