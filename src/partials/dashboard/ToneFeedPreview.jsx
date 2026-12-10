@@ -8,7 +8,7 @@
 // empties a card the API filled.
 // Data (utils/toneFeedData.js): ONE call for all five tabs, prefetched when this chunk loads, kept in memory and
 // localStorage, so a pill switch re-renders from memory and a return visit paints the cached feed at once.
-// Explore > Tone (components/explore/ToneExplorer.jsx) shows every label of a tab with its weekly trend.
+// Explore > Tone now reads /web/explore/tone (five tone families per market); the old ToneExplorer is gone.
 import { useEffect, useMemo, useState } from "react";
 import { Bell } from "lucide-react";
 import { EmptyState, LoadingState } from "../../components/ui/States";

@@ -5,7 +5,7 @@
 // FRESH_MS is shown and refreshed behind it. A 503 "warming" answer is retried after Retry-After (fetchWarm). Only
 // if the API has no /web/tone-feed (404) are the five per-tab calls made in parallel instead. A failed load is
 // never cached.
-// Explore > Tone (ToneExplorer) needs every label of a tab, so it keeps the per-tab call, cached per tab here.
+// The per-tab call (loadToneTab) served the old Explore > Tone; Explore v2 reads /web/explore/tone instead.
 
 import { weekStart } from "./tonePeriod.js";
 

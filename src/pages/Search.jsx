@@ -9,6 +9,7 @@ import { Search as SearchIcon, ChevronDown } from "lucide-react";
 import AppShell from "../components/layout/AppShell";
 import BrandCombobox from "../components/ui/BrandCombobox";
 import { loadBrands } from "../utils/brands";
+import { cleanJoin } from "../utils/explore";
 import Loader from "../partials/dashboard/Loader";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
@@ -953,7 +954,7 @@ function Search({ embedded = false }) {
                             .map((notif, idx) => (
                             <NotificationCard
                               key={`${notif.id}-page-${currentPage}`}
-                              message={notif.text}
+                              message={cleanJoin(notif.text)}
                               iconUrl={notif.icon}
                               posted={notif.posted}
                               appName={notif.displayAppName || notif.appName}
@@ -1074,7 +1075,10 @@ function Search({ embedded = false }) {
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
                 <div className="whitespace-pre-wrap text-base leading-relaxed text-slate-900 [overflow-wrap:anywhere]">
                   {highlightText(
-                    selectedNotification.text || selectedNotification.message || "",
+                    // spans index the stored text, so it is only tidied when nothing is highlighted
+                    highlightSemantic?.spans?.length
+                      ? selectedNotification.text || selectedNotification.message || ""
+                      : cleanJoin(selectedNotification.text || selectedNotification.message || ""),
                     highlightSemantic?.spans || [],
                     highlightSemantic?.color || "#FDE68A"
                   )}

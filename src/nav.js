@@ -46,8 +46,9 @@ export function sectionOf(pathname = "") {
 
 // Explore's tabs. Campaigns is listed only when its flag is on (labels refreshed).
 export const EXPLORE_TABS = [
-  { to: "/explore", label: "Market norms", end: true },
-  { to: "/explore/tone", label: "Tone" },
+  { to: "/explore", label: "Overview", end: true, filters: true },
+  { to: "/explore/when", label: "When", filters: true },
+  { to: "/explore/tone", label: "Tone", filters: true },
   { to: "/explore/search", label: "Search pushes" },
   { to: "/campaign-insights", label: "Campaigns", flag: "CAMPAIGN_INSIGHTS" },
 ];
