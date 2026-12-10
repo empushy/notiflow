@@ -18,9 +18,13 @@ const TITLE = {
   search: "Search is free with an account",
   brand: "Brand views are free with an account",
   filters: "More markets, brands and look-backs are free with an account",
+  star: "Following brands is free with an account",
 };
 // The filter gate (signed out: all markets, last 8 weeks) has its own line; every other section uses LOCKED_LINE.
-const LINE = { filters: "Create a free account to open every market, brand and look-back, plus rankings, compare brands and tone." };
+const LINE = {
+  star: "Create a free account to star brands and see each one's rhythm and latest pushes on Watch.",
+  filters: "Create a free account to open every market, brand and look-back, plus rankings, compare brands and tone.",
+};
 
 export function LockIcon({ className = "h-3.5 w-3.5" }) {
   return (
@@ -82,8 +86,8 @@ function Ways({ returnTo, autoFocus = false }) {
   );
 }
 
-// The sheet: a bottom sheet on phones, a centred dialog from sm up. Esc, the backdrop and Close dismiss it.
-export function SignUpSheet({ section, returnTo, onClose }) {
+// A sheet: a bottom sheet on phones, a centred dialog from sm up. Esc, the backdrop and Close dismiss it.
+export function Sheet({ title, line, preview = null, onClose, children }) {
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -99,21 +103,30 @@ export function SignUpSheet({ section, returnTo, onClose }) {
         className="relative w-full max-w-md space-y-4 rounded-t-2xl bg-white p-5 pt-12 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl"
       >
         <div className="absolute left-1/2 top-3 h-1.5 w-10 -translate-x-1/2 rounded-full bg-slate-300 sm:hidden" aria-hidden="true" />
-        <BlurredPreview section={section} />
+        {preview}
         <div className="space-y-1">
           <h2 id="signup-sheet-title" className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-            <LockIcon className="h-4 w-4 text-pink-700" />
-            {TITLE[section] || TITLE.rankings}
+            <LockIcon className="h-4 w-4 flex-none text-pink-700" />
+            {title}
           </h2>
-          <p className="text-sm text-slate-700">{LINE[section] || LOCKED_LINE}</p>
+          <p className="text-sm text-slate-700">{line}</p>
         </div>
-        <Ways returnTo={returnTo} autoFocus />
+        {children}
         <button type="button" onClick={onClose} className="absolute right-2 top-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100" aria-label="Close">
           ×
         </button>
       </div>
     </div>,
     document.body,
+  );
+}
+
+export function SignUpSheet({ section, returnTo, onClose }) {
+  return (
+    <Sheet title={TITLE[section] || TITLE.rankings} line={LINE[section] || LOCKED_LINE}
+      preview={section === "star" ? null : <BlurredPreview section={section} />} onClose={onClose}>
+      <Ways returnTo={returnTo} autoFocus />
+    </Sheet>
   );
 }
 

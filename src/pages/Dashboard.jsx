@@ -7,6 +7,7 @@
 //   2. How to use it: four short examples, each linking into the product (Check, Watch, Explore, Pricing).
 //   3. From the data: approved finding cards (src/data/findings.json), each only from its show_from date.
 // The tone feed that used to sit here lives in Explore > Tone.
+// Decision 37 (2026-12-10): "Latest pushes" (newest 4 across brands, every 60 s) sits under the hero for visitors.
 import React, { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -14,6 +15,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import PublicShell from "../components/layout/PublicShell";
 import EmpushyBackground from "../components/EmpushyBackground";
 import WatchlistSampleCard from "../components/ui/WatchlistSampleCard";
+import LatestPushes from "../components/watch/LatestPushes";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { TRACKER_BUY_URL } from "../constants.js";
 import { FINDINGS_CAVEAT, FINDINGS_URL, liveFindings } from "../utils/findings";
@@ -135,6 +137,7 @@ function Dashboard() {
   return (
     <PublicShell path="/" width="none">
       <Hero />
+      <LatestPushes className="mx-auto max-w-6xl px-6 pt-4 lg:px-8" headingClass={type.h2} />
       <HowTo />
       <FromTheData />
     </PublicShell>

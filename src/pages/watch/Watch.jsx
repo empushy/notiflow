@@ -5,6 +5,9 @@
 //                   rhythm and top labels for any brand; changes, offers, send hours and the full labels for a
 //                   watched brand.
 //   /watch/brands   open any brand (the free brand picker).
+// Decision 37 (2026-12-10): signed in, Watch opens with "Latest pushes" (newest across brands, every 60 s) and the
+// brands you starred, one row each with a sparkbar and the latest 3 pushes (free: 3 brands; Watchlist: no limit,
+// its pages merged in, never a brand twice). A star sits on every brand page and in the picker results.
 import React, { useEffect, useMemo, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -12,6 +15,9 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import AppShell from "../../components/layout/AppShell";
 import BrandCombobox from "../../components/ui/BrandCombobox";
 import BrandRhythm from "../../components/watch/BrandRhythm";
+import LatestPushes from "../../components/watch/LatestPushes";
+import StarButton from "../../components/watch/StarButton";
+import StarredRows from "../../components/watch/StarredRows";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
@@ -19,7 +25,7 @@ import { API_URL } from "../../flags.js";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
 import { findBySlug, loadBrands, pushRecent } from "../../utils/brands";
 import { CAVEAT, fmtDay } from "../../utils/watchlist";
-import { AlertSettings, BrandPage, Card, Fold, Picker, StaleLine, Status, WatchRow, useWatchlist } from "../Watchlist";
+import { AlertSettings, BrandPage, Card, Fold, Picker, StaleLine, Status, useWatchlist } from "../Watchlist";
 
 const PURPOSE = MAIN_NAV[0].purpose;
 const STEPS = [
@@ -131,64 +137,87 @@ function FirstVisit({ s, onSave, saving }) {
   );
 }
 
+// Signed in. Free accounts: the strip and their starred brands, with one line about Watchlist. Watchlist customers:
+// the same, their rival pages merged into the rows, plus the rival picker and alert settings.
 function SignedInWatch() {
   const s = useWatchlist();
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
+  const [brands, setBrands] = useState([]);
   const [params] = useSearchParams();
   const suffix = s.preview ? `?preview=${params.get("preview")}` : "";
   const pages = useMemo(() => {
     const by = Object.fromEntries((s.data?.pages || []).map((p) => [p.slug, p]));
     return (s.me?.brands || []).map((b) => by[b]).filter(Boolean);
   }, [s.data, s.me]);
+  useEffect(() => {
+    let live = true;
+    loadBrands(API_URL).then((b) => live && setBrands(b), () => live && setBrands([]));
+    return () => {
+      live = false;
+    };
+  }, []);
 
-  const saveBrands = async (brands) => {
+  const saveBrands = async (list) => {
     setSaving(true);
-    const r = await s.save("/brands", { brands });
+    const r = await s.save("/brands", { brands: list });
     setSaving(false);
     setMsg(r.ok ? "" : "Could not save your rivals.");
   };
 
   if (s.loading) return <LoadingState label="Loading your rivals…" />;
-  if (s.error === "no_access" && s.reason !== "email_not_verified") return <Pitch signedIn />;
+  const free = s.error === "no_access" && s.reason !== "email_not_verified";
 
   return (
     <>
-      <PageHead kicker="Watch" title="Your rivals this week" purpose={`${PURPOSE}${s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}`}>
-        <StaleLine data={s.data} />
+      <PageHead
+        kicker="Watch"
+        title={free ? "The brands you follow" : "Your rivals this week"}
+        purpose={free ? "Star brands to follow them: each one's rhythm and latest pushes, here." : `${PURPOSE}${s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}`}
+      >
+        {!free && <StaleLine data={s.data} />}
         {s.preview ? <p className="text-xs text-amber-800">Preview data (dev only).</p> : null}
       </PageHead>
-      {s.error ? (
+      <LatestPushes />
+      {free ? (
+        <>
+          <StarredRows brands={brands} suffix={suffix} />
+          <p className="max-w-2xl text-sm text-slate-700">
+            Watchlist adds a weekly index against each rival&apos;s usual week, offers and campaign alerts, and full history.{" "}
+            <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">€99 a month&nbsp;→</Link>
+          </p>
+        </>
+      ) : s.error ? (
         <Status s={s} />
-      ) : !pages.length ? (
-        <FirstVisit s={s} onSave={saveBrands} saving={saving} />
       ) : (
         <>
-          <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
-            {pages.map((p) => (
-              <WatchRow key={p.slug} p={p} href={`/watch/${p.slug}${suffix}`} />
-            ))}
-          </ul>
-          {msg ? <p className="text-sm text-red-700">{msg}</p> : null}
-          <Fold id="edit" summary="Add or remove rivals">
-            <Picker catalogue={s.catalogue || []} picks={s.me.brands || []} saving={saving} onSave={saveBrands} />
-          </Fold>
-          {s.me.alerts_enabled ? (
-            <Fold id="alert-settings" summary="Alert settings">
-              <AlertSettings
-                me={s.me}
-                saving={saving}
-                message={msg}
-                onSave={async (body) => {
-                  setSaving(true);
-                  const r = await s.save("/alerts", body);
-                  setSaving(false);
-                  setMsg(r.ok ? "Saved." : r.body?.hint || "Could not save the alert settings.");
-                }}
-              />
-            </Fold>
-          ) : null}
-          <p className="text-xs text-slate-600">{s.data?.caveat || CAVEAT}</p>
+          <StarredRows brands={brands} pages={pages} suffix={suffix} />
+          {!pages.length ? (
+            <FirstVisit s={s} onSave={saveBrands} saving={saving} />
+          ) : (
+            <>
+              {msg ? <p className="text-sm text-red-700">{msg}</p> : null}
+              <Fold id="edit" summary="Add or remove Watchlist rivals">
+                <Picker catalogue={s.catalogue || []} picks={s.me.brands || []} saving={saving} onSave={saveBrands} />
+              </Fold>
+              {s.me.alerts_enabled ? (
+                <Fold id="alert-settings" summary="Alert settings">
+                  <AlertSettings
+                    me={s.me}
+                    saving={saving}
+                    message={msg}
+                    onSave={async (body) => {
+                      setSaving(true);
+                      const r = await s.save("/alerts", body);
+                      setSaving(false);
+                      setMsg(r.ok ? "Saved." : r.body?.hint || "Could not save the alert settings.");
+                    }}
+                  />
+                </Fold>
+              ) : null}
+              <p className="text-xs text-slate-600">{s.data?.caveat || CAVEAT}</p>
+            </>
+          )}
         </>
       )}
       <NextStep to="/explore">Compare with what is normal in your market</NextStep>
@@ -240,6 +269,7 @@ export function WatchBrand() {
     <AppShell title={name || "Brand"} path={`/watch/${slug}`} width="max-w-5xl" className="space-y-8">
       <PageHead back={{ to: `/watch${suffix}`, label: "Watch" }} title={name || (loading ? "Loading…" : "Brand not found")} purpose={sub}>
         {watched ? <StaleLine data={s.data} /> : null}
+        {name ? <StarButton brand={known?.name || name} className="mt-2" /> : null}
       </PageHead>
       {loading ? (
         <LoadingState label="Loading this brand…" />
@@ -298,8 +328,10 @@ export function WatchBrands() {
           pushRecent(b);
           nav(`/watch/${b.slug}`);
         }}
+        action={(b) => <StarButton brand={b.name} compact />}
         className="max-w-md"
       />
+      <p className="text-sm text-slate-600">Tap the star to follow a brand on Watch.</p>
       <NextStep to="/watch">Watch up to five rivals every week</NextStep>
     </AppShell>
   );

@@ -19,6 +19,7 @@ export default function BrandCombobox({
   disabled = false,
   showRecent = true,
   className = "",
+  action = null,              // (brand) => node at the end of each result row, e.g. the star (decision 37)
 }) {
   const auto = useId().replace(/:/g, "");
   const inputId = id || `bc-${auto}`;
@@ -130,7 +131,8 @@ export default function BrandCombobox({
                       me === active ? "bg-pink-50 text-pink-800" : "text-slate-900"
                     }`}
                   >
-                    {b.name}
+                    <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                    {action ? action(b) : null}
                   </div>
                 );
               })}

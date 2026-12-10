@@ -1,11 +1,65 @@
-import React, { useEffect, useState } from "react";
+// Account settings. Starred brands (decision 37): the Watch rivals list, reorder and remove here. Free accounts
+// follow the first `limit` (3); the rest stay saved and show as locked until Watchlist.
+import React, { useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { fetchStarred as getStarred, saveStarred } from "../../utils/starred";
+import { Link } from "react-router-dom";
+import { useStarred } from "../../components/watch/useStarred";
+import { moveStar } from "../../utils/starred";
 
 import Image from "../../images/user-avatar-80.png";
 
+const arrowBtn =
+  "inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 hover:border-slate-900 disabled:opacity-40 disabled:hover:border-slate-300";
+
+function StarredList() {
+  const s = useStarred();
+  const list = s.brands || [];
+  if (s.loading) return <div className="text-sm text-slate-600">Loading…</div>;
+  if (!list.length)
+    return (
+      <p className="text-sm text-slate-600">
+        No starred brands yet.{" "}
+        <Link to="/watch/brands" className="font-semibold text-pink-700 hover:underline">Open a brand and tap the star&nbsp;→</Link>
+      </p>
+    );
+  return (
+    <>
+      <ol className="divide-y divide-slate-200 rounded-xl border border-slate-200">
+        {list.map((b, i) => {
+          const locked = s.limit != null && i >= s.limit;
+          return (
+            <li key={b} className="flex min-h-[56px] items-center gap-2 px-3 py-2">
+              <span className="w-6 text-right text-sm font-semibold tabular-nums text-slate-600">{i + 1}</span>
+              <span className="min-w-0 flex-1">
+                <span className={`block truncate text-sm font-semibold ${locked ? "text-slate-600" : "text-slate-900"}`}>{b}</span>
+                {locked && <span className="block text-xs text-slate-600">Locked: follow it with Watchlist</span>}
+              </span>
+              <button type="button" className={arrowBtn} disabled={i === 0} onClick={() => s.save(moveStar(list, i, -1))} aria-label={`Move ${b} up`}>
+                ↑
+              </button>
+              <button type="button" className={arrowBtn} disabled={i === list.length - 1} onClick={() => s.save(moveStar(list, i, 1))} aria-label={`Move ${b} down`}>
+                ↓
+              </button>
+              <button type="button" className={arrowBtn} onClick={() => s.save(list.filter((x) => x !== b))} aria-label={`Remove ${b}`}>
+                ×
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {s.limit != null && list.length > s.limit && (
+        <p className="text-sm text-slate-600">
+          Watch follows your first {s.limit}. Move a brand up to follow it, or{" "}
+          <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">follow them all with Watchlist</Link>.
+        </p>
+      )}
+      {s.error === "save" && <p className="text-sm text-red-700">Could not save. Please try again.</p>}
+    </>
+  );
+}
+
 function AccountPanel() {
-  const { user, isLoading, isAuthenticated, getAccessTokenSilently } = useAuth0();
+  const { user, isLoading } = useAuth0();
   const [avatarError, setAvatarError] = useState(false);
 
   const avatar = user?.picture || Image;
@@ -20,37 +74,6 @@ function AccountPanel() {
     .slice(0, 2)
     .map((n) => n[0]?.toUpperCase() || "")
     .join("");
-
-  const [starred, setStarred] = useState([]);
-
-  const fetchStarred = async () => {
-    if (!isAuthenticated) return;
-    try {
-      setStarred(await getStarred(() => getAccessTokenSilently()));
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const updateStarred = async (brands) => {
-    if (!isAuthenticated) return;
-    try {
-      await saveStarred(() => getAccessTokenSilently(), brands);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const removeStarred = async (brand) => {
-    const updated = starred.filter((b) => b !== brand);
-    setStarred(updated);
-    await updateStarred(updated);
-  };
-
-  useEffect(() => {
-    fetchStarred();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [email, isAuthenticated]);
 
   return (
     <div className="grow">
@@ -103,33 +126,10 @@ function AccountPanel() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-lg font-semibold text-slate-900 dark:text-white">Starred brands</p>
-                  <p className="text-sm text-slate-600">Brands you follow for quick access.</p>
+                  <p className="text-sm text-slate-600">The brands you follow on Watch, in this order.</p>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {starred.length === 0 ? (
-                  <span className="text-sm text-slate-600">No starred brands yet.</span>
-                ) : (
-                  starred.map((b) => (
-                    <span
-                      key={b}
-                      className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-sm"
-                    >
-                      {b}
-                      <button
-                        type="button"
-                        onClick={() => removeStarred(b)}
-                        className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-100 hover:text-indigo-800 transition"
-                        aria-label={`Remove ${b}`}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
-                    </span>
-                  ))
-                )}
-              </div>
+              <StarredList />
             </section>
           </>
         )}
