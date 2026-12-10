@@ -44,11 +44,17 @@ function modelCodeToken(codes) {
 // modelSpans: the API's field spans ({field, start, end, label, text, kind?, score}). Returns {labels, spans} like
 // rulesDetector.detect(). ruleSpans (optional): the rules' field spans (detectors.js); a rule span is kept where the model
 // has no span of the same label over it (the model's span wins where both found it, e.g. the code "xmas" over "Use 'xmas'").
+// Model labels the free tools do not show (no highlight, no label, no wording line). The switch is this one line.
+// curiosity: failed validation on 2026-12-10 (hub team/insights/tagger_v3_validation: recall 0 of 9 on heldout300,
+// precision 0.25 / recall 0.09 on the out-of-training top-up; bar P >= 0.80, R >= 0.60). Empty the set to show it again.
+export const HIDDEN_LABELS = new Set(["curiosity"]);
+
 export function toResult(title, body, modelSpans, ruleSpans = null) {
   const t = String(title || "").trim(), b = String(body || "").trim();
   const src = { title: t, body: b };
   const out = [];
   for (const s of modelSpans || []) {
+    if (s && HIDDEN_LABELS.has(s.label)) continue;
     const f = src[s && s.field];
     // only spans that still point at the text on screen
     if (f == null || !(s.start >= 0 && s.end > s.start && s.end <= f.length) || f.slice(s.start, s.end) !== s.text) continue;
