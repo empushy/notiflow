@@ -2,7 +2,7 @@
 // Tokenizer, model and span guards are tested in the api repo (tests/test_push_tagger.py).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { signalList, toResult, withRuleLabels } from "./lmCore.js";
+import { HIDDEN_LABELS, signalList, toResult, withRuleLabels } from "./lmCore.js";
 import { tagWithModel, MODEL_DETECTOR_ID } from "./pushTagger.js";
 import { rulesDetector } from "./detectors.js";
 
@@ -98,4 +98,14 @@ test("code token: a rule span is the whole phrase, so the rules' own token is us
   const b = "Enter code: SAVE10 today";
   const r = toResult("", b, [span("body", b, "code: SAVE10", "promo_code")]);
   assert.equal(r.labels.code, "SAVE10");
+});
+
+test("hidden labels (curiosity) are dropped: no span, no label, no wording line", () => {
+  assert.ok(HIDDEN_LABELS.has("curiosity"));
+  const b = "Psst... something special is waiting. Double points this weekend";
+  const r = toResult("", b, [span("body", b, "Psst", "curiosity"), span("body", b, "Double points", "reward")]);
+  assert.equal(r.labels.curiosity, false);
+  assert.equal(r.spans.some((x) => x.label === "curiosity"), false);
+  assert.equal(r.labels.reward, true);
+  assert.deepEqual(signalList(r).map((x) => x.label), ["reward"]);
 });
