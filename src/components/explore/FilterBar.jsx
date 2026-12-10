@@ -6,6 +6,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import BrandCombobox from "../ui/BrandCombobox";
+import { LockIcon } from "./SignUpGate";
 import { WINDOW_LABEL, marketLabel } from "../../utils/explore";
 
 const isWide = () => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 640px)").matches;
@@ -115,13 +116,15 @@ function ChoiceMenu({ label, value, options, onPick, on = false }) {
   );
 }
 
-export default function FilterBar({ meta, filters, onChange, brands = [], showMarket = true, showCompare = true, showBrand = true }) {
+export default function FilterBar({
+  meta, filters, onChange, brands = [], showMarket = true, showCompare = true, showBrand = true, brandLocked = false, onLockedBrand,
+}) {
   const windows = Object.keys(meta?.windows || {}).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const markets = meta?.windows?.[filters.window]?.markets || [];
   const marketOpts = [{ value: "all", label: "All markets" }, ...markets.map((m) => ({ value: m.key, label: m.label }))];
   const windowOpts = windows.map((w) => ({ value: w, label: WINDOW_LABEL[w] || w }));
   const set = (patch) => onChange({ ...filters, ...patch });
-  const brand = brands.find((b) => b.slug === filters.brand);
+  const brand = brandLocked ? null : brands.find((b) => b.slug === filters.brand);
   const pickBrand = (b) => {
     // the brand's market becomes the market, when that market passes in this window
     const ok = markets.some((m) => m.key === b.marketKey);
@@ -143,7 +146,12 @@ export default function FilterBar({ meta, filters, onChange, brands = [], showMa
           </>
         )}
         {showBrand && <span className="ml-1 hidden text-sm text-slate-600 sm:inline">Brand</span>}
-        {!showBrand ? null : brand ? (
+        {!showBrand ? null : brandLocked ? (
+          <button type="button" onClick={onLockedBrand} className={chip(false)} aria-label="Brand (free account)">
+            <LockIcon />
+            Any brand
+          </button>
+        ) : brand ? (
           <span className={`${chip(true)} pr-1`}>
             {brand.name}
             <button

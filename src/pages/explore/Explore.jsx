@@ -8,48 +8,63 @@
 //   Campaigns joins as a tab only with VITE_FEATURE_CAMPAIGN_INSIGHTS=1 (labels refreshed); /campaign-insights.
 // Overview, When and Tone share the sticky filter bar (market, window, same weeks last year), kept in the URL.
 // Figures come pre-built from /web/explore/* (hub/pipelines/explore/build_explore.py); nothing is computed here.
+// Decision 36 (sign-up gate): signed out, only Overview and When open. Tone, Rankings, Compare brands, Search pushes
+// and the brand overlay show a lock and a sign-up sheet (components/explore/SignUpGate.jsx); the API answers 401.
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import AppShell from "../../components/layout/AppShell";
 import FilterBar from "../../components/explore/FilterBar";
+import { LockIcon, LockedSection, SignUpSheet } from "../../components/explore/SignUpGate";
 import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../../components/explore/BrandSections";
 import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
-import { btn } from "../../components/ui/tokens";
 import { API_URL, CAMPAIGN_INSIGHTS } from "../../flags.js";
 import { MAIN_NAV, exploreTabs } from "../../nav.js";
 import { loadExploreBrands, loadMeta, readFilters, writeFilters } from "../../utils/explore";
-import { authPath } from "../../utils/next.js";
 
 const Search = lazy(() => import("../Search"));
 
+const pill = (on) =>
+  `inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition sm:min-h-[40px] ${
+    on ? "bg-pink-700 text-white" : "border border-slate-300 bg-white text-slate-800 hover:border-slate-900"
+  }`;
+
 export function ExploreTabs() {
   const tabs = exploreTabs({ CAMPAIGN_INSIGHTS });
+  const { isAuthenticated, isLoading } = useAuth0();
+  const { pathname } = useLocation();
+  const [sheet, setSheet] = useState(null);         // the locked tab the visitor tapped
   // the filters (and only they) travel with the tabs that read them
   const q = new URLSearchParams(useLocation().search);
   const kept = new URLSearchParams([...q].filter(([k]) => ["market", "window", "compare"].includes(k))).toString();
   return (
     <nav aria-label="Explore" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
       <ul className="flex gap-2">
-        {tabs.map((t) => (
-          <li key={t.to}>
-            <NavLink
-              to={t.filters && kept ? `${t.to}?${kept}` : t.to}
-              end={!!t.end}
-              className={({ isActive }) =>
-                `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition sm:min-h-[40px] ${
-                  isActive ? "bg-pink-700 text-white" : "border border-slate-300 bg-white text-slate-800 hover:border-slate-900"
-                }`
-              }
-            >
-              {t.label}
-            </NavLink>
-          </li>
-        ))}
+        {tabs.map((t) => {
+          const to = t.filters && kept ? `${t.to}?${kept}` : t.to;
+          if (t.account && !isAuthenticated && !isLoading)
+            return (
+              <li key={t.to}>
+                <button type="button" onClick={() => setSheet({ section: t.account, to })} className={pill(pathname === t.to)}
+                  aria-label={`${t.label} (free account)`}>
+                  <LockIcon />
+                  {t.label}
+                </button>
+              </li>
+            );
+          return (
+            <li key={t.to}>
+              <NavLink to={to} end={!!t.end} className={({ isActive }) => pill(isActive)}>
+                {t.label}
+              </NavLink>
+            </li>
+          );
+        })}
       </ul>
+      {sheet && <SignUpSheet section={sheet.section} returnTo={sheet.to} onClose={() => setSheet(null)} />}
     </nav>
   );
 }
@@ -102,13 +117,20 @@ function useExploreFilters() {
   return { meta, filters, setFilters, brands, error, retry: () => setAttempt((a) => a + 1) };
 }
 
-function FilteredExplore({ path, title, heading, Section, overview = false, strip = true, bar: barProps = {} }) {
+function FilteredExplore({ path, title, heading, Section, overview = false, strip = true, bar: barProps = {}, account = null }) {
   const { meta, filters, setFilters, brands, error, retry } = useExploreFilters();
+  const { isAuthenticated, isLoading } = useAuth0();
+  const { pathname, search } = useLocation();
+  const [brandSheet, setBrandSheet] = useState(false);
+  const signedOut = !isAuthenticated && !isLoading;
   const bar = meta ? (
     <FilterBar
       meta={meta}
       filters={filters}
       brands={brands}
+      // the brand overlay is an account feature (decision 36): signed out, the picker shows a lock
+      brandLocked={signedOut}
+      onLockedBrand={() => setBrandSheet(true)}
       {...barProps}
       // Overview is all markets; picking a market (not a brand) opens that market's When view
       onChange={(f) => setFilters(f, overview && f.market !== "all" && f.brand === filters.brand ? "/explore/when" : path)}
@@ -118,14 +140,17 @@ function FilteredExplore({ path, title, heading, Section, overview = false, stri
     <ExploreShell path={path} title={title} heading={heading} bar={bar}>
       {error ? (
         <ErrorState onRetry={retry}>The figures are being rebuilt. Please try again in a moment.</ErrorState>
-      ) : !meta ? (
+      ) : !meta || (account && isLoading) ? (
         <LoadingState label="Loading…" />
+      ) : account && signedOut ? (
+        <LockedSection section={account} returnTo={pathname + search} />
       ) : (
         <div className="space-y-6">
-          {strip && filters.brand && <BrandStrip meta={meta} filters={filters} />}
+          {strip && filters.brand && isAuthenticated && <BrandStrip meta={meta} filters={filters} />}
           <Section meta={meta} filters={overview ? { ...filters, market: "all" } : filters} brands={brands} />
         </div>
       )}
+      {brandSheet && <SignUpSheet section="brand" returnTo={pathname + search} onClose={() => setBrandSheet(false)} />}
     </ExploreShell>
   );
 }
@@ -141,20 +166,20 @@ export function ExploreWhen() {
 }
 
 export function ExploreTone() {
-  return <FilteredExplore path="/explore/tone" title="Explore: tone" Section={ExploreToneSection} />;
+  return <FilteredExplore path="/explore/tone" title="Explore: tone" Section={ExploreToneSection} account="tone" />;
 }
 
 export function ExploreCompare() {
   return (
     <FilteredExplore path="/explore/compare" title="Explore: compare brands" Section={ExploreCompareSection} strip={false}
-      bar={{ showMarket: false, showCompare: false, showBrand: false }} />
+      bar={{ showMarket: false, showCompare: false, showBrand: false }} account="compare" />
   );
 }
 
 export function ExploreRankings() {
   return (
     <FilteredExplore path="/explore/rankings" title="Explore: rankings" Section={ExploreRankingsSection} strip={false}
-      bar={{ showCompare: false }} />
+      bar={{ showCompare: false }} account="rankings" />
   );
 }
 
@@ -168,13 +193,7 @@ export function ExploreSearch() {
       ) : isAuthenticated ? (
         <Search embedded />
       ) : (
-        <section className="max-w-xl space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-lg font-semibold text-slate-900">Search the pushes brands sent, word for word</h2>
-          <p className="text-sm text-slate-700">The last 90 days, by word, phrase or brand. Free with an account.</p>
-          <Link to={authPath(pathname + search)} className={btn.primary}>
-            Sign in to search
-          </Link>
-        </section>
+        <LockedSection section="search" returnTo={pathname + search} />
       )}
     </ExploreShell>
   );

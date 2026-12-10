@@ -25,6 +25,12 @@ test("sections match their sub-pages", () => {
   assert.equal(sectionOf("/watchers"), null);
 });
 
+test("signed out, only Overview and When are open (decision 36)", () => {
+  const open = exploreTabs({}).filter((t) => !t.account).map((t) => t.to);
+  assert.deepEqual(open, ["/explore", "/explore/when"]);
+  assert.deepEqual(exploreTabs({}).filter((t) => t.account).map((t) => t.account), ["tone", "rankings", "compare", "search"]);
+});
+
 test("campaigns tab only with its flag", () => {
   assert.equal(exploreTabs({}).some((t) => t.label === "Campaigns"), false);
   assert.equal(exploreTabs({ CAMPAIGN_INSIGHTS: true }).some((t) => t.label === "Campaigns"), true);

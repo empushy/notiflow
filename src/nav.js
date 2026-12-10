@@ -44,14 +44,15 @@ export function sectionOf(pathname = "") {
   return MAIN_NAV.find((s) => s.match.some((m) => p === m || p.startsWith(`${m}/`))) || null;
 }
 
-// Explore's tabs. Campaigns is listed only when its flag is on (labels refreshed).
+// Explore's tabs. Campaigns is listed only when its flag is on (labels refreshed). `account`: signed-out visitors
+// see the tab locked with a sign-up sheet (decision 36: Overview and When are the public part).
 export const EXPLORE_TABS = [
   { to: "/explore", label: "Overview", end: true, filters: true },
   { to: "/explore/when", label: "When", filters: true },
-  { to: "/explore/tone", label: "Tone", filters: true },
-  { to: "/explore/rankings", label: "Rankings", filters: true },
-  { to: "/explore/compare", label: "Compare brands" },
-  { to: "/explore/search", label: "Search pushes" },
+  { to: "/explore/tone", label: "Tone", filters: true, account: "tone" },
+  { to: "/explore/rankings", label: "Rankings", filters: true, account: "rankings" },
+  { to: "/explore/compare", label: "Compare brands", account: "compare" },
+  { to: "/explore/search", label: "Search pushes", account: "search" },
   { to: "/campaign-insights", label: "Campaigns", flag: "CAMPAIGN_INSIGHTS" },
 ];
 
