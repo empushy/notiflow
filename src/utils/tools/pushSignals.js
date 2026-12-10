@@ -6,12 +6,21 @@
 // The patterns follow the API's offer extractor (api app/services/offer_fields/offers/offer_extract.py: PCT, HALF,
 // BOGO, FREE_DEL, CODE, NOT_CODE), English subset. That file is Python and frozen, so this is a port, not an import;
 // change both together. Gold set: detector-gold.jsonl, tests: pushSignals.test.mjs.
+// Offer spec 1 (2026-12-10): promo code, discount and headline % follow one spec shared with the API and the hub
+// (hub pipelines/signals/offer_spec/SPEC.md). offer-spec-fixtures.json is the same file in all three repos
+// (synthetic texts only); offerSpec.test.mjs runs it.
+export const OFFER_SPEC = "offer-spec-1";
 
 const Q = "['\"‘’“”]"; // straight and curly quotes
 const QUOTED_AT_START = new RegExp(`^${Q}\\s*([\\p{L}\\p{N}][\\p{L}\\p{N}-]{1,14})\\s*${Q}`, "u");
 // A bare code token is upper case: 3-15 capitals/digits with at least one capital ("XMAS", "XMAS10", "BF-25").
-const CAPS = /^(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]{2,14}$/;
-const NOT_CAPS_CODE = new Set(["APP", "NOW", "ALL", "NEW", "THE", "AND", "FOR", "OFF", "SALE", "FREE", "PAY", "NFC", "VIP", "USA", "UK", "EU"]);
+// Spec 1: 4-15 characters, at least one capital; after use/enter/apply/redeem it also needs an offer or checkout context.
+const CAPS = /^(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]{3,14}$/;
+const NOT_CAPS_CODE = new Set(["SALE", "FREE", "CODE", "THIS", "THAT", "YOUR", "OVER", "MORE", "WITH", "FROM", "HERE",
+  "TODAY", "ONLINE", "CARD", "POINTS", "VOUCHER", "COUPON", "OFFER", "DEAL", "DEALS", "SHOP", "ORDER"]);
+// Offer / sale context and checkout context (API SALE_CTX and CODE_CTX, English subset)
+const SALE_CTX = /\bsale\b|\boff\b|\bdeals?\b|\bdiscount|\bpromo|\bshop\b|\bblack\s*friday|\bcyber/i;
+const CODE_CTX = /\bcheck\s?out\b|\bat\s+the\s+till\b|\bin\s+(?:the\s+)?(?:app|basket|cart|bag)\b/i;
 
 export const OFFER_NAMES = {
   percentage: "% off",
@@ -39,19 +48,24 @@ function spanOf(s, start, end, label, kind) {
 }
 
 // ---- Discounts --------------------------------------------------------------------------------------
-// not part of a longer number or a decimal ("120%", "1.5%"), but "...20% off" after an ellipsis or full stop counts
-const P = "(?<!\\d[.,])(?<!\\d)(\\d{1,2})\\s?[%％]";
+// not part of a longer number ("120%"), but "...20% off" after an ellipsis or full stop counts; a decimal % is read
+// rounded to 0.1 ("49.97% off" -> 50, "12.5% off" -> 12.5)
+const P = "(?<!\\d[.,])(?<!\\d)(\\d{1,2}(?:[.,]\\d{1,2})?)\\s?[%％]";
+// "up to N%" alone is a discount unless a comparison or share follows ("up to 50% faster", "up to 40% of shoppers")
+const NOT_UPTO = "(?![\\s-]*(?:more|faster|longer|bigger|better|less|fewer|of\\b|back|cash|interest|apr|aer|return|chance))";
 const PCT_RES = [
-  // 50% off / 50% sale / 40% discount / 30% savings
-  new RegExp(`${P}\\s?(?:off|discount|sale|savings?|reduction|markdown|price\\s+drop)\\b`, "giu"),
-  // save 20% / extra 15% / get 30% / enjoy a 50% (not cashback, interest or "more")
-  new RegExp(`\\b(?:save|saving|extra|additional|take|get|enjoy|plus)\\s+(?:up\\s*to\\s+|an?\\s+(?:extra\\s+)?)?(?:extra\\s+)?${P}(?!\\s*(?:cash\\s?back|back|apr|aer|interest|more|of\\b|return))`, "giu"),
-  // up to 70%
-  new RegExp(`\\bup\\s*to\\s+(?:an?\\s+)?(?:extra\\s+)?${P}`, "giu"),
-  // -30% (a price tag)
-  new RegExp(`(?:^|[\\s(\\[:|])[-–−]\\s?(\\d{1,2})\\s?[%％](?![\\d.,])`, "giu"),
+  // 50% off / 50% sale / 40% discount / 30% savings / 80%-off
+  new RegExp(`${P}[\\s-]*(?:off|discount|sale|savings?|reduction|markdown|price\\s+drop)\\b`, "giu"),
+  // save 20% / extra 15% / get 30% / enjoy a 50% / save over 20% (not cashback, interest or "more")
+  new RegExp(`\\b(?:save|saving|extra|additional|take|get|enjoy|plus)\\s+(?:up\\s*to\\s+|over\\s+|more\\s+than\\s+|an?\\s+(?:extra\\s+)?)?(?:extra\\s+)?${P}(?!\\s*(?:cash\\s?back|back|apr|aer|interest|more|of\\b|return))`, "giu"),
+  // up to 70% / up-to-80%
+  new RegExp(`\\bup[\\s-]*to[\\s-]+(?:an?\\s+)?(?:extra\\s+)?${P}${NOT_UPTO}`, "giu"),
+  // 42% spring discount (one word between); not "35% cash discount" (pay-in-full term, like APR or down payments)
+  new RegExp(`${P}\\s+(?!(?:apr|aer|interest|cash(?:\\s?back)?|back|of|more|return)\\b)[A-Za-z]+\\s+(?:discount|off)\\b`, "giu"),
 ];
-const UP_TO_RE = /\bup\s*to\s+(?:an?\s+)?(?:extra\s+)?\d{1,2}\s?[%％]/i;
+// -30% (a price tag): only in a sale or offer context, like the API
+const NEG_PCT_RE = /(?:^|[\s(\[:|])[-–−]\s?(\d{1,2})\s?[%％](?![\d.,])/giu;
+const UP_TO_RE = /\bup[\s-]*to[\s-]+(?:an?\s+)?(?:extra\s+)?\d{1,2}(?:[.,]\d{1,2})?\s?[%％]/i;
 const HALF_RE = /\bhalf[\s-]?price\b|\bhalf\s+off\b/i;
 const BOGO_RE = new RegExp(
   "\\bbuy\\s+(?:one|1)\\s*,?\\s*get\\s+(?:one|1)(?:\\s+(?:free|half[\\s-]?price))?\\b|\\bbogof?\\b|\\bb1g1\\b|\\bbuy\\s+\\d\\s*,?\\s*get\\s+\\d\\b|" +
@@ -61,7 +75,8 @@ const BOGO_RE = new RegExp(
 );
 const MONEY = "(?:[€£$]\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?(?:€|£|\\$|eur\\b|euros?\\b))";
 const MONEY_OFF_RE = new RegExp(
-  `${MONEY}\\s*(?:off|discount|reduction)\\b|\\b(?:save|saving|savings\\s+of|discount\\s+of)\\s+(?:up\\s*to\\s+|over\\s+)?${MONEY}`,
+  `${MONEY}\\s*(?:(?:extra|additional)\\s+)?(?:off|discount|reduction|coupons?|vouchers?|credit)\\b|` +
+    `\\b(?:save|saving|savings\\s+of|discounts?\\s+of)\\s+(?:up\\s*to\\s+|over\\s+|more\\s+than\\s+)?${MONEY}`,
   "i"
 );
 const FREE_DEL_RE = new RegExp(
@@ -73,15 +88,21 @@ const FREE_DEL_RE = new RegExp(
 function discountIn(s) {
   const spans = [];
   const pcts = [];
-  for (const re of PCT_RES) {
+  const seen = new Set();
+  const neg = SALE_CTX.test(s) ? [NEG_PCT_RE] : [];
+  for (const re of [...PCT_RES, ...neg]) {
     for (const m of allMatches(re, s)) {
-      const n = parseInt(m[1], 10);
-      if (n < 1 || n > 95) continue;
+      const n = Math.round(parseFloat(m[1].replace(",", ".")) * 10) / 10;
+      if (n < 1 || n > 99) continue;
       pcts.push(n);
-      spans.push(spanOf(s, m.index, m.index + m[0].length, "discount", "percentage"));
+      const key = `${m.index}:${m[0].length}`;
+      if (!seen.has(key)) spans.push(spanOf(s, m.index, m.index + m[0].length, "discount", "percentage"));
+      seen.add(key);
     }
   }
   const half = allMatches(HALF_RE, s);
+  // half price is a 50% reduction (headline %), but not "2nd ... half price" (a multi-buy)
+  half.forEach((m) => { if (!/(?:2nd|second)\s+(?:\w+\s+)?$/i.test(s.slice(Math.max(0, m.index - 20), m.index))) pcts.push(50); });
   const bogo = allMatches(BOGO_RE, s);
   const money = allMatches(MONEY_OFF_RE, s);
   const free = allMatches(FREE_DEL_RE, s);
@@ -119,10 +140,20 @@ function cleanToken(raw) {
   return raw.replace(/^[(\[]+|[)\].,!?;:…]+$/g, "");
 }
 
-function promoIn(text) {
+// "claim your code", "your code unlocks / is ..." in an offer context (not "share your code" or "enter your code to win")
+const CODE_YOURS_RE = /\b(?:claim|apply|use|redeem)\s+(?:your|the)\s+(?:promo\s+|discount\s+|coupon\s+|voucher\s+)?code\b|\byour\s+(?:promo\s+|discount\s+|coupon\s+|voucher\s+)?code\s+(?:unlocks?|is)\b(?!\s*:?\s*\d)/iu;
+const VERB_RE = /^(?:use|enter|apply|redeem)$/i;
+
+// ctx = the push names an offer or sale, or a checkout (spec 1: needed for a code given after use/enter/apply/redeem
+// without the word "code"). Default: this text's own context.
+function promoIn(text, ctx = null) {
   const s = String(text || "").replace(NOT_CODE_RE, (m) => " ".repeat(m.length));
+  const offerCtx = ctx ? ctx.offer : SALE_CTX.test(s) || discountIn(s).spans.length > 0;
+  const anyCtx = offerCtx || (ctx ? ctx.checkout : false) || CODE_CTX.test(s);
   const colon = CODE_COLON_RE.exec(s);
-  if (colon) {
+  // "Promo: 20% off" names an offer, not a code
+  const pctTok = colon && /^\d/.test(colon[1]) && /^(?:[.,]\d+)?\s?[%％]/.test(s.slice(colon.index + colon[0].length));
+  if (colon && !pctTok) {
     return { found: true, code: colon[1], spans: [spanOf(s, colon.index, colon.index + colon[0].length, "promo_code")] };
   }
   // Overlapping scan: "Enter promo code WINTER25" must also try "promo code WINTER25".
@@ -133,14 +164,17 @@ function promoIn(text) {
     kt.lastIndex = afterKey;
     const lead = s.slice(afterKey).match(/^\s+(?:the\s+|code\s+)?/i);
     const restAt = afterKey + (lead ? lead[0].length : 0);
+    const verb = VERB_RE.test(m[1]);
     const q = s.slice(restAt).match(QUOTED_AT_START);
-    if (q) {
+    // a quoted token after use/enter/apply/redeem needs a digit, 4+ capitals or an offer/checkout context
+    // ("Use 'xmas' for 20% off" yes, "Use 'Explore' to find more" no); after code/promo/coupon/voucher it always counts
+    if (q && (!verb || anyCtx || /\d/.test(q[1]) || (q[1].length >= 4 && q[1] === q[1].toUpperCase()))) {
       return { found: true, code: q[1], spans: [spanOf(s, m.index, restAt + q[0].length, "promo_code")] };
     }
     const tok = cleanToken(m[2]);
     const next = m[3] ? cleanToken(m[3].trim()) : "";
-    // A bare upper-case token, not a run of capitals ("APPLE PAY") and not a common word.
-    if (CAPS.test(tok) && !NOT_CAPS_CODE.has(tok) && !(next && CAPS.test(next))) {
+    // A bare upper-case token, not a run of capitals ("APPLE PAY") and not a common word; after a verb, in context.
+    if ((!verb || anyCtx) && CAPS.test(tok) && !NOT_CAPS_CODE.has(tok) && !(next && /^[A-Z]{2,}$/.test(next))) {
       const tokAt = s.indexOf(tok, restAt);
       return { found: true, code: tok, spans: [spanOf(s, m.index, tokAt + tok.length, "promo_code")] };
     }
@@ -155,6 +189,8 @@ function promoIn(text) {
     }
     return { found: true, code: null, spans: [spanOf(s, ph.index, end, "promo_code")] };
   }
+  const yours = offerCtx ? CODE_YOURS_RE.exec(s) : null;
+  if (yours) return { found: true, code: null, spans: [spanOf(s, yours.index, yours.index + yours[0].length, "promo_code")] };
   return { found: false, code: null, spans: [] };
 }
 
@@ -289,12 +325,14 @@ export function pushSignals(title, body, { personalisedRe } = {}) {
   let promo = { found: false, code: null };
   const pers = { title: null, body: null };
   const events = new Set();
+  const whole = `${fields.title}\n${fields.body}`;
+  const ctx = { offer: SALE_CTX.test(whole) || discountIn(whole).spans.length > 0, checkout: CODE_CTX.test(whole) };
   for (const field of ["title", "body"]) {
     const s = fields[field];
     if (!s) continue;
     const d = discountIn(s);
     disc.push(d);
-    const pr = promoIn(s);
+    const pr = promoIn(s, ctx);
     if (pr.found && !promo.found) promo = { found: true, code: pr.code };
     else if (pr.found && !promo.code && pr.code) promo.code = pr.code;
     pers[field] = personalIn(s, re);

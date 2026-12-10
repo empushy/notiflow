@@ -95,15 +95,15 @@ test("Grade your push reads the reported cases like the decoder", () => {
 
 test("promo code forms, any case, any quotes", () => {
   for (const [txt, code] of [
-    ["Use 'xmas'", "xmas"], ["use code XMAS", "XMAS"], ["code: xmas", "xmas"], ['with code "XMAS10"', "XMAS10"],
-    ["Use “xmas” at checkout", "xmas"], ["Use ‘Xmas’", "Xmas"], ["voucher XMAS", "XMAS"], ["CODE: Xmas10", "Xmas10"],
+    ["Use 'xmas' for 20% off", "xmas"], ["use code XMAS", "XMAS"], ["code: xmas", "xmas"], ['with code "XMAS10"', "XMAS10"],
+    ["Use “xmas” at checkout", "xmas"], ["Use ‘Xmas’ at checkout", "Xmas"], ["voucher XMAS", "XMAS"], ["CODE: Xmas10", "Xmas10"],
   ]) {
     const r = detectPromoCode(txt);
     assert.equal(r.found, true, txt);
     assert.equal(r.code, code, txt);
   }
   for (const txt of ["promo code xmas", "Enter your voucher code at checkout"]) assert.equal(detectPromoCode(txt).found, true, txt);
-  for (const txt of ["Code of conduct update", "Code red", "Dress code: black tie", "Your QR code is ready", "Use APPLE PAY", "Use NFC to pay"])
+  for (const txt of ["Code of conduct update", "Code red", "Dress code: black tie", "Your QR code is ready", "Use APPLE PAY", "Use NFC to pay", "Use 'Explore' to find more"])
     assert.equal(detectPromoCode(txt).found, false, txt);
 });
 
@@ -133,12 +133,13 @@ test("events: one shared list", () => {
   assert.deepEqual(eventsIn("Black Friday week"), ["Black Friday"]);
 });
 
-test("discount after an ellipsis or full stop counts; decimals and longer numbers don't", () => {
+test("discount after an ellipsis or full stop counts; longer numbers and APR don't; decimals do (offer spec 1)", () => {
   for (const b of ["Last day...20% off everything", "Ends tonight.20% off", "Hurry…30% off"]) {
     assert.equal(rulesDetector.detect("", b).labels.discount, true, b);
   }
   assert.equal(rulesDetector.detect("", "Last day...20% off everything").labels.headline_pct, 20);
-  for (const b of ["Rates from 1.5% APR off peak", "Up 120% off the charts", "Was 2,5% off"]) {
+  for (const b of ["Rates from 1.5% APR off peak", "Up 120% off the charts"]) {
     assert.equal(rulesDetector.detect("", b).labels.headline_pct, null, b);
   }
+  assert.equal(rulesDetector.detect("", "Was 2,5% off").labels.headline_pct, 2.5);
 });
