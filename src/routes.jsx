@@ -28,9 +28,9 @@ const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[
 
 export const ROUTES = [
   // Public
-  // "/": the Check page for signed-out visitors, /watch when signed in (decision 33). The old landing,
-  // pages/Dashboard.jsx, is kept unrouted for now.
-  { path: "/", muted: true, Page: page(() => import("./pages/check/Check"), "CheckHome") },
+  // "/": the landing (what NotiFlow is, four ways in) for signed-out visitors, /watch when signed in
+  // (Kieran, 2026-12-10, after decision 33).
+  { path: "/", Page: page(() => import("./pages/Dashboard")) },
   { path: "/auth", Page: page(() => import("./pages/Auth")) },
   { path: "/about", Page: page(() => import("./pages/About")) },
   { path: "/newsletter", Page: page(() => import("./pages/Newsletter")) },

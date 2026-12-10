@@ -145,3 +145,25 @@ test("tone feed data: a warming API (503) is retried, never replaced by empty ta
   assert.equal(seen.length, D.WARM_TRIES);
   assert.equal(D.cachedToneFeed(), null);                                    // nothing cached after a failure
 });
+
+// Live bug 2026-12-10 (Explore > Tone "loads nothing"): right after an API restart the tone builder serves a
+// partial first build (newest weeks only, often just the current, incomplete week, which the chart drops). The
+// per-tab loader cached that answer for the whole session, so Tone stayed empty until a full reload.
+test("tone tab: an answer with no complete week is not cached; the next load asks again", async () => {
+  const D = await import("./toneFeedData.js");
+  D._resetToneFeedCache();
+  const today = new Date(Date.UTC(2026, 11, 10));                 // Thu 10 Dec 2026, week 2026-W49
+  const partial = { "2026-W49": { Joy: { share: 1 } }, _featured: {} };
+  const full = { "2026-W47": { Joy: { share: 0.5 } }, "2026-W48": { Joy: { share: 0.4 } }, "2026-W49": { Joy: { share: 1 } } };
+  assert.equal(D.hasCompleteWeek(partial, today), false);
+  assert.equal(D.hasCompleteWeek(full, today), true);
+  assert.equal(D.hasCompleteWeek({}, today), false);
+  let n = 0;
+  const fetchImpl = async () => ({ ok: true, status: 200, json: async () => (++n === 1 ? partial : full) });
+  const first = await D.loadToneTab("https://api", "Emotional Tone", { fetchImpl, today });
+  assert.equal(first, partial);
+  const second = await D.loadToneTab("https://api", "Emotional Tone", { fetchImpl, today });
+  assert.equal(second, full);                                     // asked again, not the cached partial answer
+  await D.loadToneTab("https://api", "Emotional Tone", { fetchImpl, today });
+  assert.equal(n, 2);                                             // a complete answer is cached
+});

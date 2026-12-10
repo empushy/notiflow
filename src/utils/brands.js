@@ -6,7 +6,7 @@ import { brandSlug } from "../nav.js";
 
 export const OTHER_MARKET = "Other apps";
 // Group order in the list (markets the buyers work in first).
-export const MARKET_ORDER = ["Shopping & beauty", "Entertainment & video", "Comics & books", "News & weather", "Travel & food", "Finance", "Games", OTHER_MARKET];
+export const MARKET_ORDER = ["Shopping & beauty", "Entertainment & video", "Comics & books", "News & weather", "Travel & food", "Finance", "Health & learning", "Tools & AI", "Games", OTHER_MARKET];
 
 export function normaliseBrands(json) {
   const rows = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];

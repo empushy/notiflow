@@ -41,7 +41,6 @@ export function accountNav(flags = {}) {
 // The main-nav section a path belongs to (null for settings, pricing and other pages).
 export function sectionOf(pathname = "") {
   const p = String(pathname || "").split("?")[0];
-  if (p === "/") return MAIN_NAV.find((s) => s.to === "/check") || null; // "/" is the Check page when signed out
   return MAIN_NAV.find((s) => s.match.some((m) => p === m || p.startsWith(`${m}/`))) || null;
 }
 

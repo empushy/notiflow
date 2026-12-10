@@ -1,10 +1,9 @@
-// Check (decision 33, structure B): "check a push before you send it". Free, no sign-up. Also the signed-out landing
-// page (/), where signed-in users go on to /watch.
+// Check (decision 33, structure B): "check a push before you send it". Free, no sign-up.
 // One input runs every free check at once: where phones cut it off (Preview), how it compares with retail pushes,
 // including the offer and wording it names (Grade + the Decoder's detector), emoji (Emoji check) and similar real
 // pushes. Each check keeps its own page for the detail; the lead at the end goes to Watch.
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import AppShell from "../../components/layout/AppShell";
@@ -84,12 +83,8 @@ function Emoji({ found, lookup, maxShare }) {
   );
 }
 
-export default function Check({ home = false }) {
+export default function Check() {
   const { isAuthenticated } = useAuth0();
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (home && isAuthenticated) navigate("/watch", { replace: true });
-  }, [home, isAuthenticated, navigate]);
 
   const { data: B, error } = useToolData(() => bench.load());
   const { data: E } = useToolData(() => loadData("emoji.json"));
@@ -159,7 +154,7 @@ export default function Check({ home = false }) {
     <AppShell
       title="Check a push before you send it"
       description="Paste a push notification and run every free check at once: where phones cut it off, how it compares with retail pushes, its offer and wording, emoji, and similar real pushes. Free, no sign-up."
-      path={home ? "/" : "/check"}
+      path="/check"
       width="max-w-3xl"
       className="space-y-6"
       index={!isAuthenticated}
@@ -266,7 +261,3 @@ export default function Check({ home = false }) {
   );
 }
 
-// "/": signed-out visitors land on Check (decision 33); signed-in users go on to /watch.
-export function CheckHome() {
-  return <Check home />;
-}

@@ -14,6 +14,8 @@ import { loadToneTab } from "../../utils/toneFeedData";
 import { niceShareTicks, trendTicks } from "../../utils/toneChart";
 import { API_URL } from "../../flags.js";
 
+const AUTO_RETRIES = 3;
+const RETRY_MS = 8000;
 export const TONE_TABS = ["Emotional Tone", "Context Awareness", "Behavioral Triggers", "Call-to-Emotion", "Promotions"];
 const NICE = { "Emotional Tone": "Emotional tone", "Context Awareness": "Context", "Behavioral Triggers": "Behavioral triggers", "Call-to-Emotion": "Call to emotion", Promotions: "Promotions" };
 const LINE = "#D10B57"; // pink-700, one series
@@ -72,6 +74,7 @@ export default function ToneExplorer() {
   const [tab, setTab] = useState(TONE_TABS[0]);
   const [state, setState] = useState({ loading: true });
   const [picked, setPicked] = useState(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -83,7 +86,8 @@ export default function ToneExplorer() {
     return () => {
       live = false;
     };
-  }, [tab]);
+  }, [tab, attempt]);
+  useEffect(() => setAttempt(0), [tab]);
 
   const view = useMemo(() => {
     if (!state.trends) return null;
@@ -94,6 +98,13 @@ export default function ToneExplorer() {
   const label = picked || view?.top[0]?.label || null;
   const examples = useMemo(() => (state.trends && label ? labelExamples(state.trends, label, 2) : []), [state.trends, label]);
   const max = view ? Math.max(0.0001, ...view.top.map((x) => x.share)) : 1;
+  const empty = !state.loading && (state.error || !view || !view.top.length);
+  // While the API is still preparing the data (after a restart), try again by itself a few times.
+  useEffect(() => {
+    if (!empty || attempt >= AUTO_RETRIES) return undefined;
+    const t = setTimeout(() => setAttempt((a) => a + 1), RETRY_MS);
+    return () => clearTimeout(t);
+  }, [empty, attempt]);
 
   return (
     <div className="space-y-6">
@@ -115,8 +126,13 @@ export default function ToneExplorer() {
 
       {state.loading ? (
         <LoadingState label={`Loading ${NICE[tab].toLowerCase()}…`} />
-      ) : state.error || !view || !view.top.length ? (
-        <EmptyState title="No tone data for this view yet">Try another label family.</EmptyState>
+      ) : empty ? (
+        <EmptyState title="The tone data is still being prepared">
+          {attempt < AUTO_RETRIES ? "Trying again in a few seconds. " : ""}
+          <button type="button" onClick={() => setAttempt((a) => a + 1)} className="font-semibold text-pink-700 underline">
+            Try again now
+          </button>
+        </EmptyState>
       ) : (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <section aria-labelledby="tone-lead">

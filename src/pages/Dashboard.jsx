@@ -1,25 +1,50 @@
-// src/pages/Dashboard.jsx: the public landing page (/).
-// MINIMAL.md (8 Dec 2026): one message, one pink button, hero + at most 3 short sections.
-//   1. Hero: Watchlist (decision 19: EUR 99 a month, up to five brands, alerts), the Watchlist sample card as an HTML
-//      visual (Kieran, 8 Dec: easier to read and simpler, not removed), and Kieran's approved size
-//      line "650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories" (no archive counts, no sample
-//      digest: the digest belongs to the tracker, which is off).
-//   2. From the data: approved finding cards (src/data/findings.json), each only from its show_from date.
-//   3. The tone feed: every tab is an open preview (decision 9, 8 Dec: persuasion embargo lifted). Full data is
-//      Watchlist's, so one quiet link sits under it.
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+// src/pages/Dashboard.jsx: the public landing page (/), the entrance (Kieran, 10 Dec 2026, after dashboard B went
+// live: bring back the page that explains what NotiFlow is). Signed-in users go straight on to /watch.
+// MINIMAL.md: one message, one pink button, at most 3 short sections.
+//   1. Hero: what NotiFlow is, the Watchlist button (decision 19: EUR 99 a month), the free way in (Check), the
+//      Watchlist sample card and Kieran's approved size line "650k+ in-the-wild notifications from 1.1k+ brands in
+//      45+ categories" (the only size figure allowed outward).
+//   2. How to use it: four short examples, each linking into the product (Check, Watch, Explore, Pricing).
+//   3. From the data: approved finding cards (src/data/findings.json), each only from its show_from date.
+// The tone feed that used to sit here lives in Explore > Tone.
+import React, { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import PublicShell from "../components/layout/PublicShell";
 import EmpushyBackground from "../components/EmpushyBackground";
-import ToneFeedPreview from "../partials/dashboard/ToneFeedPreview";
 import WatchlistSampleCard from "../components/ui/WatchlistSampleCard";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { TRACKER_BUY_URL } from "../constants.js";
 import { FINDINGS_CAVEAT, FINDINGS_URL, liveFindings } from "../utils/findings";
 
-const FILTERS = ["Emotional Tone", "Context Awareness", "Behavioral Triggers", "Call-to-Emotion", "Promotions"];
+// Each example: a job someone has, what to do, where it lives.
+export const HOW_TO = [
+  {
+    to: "/check",
+    title: "Check a push before you send it",
+    body: "Paste a title and message. See where phones cut it off, how it compares with retail pushes, and similar real pushes.",
+    cta: "Check a push",
+  },
+  {
+    to: "/watch",
+    title: "Watch up to five rivals",
+    body: "Each week, see what each rival sent against its own usual week, and get an alert when a sale or campaign starts.",
+    cta: "Watch your rivals",
+  },
+  {
+    to: "/explore",
+    title: "Explore a market",
+    body: "When retail apps push, which tones and offers lead, and the pushes themselves, word for word.",
+    cta: "Explore a market",
+  },
+  {
+    to: "/pricing",
+    title: "Pick a plan",
+    body: "Check and Explore are free. Watchlist is €99 a month for up to five brands, with alerts.",
+    cta: "See pricing",
+  },
+];
 
 function Hero() {
   return (
@@ -34,16 +59,16 @@ function Hero() {
             See what your competitors push, <span className="nf-grad">every week</span>.
           </h1>
           <p className={`${type.lead} max-w-xl`}>
-            Pick up to five brands. See each one against its own usual week, and get an alert when a campaign or sale
-            starts.
+            NotiFlow tracks the push notifications brands send. Check your own pushes for free, explore what is normal in
+            your market, and watch up to five rivals with alerts.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
               Start your watchlist: €99 a month
             </a>
-            <a href="/pricing" className={`${btn.link} hidden sm:inline`}>
-              See pricing&nbsp;→
-            </a>
+            <Link to="/check" className={`${btn.link} text-center sm:text-left`}>
+              Or check a push for free&nbsp;→
+            </Link>
           </div>
           <p className="text-sm text-slate-600">650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories.</p>
         </div>
@@ -53,12 +78,34 @@ function Hero() {
   );
 }
 
+function HowTo() {
+  return (
+    <section aria-labelledby="howto-h" className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
+      <p className={type.kicker}>How to use it</p>
+      <h2 id="howto-h" className={type.h2}>
+        Four ways in
+      </h2>
+      <ul className={`mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 ${ruleList.wrap}`}>
+        {HOW_TO.map((h) => (
+          <li key={h.to} className={ruleList.item}>
+            <h3 className={type.h3}>{h.title}</h3>
+            <p className="mt-1 text-base text-slate-700">{h.body}</p>
+            <Link to={h.to} className={`${btn.link} mt-2 inline-block text-sm`}>
+              {h.cta}&nbsp;→
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 // Approved findings, newest-approved copy only. Title + headline per card; the rest lives on www /findings.
 function FromTheData() {
   const cards = liveFindings().slice(0, 3);
   if (!cards.length) return null;
   return (
-    <section aria-labelledby="findings-h" className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
+    <section aria-labelledby="findings-h" className="mx-auto max-w-6xl px-6 pb-16 lg:px-8">
       <p className={type.kicker}>From the data</p>
       <h2 id="findings-h" className={type.h2}>What apps sent in 2026</h2>
       <ul className={`mt-6 grid grid-cols-1 gap-6 md:grid-cols-3 ${ruleList.wrap}`}>
@@ -77,53 +124,6 @@ function FromTheData() {
   );
 }
 
-function ToneFeed({ isAuthenticated }) {
-  const [selectedFilter, setSelectedFilter] = useState(FILTERS[0]);
-  return (
-    <section aria-labelledby="tone-h" className="mx-auto max-w-6xl px-6 pb-16 lg:px-8">
-      <p className={type.kicker}>Trends feed</p>
-      <h2 id="tone-h" className={type.h2}>Explore notification tone</h2>
-      {/* Toggle buttons (aria-pressed), not tabs: the buttons switch one shared view below, which has no per-tab panel. */}
-      <div
-        className="-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
-        role="group"
-        aria-label="Tone view"
-      >
-        {FILTERS.map((filter) => {
-          const active = selectedFilter === filter;
-          return (
-            <button
-              key={filter}
-              type="button"
-              aria-pressed={active}
-              aria-controls="tone-view"
-              onClick={() => {
-                setSelectedFilter(filter);
-              }}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 focus-visible:ring-offset-2 sm:min-h-[40px] ${
-                active
-                  ? "bg-slate-900 text-white"
-                  : "border border-slate-300 bg-white text-slate-800 hover:border-slate-900"
-              }`}
-            >
-              {filter}
-            </button>
-          );
-        })}
-      </div>
-      <div id="tone-view">
-        <ToneFeedPreview trendType={selectedFilter} />
-      </div>
-      <p className="mt-6 text-sm text-slate-600">
-        A preview of the top labels.{" "}
-        <a href="/pricing" className={btn.link}>
-          Full data for the brands you follow comes with Watchlist&nbsp;→
-        </a>
-      </p>
-    </section>
-  );
-}
-
 function Dashboard() {
   const { isAuthenticated } = useAuth0();
   const navigate = useNavigate();
@@ -135,8 +135,8 @@ function Dashboard() {
   return (
     <PublicShell path="/" width="none">
       <Hero />
+      <HowTo />
       <FromTheData />
-      <ToneFeed isAuthenticated={isAuthenticated} />
     </PublicShell>
   );
 }

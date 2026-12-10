@@ -7,6 +7,8 @@
 // never cached.
 // Explore > Tone (ToneExplorer) needs every label of a tab, so it keeps the per-tab call, cached per tab here.
 
+import { weekStart } from "./tonePeriod.js";
+
 export const TAB_KEYS = ["emotional_tone", "context_awareness", "behavioral_triggers", "call_to_emotion", "promotions"];
 const TAB_NAMES = ["Emotional Tone", "Context Awareness", "Behavioral Triggers", "Call-To-Emotion", "Promotions"];
 const STORE_KEY = "nf.toneFeed.v1";
@@ -112,15 +114,31 @@ export function prefetchToneFeed(apiUrl) {
   else setTimeout(go, 200);
 }
 
-// Explore > Tone: one tab with every label (per-tab route), cached in memory for the session.
+// True when the answer has at least one complete week with labels (the chart never draws the current, partial week).
+// Right after an API restart the tone builder can serve a partial first build: newest weeks only, sometimes just
+// this week. Such an answer is shown but never cached, so the next load asks again.
+export function hasCompleteWeek(trends, today = new Date()) {
+  const day = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const thisWeek = day - today.getUTCDay() * 86400000;           // Sunday, like %U
+  return Object.entries(trends || {}).some(([w, v]) => {
+    const d = weekStart(w);
+    return d && d.getTime() < thisWeek && v && Object.keys(v).length > 0;
+  });
+}
+
+// Explore > Tone: one tab with every label (per-tab route), cached in memory for the session once complete.
 const tabMemo = new Map();
-export function loadToneTab(apiUrl, trendType, { fetchImpl = globalThis.fetch, delayMs } = {}) {
+export function loadToneTab(apiUrl, trendType, { fetchImpl = globalThis.fetch, delayMs, today } = {}) {
   const key = tabKey(trendType);
   if (!tabMemo.has(key)) {
     const p = fetchWarm(`${apiUrl}/web/emotional-tone-trends?filter=${encodeURIComponent(trendType)}&months=3`, fetchImpl, { delayMs })
       .then((r) => {
         if (!r.ok) throw new Error(`tone feed ${r.status}`);
         return r.json();
+      })
+      .then((data) => {
+        if (!hasCompleteWeek(data, today || new Date())) tabMemo.delete(key);
+        return data;
       })
       .catch((e) => {
         tabMemo.delete(key);

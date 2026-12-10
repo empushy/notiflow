@@ -519,6 +519,16 @@ function Search({ embedded = false }) {
     setSelectedNotification(null);
   };
 
+  // Keep the page from scrolling behind the open sheet
+  useEffect(() => {
+    if (!modalOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [modalOpen]);
+
   // Close modal on ESC
   useEffect(() => {
     const handler = (e) => {
@@ -1010,7 +1020,8 @@ function Search({ embedded = false }) {
             </div>
           )}
         
-      {/* Modal */}
+      {/* Push detail: a bottom sheet on phones (close button and brand link within thumb reach, scrolls inside),
+          a centred dialog from sm up. */}
       <AnimatePresence>
         {modalOpen && selectedNotification && (
           <motion.div
@@ -1018,40 +1029,50 @@ function Search({ embedded = false }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center"
+            className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
           >
-            <div className="absolute inset-0 bg-black/50" onClick={closeModal} />
+            <div className="absolute inset-0 bg-slate-900/50" onClick={closeModal} aria-hidden="true" />
             <motion.div
               key="notif-modal"
-              initial={{ y: 20, opacity: 0 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="notif-modal-title"
+              initial={{ y: 40, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 20, opacity: 0 }}
+              exit={{ y: 40, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="relative z-10 w-full max-w-2xl mx-4 bg-white rounded-2xl shadow-2xl p-6 max-h-[80vh] overflow-y-auto"
+              className="relative z-10 flex max-h-[88dvh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:mx-4 sm:max-h-[80vh] sm:max-w-2xl sm:rounded-2xl"
             >
-              <div className="flex items-start gap-4">
-                <div className="relative flex-shrink-0 w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-sm border-4 border-white overflow-hidden">
+              <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" aria-hidden="true" />
+              <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3 sm:px-6 sm:py-4">
+                <div className="flex h-11 w-11 flex-none items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white">
                   {selectedNotification.icon ? (
-                    <>
-                      <img src={selectedNotification.icon} alt="icon" className="w-full h-full object-cover bg-white" />
-                      <div className="absolute inset-0 rounded-full pointer-events-none" style={{boxShadow: 'inset 0 0 0 4px white'}}></div>
-                    </>
+                    <img src={selectedNotification.icon} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    <>
-                      <span className="text-sm font-semibold text-slate-500">NF</span>
-                      <div className="absolute inset-0 rounded-full pointer-events-none" style={{boxShadow: 'inset 0 0 0 4px white, 0 0 0 4px white'}}></div>
-                    </>
+                    <span className="text-xs font-semibold text-slate-600">NF</span>
                   )}
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="text-lg font-semibold text-slate-900">{selectedNotification.appName}</h3>
-                    <p className="text-xs text-slate-600">{moment(selectedNotification.posted, "ddd, DD MMM YYYY HH:mm:ss [GMT]").fromNow()}</p>
-                    </div>
-                    <button onClick={closeModal} className="text-slate-500 hover:text-slate-600 ml-4">Close</button>
-                  </div>
-                <div className="mt-4 text-sm text-slate-900 whitespace-pre-wrap">
+                <div className="min-w-0 flex-1">
+                  <h3 id="notif-modal-title" className="truncate text-base font-semibold text-slate-900">
+                    {selectedNotification.displayAppName || selectedNotification.appName}
+                  </h3>
+                  <p className="text-xs text-slate-600">{moment(selectedNotification.posted, "ddd, DD MMM YYYY HH:mm:ss [GMT]").fromNow()}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  autoFocus
+                  aria-label="Close"
+                  className="-mr-2 flex h-11 w-11 flex-none items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
+                <div className="whitespace-pre-wrap text-base leading-relaxed text-slate-900 [overflow-wrap:anywhere]">
                   {highlightText(
                     selectedNotification.text || selectedNotification.message || "",
                     highlightSemantic?.spans || [],
@@ -1059,15 +1080,16 @@ function Search({ embedded = false }) {
                   )}
                 </div>
 
-                {/* Semantics */}
-                <div className="mt-6 border border-gray-200 rounded-xl p-4 bg-gray-50">
-                  <h4 className="text-sm font-semibold text-slate-900 mb-3">Semantics</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {semanticFields.map(({ key, label, color }) => {
-                      const entries = toSemanticEntries(selectedNotification, key);
-                      return (
-                        <div key={key} className="bg-white border border-gray-200 rounded-lg p-3 shadow-sm">
-                          <p className="text-xs font-semibold text-slate-600 mb-2">{label}</p>
+                {/* Semantics: tap a label to highlight its words in the push */}
+                <h4 className="mt-5 text-sm font-semibold text-slate-900">Labels</h4>
+                <p className="text-xs text-slate-600">Tap a label to see its words in the push.</p>
+                <dl className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200">
+                  {semanticFields.map(({ key, label, color }) => {
+                    const entries = toSemanticEntries(selectedNotification, key);
+                    return (
+                      <div key={key} className="px-3 py-2.5">
+                        <dt className="text-xs font-semibold text-slate-600">{label}</dt>
+                        <dd className="mt-1">
                           {entries.length > 0 ? (
                             <div className="flex flex-wrap gap-2">
                               {entries.map((entry) => {
@@ -1077,6 +1099,8 @@ function Search({ embedded = false }) {
                                 return (
                                   <button
                                     key={`${key}-${entry.value}`}
+                                    type="button"
+                                    aria-pressed={isActive}
                                     onClick={() =>
                                       setHighlightSemantic(
                                         isActive
@@ -1084,12 +1108,11 @@ function Search({ embedded = false }) {
                                           : { key, value: entry.value, spans: entry.spans, color }
                                       )
                                     }
-                                    className="inline-flex items-center px-2 py-1 text-xs rounded-full border transition"
+                                    className="inline-flex min-h-[36px] items-center rounded-full border px-3 text-sm transition"
                                     style={{
                                       backgroundColor: isActive ? color : `${color}80`,
                                       color: "#111827",
-                                      borderColor: isActive ? "#11182720" : `${color}60`,
-                                      boxShadow: isActive ? "0 4px 12px rgba(0,0,0,0.08)" : "none",
+                                      borderColor: isActive ? "#11182740" : `${color}60`,
                                     }}
                                   >
                                     {entry.value}
@@ -1098,24 +1121,30 @@ function Search({ embedded = false }) {
                               })}
                             </div>
                           ) : (
-                            <p className="text-xs text-slate-600">No data</p>
+                            <span className="text-sm text-slate-600">None</span>
                           )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </div>
 
-                  {/* The brand's real figures live on its brand page (decision 33: no static sample charts). */}
-                <p className="mt-6 text-sm">
-                  <Link
-                    to={`/watch/${brandSlug(selectedNotification.displayAppName || selectedNotification.appName || "")}`}
-                    className="font-semibold text-pink-700 hover:underline"
-                  >
-                    How often {selectedNotification.displayAppName || selectedNotification.appName || "this brand"} pushes, and when&nbsp;→
-                  </Link>
-                </p>
-                </div>
+              {/* The brand's real figures live on its brand page (decision 33: no static sample charts). */}
+              <div className="flex flex-col gap-2 border-t border-slate-200 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <Link
+                  to={`/watch/${brandSlug(selectedNotification.displayAppName || selectedNotification.appName || "")}`}
+                  className="text-sm font-semibold text-pink-700 hover:underline"
+                >
+                  How often {selectedNotification.displayAppName || selectedNotification.appName || "this brand"} pushes, and when&nbsp;→
+                </Link>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:border-slate-900 sm:hidden"
+                >
+                  Close
+                </button>
               </div>
             </motion.div>
           </motion.div>
