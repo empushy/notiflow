@@ -31,7 +31,7 @@ const TEXT = {
 export const TAGGER_PERF = {
   rows: [
     ["Where it runs", "On our server; your text is not stored"],
-    ["Model time per check", "About 5 ms (95%: under 15 ms)"],
+    ["Model time per check", "About 8 ms (95%: under 16 ms)"],
     ["If it takes over 2 s", "You get the simple rules' result"],
   ],
 };
