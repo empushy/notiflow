@@ -1,7 +1,17 @@
 // "Similar pushes from our data" (decision 30): shown under a tool's result once the main check is done. Asks the API
-// once per checked push; hidden while waiting and whenever the API doesn't answer cleanly within 2 s.
+// once per checked push; hidden while waiting and whenever the API doesn't answer cleanly within 2 s (4 s signed in).
+// Decision 31: a signed-in visitor's token is sent and the API picks the tier; the sign-up line shows only when the
+// API says the answer was the public tier (so never while its tiers flag is off).
 import React, { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
 import { fetchSimilar } from "../../utils/tools/similarPushes";
+import { authPath } from "../../utils/next.js";
+
+const AGE_LINE = {
+  free: "The closest real pushes to yours, a month old or more.",
+  paid: "The closest real pushes to yours, up to yesterday.",
+};
 
 // The app's Play icon (URL from the API, checked in cleanResults); a neutral initial when there is none or it fails.
 function BrandIcon({ brand, icon }) {
@@ -33,28 +43,40 @@ function BrandIcon({ brand, icon }) {
 }
 
 export default function SimilarPushes({ title, body }) {
-  const [rows, setRows] = useState(null);
+  const [res, setRes] = useState(null);
+  const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     let live = true;
-    setRows(null);
-    if (!title && !body) return undefined;
-    fetchSimilar(title, body).then((r) => {
-      if (live) setRows(r);
-    });
+    setRes(null);
+    if ((!title && !body) || isLoading) return undefined;
+    (async () => {
+      let token = null;
+      if (isAuthenticated) {
+        try {
+          token = await getAccessTokenSilently();
+        } catch {
+          token = null;                       // no token: the public answer
+        }
+      }
+      const r = await fetchSimilar(title, body, { token });
+      if (live) setRes(r);
+    })();
     return () => {
       live = false;
     };
-  }, [title, body]);
+  }, [title, body, isAuthenticated, isLoading, getAccessTokenSilently]);
 
-  if (!rows) return null;
+  if (!res) return null;
+  const { rows, tier } = res;
   return (
     <section aria-labelledby="similar-h" className="mt-8">
       <h3 id="similar-h" className="text-lg font-extrabold text-slate-950">
         Similar pushes from our data
       </h3>
       <p className="text-sm text-slate-600 mt-1">
-        The closest real pushes to yours, a year old or more. From 650k+ in-the-wild notifications from 1.1k+ brands in
+        {AGE_LINE[tier] || "The closest real pushes to yours, a year old or more."} From 650k+ in-the-wild notifications from 1.1k+ brands in
         45+ categories.
       </p>
       {/* Each result drawn like an Android notification (same card as the Home featured push, ToneFeedPreview). */}
@@ -77,6 +99,13 @@ export default function SimilarPushes({ title, body }) {
           </li>
         ))}
       </ul>
+      {tier === "public" && (
+        <p className="mt-3 text-sm">
+          <Link to={authPath(pathname)} className="font-semibold text-pink-700 underline underline-offset-2 hover:text-pink-800">
+            Sign up to see recent pushes like this
+          </Link>
+        </p>
+      )}
     </section>
   );
 }

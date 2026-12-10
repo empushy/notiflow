@@ -13,9 +13,11 @@ test("fetchSimilar: clean answer -> rows with brand, month and year, text", asyn
     sent = { url, init };
     return { ok: true, json: async () => ({ results: [ROW, { ...ROW, brand: "B2", month: 12, year: 2021 }] }) };
   };
-  const r = await fetchSimilar("T", "x".repeat(500), { base: "https://api", fetchImpl: f });
+  const { rows: r, tier } = await fetchSimilar("T", "x".repeat(500), { base: "https://api", fetchImpl: f });
+  assert.equal(tier, null);
   assert.equal(sent.url, "https://api/web/tools/similar");
   assert.equal(sent.init.headers["Content-Type"], "text/plain");
+  assert.equal(sent.init.headers.Authorization, undefined);
   assert.equal(JSON.parse(sent.init.body).body.length, 300);
   assert.deepEqual(r[0], { brand: "Shop", icon: null, title: "Sale", text: "20% off today", when: "Mar 2023", also: ["% off"] });
   assert.equal(r[1].when, "Dec 2021");
@@ -36,9 +38,9 @@ test("fetchSimilar: errors, 404/503, empty answers and timeouts hide the panel (
   assert.equal(await fetchSimilar("T", "B", { base: "", fetchImpl: ok({ results: [ROW] }) }), null);
 });
 
-test("cleanResults: drops malformed rows, keeps at most 5, shows only the panel's fields", () => {
-  const rows = cleanResults({ results: [ROW, null, { brand: 3, text: "x" }, { brand: "A", text: " ", title: "" }, ...Array(6).fill(ROW)] });
-  assert.equal(rows.length, 5);
+test("cleanResults: drops malformed rows, keeps at most 10, shows only the panel's fields", () => {
+  const rows = cleanResults({ results: [ROW, null, { brand: 3, text: "x" }, { brand: "A", text: " ", title: "" }, ...Array(12).fill(ROW)] });
+  assert.equal(rows.length, 10);
   for (const r of rows) assert.deepEqual(Object.keys(r).sort(), ["also", "brand", "icon", "text", "title", "when"]);
   assert.equal(monthYear({ month: 13, year: 2020 }), "");
 });
@@ -58,4 +60,20 @@ test("safeIcon: only plain https Google Play image URLs", () => {
 test("cleanResults: icon passes through when safe, null otherwise", () => {
   const rows = cleanResults({ results: [{ ...ROW, icon: ICON }, { ...ROW, icon: "https://evil.com/x.png" }, ROW] });
   assert.deepEqual(rows.map((r) => r.icon), [ICON, null, null]);
+});
+
+test("fetchSimilar: a signed-in token goes in the Authorization header; the API's tier is passed on", async () => {
+  let sent;
+  const f = async (url, init) => {
+    sent = init;
+    return { ok: true, json: async () => ({ results: [ROW], tier: "free" }) };
+  };
+  const out = await fetchSimilar("T", "B", { base: "https://api", fetchImpl: f, token: "abc" });
+  assert.equal(sent.headers.Authorization, "Bearer abc");
+  assert.equal(out.tier, "free");
+  assert.equal(JSON.parse(sent.body).tier, undefined);          // the client never asks for a tier
+  const odd = await fetchSimilar("T", "B", { base: "https://api", fetchImpl: ok({ results: [ROW], tier: "admin" }) });
+  assert.equal(odd.tier, null);
+  const pub = await fetchSimilar("T", "B", { base: "https://api", fetchImpl: ok({ results: [ROW], tier: "public" }) });
+  assert.equal(pub.tier, "public");
 });

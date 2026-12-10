@@ -2,9 +2,14 @@
 // that read most like the visitor's, all at least a year old. Asked after the main check; anything but a clean answer
 // within SIMILAR_TIMEOUT_MS (error, 404 while switched off, 503 warming, 429, timeout) returns null and the panel stays
 // hidden. The API does not store the text.
+// Tiers (decision 31): a signed-in visitor's Auth0 token goes in the Authorization header (that request has a CORS
+// preflight, so it gets SIGNED_IN_TIMEOUT_MS). The API alone decides the tier from the token and says which one it
+// used (`tier`, only while its SIMILAR_TIERS_ENABLED flag is on); the client never asks for one.
 import { API_URL } from "../../flags.js";
 
 export const SIMILAR_TIMEOUT_MS = 2000;
+export const SIGNED_IN_TIMEOUT_MS = 4000;
+export const MAX_ROWS = 10;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function monthYear(r) {
@@ -30,7 +35,7 @@ export function cleanResults(d) {
   if (!d || !Array.isArray(d.results)) return null;
   return d.results
     .filter((r) => r && typeof r.brand === "string" && typeof r.text === "string" && (r.text.trim() || (r.title || "").trim()))
-    .slice(0, 5)
+    .slice(0, MAX_ROWS)
     .map((r) => ({
       brand: r.brand,
       icon: safeIcon(r.icon),
@@ -41,8 +46,9 @@ export function cleanResults(d) {
     }));
 }
 
-// Watchlist hook (decision 30, not built): the API decides the age rule per request (tools_similar.min_age_days_for).
-export async function fetchSimilar(title, body, { base = API_URL, fetchImpl = globalThis.fetch, timeoutMs = SIMILAR_TIMEOUT_MS } = {}) {
+// -> {rows, tier} or null. tier: "public" | "free" | "paid" as the API reports it, or null when it reports none.
+export async function fetchSimilar(title, body, { base = API_URL, fetchImpl = globalThis.fetch, token = null, timeoutMs } = {}) {
+  if (timeoutMs === undefined) timeoutMs = token ? SIGNED_IN_TIMEOUT_MS : SIMILAR_TIMEOUT_MS;
   const t = String(title || "").trim(), b = String(body || "").trim();
   if (!base || !fetchImpl || (!t && !b)) return null;
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -54,16 +60,20 @@ export async function fetchSimilar(title, body, { base = API_URL, fetchImpl = gl
     }, timeoutMs);
   });
   const ask = (async () => {
-    // text/plain keeps this a simple request (no CORS preflight); the API reads the JSON body either way
+    // text/plain keeps an anonymous request simple (no CORS preflight); the API reads the JSON body either way
+    const headers = { "Content-Type": "text/plain" };
+    if (token) headers.Authorization = `Bearer ${token}`;
     const r = await fetchImpl(`${base}/web/tools/similar`, {
       method: "POST",
-      headers: { "Content-Type": "text/plain" },
+      headers,
       body: JSON.stringify({ title: t.slice(0, 300), body: b.slice(0, 300) }),
       signal: ctl ? ctl.signal : undefined,
     });
     if (!r.ok) return null;
-    const rows = cleanResults(await r.json());
-    return rows && rows.length ? rows : null;
+    const d = await r.json();
+    const rows = cleanResults(d);
+    const tier = ["public", "free", "paid"].includes(d && d.tier) ? d.tier : null;
+    return rows && rows.length ? { rows, tier } : null;
   })().catch(() => null);
   try {
     return await Promise.race([ask, timeout]);
