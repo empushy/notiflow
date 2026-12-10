@@ -6,9 +6,9 @@ import {
 } from "../../components/tools/ToolParts";
 import { count, directional, isDemo, loadData, pctText, publicNote, reveal, useToolData } from "../../utils/tools/toolsCore";
 
-const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+export const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
 
-function graphemes(s) {
+export function graphemes(s) {
   if (typeof Intl !== "undefined" && Intl.Segmenter) {
     return Array.from(new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s), (x) => x.segment);
   }
@@ -17,7 +17,7 @@ function graphemes(s) {
     s.match(/\p{Regional_Indicator}{2}|(?:\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*(?:\u200D\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*)*)|[\s\S]/gu) || []
   );
 }
-const bare = (s) => s.replace(/\uFE0F/g, "");
+export const bare = (s) => s.replace(/\uFE0F/g, "");
 // emoji.json keys are single code points with U+FE0F and U+200D removed and skin tones ignored; flags stay as
 // pairs. So a joined emoji (e.g. woman + laptop) is looked up part by part.
 function parts(g) {
@@ -25,9 +25,9 @@ function parts(g) {
   if (/^\p{Regional_Indicator}{2}$/u.test(s)) return [s];
   return Array.from(s).filter((c) => EMOJI_RE.test(c));
 }
-const isPlainArrow = (g) => /^[\u2190-\u21FF]$/.test(g); // insights doesn't count text arrows as emoji
+export const isPlainArrow = (g) => /^[\u2190-\u21FF]$/.test(g); // insights doesn't count text arrows as emoji
 const codepoints = (g) => Array.from(g).map((c) => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")).join(" ");
-function notes(g) {
+export function notes(g) {
   const out = [], cps = Array.from(g);
   if (/\u200D/.test(g)) out.push(`Joined from ${cps.filter((c) => EMOJI_RE.test(c)).length} emoji. Older phones may show the parts side by side.`);
   if (/[\u{1F3FB}-\u{1F3FF}]/u.test(g)) out.push("Has a skin tone. Some older Android phones show the tone as a separate swatch.");
@@ -38,13 +38,13 @@ function notes(g) {
 }
 // Buckets from insights: common = in 1% or more of retail pushes, uncommon = 0.1% to 1%, rare = under 0.1%
 // (an emoji not in the file is very rare or comes from a single app: rare).
-function bucketOf(hit) {
+export function bucketOf(hit) {
   if (!hit) return "rare";
   const s = String(hit.rank_bucket || "").toLowerCase();
   if (s === "common" || s === "uncommon" || s === "rare") return s;
   return hit.share >= 0.01 ? "common" : hit.share >= 0.001 ? "uncommon" : "rare";
 }
-const BUCKET_TEXT = { common: "Common in retail pushes", uncommon: "Uncommon in retail pushes", rare: "Rare in retail pushes" };
+export const BUCKET_TEXT = { common: "Common in retail pushes", uncommon: "Uncommon in retail pushes", rare: "Rare in retail pushes" };
 
 function EmojiCheck() {
   const { data: E, error } = useToolData(() => loadData("emoji.json"));

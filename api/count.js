@@ -1,11 +1,11 @@
-// POST /api/count  { e: "grade" | "decoder" | "preview" | "send_times" | "calendar" | "emoji" }
+// POST /api/count  { e: "grade" | "decoder" | "preview" | "send_times" | "calendar" | "emoji" | "check" }
 // Anonymous use counter for the free tools (/tools): one row in the "clicks" tab of the Google Sheet, link = the
 // event name. Only names in EVENTS are accepted. The tool pages never send what the visitor typed, only
 // { e: "<tool>" }, at most once per page view. Bots and link previewers are not counted.
 // Env: RECAP_SHEET_WEBHOOK_URL, RECAP_SHEET_SECRET (see _lib/sheet.js). Without them it still answers 204.
 import { appendRow, readBody } from "./_lib/sheet.js";
 
-const EVENTS = new Set(["grade", "decoder", "preview", "send_times", "calendar", "emoji"]);
+const EVENTS = new Set(["grade", "decoder", "preview", "send_times", "calendar", "emoji", "check"]);
 const BOT_RE = /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|embedly|whatsapp\/|skypeuripreview|curl|wget|python-requests|headless/i;
 
 export default async function handler(req, res) {

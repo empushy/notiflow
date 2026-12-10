@@ -19,6 +19,7 @@ test("account menu holds billing, keys, pricing and the free tools", () => {
 test("sections match their sub-pages", () => {
   assert.equal(sectionOf("/watch/acme")?.label, "Watch");
   assert.equal(sectionOf("/explore/tone")?.label, "Explore");
+  assert.equal(sectionOf("/")?.label, "Check");
   assert.equal(sectionOf("/tools/decoder")?.label, "Check");
   assert.equal(sectionOf("/settings/billing"), null);
   assert.equal(sectionOf("/watchers"), null);

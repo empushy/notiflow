@@ -20,7 +20,7 @@ export const MAIN_NAV = [
     to: "/check",
     label: "Check",
     match: ["/check", "/tools"],
-    purpose: "Check a push before you send it. Free, no sign-up.",
+    purpose: "Paste one push: see where phones cut it off, how it compares with retail pushes, its emoji and similar pushes. Free, no sign-up.",
   },
 ];
 
@@ -41,6 +41,7 @@ export function accountNav(flags = {}) {
 // The main-nav section a path belongs to (null for settings, pricing and other pages).
 export function sectionOf(pathname = "") {
   const p = String(pathname || "").split("?")[0];
+  if (p === "/") return MAIN_NAV.find((s) => s.to === "/check") || null; // "/" is the Check page when signed out
   return MAIN_NAV.find((s) => s.match.some((m) => p === m || p.startsWith(`${m}/`))) || null;
 }
 

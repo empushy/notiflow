@@ -21,7 +21,7 @@ import { count } from "../../utils/tools/toolsCore";
  *    (Android collapsed ~1 line of message, roughly 40-65 characters; expanded about 8 lines).
  * Widths are the text column of the template on a 390 pt iPhone and a 412 dp Pixel at default text size.
  */
-const SURF = {
+export const SURF = {
   ios: { name: "iPhone lock screen", title: { w: 258, lines: 1, font: "600 15px" }, body: { w: 298, lines: 4, font: "400 15px" } },
   hu: { name: "Android heads-up", title: { w: 312, lines: 1, font: "500 15px" }, body: { w: 312, lines: 1, font: "400 14px" } },
   sc: { name: "Android shade, collapsed", title: { w: 312, lines: 1, font: "500 15px" }, body: { w: 312, lines: 1, font: "400 14px" } },
@@ -45,7 +45,7 @@ function largest(n, test) {
 
 // Greedy word wrap into at most `lines` lines of `w` px; the last line ends in an ellipsis if text remains.
 // Returns { shown: code points visible, cut, text: what is displayed, total }.
-function fit(text, spec) {
+export function fit(text, spec) {
   if (!ctx) ctx = document.createElement("canvas").getContext("2d");
   ctx.font = `${spec.font} ${FAMILY}`;
   const cps = Array.from(text.replace(/\s+/g, " ").trim());
