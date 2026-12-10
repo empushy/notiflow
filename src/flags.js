@@ -66,6 +66,8 @@ export const GLANCE = on(() => import.meta.env.VITE_FEATURE_GLANCE);
 export const PARTNER_KIT = on(() => import.meta.env.VITE_FEATURE_PARTNER_KIT);
 export const DEMO = on(() => import.meta.env.VITE_FEATURE_DEMO);
 export const PII_STORAGE_LIVE = on(() => import.meta.env.VITE_PII_STORAGE_LIVE);
+// Watchlist brand page: hide the weekly bars while a brand has under 3 baseline weeks (2026-12-10; Kieran decides).
+export const WATCHLIST_HIDE_SHORT_BASELINE = on(() => import.meta.env.VITE_FEATURE_WATCHLIST_HIDE_SHORT_BASELINE);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -90,4 +92,5 @@ export const FLAGS = {
   PARTNER_KIT,
   DEMO,
   PII_STORAGE_LIVE,
+  WATCHLIST_HIDE_SHORT_BASELINE,
 };

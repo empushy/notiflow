@@ -19,6 +19,8 @@ import {
   hourLabel,
   indexLabel,
   pct,
+  showWeeklyBars,
+  staleNotice,
   togglePick,
   usualWeekLabel,
   webhookKind,
@@ -214,8 +216,14 @@ function BrandPage({ p }) {
             <Stat label="Vs market (median = 100)" value={c.index_vs_market ?? "–"} note={indexLabel(c.index_vs_market).replace(/^\d+ /, "")} />
             <Stat label="Days with a push" value={pct(c.active_day_share)} note="of days in the window" />
           </div>
-          <p className="text-xs font-semibold text-slate-600 mb-1">This brand vs its own {usualWeekLabel(c.baseline_weeks)}</p>
-          <WeeklyIndex weeks={c.weekly_index} baselineWeeks={c.baseline_weeks} />
+          {showWeeklyBars(c.baseline_weeks) ? (
+            <>
+              <p className="text-xs font-semibold text-slate-600 mb-1">This brand vs its own {usualWeekLabel(c.baseline_weeks)}</p>
+              <WeeklyIndex weeks={c.weekly_index} baselineWeeks={c.baseline_weeks} />
+            </>
+          ) : (
+            <p className="text-xs text-slate-600">The weekly chart appears once we hold three weeks of data for this brand.</p>
+          )}
         </Card>
         <Card id="offers" title="Offer depth" subtitle="Last 4 weeks.">
           {o.enough_data ? (
@@ -516,6 +524,16 @@ function Status({ s }) {
   return <Card title="Something went wrong"><p className="text-sm text-slate-700">Please reload the page.</p></Card>;
 }
 
+// Stale data (> 48 h, or no date): say so plainly with the date, under the page title.
+function StaleLine({ data }) {
+  const msg = data ? staleNotice(data.as_of, data.stale) : null;
+  return msg ? (
+    <p role="status" className="mt-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+      {msg}
+    </p>
+  ) : null;
+}
+
 export function WatchlistHome() {
   const s = useWatchlist();
   const [saving, setSaving] = useState(false);
@@ -532,6 +550,7 @@ export function WatchlistHome() {
         <p className="text-sm text-pink-700 font-semibold">Competitors</p>
         <h1 className="text-3xl font-semibold text-slate-900">Watchlist</h1>
         <p className="text-slate-600">What changed at the brands you watch.{s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}</p>
+        <StaleLine data={s.data} />
         {s.preview ? <p className="text-xs text-amber-700 mt-1">Preview data (dev only).</p> : null}
       </div>
       {s.loading || s.error ? (
@@ -599,6 +618,7 @@ export function WatchlistBrand() {
         </button>
         <h1 className="text-3xl font-semibold text-slate-900">{p ? p.name : "Brand"}</h1>
         {p ? <p className="text-slate-600">{p.market_label} · last 4 weeks to {fmtDay(p.window?.to)}</p> : null}
+        <StaleLine data={s.data} />
       </div>
       {s.loading || s.error ? <Status s={s} /> : p ? <BrandPage p={p} /> : <Card title="Not on your watchlist"><p className="text-sm text-slate-700">Add this brand to your watchlist to see its page.</p></Card>}
       {!s.loading && !s.error ? <p className="text-xs text-slate-600">{s.data?.caveat || CAVEAT}</p> : null}
