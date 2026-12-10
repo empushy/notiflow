@@ -20,7 +20,7 @@ export const MAIN_NAV = [
     to: "/check",
     label: "Check",
     match: ["/check", "/tools"],
-    purpose: "Paste one push: see where phones cut it off, how it compares with retail pushes, its emoji and similar pushes. Free, no sign-up.",
+    purpose: "Paste one push: see where phones cut it off, how it compares with pushes in your market, its emoji and similar pushes. Free, no sign-up.",
   },
 ];
 

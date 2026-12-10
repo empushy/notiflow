@@ -5,6 +5,9 @@
 // Tiers (decision 31): a signed-in visitor's Auth0 token goes in the Authorization header (that request has a CORS
 // preflight, so it gets SIGNED_IN_TIMEOUT_MS). The API alone decides the tier from the token and says which one it
 // used (`tier`, only while its SIMILAR_TIERS_ENABLED flag is on); the client never asks for one.
+// Check (2026-12-10): `market` (a market key) keeps pushes from that market. The API says whether it could
+// (`market_applied`: false when it holds no pushes from that market); a clean empty answer for a market is then
+// {rows: []}, so the page can offer all markets instead of hiding the panel.
 import { API_URL } from "../../flags.js";
 
 export const SIMILAR_TIMEOUT_MS = 2000;
@@ -46,8 +49,8 @@ export function cleanResults(d) {
     }));
 }
 
-// -> {rows, tier} or null. tier: "public" | "free" | "paid" as the API reports it, or null when it reports none.
-export async function fetchSimilar(title, body, { base = API_URL, fetchImpl = globalThis.fetch, token = null, timeoutMs } = {}) {
+// -> {rows, tier, marketApplied} or null. tier: "public" | "free" | "paid" as the API reports it, or null when it reports none.
+export async function fetchSimilar(title, body, { base = API_URL, fetchImpl = globalThis.fetch, token = null, timeoutMs, market = null } = {}) {
   if (timeoutMs === undefined) timeoutMs = token ? SIGNED_IN_TIMEOUT_MS : SIMILAR_TIMEOUT_MS;
   const t = String(title || "").trim(), b = String(body || "").trim();
   if (!base || !fetchImpl || (!t && !b)) return null;
@@ -66,14 +69,16 @@ export async function fetchSimilar(title, body, { base = API_URL, fetchImpl = gl
     const r = await fetchImpl(`${base}/web/tools/similar`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ title: t.slice(0, 300), body: b.slice(0, 300) }),
+      body: JSON.stringify({ title: t.slice(0, 300), body: b.slice(0, 300), ...(market ? { market } : {}) }),
       signal: ctl ? ctl.signal : undefined,
     });
     if (!r.ok) return null;
     const d = await r.json();
     const rows = cleanResults(d);
     const tier = ["public", "free", "paid"].includes(d && d.tier) ? d.tier : null;
-    return rows && rows.length ? { rows, tier } : null;
+    const marketApplied = market ? d.market_applied !== false : null;
+    if (rows && !rows.length && market && marketApplied) return { rows, tier, marketApplied };
+    return rows && rows.length ? { rows, tier, marketApplied } : null;
   })().catch(() => null);
   try {
     return await Promise.race([ask, timeout]);

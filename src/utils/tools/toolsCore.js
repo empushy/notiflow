@@ -202,6 +202,7 @@ export const bench = {
         pctMatches(B.re.pct, text.replace(B.re.upTo, " ")).length > 0 || (!!L.pct_named && !L.up_to) || MONEY_RE.test(text),
       money: MONEY_RE.test(text),
       offerWord: OFFER_WORD_RE.test(text),
+      question: /\?/.test(text),
       personalised: !!L.personalised,
       personalReasons: L.personal_reasons || [],
       personalHint: !!L.personal_hint,

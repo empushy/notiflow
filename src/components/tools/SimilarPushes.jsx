@@ -2,6 +2,8 @@
 // once per checked push; hidden while waiting and whenever the API doesn't answer cleanly within 2 s (4 s signed in).
 // Decision 31: a signed-in visitor's token is sent and the API picks the tier; the sign-up line shows only when the
 // API says the answer was the public tier (so never while its tiers flag is off).
+// Check (2026-12-10): `market` + `marketLabel` keep pushes from the compared market, with a "Show all markets"
+// switch; `scale={false}` drops the corpus-size line (Check shows no counts).
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -42,8 +44,11 @@ function BrandIcon({ brand, icon }) {
   );
 }
 
-export default function SimilarPushes({ title, body }) {
+export default function SimilarPushes({ title, body, market = null, marketLabel = "", scale = true }) {
   const [res, setRes] = useState(null);
+  const [everyMarket, setEveryMarket] = useState(false);
+  useEffect(() => setEveryMarket(false), [market]);
+  const only = market && !everyMarket ? market : null;
   const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
   const { pathname } = useLocation();
 
@@ -60,25 +65,43 @@ export default function SimilarPushes({ title, body }) {
           token = null;                       // no token: the public answer
         }
       }
-      const r = await fetchSimilar(title, body, { token });
+      const r = await fetchSimilar(title, body, { token, market: only });
       if (live) setRes(r);
     })();
     return () => {
       live = false;
     };
-  }, [title, body, isAuthenticated, isLoading, getAccessTokenSilently]);
+  }, [title, body, only, isAuthenticated, isLoading, getAccessTokenSilently]);
 
   if (!res) return null;
-  const { rows, tier } = res;
+  const { rows, tier, marketApplied } = res;
+  const filtered = !!only && marketApplied !== false;
+  const switchBtn = "font-semibold text-pink-700 underline underline-offset-2 hover:text-pink-800";
   return (
     <section aria-labelledby="similar-h" className="mt-8">
       <h3 id="similar-h" className="text-lg font-extrabold text-slate-950">
         Similar pushes from our data
       </h3>
       <p className="text-sm text-slate-600 mt-1">
-        {AGE_LINE[tier] || "The closest real pushes to yours, a year old or more."} From 650k+ in-the-wild notifications from 1.1k+ brands in
-        45+ categories.
+        {AGE_LINE[tier] || "The closest real pushes to yours, a year old or more."}
+        {scale && " From 650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories."}
+        {filtered && ` Only from apps in ${marketLabel}.`}
       </p>
+      {market && (
+        <p className="text-sm text-slate-600 mt-1">
+          {only && marketApplied === false && `No older pushes from apps in ${marketLabel} to show, so these come from every market. `}
+          {only && marketApplied !== false && !rows.length && `None from apps in ${marketLabel} read close enough. `}
+          {filtered || (only && marketApplied !== false && !rows.length) ? (
+            <button type="button" className={switchBtn} onClick={() => setEveryMarket(true)}>
+              Show all markets
+            </button>
+          ) : everyMarket ? (
+            <button type="button" className={switchBtn} onClick={() => setEveryMarket(false)}>
+              Only {marketLabel}
+            </button>
+          ) : null}
+        </p>
+      )}
       {/* Each result drawn like an Android notification (same card as the Home featured push, ToneFeedPreview). */}
       <ul className="mt-4 space-y-4 sm:max-w-[480px]">
         {rows.map((r, i) => (
