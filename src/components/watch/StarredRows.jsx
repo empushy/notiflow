@@ -69,9 +69,21 @@ function usePushes(brand) {
   const [rows, setRows] = useState(null);
   useEffect(() => {
     let live = true;
-    fetchBrandPushes(() => getAccessTokenSilently(), brand, 3).then((r) => live && setRows(r), () => live && setRows([]));
+    let timer = null;
+    // The server serves a free account only its first 3 starred brands (403 star_limit otherwise). A row that has just
+    // moved into the first 3 can ask before the save lands, so one failure is retried after a moment.
+    const get = (retry) =>
+      fetchBrandPushes(() => getAccessTokenSilently(), brand, 3).then(
+        (r) => live && setRows(r),
+        () => {
+          if (retry && live) timer = setTimeout(() => get(false), 1500);
+          else if (live) setRows([]);
+        },
+      );
+    get(true);
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [brand, getAccessTokenSilently]);
   return rows;
