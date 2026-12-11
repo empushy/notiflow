@@ -2,6 +2,8 @@
 // about. One call, GET /web/brands/breakdown?brand=&days= (shares and indices only). The server decides the tier
 // from the sign-in token: free sees the top 3 labels per tab, Watchlist customers see every label. Tabs with no
 // labels in the window are not sent, so none shows empty.
+// Campaign types (2026-12-11) come from the campaign-type model (API campaign_types): tabs with at_least: true show
+// floors ("at least 20%"); free gets them in 5-point steps, Watchlist whole points plus a weekly view.
 import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link } from "react-router-dom";
@@ -73,7 +75,7 @@ export function DailyIndexChart({ days, busiest }) {
 }
 
 // One label per row: name, a bar on one shared baseline, the share. Text in slate, never the bar colour.
-export function ShareBars({ items }) {
+export function ShareBars({ items, atLeast = false }) {
   const max = Math.max(...items.map((i) => i.share), 0.0001);
   return (
     <ul className="space-y-3">
@@ -81,7 +83,7 @@ export function ShareBars({ items }) {
         <li key={i.label}>
           <div className="flex items-center justify-between gap-3 text-sm text-slate-900">
             <span className="min-w-0 truncate font-medium">{i.label}</span>
-            <span className="tabular-nums text-slate-700">{pctText(i.share)}</span>
+            <span className="tabular-nums text-slate-700">{atLeast ? `at least ${pctText(i.share)}` : pctText(i.share)}</span>
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
             <div className="h-full rounded-full bg-pink-500" style={{ width: `${Math.max(2, Math.round((i.share / max) * 100))}%` }} />
@@ -89,6 +91,37 @@ export function ShareBars({ items }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+// Watchlist: the at-least shares week by week (ISO weeks), one row per week. Shares only.
+export function WeeklyFloors({ weeks }) {
+  const keys = (weeks[0]?.items || []).map((i) => [i.key, i.label]);
+  return (
+    <table className="mt-2 w-full max-w-md text-sm">
+      <caption className="mb-1 text-left text-slate-600">By week (at least)</caption>
+      <thead>
+        <tr className="text-left text-slate-600">
+          <th scope="col" className="py-1 font-medium">Week</th>
+          {keys.map(([k, l]) => (
+            <th key={k} scope="col" className="py-1 text-right font-medium">{l}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {weeks.map((w) => (
+          <tr key={w.week} className="border-t border-slate-200">
+            <th scope="row" className="py-1 text-left font-medium text-slate-900">{w.week}</th>
+            {keys.map(([k]) => {
+              const it = w.items.find((i) => i.key === k);
+              return (
+                <td key={k} className="py-1 text-right tabular-nums text-slate-800">{it ? pctText(it.share) : "\u2013"}</td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -120,8 +153,16 @@ function Breakdown({ tabs, tier }) {
         ))}
       </div>
       <div id="bp-panel" role="tabpanel" aria-labelledby={`bp-tab-${current.key}`} className="max-w-2xl space-y-3">
-        <p className="text-sm text-slate-600">Share of this brand&apos;s pushes{tier === "paid" ? "" : ", top labels"}.</p>
-        <ShareBars items={current.items} />
+        {current.at_least ? (
+          <p className="text-sm text-slate-600">
+            At least this share of the brand&apos;s pushes. Our campaign-type model names a type only when it is confident, so
+            these are floors.
+          </p>
+        ) : (
+          <p className="text-sm text-slate-600">Share of this brand&apos;s pushes{tier === "paid" ? "" : ", top labels"}.</p>
+        )}
+        <ShareBars items={current.items} atLeast={!!current.at_least} />
+        {current.weekly && current.weekly.length > 1 ? <WeeklyFloors weeks={current.weekly} /> : null}
         {current.limited ? (
           <p className="text-sm text-slate-700">
             The full breakdown comes with Watchlist.{" "}
