@@ -171,14 +171,6 @@ export default function Billing() {
             )}
 
             <section className={card.base}>
-              <h2 className={type.h3}>Invoices</h2>
-              <p className={`${type.body} mt-1`}>
-                Invoices come from EmPushy, Dublin, Ireland. Prices are final; we're not VAT-registered, so no VAT
-                is added.
-              </p>
-            </section>
-
-            <section className={card.base}>
               <h2 className={type.h3}>Cancel</h2>
               <p className={`${type.body} mt-1`}>
                 {view.kind === "paid" && view.canManage ? "Cancel any time from Manage billing." : `Cancel any time by emailing ${CONTACT_EMAIL}.`}{" "}
