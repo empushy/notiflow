@@ -53,3 +53,25 @@ test("fetchType posts title, body and a valid market only; failures are null", a
   const slow = () => new Promise(() => {});
   assert.equal(await fetchType("a", "b", null, { base: "http://api", fetchImpl: slow, timeoutMs: 20 }), null);
 });
+
+test("v2.1 answers: up to 3 labels, spans kept per field (title vs body), out-of-range spans dropped", () => {
+  const sp = (field, start, end) => ({ field, start, end, text: "x" });
+  const d = cleanType(
+    {
+      status: "ok",
+      labels: [
+        { label: "seasonal", display: "Seasonal", spans: [sp("title", 0, 12), sp("body", 0, 11)] },
+        { label: "discount", display: "Discount", spans: [sp("title", 14, 21), sp("title", 14, 40)] },
+        { label: "limited_time", display: "Limited time", spans: [sp("body", 0, 11)] },
+        { label: "news_editorial", display: "News / editorial", spans: [] },
+      ],
+    },
+    "Black Friday: 50% off",
+    "Ends Sunday",
+  );
+  assert.deepEqual(d.labels.map((x) => x.label), ["seasonal", "discount", "limited_time"]);
+  assert.deepEqual(d.labels[0].spans, [{ field: "title", start: 0, end: 12 }, { field: "body", start: 0, end: 11 }]);
+  assert.deepEqual(d.labels[1].spans, [{ field: "title", start: 14, end: 21 }]);
+  assert.deepEqual(evidenceSpans([d.labels[2]]), [{ field: "body", start: 0, end: 11, label: "evidence" }]);
+  assert.deepEqual(cleanType({ status: "ok", labels: [] }), { status: "ok", labels: [] });
+});

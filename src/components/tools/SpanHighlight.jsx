@@ -18,7 +18,7 @@ const STYLE = {
   reward: { cls: "bg-orange-200 text-orange-950", key: "Reward" },
   curiosity: { cls: "bg-fuchsia-200 text-fuchsia-950", key: "Curiosity" },
   // evidence for the campaign type on Check ("Reads as: ..."), when the model gives spans (checkType.js)
-  evidence: { cls: "bg-pink-200 text-pink-950", key: "Why it reads this way" },
+  evidence: { cls: "bg-pink-200 text-pink-950", key: "Words behind the label" },
 };
 const ORDER = ["discount", "offer", "promo_code", "personalised", "seasonal", "urgency", "cta", "social_proof", "reward", "curiosity", "evidence"];
 

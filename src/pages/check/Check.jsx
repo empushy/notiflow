@@ -5,9 +5,9 @@
 // Markets (2026-12-10, Kieran): the API guesses the market from the paste (checkMarket.js); "Compared with:" lets the
 // visitor change it (kept in ?market= and localStorage) and every comparison recomputes from that market's baseline.
 // Thin markets compare with all markets and say so. Without the market baselines the page keeps the retail file.
-// Campaign type (2026-12-11, checkType.js): "Reads as: an offer push" under the pushed preview, only for labels the
-// API returns (confident and allowed by the model file); refetched when the market changes. Evidence spans, when a
-// model version gives them, are highlighted in the preview with the Decoder's highlight style.
+// Campaign type (2026-12-11, checkType.js + TypeChips): "Reads as:" with up to 3 chips under the preview, only for
+// labels the API returns (confident and allowed by the model file); refetched when the market changes. Selecting a
+// chip swaps the preview's highlights for that label's evidence spans (title or body), in the Decoder's style.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -25,7 +25,8 @@ import { grade } from "../../utils/tools/gradeCore";
 import { runDetector } from "../../utils/tools/detectors";
 import { signalList } from "../../utils/tools/lmCore";
 import { ALL, fetchBaselines, guessMarket, labelOf, marketBench, pickMarket, readStored, validKey, writeStored } from "../../utils/tools/checkMarket";
-import { evidenceSpans, fetchType, readsAs } from "../../utils/tools/checkType";
+import { evidenceSpans, fetchType } from "../../utils/tools/checkType";
+import TypeChips from "../../components/tools/TypeChips";
 import { SURF, fit } from "../tools/Preview";
 import { EMOJI_RE, bare, bucketOf, graphemes, isPlainArrow } from "../tools/EmojiCheck";
 import { ToolList } from "../tools/ToolsHub";
@@ -233,6 +234,9 @@ export default function Check() {
     };
   }, [resKey, typeMarket]); // eslint-disable-line react-hooks/exhaustive-deps
   const typeLabels = ctype && ctype.key === `${resKey}\u0000${typeMarket || ""}` ? ctype.labels : [];
+  const [chip, setChip] = useState(null); // the selected "Reads as" label, or null
+  const chipLabel = typeLabels.find((x) => x.label === chip) || null;
+  useEffect(() => setChip(null), [resKey, typeMarket]);
   useEffect(() => {
     if (resKey) reveal(resultsRef.current);
   }, [resKey]);
@@ -344,17 +348,12 @@ export default function Check() {
               <div className="h-9 w-9 flex-none rounded-lg bg-gradient-to-br from-pink-500 to-amber-400" aria-hidden="true" />
               <div className="min-w-0">
                 <div className="text-xs text-slate-600" aria-hidden="true">{res.time || "now"}</div>
-                <HighlightedPush title={res.title} body={res.body} spans={[...(out.spans || []), ...evidenceSpans(typeLabels)]}
+                <HighlightedPush title={res.title} body={res.body} spans={chipLabel ? evidenceSpans([chipLabel]) : out.spans || []}
                   titleClass="font-bold text-[15px] text-slate-950 [overflow-wrap:anywhere]"
                   bodyClass="text-[15px] text-slate-900 [overflow-wrap:anywhere]" />
               </div>
             </div>
-            {typeLabels.length > 0 && (
-              <p className="mt-3 text-sm text-slate-700" aria-live="polite">
-                <span className="font-semibold text-slate-950">{readsAs(typeLabels)}.</span>{" "}
-                Our campaign-type model names a type only when it is confident.
-              </p>
-            )}
+            <TypeChips labels={typeLabels} selected={chip} onSelect={setChip} />
             <ul>
               {out.rows.map((r) => (
                 <li key={r.key} className="border-b border-slate-200 py-3 last:border-b-0">

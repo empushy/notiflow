@@ -1,4 +1,4 @@
-// Check page campaign type (2026-12-11): "Reads as: an offer push".
+// Check page campaign type (2026-12-11; v2.1 multi-label): "Reads as:" chips (components/tools/TypeChips.jsx).
 // POST /web/tools/check/type {title, body, market} -> {labels: [{label, family, display, spans}], model, status}.
 // The API answers only labels the model is confident about AND that its weights file allows outward (today content,
 // offer and lifecycle); the page never sees a guess or a score. The model may give 1-3 labels a push and evidence
