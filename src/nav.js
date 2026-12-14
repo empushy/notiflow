@@ -47,17 +47,74 @@ export function sectionOf(pathname = "") {
 // Explore's tabs. Campaigns is listed only when its flag is on (labels refreshed). `account`: signed-out visitors
 // see the tab locked with a sign-up sheet (decision 36: Overview and When are the public part).
 export const EXPLORE_TABS = [
-  { to: "/explore", label: "Overview", end: true, filters: true },
-  { to: "/explore/when", label: "When", filters: true },
-  { to: "/explore/tone", label: "Tone", filters: true, account: "tone" },
-  { to: "/explore/rankings", label: "Rankings", filters: true, account: "rankings" },
-  { to: "/explore/compare", label: "Compare brands", account: "compare" },
-  { to: "/explore/search", label: "Search pushes", account: "search" },
-  { to: "/campaign-insights", label: "Campaigns", flag: "CAMPAIGN_INSIGHTS" },
+  { to: "/explore", label: "Overview", end: true, filters: true, hint: "Every market, and what changed" },
+  { to: "/explore/when", label: "When they push", filters: true, hint: "Busiest hours and days" },
+  { to: "/explore/tone", label: "Tone", filters: true, account: "tone", hint: "How pushes sound" },
+  { to: "/explore/rankings", label: "Rankings", filters: true, account: "rankings", hint: "Top brands in each market" },
+  { to: "/explore/compare", label: "Compare brands", account: "compare", hint: "Brands side by side" },
+  { to: "/explore/search", label: "Search pushes", account: "search", hint: "Any push, word for word" },
+  { to: "/campaign-insights", label: "Campaigns", flag: "CAMPAIGN_INSIGHTS", hint: "Campaign types by week" },
 ];
 
 export function exploreTabs(flags = {}) {
   return EXPLORE_TABS.filter((t) => !t.flag || flags[t.flag] === true);
+}
+
+// The signed-in sidebar (Kieran 2026-12-14: "the pill navigation is not intuitive"). Every page a signed-in user
+// can open, grouped by job, each with a one-line hint, so the menu explains itself. The mobile tab bar and the
+// signed-out header keep the three sections (MAIN_NAV); Explore's in-page tabs read the same EXPLORE_TABS.
+// `match`: extra path prefixes that make the row current (a brand page lights "Open a brand").
+export function navGroups(flags = {}) {
+  return [
+    {
+      label: "Watch",
+      items: [
+        { to: "/watch", label: "This week", hint: "Your market and starred brands", end: true },
+        { to: "/watch/brands", label: "Open a brand", hint: "Any brand's rhythm and pushes", match: ["/watch/"] },
+      ],
+    },
+    {
+      label: "Explore",
+      items: exploreTabs(flags).map(({ to, label, hint, end, account }) => ({ to, label, hint, end, account })),
+    },
+    {
+      label: "Tools",
+      items: [{ to: "/check", label: "Check a push", hint: "Free: cut-offs, grade, emoji", match: ["/tools/"] }],
+    },
+    {
+      label: "Account",
+      items: accountNav(flags)
+        .filter((i) => i.to !== "/check")
+        .map((i) => ({ ...i, hint: ACCOUNT_HINTS[i.to] || "" })),
+    },
+  ];
+}
+
+const ACCOUNT_HINTS = {
+  "/settings/billing": "Your plan and invoices",
+  "/settings/api-keys": "Keys for the NotiFlow API",
+  "/settings/account": "Email, stars and alerts",
+  "/pricing": "Plans and prices",
+  "/methodology": "Where the figures come from",
+};
+
+// The one current row for a path: an exact match wins, then the longest `match` prefix, then a sub-path of a row.
+export function activeNavItem(groups, pathname = "") {
+  const p = String(pathname || "").split("?")[0].replace(/\/+$/, "") || "/";
+  const items = groups.flatMap((g) => g.items);
+  const exact = items.find((i) => i.to === p);
+  if (exact) return exact.to;
+  let best = null;
+  let len = 0;
+  for (const i of items) {
+    for (const m of [...(i.match || []), ...(i.end ? [] : [`${i.to}/`])]) {
+      if (p.startsWith(m) && m.length > len) {
+        best = i.to;
+        len = m.length;
+      }
+    }
+  }
+  return best;
 }
 
 // URL slug for a brand name ("Harbour & Pine" -> "harbour-and-pine"), the same rule the watchlist builder uses.

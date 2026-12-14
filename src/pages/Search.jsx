@@ -11,6 +11,7 @@ import BrandCombobox from "../components/ui/BrandCombobox";
 import { searchBrands } from "../utils/brands";
 import { cleanJoin } from "../utils/explore";
 import Loader from "../partials/dashboard/Loader";
+import PushDetail from "../components/push/PushDetail";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
 
@@ -322,186 +323,6 @@ const buildIcon = (notif = {}) => {
     };
   };
 
-  const buildSpansFromMatches = (notif, matchesList) => {
-    const baseText = notif?.text || notif?.message || "";
-    if (!baseText || !Array.isArray(matchesList)) return [];
-
-    const spans = [];
-    const lowerText = baseText.toLowerCase();
-
-    matchesList
-      .map((m) => (typeof m === "string" ? m.trim() : ""))
-      .filter(Boolean)
-      .forEach((matchTerm) => {
-        const lowerMatch = matchTerm.toLowerCase();
-        let startIndex = 0;
-        while (startIndex < lowerText.length) {
-          const found = lowerText.indexOf(lowerMatch, startIndex);
-          if (found === -1) break;
-          spans.push({ start: found, end: found + matchTerm.length });
-          startIndex = found + Math.max(matchTerm.length, 1);
-        }
-      });
-
-    // Deduplicate and sort spans
-    const unique = [];
-    spans
-      .sort((a, b) => a.start - b.start || a.end - b.end)
-      .forEach((span) => {
-        if (
-          !unique.length ||
-          unique[unique.length - 1].start !== span.start ||
-          unique[unique.length - 1].end !== span.end
-        ) {
-          unique.push(span);
-        }
-      });
-    return unique;
-  };
-
-  const toSemanticEntries = (notif, fieldKey) => {
-    // Special handling for promotions: pull from promotions array and specific_promotion_details
-    if (fieldKey === "promotions") {
-      const promoEntries = [];
-      const promoField = notif?.promotions;
-      if (Array.isArray(promoField)) {
-        promoField.forEach((item) => {
-          if (typeof item === "object" && item) {
-            promoEntries.push({
-              value: item.value || item.label || item.name || item.type,
-              matches: Array.isArray(item.matches) ? item.matches : [],
-              spans: item.spans,
-            });
-          } else if (item) {
-            promoEntries.push({ value: String(item), matches: [] });
-          }
-        });
-      }
-      const promoDetails = notif?.specific_promotion_details || {};
-      ["discount_type", "offer_expiration", "terms_and_conditions"].forEach((key) => {
-        (promoDetails[key] || []).forEach((val) => {
-          if (val) promoEntries.push({ value: String(val), matches: [] });
-        });
-      });
-
-      // Drop obvious emotion labels so the Promotions pill cannot fall back to emotional tone values
-      const emotionStoplist = new Set([
-        "excitement",
-        "anticipation",
-        "fear",
-        "anger",
-        "joy",
-        "sadness",
-        "surprise",
-        "disgust",
-        "trust",
-      ]);
-
-      return promoEntries
-        .filter((entry) => entry.value && !emotionStoplist.has(String(entry.value).toLowerCase()))
-        .map((entry) => {
-          const matchesList = Array.isArray(entry.matches) ? entry.matches : [];
-          const spansRaw = entry.spans || entry.matches || [];
-          const hasStructuredSpans =
-            Array.isArray(spansRaw) &&
-            spansRaw.some(
-              (s) =>
-                (Array.isArray(s) && s.length >= 2 && !isNaN(Number(s[0])) && !isNaN(Number(s[1]))) ||
-                (typeof s === "object" && s && s.start !== undefined && s.end !== undefined)
-            );
-          const spans = hasStructuredSpans
-            ? spansRaw
-                .map((span) => {
-                  if (!span) return null;
-                  if (Array.isArray(span) && span.length >= 2) {
-                    return { start: Number(span[0]), end: Number(span[1]) };
-                  }
-                  if (typeof span === "object" && span.start !== undefined && span.end !== undefined) {
-                    return { start: Number(span.start), end: Number(span.end) };
-                  }
-                  return null;
-                })
-                .filter(Boolean)
-                .sort((a, b) => a.start - b.start)
-            : buildSpansFromMatches(notif, matchesList);
-          return { value: entry.value, spans };
-        })
-        .filter(Boolean);
-    }
-
-    const field = notif?.[fieldKey];
-    if (!field) return [];
-
-    const normalizeSpan = (span) => {
-      if (!span) return null;
-      if (Array.isArray(span) && span.length >= 2) {
-        return { start: Number(span[0]), end: Number(span[1]) };
-      }
-      if (typeof span === "object" && span.start !== undefined && span.end !== undefined) {
-        return { start: Number(span.start), end: Number(span.end) };
-      }
-      return null;
-    };
-
-    const list = Array.isArray(field) ? field : [field];
-    return list
-      .map((item) => {
-        if (typeof item === "string") {
-          return { value: item, spans: [] };
-        }
-        const value = item?.value || item?.label || item?.name || "";
-        const matchesList = Array.isArray(item?.matches) ? item.matches : [];
-        const spansRaw = item?.spans || item?.matches || [];
-
-        // Determine if spansRaw actually contains span structures (objects or arrays of numbers)
-        const hasStructuredSpans =
-          Array.isArray(spansRaw) &&
-          spansRaw.some(
-            (s) =>
-              (Array.isArray(s) && s.length >= 2 && !isNaN(Number(s[0])) && !isNaN(Number(s[1]))) ||
-              (typeof s === "object" && s && s.start !== undefined && s.end !== undefined)
-          );
-
-        const spans = hasStructuredSpans
-          ? spansRaw
-              .map(normalizeSpan)
-              .filter(Boolean)
-              .sort((a, b) => a.start - b.start)
-          : buildSpansFromMatches(notif, matchesList);
-        if (!value) return null;
-        return { value, spans };
-      })
-      .filter(Boolean);
-  };
-
-  const highlightText = (text, spans = [], color = "#FDE68A") => {
-    if (!text) return null;
-    if (!Array.isArray(spans) || spans.length === 0) return text;
-
-    const pieces = [];
-    let cursor = 0;
-    spans.forEach(({ start, end }, idx) => {
-      if (start < cursor || end <= start || start >= text.length) return;
-      if (start > cursor) {
-        pieces.push(<span key={`t-${idx}-pre`}>{text.slice(cursor, start)}</span>);
-      }
-      pieces.push(
-        <mark
-          key={`t-${idx}-hl`}
-          className="rounded px-1 py-0.5 font-semibold"
-          style={{ backgroundColor: color, color: "#111827", boxShadow: "0 0 0 1px rgba(0,0,0,0.04)" }}
-        >
-          {text.slice(start, Math.min(end, text.length))}
-        </mark>
-      );
-      cursor = Math.min(end, text.length);
-    });
-    if (cursor < text.length) {
-      pieces.push(<span key="t-end">{text.slice(cursor)}</span>);
-    }
-    return pieces;
-  };
-
 // Explore > Search pushes (decision 33). `embedded`: rendered inside the Explore page (no shell, no H1 of its own).
 // ?brand=<name> (from a brand page) opens that brand's latest pushes; ?q= runs a search.
 function Search({ embedded = false }) {
@@ -516,7 +337,6 @@ function Search({ embedded = false }) {
 
   const closeModal = () => {
     setModalOpen(false);
-    setHighlightSemantic(null);
     setSelectedNotification(null);
   };
 
@@ -553,14 +373,6 @@ function Search({ embedded = false }) {
   const [sortBy, setSortBy] = useState("relevance"); // "relevance" or "date"
   const [genres, setGenres] = useState([]);
   const [loadingMetadata, setLoadingMetadata] = useState(false);
-  const [highlightSemantic, setHighlightSemantic] = useState(null);
-  const semanticFields = [
-    { key: "emotional_tone", label: "Emotional Tone", color: "#C7D2FE" }, // indigo-200
-    { key: "call_to_emotion", label: "Call to Emotion", color: "#FDE68A" }, // amber-200
-    { key: "behavioral_triggers", label: "Behavioral Triggers", color: "#BBF7D0" }, // green-200
-    { key: "context_awareness", label: "Context Awareness", color: "#BAE6FD" }, // sky-200
-    { key: "promotions", label: "Promotions", color: "#FECDD3" }, // rose-200
-  ];
 
   // Brand filter: the shared combobox, server-side search (decision 47: never the brand list).
 
@@ -1030,111 +842,7 @@ function Search({ embedded = false }) {
               className="relative z-10 flex max-h-[88dvh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:mx-4 sm:max-h-[80vh] sm:max-w-2xl sm:rounded-2xl"
             >
               <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" aria-hidden="true" />
-              <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3 sm:px-6 sm:py-4">
-                <div className="flex h-11 w-11 flex-none items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white">
-                  {selectedNotification.icon ? (
-                    <img src={selectedNotification.icon} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <span className="text-xs font-semibold text-slate-600">NF</span>
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 id="notif-modal-title" className="truncate text-base font-semibold text-slate-900">
-                    {selectedNotification.displayAppName || selectedNotification.appName}
-                  </h3>
-                  <p className="text-xs text-slate-600">{moment(selectedNotification.posted, "ddd, DD MMM YYYY HH:mm:ss [GMT]").fromNow()}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  autoFocus
-                  aria-label="Close"
-                  className="-mr-2 flex h-11 w-11 flex-none items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                >
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6L6 18" />
-                  </svg>
-                </button>
-              </div>
-
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
-                <div className="whitespace-pre-wrap text-base leading-relaxed text-slate-900 [overflow-wrap:anywhere]">
-                  {highlightText(
-                    // spans index the stored text, so it is only tidied when nothing is highlighted
-                    highlightSemantic?.spans?.length
-                      ? selectedNotification.text || selectedNotification.message || ""
-                      : cleanJoin(selectedNotification.text || selectedNotification.message || ""),
-                    highlightSemantic?.spans || [],
-                    highlightSemantic?.color || "#FDE68A"
-                  )}
-                </div>
-
-                {/* Semantics: tap a label to highlight its words in the push */}
-                <h4 className="mt-5 text-sm font-semibold text-slate-900">Labels</h4>
-                <p className="text-xs text-slate-600">Tap a label to see its words in the push.</p>
-                <dl className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200">
-                  {semanticFields.map(({ key, label, color }) => {
-                    const entries = toSemanticEntries(selectedNotification, key);
-                    return (
-                      <div key={key} className="px-3 py-2.5">
-                        <dt className="text-xs font-semibold text-slate-600">{label}</dt>
-                        <dd className="mt-1">
-                          {entries.length > 0 ? (
-                            <div className="flex flex-wrap gap-2">
-                              {entries.map((entry) => {
-                                const isActive =
-                                  highlightSemantic?.key === key &&
-                                  highlightSemantic?.value === entry.value;
-                                return (
-                                  <button
-                                    key={`${key}-${entry.value}`}
-                                    type="button"
-                                    aria-pressed={isActive}
-                                    onClick={() =>
-                                      setHighlightSemantic(
-                                        isActive
-                                          ? null
-                                          : { key, value: entry.value, spans: entry.spans, color }
-                                      )
-                                    }
-                                    className="inline-flex min-h-[36px] items-center rounded-full border px-3 text-sm transition"
-                                    style={{
-                                      backgroundColor: isActive ? color : `${color}80`,
-                                      color: "#111827",
-                                      borderColor: isActive ? "#11182740" : `${color}60`,
-                                    }}
-                                  >
-                                    {entry.value}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          ) : (
-                            <span className="text-sm text-slate-600">None</span>
-                          )}
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </div>
-
-              {/* The brand's real figures live on its brand page (decision 33: no static sample charts). */}
-              <div className="flex flex-col gap-2 border-t border-slate-200 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <Link
-                  to={`/watch/${brandSlug(selectedNotification.displayAppName || selectedNotification.appName || "")}`}
-                  className="text-sm font-semibold text-pink-700 hover:underline"
-                >
-                  How often {selectedNotification.displayAppName || selectedNotification.appName || "this brand"} pushes, and when&nbsp;→
-                </Link>
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:border-slate-900 sm:hidden"
-                >
-                  Close
-                </button>
-              </div>
+              <PushDetail n={selectedNotification} onClose={closeModal} titleId="notif-modal-title" />
             </motion.div>
           </motion.div>
         )}

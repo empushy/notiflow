@@ -23,14 +23,17 @@ import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExpl
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { API_URL, CAMPAIGN_INSIGHTS } from "../../flags.js";
-import { MAIN_NAV, exploreTabs } from "../../nav.js";
+import { EXPLORE_TABS, MAIN_NAV, exploreTabs } from "../../nav.js";
 import { TAB_FILTERS, cardScope, exploreBrandByKey, loadMeta, needsAccount, openFilters, readFilters, searchExploreBrands, writeFilters } from "../../utils/explore";
 
 const Search = lazy(() => import("../Search"));
 
-const pill = (on) =>
-  `inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition sm:min-h-[40px] ${
-    on ? "bg-pink-700 text-white" : "border border-slate-300 bg-white text-slate-800 hover:border-slate-900"
+// Explore's pages as underlined tabs (Kieran 2026-12-14: the old pills looked like the filter buttons beside them).
+// One clear current tab; the page's one-line hint sits under the title. On desktop, signed in, the sidebar lists the
+// same pages with their hints, so the strip is for phones and signed-out visitors.
+const tab = (on) =>
+  `-mb-px inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap border-b-[3px] px-3 text-sm font-semibold transition ${
+    on ? "border-pink-700 text-pink-800" : "border-transparent text-slate-700 hover:border-slate-300 hover:text-slate-950"
   }`;
 
 export function ExploreTabs() {
@@ -42,14 +45,14 @@ export function ExploreTabs() {
   const q = new URLSearchParams(useLocation().search);
   const kept = new URLSearchParams([...q].filter(([k]) => ["market", "window", "compare", "brand"].includes(k))).toString();
   return (
-    <nav aria-label="Explore" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-      <ul className="flex gap-2">
+    <nav aria-label="Explore pages" className={`-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 ${isAuthenticated ? "lg:hidden" : ""}`}>
+      <ul className="flex gap-1 border-b border-slate-200">
         {tabs.map((t) => {
           const to = t.filters && kept ? `${t.to}?${kept}` : t.to;
           if (t.account && !isAuthenticated && !isLoading)
             return (
               <li key={t.to}>
-                <button type="button" onClick={() => setSheet({ section: t.account, to })} className={pill(pathname === t.to)}
+                <button type="button" onClick={() => setSheet({ section: t.account, to })} className={tab(pathname === t.to)}
                   aria-label={`${t.label} (free account)`}>
                   <LockIcon />
                   {t.label}
@@ -58,7 +61,7 @@ export function ExploreTabs() {
             );
           return (
             <li key={t.to}>
-              <NavLink to={to} end={!!t.end} className={({ isActive }) => pill(isActive)}>
+              <NavLink to={to} end={!!t.end} className={({ isActive }) => tab(isActive)}>
                 {t.label}
               </NavLink>
             </li>
@@ -72,11 +75,16 @@ export function ExploreTabs() {
 
 function ExploreShell({ path, title, heading = "What is normal in your market", children, next = { to: "/watch", label: "See your rivals against this" }, bar = null }) {
   const { isAuthenticated } = useAuth0();
+  const here = EXPLORE_TABS.find((t) => t.to === path);
   return (
     <AppShell title={title} description={MAIN_NAV[1].purpose} path={path} width="max-w-6xl" className="space-y-6" index={!isAuthenticated}>
-      <PageHead kicker="Explore" title={heading} purpose={MAIN_NAV[1].purpose} />
-      {bar}
+      <PageHead
+        kicker={here && here.to !== "/explore" ? `Explore · ${here.label}` : "Explore"}
+        title={heading}
+        purpose={here?.hint ? `${here.hint}.` : MAIN_NAV[1].purpose}
+      />
       <ExploreTabs />
+      {bar}
       <Suspense fallback={<LoadingState label="Loading…" />}>{children}</Suspense>
       <NextStep to={next.to}>{next.label}</NextStep>
     </AppShell>

@@ -44,7 +44,7 @@ test("formatters", () => {
   assert.equal(atLeast(0.24), "at least 24%");
   assert.equal(atLeast(">= 1%"), "at least 1%");
   assert.equal(atLeast(null), null);
-  assert.match(withheldText("min_apps"), /too few brands/);
+  assert.equal(withheldText("min_apps"), null); // dropped silently (decision 44)
 });
 
 test("webhook check matches the API allowlist", () => {

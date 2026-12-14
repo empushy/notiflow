@@ -111,11 +111,10 @@ export function weeklyWithheld(cadence) {
 }
 
 export function withheldText(reason) {
-  if (!reason) return null;
-  if (reason === "min_apps") return "withheld: too few brands in this market";
-  if (reason === "dominance") return "withheld: one brand dominates this market";
-  if (reason === "time_unreliable") return "withheld: timing not reliable for this period";
-  return "not available";
+  // Decision 44 / 2026-12-14: a withheld market figure is dropped silently (the cell shows "-"), never explained
+  // with brand or app numbers.
+  void reason;
+  return null;
 }
 
 // Webhook URL check mirrors the API (Slack or Microsoft Teams incoming webhooks, https only).

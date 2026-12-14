@@ -71,3 +71,39 @@ test("brand picker never lists everything and groups by market", () => {
   const capped = filterBrands(many, "brand");
   assert.ok(capped.reduce((n, x) => n + x.items.length, 0) <= 8);
 });
+
+test("sidebar groups: Watch, Explore, Tools, Account; every row has a one-line hint", async () => {
+  const { navGroups } = await import("./nav.js");
+  const g = navGroups({});
+  assert.deepEqual(g.map((x) => x.label), ["Watch", "Explore", "Tools", "Account"]);
+  for (const it of g.flatMap((x) => x.items)) {
+    assert.ok(it.hint && it.hint.length <= 32 && !/[.!?]\s/.test(it.hint), it.label + ": " + it.hint);
+  }
+  // locked Explore rows keep their account key (signed-out lock); Campaigns only with its flag
+  assert.deepEqual(g[1].items.filter((i) => i.account).map((i) => i.account), ["tone", "rankings", "compare", "search"]);
+  assert.equal(navGroups({ CAMPAIGN_INSIGHTS: true })[1].items.some((i) => i.to === "/campaign-insights"), true);
+  assert.equal(navGroups({ METHODOLOGY: false })[3].items.some((i) => i.to === "/methodology"), false);
+});
+
+test("exactly one sidebar row is current for every route", async () => {
+  const { navGroups, activeNavItem } = await import("./nav.js");
+  const g = navGroups({ CAMPAIGN_INSIGHTS: true });
+  const cases = {
+    "/watch": "/watch",
+    "/watch/": "/watch",
+    "/watch/brands": "/watch/brands",
+    "/watch/harbour-and-pine": "/watch/brands",
+    "/explore": "/explore",
+    "/explore/when": "/explore/when",
+    "/explore/search?q=sale": "/explore/search",
+    "/campaign-insights": "/campaign-insights",
+    "/check": "/check",
+    "/tools/grade": "/check",
+    "/settings/billing": "/settings/billing",
+    "/settings/api-keys": "/settings/api-keys",
+    "/pricing": "/pricing",
+    "/": null,
+    "/about": null,
+  };
+  for (const [path, want] of Object.entries(cases)) assert.equal(activeNavItem(g, path), want, path);
+});

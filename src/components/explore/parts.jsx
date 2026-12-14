@@ -57,8 +57,8 @@ export function Spark({ rows, label }) {
 }
 
 const WHY = {
-  too_few_apps: "Withheld: too few apps for a fair figure.",
-  gap_in_data: "Withheld: a gap in collection for these weeks.",
+  too_few_apps: "No figure for this market in these weeks. Try a longer window or another market.",
+  gap_in_data: "No figure for these weeks. Try a longer window.",
 };
 export function Withheld({ reason, className = "" }) {
   return <p className={`rounded-xl bg-slate-50 p-4 text-sm text-slate-700 ${className}`}>{WHY[reason] || WHY.too_few_apps}</p>;

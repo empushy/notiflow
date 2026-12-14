@@ -13,7 +13,7 @@ const PAGE_URL = "https://notiflow.empushy.com/tools/calendar";
 function leadText(ev, lead, d0) {
   let s;
   if (lead == null && ev.named === false) s = "Not enough data: no retail app in our data named it in the years we checked.";
-  else if (lead == null) s = "Not enough data: too few retail apps named it to say how early they start.";
+  else if (lead == null) s = "Not enough data yet to say how early retail starts on this one.";
   else if (lead > 0) s = `Retail apps typically start pushing about ${days(lead)} before (median), so around ${fmt.format(addDays(d0, -lead))}.`;
   else if (lead === 0) s = "Retail apps typically name it on the day itself (median).";
   else s = `Retail apps typically start naming it about ${days(-lead)} after this date (median).`;

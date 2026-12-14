@@ -191,7 +191,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
               </ul>
             </section>
             <Caveat>
-              Markets with too few apps stay hidden until they fill. Each app counts equally. Brands segment and
+              Each app counts equally. Brands segment and
               personalise sends, so treat this as directional.
             </Caveat>
           </div>
@@ -333,7 +333,7 @@ function ToneTrend({ weekly, family }) {
     <figure
       className="h-56 w-full"
       role="img"
-      aria-label={`${family.label}, weekly share of pushes.${gaps.length ? ` ${gaps.length} week(s) withheld, too thin to show.` : ""}`}
+      aria-label={`${family.label}, weekly share of pushes.${gaps.length ? ` ${gaps.length} week(s) without a figure.` : ""}`}
     >
       <ResponsiveContainer>
         <ComposedChart data={data} margin={{ top: 12, right: 16, bottom: 0, left: -8 }}>
@@ -341,7 +341,7 @@ function ToneTrend({ weekly, family }) {
           <Bar dataKey="gap" fill="#e2e8f0" barSize={18} isAnimationActive={false} />
           <XAxis dataKey="week" tickFormatter={dayMonth} tick={TICK} tickLine={false} axisLine={{ stroke: "#cbd5e1" }} />
           <YAxis domain={[0, yMax]} ticks={Array.from({ length: Math.round(yMax * 10) + 1 }, (_, i) => i / 10)} tickFormatter={(v) => `${Math.round(v * 100)}%`} tick={TICK} tickLine={false} axisLine={false} width={48} />
-          <Tooltip formatter={(v, k) => (k === "gap" ? ["too thin to show", "Withheld"] : [pct(v), family.label])} labelFormatter={(w) => `Week of ${dayMonth(w)}`} />
+          <Tooltip formatter={(v, k) => (k === "gap" ? ["no figure this week", ""] : [pct(v), family.label])} labelFormatter={(w) => `Week of ${dayMonth(w)}`} />
           <Line type="linear" dataKey="share" stroke={LINE} strokeWidth={2} connectNulls={false} isAnimationActive={false}
             dot={{ r: 3, fill: LINE, stroke: "#fff", strokeWidth: 2 }} activeDot={{ r: 5 }} />
         </ComposedChart>
@@ -411,7 +411,7 @@ export function ExploreToneSection({ meta, filters, brand, brandName = "" }) {
                     </div>
                     <ToneTrend weekly={L.weekly} family={fam} />
                     {L.weekly.some((r) => r.withheld) && (
-                      <p className="text-sm text-slate-600">Grey weeks are withheld: too few apps that week for a fair figure.</p>
+                      <p className="text-sm text-slate-600">Grey weeks have no figure.</p>
                     )}
                   </div>
                 )

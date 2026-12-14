@@ -12,3 +12,5 @@ export const NAV_ICONS = {
   Explore: icon("M4 20V10m6 10V4m6 16v-7m4 7H2"),
   Check: icon("m5 12.5 4.5 4.5L19 7.5"),
 };
+NAV_ICONS.Tools = NAV_ICONS.Check;
+NAV_ICONS.Account = icon("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0");

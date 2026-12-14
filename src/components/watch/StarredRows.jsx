@@ -22,7 +22,7 @@ const BAR_STRONG = "#D10B57";
 // Bars against 100 (the brand's own average week), the latest week emphasised.
 function Bars({ weeks, base = "its 4-week average" }) {
   const w = (weeks || []).filter((x) => Number.isFinite(x.index));
-  if (!w.length) return <span className="text-sm text-slate-600">Too few pushes for a rhythm yet</span>;
+  if (!w.length) return <span className="text-sm text-slate-600">No weekly rhythm yet</span>;
   const top = Math.max(150, ...w.map((x) => x.index));
   return (
     <span className="inline-flex items-center gap-2" role="img" aria-label={`Last ${w.length} weeks against ${base} (100): ${w.map((x) => x.index).join(", ")}`}>
@@ -32,7 +32,14 @@ function Bars({ weeks, base = "its 4-week average" }) {
           <span key={i} className="block w-5 rounded-t-[3px]" style={{ height: `${Math.max(6, (x.index / top) * 100)}%`, background: i === w.length - 1 ? BAR_STRONG : BAR }} />
         ))}
       </span>
-      <span className="w-10 text-right text-sm font-semibold tabular-nums text-slate-900">{w[w.length - 1].index}</span>
+      {/* the latest week as a change against the usual week (a bare "182" read like a count) */}
+      <span className="w-24 text-right text-sm leading-tight text-slate-600">
+        <span className="block font-semibold tabular-nums text-slate-900">
+          {w[w.length - 1].index >= 100 ? "+" : "−"}
+          {Math.abs(Math.round(w[w.length - 1].index - 100))}%
+        </span>
+        vs usual week
+      </span>
     </span>
   );
 }

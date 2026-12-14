@@ -16,6 +16,7 @@ import AppShell from "../../components/layout/AppShell";
 import BrandCombobox from "../../components/ui/BrandCombobox";
 import BrandRhythm from "../../components/watch/BrandRhythm";
 import LatestPushes from "../../components/watch/LatestPushes";
+import MarketWeek from "../../components/watch/MarketWeek";
 import StarButton from "../../components/watch/StarButton";
 import StarredRows from "../../components/watch/StarredRows";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
@@ -164,12 +165,13 @@ function SignedInWatch() {
     <>
       <PageHead
         kicker="Watch"
-        title={free ? "The brands you follow" : "Your rivals this week"}
-        purpose={free ? "Star brands to follow them: each one's rhythm and latest pushes, here." : `${PURPOSE}${s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}`}
+        title={free ? "This week" : "Your rivals this week"}
+        purpose={free ? "Your market's week, the newest pushes, and the brands you follow." : `${PURPOSE}${s.data?.as_of ? ` Data to ${fmtDay(s.data.as_of)}.` : ""}`}
       >
         {!free && <StaleLine data={s.data} />}
         {s.preview ? <p className="text-xs text-amber-800">Preview data (dev only).</p> : null}
       </PageHead>
+      <MarketWeek />
       <LatestPushes />
       {free ? (
         <>
