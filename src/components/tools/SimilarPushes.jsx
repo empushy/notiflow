@@ -5,6 +5,7 @@
 // Check (2026-12-10): `market` + `marketLabel` keep pushes from the compared market, with a "Show all markets"
 // switch; `scale={false}` drops the corpus-size line (Check shows no counts).
 import React, { useEffect, useState } from "react";
+import { ARCHIVE_SCALE_LINE } from "../../constants.js";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { fetchSimilar } from "../../utils/tools/similarPushes";
@@ -84,7 +85,7 @@ export default function SimilarPushes({ title, body, market = null, marketLabel 
       </h3>
       <p className="text-sm text-slate-600 mt-1">
         {AGE_LINE[tier] || "The closest real pushes to yours, a year old or more."}
-        {scale && " From 650k+ in-the-wild notifications from brands across 45+ categories."}
+        {scale && ` From ${ARCHIVE_SCALE_LINE}.`}
         {filtered && ` Only from apps in ${marketLabel}.`}
       </p>
       {market && (

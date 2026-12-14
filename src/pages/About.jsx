@@ -9,7 +9,7 @@ import React from "react";
 import PublicShell from "../components/layout/PublicShell";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
 import WatchlistSampleCard from "../components/ui/WatchlistSampleCard";
-import { TRACKER_BUY_URL } from "../constants.js";
+import { ARCHIVE_SCALE_LINE, TRACKER_BUY_URL } from "../constants.js";
 import KieranImage from "../images/kieran_image.jpg";
 
 const NOT = [
@@ -42,7 +42,7 @@ function About() {
               See how the data is built&nbsp;→
             </a>
           </div>
-          <p className="text-sm text-slate-600">650k+ in-the-wild notifications from brands across 45+ categories.</p>
+          <p className="text-sm text-slate-600">{ARCHIVE_SCALE_LINE}.</p>
         </div>
         <WatchlistSampleCard />
       </section>

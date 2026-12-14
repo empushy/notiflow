@@ -17,7 +17,7 @@ import EmpushyBackground from "../components/EmpushyBackground";
 import WatchlistSampleCard from "../components/ui/WatchlistSampleCard";
 import LatestPushes from "../components/watch/LatestPushes";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
-import { TRACKER_BUY_URL } from "../constants.js";
+import { ARCHIVE_SCALE_LINE, TRACKER_BUY_URL } from "../constants.js";
 import { FINDINGS_CAVEAT, FINDINGS_URL, liveFindings } from "../utils/findings";
 
 // Each example: a job someone has, what to do, where it lives.
@@ -72,7 +72,7 @@ function Hero() {
               Or check a push for free&nbsp;→
             </Link>
           </div>
-          <p className="text-sm text-slate-600">650k+ in-the-wild notifications from brands across 45+ categories.</p>
+          <p className="text-sm text-slate-600">{ARCHIVE_SCALE_LINE}.</p>
         </div>
         <WatchlistSampleCard />
       </div>

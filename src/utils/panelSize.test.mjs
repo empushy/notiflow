@@ -5,10 +5,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ARCHIVE, ARCHIVE_TEXT, SCALE_LINE } from "../constants.js";
+import { ARCHIVE, ARCHIVE_SCALE_LINE, ARCHIVE_TEXT, SCALE_LINE } from "../constants.js";
 import { brandBySlug, searchBrands } from "./brands.js";
 import { exploreBrandByKey, searchExploreBrands } from "./explore.js";
-import { ARCHIVE_FALLBACK, archiveLabels } from "./siteNumbers.js";
+import { archiveLabels } from "./siteNumbers.js";
+import { SOP_TOTALS } from "./stateOfPush.js";
 
 const META = { default_window: "8w", windows: { "8w": { markets: [{ key: "retail", label: "Shopping & beauty" }] } } };
 
@@ -49,10 +50,36 @@ test("Explore pickers search /web/explore/brands?q= and resolve one ?key=", asyn
 test("no brand total in the site constants; the scale line is the approved one", () => {
   assert.equal("brands" in ARCHIVE, false);
   assert.equal("brands" in ARCHIVE_TEXT, false);
-  assert.equal("total_brands" in ARCHIVE_FALLBACK, false);
   assert.equal("brands" in archiveLabels(), false);
   assert.equal(SCALE_LINE, "brands across 45+ categories");
 });
+
+// Decision 47 (2026-12-14): the exact archive totals are retired; only the rounded floors are shown.
+const EXACT_TOTALS = /680[,.]?147|680(\.\d)?k|\b47\s+(app\s+)?categor|1[,.]?170\b/i;
+
+test("archive totals are the rounded floors only: 650k+ pushes, 45+ categories", () => {
+  assert.deepEqual({ ...ARCHIVE_TEXT }, { pushes: "650k+", categories: "45+" });
+  assert.deepEqual(archiveLabels(), { pushes: "650k+", markets: "45+" });
+  assert.equal(SOP_TOTALS.pushes, "650k+");
+  assert.equal(SOP_TOTALS.categories, "45+");
+  assert.equal(ARCHIVE_SCALE_LINE, "650k+ in-the-wild notifications from brands across 45+ categories");
+  assert.equal("pushes" in ARCHIVE, false);
+  assert.equal("categories" in ARCHIVE, false);
+  const shown = [ARCHIVE, ARCHIVE_TEXT, archiveLabels(), SOP_TOTALS, SCALE_LINE, ARCHIVE_SCALE_LINE].map((v) => JSON.stringify(v));
+  for (const s of shown) {
+    assert.equal(EXACT_TOTALS.test(s), false, s);
+    assert.equal(/(^|[^\d.])47([^\d.]|$)/.test(s), false, s);
+  }
+});
+
+function walk2(dir, out = []) {
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) walk2(p, out);
+    else if (/\.(html|xml|txt|json|webmanifest)$/.test(n) && !n.startsWith("_") && !/tools[\\/]data/.test(p)) out.push(p);
+  }
+  return out;
+}
 
 function walk(dir, out = []) {
   for (const n of readdirSync(dir)) {
@@ -66,9 +93,14 @@ function walk(dir, out = []) {
 test("no page shows a brand total, a full ranking or a full brand list", () => {
   const root = new URL("../", import.meta.url);
   const files = walk(root.pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+  // The crawler-facing files outside src/: index.html and public/ (except the model/benchmark data JSON).
+  const top = new URL("../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  files.push(join(top, "index.html"));
+  for (const f of walk2(join(top, "public"))) files.push(f);
   const bad = [];
   const rules = [
     [/1[,.]?170\b|1\.1k\+? brands/, "brand total"],
+    [EXACT_TOTALS, "exact archive total"],
     [/Show the full ranking|full ranking with Watchlist|every brand ranked/, "full ranking"],
     [/\/web\/brands\?with_market|loadBrands\(|loadExploreBrands\(/, "full brand list"],
   ];

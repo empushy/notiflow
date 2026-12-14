@@ -23,25 +23,24 @@ export const SITE_URL = "https://notiflow.empushy.com";
 export const DOCS_URL = "https://docs.notiflow.empushy.com";
 export const BLOG_URL = "https://blog.empushy.com";
 
-// Approved archive totals (KNOWN A3, DECISIONS "Archive figures"). Fixed values: never read these from the live
-// counter (/web/total-stats) and never show a live count next to them. `categories` = app categories, not countries.
-// No brand or app total (decision 47, 2026-12-14): the approved scale line is SCALE_LINE.
+// The archive (KNOWN A3, DECISIONS "Archive figures"). Never read totals from the live counter (/web/total-stats)
+// and never show a live or exact count. Decision 47 (2026-12-14): no brand or app total, and the archive totals are
+// shown only as rounded floors (ARCHIVE_TEXT). `categories` = app categories, not countries.
 export const ARCHIVE = Object.freeze({
-  pushes: 680147,
-  categories: 47,
   label: "archive, Oct 2020 to Apr 2026",
   period: "Oct 2020 to Apr 2026",
   years: "2020–2026",
 });
 
-// Display strings for the archive totals ("680,147", "47").
+// The one source of the archive totals as shown: rounded floors, never exact (decision 47, 2026-12-14).
 export const ARCHIVE_TEXT = Object.freeze({
-  pushes: ARCHIVE.pushes.toLocaleString("en-GB"),
-  categories: String(ARCHIVE.categories),
+  pushes: "650k+",
+  categories: "45+",
 });
 
-// The approved scale line (decision 47): brands are described by category, never counted.
-export const SCALE_LINE = "brands across 45+ categories";
+// The approved scale lines (decision 47): brands are described by category, never counted.
+export const SCALE_LINE = `brands across ${ARCHIVE_TEXT.categories} categories`;
+export const ARCHIVE_SCALE_LINE = `${ARCHIVE_TEXT.pushes} in-the-wild notifications from ${SCALE_LINE}`;
 
 // Default page meta (index.html carries the same values for crawlers that do not run JS).
 export const DEFAULT_TITLE = "NotiFlow: push notification intelligence";
