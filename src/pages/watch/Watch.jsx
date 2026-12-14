@@ -177,7 +177,7 @@ function SignedInWatch() {
         <>
           <StarredRows suffix={suffix} />
           <p className="max-w-2xl text-sm text-slate-700">
-            Watchlist adds a weekly index against each rival&apos;s usual week, offers and campaign alerts, and full history.{" "}
+            Watchlist adds each rival&apos;s week against its usual week, offers and campaign alerts, and full history.{" "}
             <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">€99 a month&nbsp;→</Link>
           </p>
         </>

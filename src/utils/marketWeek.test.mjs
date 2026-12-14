@@ -43,7 +43,9 @@ test("summary: shares and indices only, a finding for the market, peak hour", ()
   assert.deepEqual(s.offer, { value: 0.22, all: 0.06 });
   assert.deepEqual(s.peak, { hour: 19, clear: true });
   assert.equal(s.finding, "Offers doubled.");
-  assert.equal(headline(s), "Shopping & beauty: pushing in the week of 30 Nov ran 15% below its usual week.");
+  // fallback (no pace): the last FULL week with its dates
+  assert.equal(headline(s), "Last full week (30–6 Dec): Shopping & beauty ran 15% below its usual week.".replace("30–", "30 Nov–"));
+  assert.equal(headline(null), "");
   // nothing countable leaks into the summary
   assert.doesNotMatch(JSON.stringify(s), /count|apps|n_/i);
   assert.equal(weekSummary({ meta: META, overview, when: null, market: "games" }), null);

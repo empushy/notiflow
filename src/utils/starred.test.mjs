@@ -1,7 +1,7 @@
 // Starred brands + live pushes helpers (decision 37).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ago, fetchRecentPushes, isStarred, moveStar, overLimit, saveStarred, toggleStar, watchRows, weeksFromDays } from "./starred.js";
+import { ago, fetchRecentPushes, isStarred, moveStar, overLimit, saveStarred, toggleStar, watchRows } from "./starred.js";
 
 const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -23,14 +23,6 @@ test("watch rows: starred first, the first three open, no brand twice", () => {
     ["a", false, false, true], ["b", false, true, true], ["c", false, false, true], ["d", true, false, true], ["z", false, true, false],
   ]);
   assert.equal(watchRows(["A", "B", "C", "D"], [], null, slug).filter((r) => r.locked).length, 0);
-});
-
-test("four full weeks from a daily index", () => {
-  const days = Array.from({ length: 30 }, (_, i) => ({ date: `d${i}`, index: i < 2 ? 999 : 100 + (i >= 23 ? 70 : 0) }));
-  const w = weeksFromDays(days);
-  assert.equal(w.length, 4);
-  assert.deepEqual(w.map((x) => x.index), [100, 100, 100, 170]);
-  assert.deepEqual(weeksFromDays(days.slice(0, 5)), []);
 });
 
 test("relative time", () => {

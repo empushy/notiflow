@@ -8,7 +8,7 @@ import { btn } from "../ui/tokens";
 import { isStarred } from "../../utils/starred";
 import { useStarred } from "./useStarred";
 
-export const UPGRADE_LINE = "Watchlist follows more brands, with the weekly index, full history and alerts.";
+export const UPGRADE_LINE = "Watchlist follows more brands, each against its usual week, with full history and alerts.";
 
 export function UpgradeSheet({ limit = 3, onClose }) {
   return (

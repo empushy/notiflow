@@ -307,7 +307,7 @@ export default function Methodology() {
             ["Each app counts once.", "We take each app's own value, then the median across apps, with the 25th-75th percentile range."],
             ["Small cells suppressed.", "A cell with too few apps to report is withheld, not estimated."],
             ["Dominance rule.", "A pooled figure is withheld when one app supplies more than half of its values."],
-            ["No totals.", "Volumes are per-app rates, indices (a normal day = 100) or shares."],
+            ["No totals.", "Volumes are per-app rates, changes against a usual week or day, or shares."],
             ["Uncertainty.", "Comparisons resample apps (cluster bootstrap, 95% intervals); differences whose interval includes zero are labelled not significant."],
           ]}
         />

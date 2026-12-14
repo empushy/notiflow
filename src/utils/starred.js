@@ -97,17 +97,8 @@ export function watchRows(starred, pages, limit, slugOf) {
   return rows;
 }
 
-// Four weekly bars from a daily index (average day = 100): each week's mean, oldest first. Incomplete leading days
-// are dropped so every bar is a full week.
-export function weeksFromDays(days, n = 4) {
-  const vals = (days || []).map((d) => (Number.isFinite(d?.index) ? d.index : 0));
-  const weeks = [];
-  for (let end = vals.length; end - 7 >= 0 && weeks.length < n; end -= 7) {
-    const w = vals.slice(end - 7, end);
-    weeks.unshift({ index: Math.round(w.reduce((a, b) => a + b, 0) / 7) });
-  }
-  return weeks;
-}
+// (weeksFromDays removed 2026-12-14: it cut rolling 7-day blocks ending TODAY, so the newest "week" held a part day
+// and a brand only days old read "+329%". Starred rows now use GET /web/explore/pace: complete Monday weeks only.)
 
 // "4 min ago", "3 h ago", "yesterday", "5 Dec".
 export function ago(posted, now = Date.now()) {

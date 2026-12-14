@@ -11,6 +11,7 @@ import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis
 import { API_URL } from "../../flags.js";
 import { fmtDublinDate, fmtDublinDayShort } from "../../utils/dublinTime";
 import { ErrorState } from "../ui/States";
+import { dayShort, dayTick, dayVsAverage } from "../../utils/pace";
 
 const BAR = "#F98EB7"; // pink-300: the days
 const BAR_STRONG = "#D10B57"; // pink-700: the busiest day (emphasis)
@@ -33,8 +34,9 @@ async function fetchBreakdown(brand, days, token) {
   return r.json();
 }
 
-// Each day against the brand's own average day (= 100). One series: bars in one hue, the busiest day emphasised,
-// a labelled solid reference line at 100, y ticks every 100, a date tick each week.
+// Each day against the brand's own average day. One series: bars in one hue, the busiest day emphasised, a solid
+// reference line at the average day, y ticks "avg", "2×"..., a date tick each week. No index numbers on screen
+// (decision 47: a bare "100" read like a count).
 export function DailyIndexChart({ days, busiest }) {
   const data = (days || []).map((d) => ({ ...d, label: fmtDublinDayShort(d.date) }));
   const top = Math.max(200, ...data.map((d) => d.index || 0));
@@ -42,8 +44,8 @@ export function DailyIndexChart({ days, busiest }) {
   for (let t = 0; t <= Math.ceil(top / 100) * 100; t += 100) ticks.push(t);
   const every = data.length > 31 ? 14 : data.length > 14 ? 7 : data.length > 7 ? 2 : 1;
   const xticks = data.filter((_, i) => (data.length - 1 - i) % every === 0).map((d) => d.label);
-  const aria = `Pushes per day as an index, the brand's average day = 100, ${data.length} days.${
-    busiest ? ` Busiest: ${fmtDublinDate(busiest.date)}, ${busiest.index}.` : ""
+  const aria = `Pushes per day against this brand's average day, ${data.length} days.${
+    busiest ? ` Busiest: ${fmtDublinDate(busiest.date)}, ${dayVsAverage(busiest.index)}.` : ""
   }`;
   return (
     <figure className="w-full">
@@ -51,13 +53,13 @@ export function DailyIndexChart({ days, busiest }) {
       <ResponsiveContainer>
         <BarChart data={data} margin={{ top: 12, right: 20, bottom: 0, left: -12 }} barCategoryGap={2}>
           <XAxis dataKey="label" ticks={xticks} interval={0} tick={TICK} tickLine={false} axisLine={{ stroke: "#cbd5e1" }} />
-          <YAxis tick={TICK} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickLine={false} axisLine={false} width={44} />
+          <YAxis tick={TICK} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickFormatter={dayTick} tickLine={false} axisLine={false} width={44} />
           <ReferenceLine
             y={100}
             stroke={REF}
             strokeWidth={1}
           />
-          <Tooltip cursor={{ fill: "rgba(15,23,42,0.05)" }} formatter={(v) => [`${v}`, "Index (average day = 100)"]} labelFormatter={(l, p) => (p && p[0] ? fmtDublinDate(p[0].payload.date) : l)} />
+          <Tooltip cursor={{ fill: "rgba(15,23,42,0.05)" }} formatter={(v) => [dayVsAverage(v), "This day"]} labelFormatter={(l, p) => (p && p[0] ? fmtDublinDate(p[0].payload.date) : l)} />
           <Bar dataKey="index" radius={[4, 4, 0, 0]} minPointSize={0} isAnimationActive={false}>
             {data.map((d) => (
               <Cell key={d.date} fill={busiest && d.date === busiest.date ? BAR_STRONG : BAR} />
@@ -68,7 +70,7 @@ export function DailyIndexChart({ days, busiest }) {
       </div>
       <figcaption className="mt-1 flex items-center gap-2 text-xs text-slate-600">
         <span className="inline-block h-px w-5 bg-slate-700" aria-hidden="true" />
-        The line is this brand's average day (100).
+        The line is this brand's average day.
       </figcaption>
     </figure>
   );
@@ -251,9 +253,9 @@ export default function BrandRhythm({ brand }) {
                 <dd className="text-2xl font-bold tabular-nums text-slate-950">{pctText(d.active_day_share)}</dd>
               </div>
               <div>
-                <dt className="text-sm text-slate-600">Busiest day (average = 100)</dt>
+                <dt className="text-sm text-slate-600">Busiest day (vs its average day)</dt>
                 <dd className="text-2xl font-bold tabular-nums text-slate-950">
-                  {d.busiest_day ? d.busiest_day.index : "–"}
+                  {d.busiest_day ? dayShort(d.busiest_day.index) : "–"}
                   <span className="ml-1.5 text-sm font-medium text-slate-600">{d.busiest_day ? fmtDublinDayShort(d.busiest_day.date) : ""}</span>
                 </dd>
               </div>

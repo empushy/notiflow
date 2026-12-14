@@ -45,9 +45,9 @@ export function indexLabel(i) {
 // What the brand's own 100 is: the builder's cadence.baseline_weeks (weeks with enough complete-data days). Honest
 // about how many weeks we hold (live data starts mid-October), never a fixed "12-week" claim.
 export function usualWeekLabel(n) {
-  if (!Number.isInteger(n) || n < 1) return "usual week = 100";
-  if (n === 1) return "usual week = 100, from 1 week of data so far";
-  return `usual week = 100, average of the last ${n} weeks`;
+  if (!Number.isInteger(n) || n < 1) return "usual week";
+  if (n === 1) return "usual week (from 1 week of data so far)";
+  return `usual week (the average of the last ${n} weeks)`;
 }
 
 // Stale guard (same rule as the API's data_freshness): as_of is the last complete day in the build; the data is

@@ -214,7 +214,7 @@ function IndexChart({ index, rule }) {
   const max = Math.max(...index.map((d) => d.index), rule.spike_at_or_above + 10);
   return (
     <div>
-      <div className="relative flex items-end gap-[3px] h-32 border-b border-slate-300" role="img" aria-label="Daily index, normal day = 100">
+      <div className="relative flex items-end gap-[3px] h-32 border-b border-slate-300" role="img" aria-label="Each day against a normal day">
         <div className="absolute inset-x-0 border-t border-dashed border-pink-500" style={{ bottom: `${(100 * rule.spike_at_or_above) / max}%` }} />
         <div className="absolute inset-x-0 border-t border-slate-400" style={{ bottom: `${(100 * 100) / max}%` }} />
         {index.map((d) => {
@@ -239,7 +239,7 @@ function Alerts({ snap, market }) {
       <Panel
         title={`Market alerts, ${range(a.window_start, a.window_end)}`}
         cov={a.coverage}
-        note={`Daily index of like-for-like apps; normal day = 100 (the average day, ${range(a.baseline_start, a.baseline_end)}). An alert fires at ${indexText(a.rule.spike_at_or_above)} or above, or ${indexText(a.rule.drop_at_or_below)} or below.`}
+        note={`Each day of like-for-like apps against a normal day (the average day, ${range(a.baseline_start, a.baseline_end)}). An alert fires at ${indexText(a.rule.spike_at_or_above)} or above, or ${indexText(a.rule.drop_at_or_below)} or below.`}
       >
         <IndexChart index={a.index} rule={a.rule} />
         <h4 className="font-semibold text-slate-900 mt-4 mb-2">Alerts this month</h4>
@@ -249,7 +249,7 @@ function Alerts({ snap, market }) {
               <li key={x.date} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <span className={`text-[11px] font-bold uppercase tracking-wider rounded-full px-2 py-0.5 ${x.kind === "spike" ? "bg-pink-100 text-pink-800" : "bg-sky-100 text-sky-800"}`}>{x.kind}</span>
                 <span className="font-semibold text-slate-900">{day(x.date)}</span>
-                <span className="text-slate-700">{indexText(x.index)}, {times(x.index)}</span>
+                <span className="text-slate-700">{times(x.index)} ({indexText(x.index)})</span>
               </li>
             ))}
           </ul>

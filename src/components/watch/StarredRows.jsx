@@ -1,7 +1,7 @@
-// Watch rivals list from starred brands (decision 37). One row per brand: name, a 4-week sparkbar and its latest
-// 3 pushes as notification cards. Starred brands come first in the user's order; a free account's first `limit`
-// are open and the rest show locked (upgrade sheet). Paid Watchlist pages merge in: a brand both starred and
-// watched shows once, with its Watchlist weekly index and latest change. Empty: the steps to star brands.
+// Watch rivals list from starred brands (decision 37). One row per brand: name, its pace (4 full weeks + this week
+// so far, /web/explore/pace) and its latest 3 pushes as notification cards. Starred brands come first in the user's
+// order; a free account's first `limit` are open and the rest show locked (upgrade sheet). Paid Watchlist pages merge
+// in: a brand both starred and watched shows once, with its latest change. Empty: the steps to star brands.
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -11,64 +11,29 @@ import StarButton, { UpgradeSheet } from "./StarButton";
 import { useStarred } from "./useStarred";
 import { LockIcon } from "../explore/SignUpGate";
 import { btn } from "../ui/tokens";
-import { API_URL } from "../../flags.js";
+import { useExplore } from "../explore/Sections";
+import PaceBars from "./PaceBars";
 import { brandSlug } from "../../nav.js";
-import { fetchBrandPushes, watchRows, weeksFromDays } from "../../utils/starred";
+import { brandPace } from "../../utils/pace";
+import { fetchBrandPushes, watchRows } from "../../utils/starred";
 import { EventChip } from "../../pages/Watchlist";
 
-const BAR = "#F98EB7";
-const BAR_STRONG = "#D10B57";
-
-// Bars against 100 (the brand's own average week), the latest week emphasised.
-function Bars({ weeks, base = "its 4-week average" }) {
-  const w = (weeks || []).filter((x) => Number.isFinite(x.index));
-  if (!w.length) return <span className="text-sm text-slate-600">No weekly rhythm yet</span>;
-  const top = Math.max(150, ...w.map((x) => x.index));
+// The brand's pace (GET /web/explore/pace?brand=): its last 4 full weeks against its usual week (the line marked
+// "usual"), this week so far hatched, and the pace in words ("+18% so far this week", "On track", or last week with
+// its dates before two whole days of this week exist). Changes only, never index numbers or counts (decision 47).
+function Pace({ state }) {
+  if (state.loading) return <span className="h-8 w-28 animate-pulse rounded bg-slate-100" />;
+  const b = brandPace(state.data) || brandPace({ status: "none" });
+  const bars = state.data?.weeks?.length ? <PaceBars weeks={state.data.weeks} pace={state.data.pace} n={4} label={b.sentence} /> : null;
   return (
-    <span className="inline-flex items-center gap-2" role="img" aria-label={`Last ${w.length} weeks against ${base} (100): ${w.map((x) => x.index).join(", ")}`}>
-      <span className="relative inline-flex h-8 items-end gap-[2px] border-b border-slate-300" aria-hidden="true">
-        <span className="pointer-events-none absolute inset-x-0 border-t border-slate-500" style={{ bottom: `${(100 / top) * 100}%` }} />
-        {w.map((x, i) => (
-          <span key={i} className="block w-5 rounded-t-[3px]" style={{ height: `${Math.max(6, (x.index / top) * 100)}%`, background: i === w.length - 1 ? BAR_STRONG : BAR }} />
-        ))}
-      </span>
-      {/* the latest week as a change against the usual week (a bare "182" read like a count) */}
-      <span className="w-24 text-right text-sm leading-tight text-slate-600">
-        <span className="block font-semibold tabular-nums text-slate-900">
-          {w[w.length - 1].index >= 100 ? "+" : "−"}
-          {Math.abs(Math.round(w[w.length - 1].index - 100))}%
-        </span>
-        vs usual week
+    <span className="inline-flex items-center gap-3" title={b.sentence || undefined}>
+      {bars}
+      <span className={`text-right text-sm leading-tight text-slate-600 ${b.big ? "min-w-[7rem] whitespace-nowrap" : "max-w-[11rem]"}`}>
+        {b.big && <span className="block font-semibold tabular-nums text-slate-900">{b.big}</span>}
+        {b.small}
       </span>
     </span>
   );
-}
-
-// The 4 weekly bars for a brand without a Watchlist page: /web/brands/breakdown (daily index, 28 days).
-function useWeeks(brand, skip) {
-  const { getAccessTokenSilently } = useAuth0();
-  const [weeks, setWeeks] = useState(null);
-  useEffect(() => {
-    if (skip) return undefined;
-    let live = true;
-    (async () => {
-      let token = null;
-      try {
-        token = await getAccessTokenSilently();
-      } catch {
-        token = null;
-      }
-      const r = await fetch(`${API_URL}/web/brands/breakdown?${new URLSearchParams({ brand, days: "28" })}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!r.ok) throw new Error(String(r.status));
-      return weeksFromDays((await r.json()).days);
-    })().then((w) => live && setWeeks(w), () => live && setWeeks([]));
-    return () => {
-      live = false;
-    };
-  }, [brand, skip, getAccessTokenSilently]);
-  return weeks;
 }
 
 function usePushes(brand) {
@@ -98,7 +63,7 @@ function usePushes(brand) {
 
 function Row({ row, href }) {
   const page = row.page;
-  const weeks = useWeeks(row.name, !!page);
+  const pace = useExplore("pace", { brand: row.name }, { auth: true });
   const pushes = usePushes(row.name);
   const latest = page ? (page.events || [])[0] : null;
   return (
@@ -110,8 +75,8 @@ function Row({ row, href }) {
         {page && (latest ? <EventChip type={latest.type} /> : (
           <span className="inline-flex whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700">Nothing new</span>
         ))}
-        <span className="flex w-full items-center justify-between gap-3 sm:ml-auto sm:w-auto sm:justify-end">
-          {page ? <Bars weeks={(page.cadence?.weekly_index || []).slice(-3)} base="its usual week" /> : weeks ? <Bars weeks={weeks} /> : <span className="h-8 w-28 animate-pulse rounded bg-slate-100" />}
+        <span className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:ml-auto sm:w-auto sm:flex-nowrap sm:justify-end">
+          <Pace state={pace} />
           <span className="flex items-center gap-1">
             {row.starred && <StarButton brand={row.name} compact />}
             <Link to={href} className="whitespace-nowrap px-1 font-semibold text-pink-700 hover:underline">Open&nbsp;→</Link>

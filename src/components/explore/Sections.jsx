@@ -16,6 +16,7 @@ import {
   HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, fetchExplore, hh, marketLabel, marketNoun, pct, writeFilters,
 } from "../../utils/explore";
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
+import { sparkLabel } from "../../utils/pace";
 
 // One aggregate per (path, params); re-fetches when they change. `auth` sends the token when signed in (Tone tiers).
 // `skip` fetches nothing (state stays empty), e.g. the brand overlay with no brand picked.
@@ -161,7 +162,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
 
             <section className="space-y-3" aria-labelledby="ex-markets">
               <SectionHead title="Market by market" note={cardScope("overview", "markets", ctx)} id="ex-markets" />
-              <p className="text-sm text-slate-600">Each line: pushes per app per week, usual week = 100.</p>
+              <p className="text-sm text-slate-600">Each line: pushes per app, full weeks, against the market&apos;s usual week (dashed).</p>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {markets.map((m) => {
                   const picked = m.key === filters.market;
@@ -177,7 +178,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
                           {picked && <span className="rounded-full bg-pink-700 px-2 py-0.5 text-xs font-semibold text-white">Picked</span>}
                         </p>
                         <div className="mt-2">
-                          <Spark rows={m.weekly_index} label={`${m.label}: weekly index, usual week 100`} />
+                          <Spark rows={m.weekly_index} label={sparkLabel(m.label, m.weekly_index)} />
                         </div>
                         <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-slate-700">
                           {m.peak_hour != null && <span>Peak {hh(m.peak_hour)}</span>}

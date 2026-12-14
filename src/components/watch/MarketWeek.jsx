@@ -1,15 +1,19 @@
-// "This week in your market": the first thing on the signed-in Watch home (Kieran 2026-12-14). One headline sentence
-// (the latest week against the market's usual week), the 8-week line, three figures against all markets, and the
-// market's "what changed" finding when there is one. Existing Explore aggregates only; shares and indices only.
-// The market is picked with a plain select and remembered in this browser.
+// "This week in your market": the first thing on the signed-in Watch home (Kieran 2026-12-14). One headline sentence,
+// the PACE of this week so far against the usual week on the same weekdays (GET /web/explore/pace, whole days to its
+// data_to, stated under the headline); on Monday and early Tuesday the last complete week instead, with its dates.
+// Below: full weeks as bars against the line marked "usual", this week so far hatched, three figures against all
+// markets (Explore aggregates, their own dates) and the market's "what changed" finding. Changes, shares and hours
+// only: no index numbers, no counts (decision 47). The market is picked with a plain select, remembered locally.
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Spark, Tile } from "../explore/parts";
 import { useExplore } from "../explore/Sections";
+import PaceBars from "./PaceBars";
 import { API_URL } from "../../flags.js";
 import { WEEKDAYS, hh, loadMeta, marketNoun, pct, writeFilters } from "../../utils/explore";
 import { MARKET_KEY, headline, homeMarkets, pickWindow, weekSummary } from "../../utils/marketWeek";
+import { cutOff, dateSpan, paceSentence, sparkLabel } from "../../utils/pace";
 
 const stored = () => {
   try {
@@ -24,36 +28,56 @@ function Body({ meta, market }) {
   const ov = useExplore("overview", { window: win }, { auth: true });
   const ov8 = useExplore("overview", { window: meta.default_window || "8w" });
   const when = useExplore("when", { market, window: win }, { auth: true });
-  if (ov.loading || ov8.loading) return <p className="text-sm text-slate-600">Loading the week…</p>;
-  if (ov.error && ov8.error) return <p className="text-sm text-slate-700">The market figures are being rebuilt. Please look again in a moment.</p>;
+  const pace = useExplore("pace", { market }, { auth: true });
+  if (ov.loading || ov8.loading || pace.loading) return <p className="text-sm text-slate-600">Loading the week…</p>;
+  if (ov.error && ov8.error && pace.error) return <p className="text-sm text-slate-700">The market figures are being rebuilt. Please look again in a moment.</p>;
   const overview = ov.data || ov8.data;
-  const s = weekSummary({ meta, overview, when: when.data || null, market });
-  if (!s) return <p className="text-sm text-slate-700">No figures for this market this week. Pick another market.</p>;
-  const line = (ov8.data?.markets || []).find((m) => m.key === market)?.weekly_index || s.weekly;
-  const noun = marketNoun(s.label);
-  const peak = s.peak
+  const s = overview ? weekSummary({ meta, overview, when: when.data || null, market }) : null;
+  const P = pace.data && pace.data.pace ? pace.data : null;
+  const label = P?.label || s?.label || market;
+  // the pace when there is one; else the last FULL week from Explore, with its dates
+  const head = P ? paceSentence(P.pace, label) : headline(s);
+  const line = (ov8.data?.markets || []).find((m) => m.key === market)?.weekly_index || s?.weekly;
+  const noun = marketNoun(label);
+  const peak = s?.peak
     ? { value: hh(s.peak.hour), foot: s.peak.clear ? "Irish time" : `no hour leads clearly; busiest square ${WEEKDAYS[s.peak.weekday] || ""}` }
     : null;
+  const span = meta.windows?.[win];
   const q = writeFilters({ market, window: meta.default_window || "8w", compare: true, brand: "" }, meta);
+  if (!head && !s) return <p className="text-sm text-slate-700">No figures for this market this week. Pick another market.</p>;
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-2xl text-lg leading-snug text-slate-900">{headline(s)}</p>
-        {line?.length ? (
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl space-y-1">
+          {head && <p className="text-lg leading-snug text-slate-900">{head}</p>}
+          {P && (
+            <p className="text-xs text-slate-600">
+              {cutOff(P)} Usual = the median of the last {P.weeks.length} full weeks on the same weekdays.
+            </p>
+          )}
+        </div>
+        {P && P.weeks.length ? (
+          <PaceBars weeks={P.weeks} pace={P.pace} n={8} size="md" label={label} />
+        ) : line?.length ? (
           <div className="text-right">
-            <Spark rows={line} label={`${s.label}: weekly index, usual week 100`} />
-            <p className="text-xs text-slate-600">Last 8 weeks, usual week = 100</p>
+            <Spark rows={line} label={sparkLabel(label, line)} />
+            <p className="text-xs text-slate-600">Last 8 full weeks; dashed line = usual</p>
           </div>
         ) : null}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {s.offer && (
-          <Tile label="Pushes naming a price, % off or code" value={pct(s.offer.value)} foot={s.offer.all != null ? `All markets ${pct(s.offer.all)}` : null} />
-        )}
-        {s.emoji && <Tile label="Pushes with an emoji" value={pct(s.emoji.value)} foot={s.emoji.all != null ? `All markets ${pct(s.emoji.all)}` : null} />}
-        {peak && <Tile label="Busiest hour to push" value={peak.value} foot={peak.foot} />}
-      </div>
-      {s.finding && (
+      {s && (s.offer || s.emoji || peak) && (
+        <div className="space-y-1">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {s.offer && (
+              <Tile label="Pushes naming a price, % off or code" value={pct(s.offer.value)} foot={s.offer.all != null ? `All markets ${pct(s.offer.all)}` : null} />
+            )}
+            {s.emoji && <Tile label="Pushes with an emoji" value={pct(s.emoji.value)} foot={s.emoji.all != null ? `All markets ${pct(s.emoji.all)}` : null} />}
+            {peak && <Tile label="Busiest hour to push" value={peak.value} foot={peak.foot} />}
+          </div>
+          {span?.from && span?.to && <p className="text-xs text-slate-600">These three: {dateSpan(span.from, span.to)}.</p>}
+        </div>
+      )}
+      {s?.finding && (
         <p className="rounded-xl border-l-4 border-pink-700 bg-pink-50/60 px-4 py-3 text-base text-slate-900">
           <span className="mr-2 text-xs font-bold uppercase tracking-wider text-pink-800">What changed</span>
           {s.finding}
@@ -61,7 +85,7 @@ function Body({ meta, market }) {
       )}
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <Link to={`/explore/when${q}`} className="font-semibold text-pink-700 hover:underline">When {noun} push&nbsp;→</Link>
-        <Link to={`/explore/rankings${q}`} className="font-semibold text-pink-700 hover:underline">Top brands in {s.label.toLowerCase()}&nbsp;→</Link>
+        <Link to={`/explore/rankings${q}`} className="font-semibold text-pink-700 hover:underline">Top brands in {label.toLowerCase()}&nbsp;→</Link>
         <Link to={`/explore${q}`} className="font-semibold text-pink-700 hover:underline">Every market&nbsp;→</Link>
       </p>
     </div>
@@ -109,11 +133,6 @@ export default function MarketWeek({ defaultMarket = "" }) {
               ))}
             </select>
           </label>
-        ) : null}
-        {meta?.data_to ? (
-          <span className="text-sm text-slate-600 sm:ml-auto">
-            Figures to {new Date(`${meta.data_to}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}
-          </span>
         ) : null}
       </div>
       {meta && pick ? <Body meta={meta} market={pick} /> : <p className="text-sm text-slate-600">Loading the week…</p>}

@@ -15,7 +15,9 @@ test("percentages and hours", () => {
 });
 
 test("the index is never printed as a bare number", () => {
-  assert.equal(indexText(128.9), "index 129");
+  assert.equal(indexText(128.9), "+29% vs a normal day");
+  assert.equal(indexText(60), "−40% vs a normal day");
+  assert.equal(indexText(100.2), "a normal day");
   assert.equal(times(152.3), "1.52x a normal day");
 });
 

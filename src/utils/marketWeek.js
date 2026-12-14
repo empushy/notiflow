@@ -3,6 +3,8 @@
 // Shares and indices only (no counts); a week or figure the aggregate withholds is skipped without a note.
 // Pure, so `node --test` can import it.
 
+import { dateSpan } from "./pace.js";
+
 export const MARKET_KEY = "nf-home-market";
 const WINDOWS = ["2w", "4w", "8w"];
 
@@ -37,6 +39,13 @@ const dm = (iso) => {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 };
 
+// "30 Nov–6 Dec" for the Monday-start week beginning `iso` (same as utils/pace dateSpan).
+export function weekSpan(iso) {
+  const a = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(a.getTime())) return "";
+  return dateSpan(iso, new Date(a.getTime() + 6 * 86400000).toISOString().slice(0, 10));
+}
+
 // Everything the card says for one market. `overview` = /web/explore/overview for `window`; `when` = /when for
 // (market, window) or null. Returns null when the market has no figures.
 export function weekSummary({ meta, overview, when, market }) {
@@ -51,7 +60,7 @@ export function weekSummary({ meta, overview, when, market }) {
     market,
     label: m.label,
     window: overview.window,
-    week: last ? { from: last.week, label: dm(last.week), index: last.index, words: indexWords(last.index) } : null,
+    week: last ? { from: last.week, label: dm(last.week), span: weekSpan(last.week), index: last.index, words: indexWords(last.index) } : null,
     trend: last && prev ? Math.sign(Math.round(last.index - prev.index)) : 0,
     weekly: m.weekly_index || [],
     offer: Number.isFinite(m.offer) ? { value: m.offer, all: t.offer?.value ?? null } : null,
@@ -62,9 +71,8 @@ export function weekSummary({ meta, overview, when, market }) {
   };
 }
 
-// The one headline sentence.
+// The fallback headline (no pace for this market): the last FULL week, with its dates, never a part-week.
 export function headline(s) {
-  if (!s) return "";
-  if (s.week) return `${s.label}: pushing in the week of ${s.week.label} ran ${s.week.words}.`;
-  return `${s.label}: the latest figures.`;
+  if (!s?.week) return "";
+  return `Last full week (${s.week.span}): ${s.label} ran ${s.week.words}.`;
 }

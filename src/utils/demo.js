@@ -53,10 +53,12 @@ export function hour(v) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-// The index is always printed with the word "index" (normal day = 100), never as a bare number.
+// The index is printed as a change against a normal day, never as a number (decision 47: "index 100" read like a
+// count of pushes).
 export function indexText(v) {
   if (v === null || v === undefined) return "-";
-  return `index ${Math.round(Number(v))}`;
+  const d = Math.round(Number(v) - 100);
+  return d === 0 ? "a normal day" : `${d > 0 ? "+" : "−"}${Math.abs(d)}% vs a normal day`;
 }
 
 export function times(v) {

@@ -7,6 +7,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
 
 import BrandCombobox from "../components/ui/BrandCombobox";
+import { indexVsUsual, signedPct } from "../utils/pace";
 import { filterBrands } from "../utils/brands";
 import {
   CAVEAT,
@@ -109,8 +110,8 @@ function niceCeil(v) {
   return Math.ceil(v / step - 1e-9) * step;
 }
 
-// One baseline: 100 = the brand's own usual week over the weeks we hold (cadence.baseline_weeks; a different 100 from
-// the market index above it).
+// One baseline: the brand's own usual week over the weeks we hold (cadence.baseline_weeks). Shown as a change
+// ("+12% vs usual"), never as an index number (decision 47: a bare "100" read like a weekly count).
 function WeeklyIndex({ weeks, baselineWeeks }) {
   const data = (weeks || []).map((w) => ({ week: fmtDay(w.week_start), index: w.index }));
   const top = Math.max(200, ...data.map((d) => d.index || 0));
@@ -118,16 +119,16 @@ function WeeklyIndex({ weeks, baselineWeeks }) {
   for (let t = 0; t <= Math.ceil(top / 50) * 50; t += 50) ticks.push(t);
   const last = data[data.length - 1];
   const label = last
-    ? `Weekly send rate against this brand's own ${usualWeekLabel(baselineWeeks)}. Latest week, ${last.week}: ${last.index}.`
+    ? `Weekly send rate against this brand's own ${usualWeekLabel(baselineWeeks)}. Latest week, ${last.week}: ${indexVsUsual(last.index)}.`
     : "Weekly send rate against this brand's own usual week: no data yet.";
   return (
     <figure className="h-40 w-full" role="img" aria-label={label}>
       <ResponsiveContainer>
-        <BarChart data={data} margin={{ top: 14, right: 4, bottom: 0, left: -24 }}>
+        <BarChart data={data} margin={{ top: 14, right: 4, bottom: 0, left: -12 }}>
           <XAxis dataKey="week" tick={TICK} interval={2} />
-          <YAxis tick={TICK} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} />
+          <YAxis tick={TICK} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickFormatter={(t) => (t === 100 ? "usual" : signedPct(t - 100))} />
           <ReferenceLine y={100} stroke={REF} strokeWidth={1} />
-          <Tooltip formatter={(v) => [`index ${v}`, "This brand vs its usual week"]} />
+          <Tooltip formatter={(v) => [indexVsUsual(v), "This brand"]} />
           <Bar dataKey="index" radius={[3, 3, 0, 0]}>
             {data.map((d, i) => (
               <Cell key={i} fill={i === data.length - 1 ? BAR_STRONG : BAR} />
@@ -215,7 +216,11 @@ export function BrandPage({ p }) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card id="cadence" title="Send cadence" subtitle="Last 4 weeks.">
           <div className="grid grid-cols-2 gap-4 mb-3">
-            <Stat label="Vs market (median = 100)" value={c.index_vs_market ?? "–"} note={indexLabel(c.index_vs_market).replace(/^\d+ /, "")} />
+            <Stat
+              label="Vs the market's median brand"
+              value={Number.isFinite(c.index_vs_market) ? (Math.abs(c.index_vs_market - 100) <= 3 ? "About the same" : signedPct(Math.round(c.index_vs_market - 100))) : "–"}
+              note={Number.isFinite(c.index_vs_market) ? indexLabel(c.index_vs_market).replace(/^\d+ \((.*)\)$/, "$1") : null}
+            />
             <Stat label="Days with a push" value={pct(c.active_day_share)} note="of days in the window" />
           </div>
           {weeklyWithheld(c) ? (
@@ -330,7 +335,7 @@ function MiniWeeks({ weeks }) {
   const top = Math.max(150, ...w.map((x) => x.index));
   const last = w[w.length - 1];
   return (
-    <span className="inline-flex items-center gap-2" role="img" aria-label={`Last ${w.length} weeks against its usual week (100): ${w.map((x) => x.index).join(", ")}`}>
+    <span className="inline-flex items-center gap-2" role="img" aria-label={`Last ${w.length} weeks against its usual week: ${w.map((x) => indexVsUsual(x.index)).join(", ")}`}>
       <span className="relative inline-flex h-8 items-end gap-[2px] border-b border-slate-300" aria-hidden="true">
         <span className="pointer-events-none absolute inset-x-0 border-t border-slate-500" style={{ bottom: `${(100 / top) * 100}%` }} />
         {w.map((x, i) => (
@@ -341,7 +346,7 @@ function MiniWeeks({ weeks }) {
           />
         ))}
       </span>
-      <span className="w-10 text-right text-sm font-semibold tabular-nums text-slate-900">{last.index}</span>
+      <span className="w-24 text-right text-sm font-semibold tabular-nums text-slate-900">{indexVsUsual(last.index)}</span>
     </span>
   );
 }
