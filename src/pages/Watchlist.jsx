@@ -1,12 +1,13 @@
 // Watch parts (decision 33): the paid brand page, the rival rows, the picker, alert settings and the data hook.
 // Pages: src/pages/watch/Watch.jsx (/watch, /watch/:slug, /watch/brands). Data: GET /web/watchlist/* (API flag
 // WATCHLIST_ENABLED). Dev-only preview with SYNTHETIC data: ?preview=1 (stripped from production builds).
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
 
 import BrandCombobox from "../components/ui/BrandCombobox";
+import { filterBrands } from "../utils/brands";
 import {
   CAVEAT,
   EVENT_LABEL,
@@ -432,27 +433,29 @@ export function AlertSettings({ me, onSave, saving, message }) {
   );
 }
 
-// Pick up to five rivals: the shared brand combobox (grouped by market, type to filter), never a wall of chips.
-// Picked brands are listed as removable rows; Save writes them.
-export function Picker({ catalogue, picks, onSave, saving, market = null }) {
+// Pick up to five rivals: the shared brand combobox (grouped by market, type to search), never a wall of chips.
+// Decision 47 (2026-12-14): the picker asks the server as you type (/catalogue?q=, at most 8 matches, no total);
+// names of the brands already picked come with the catalogue answer (`picked`). Save writes them.
+export function Picker({ search, picked = [], picks, onSave, saving, market = null }) {
   const [sel, setSel] = useState(picks);
+  const [names, setNames] = useState({});
   useEffect(() => setSel(picks), [picks]);
-  const brands = useMemo(
-    () => (catalogue || []).filter((b) => !market || b.market_label === market).map((b) => ({ name: b.name, slug: b.slug, market: b.market_label || "Other apps" })),
-    [catalogue, market],
-  );
-  const name = Object.fromEntries((catalogue || []).map((b) => [b.slug, b.name]));
+  const name = { ...Object.fromEntries((picked || []).map((b) => [b.slug, b.name])), ...names };
   const full = sel.length >= MAX_BRANDS;
   return (
     <div id="picker" className="space-y-3">
       <BrandCombobox
         id="wl-pick"
         label={full ? `Five rivals picked. Remove one to add another.` : `Add a rival (${sel.length} of ${MAX_BRANDS})`}
-        brands={brands}
+        search={(q) => search(q, market)}
+        searchKey={market || ""}
         exclude={sel}
         disabled={full}
         showRecent={false}
-        onPick={(b) => setSel(togglePick(sel, b.slug))}
+        onPick={(b) => {
+          setNames((n) => ({ ...n, [b.slug]: b.name }));
+          setSel(togglePick(sel, b.slug));
+        }}
         className="sm:max-w-md"
       />
       {sel.length ? (
@@ -474,6 +477,9 @@ export function Picker({ catalogue, picks, onSave, saving, market = null }) {
   );
 }
 
+// Rows as the combobox wants them.
+const toRow = (b) => ({ name: b.name, slug: b.slug, market: b.market_label || "Other apps" });
+
 export function useWatchlist() {
   const { getAccessTokenSilently } = useAuth0();
   const [params] = useSearchParams();
@@ -491,7 +497,13 @@ export function useWatchlist() {
         /* built-in synthetic sample */
       }
       const me = { ...SAMPLE_ME, brands: sample.pages.map((p) => p.slug) };
-      setState({ loading: false, me, catalogue: sample.catalogue, data: sample, preview: true });
+      // dev preview only: the synthetic sample is searched in the browser, the same way the server does
+      const cat = sample.catalogue || [];
+      const bySlug = Object.fromEntries(cat.map((b) => [b.slug, b]));
+      const search = async (q, market) =>
+        filterBrands(cat.filter((b) => !market || b.market_label === market).map(toRow), q).flatMap((g) => g.items).slice(0, 8);
+      setState({ loading: false, me, markets: [...new Set(cat.map((b) => b.market_label).filter(Boolean))].sort(),
+        picked: me.brands.map((x) => bySlug[x]).filter(Boolean), search, data: sample, preview: true });
       return;
     }
     const get = () => getAccessTokenSilently();
@@ -505,7 +517,11 @@ export function useWatchlist() {
       setState({ loading: false, error: cat.status === 503 || data.status === 503 ? "no_data" : "error", me: me.body });
       return;
     }
-    setState({ loading: false, me: me.body, catalogue: cat.body.brands, data: data.body });
+    const search = async (q, market) => {
+      const r = await api(get, `/catalogue?${new URLSearchParams(market ? { q, market } : { q })}`);
+      return r.ok ? (r.body.brands || []).map(toRow) : [];
+    };
+    setState({ loading: false, me: me.body, markets: cat.body.markets || [], picked: cat.body.picked || [], search, data: data.body });
   }, [getAccessTokenSilently, preview]);
 
   useEffect(() => {

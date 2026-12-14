@@ -1,7 +1,7 @@
 // Brand picker data (decision 33, K2): one searchable combobox for every brand picker, grouped by market, filtered
 // as you type, never the whole list at a glance. Pure helpers, so `node --test` can import them.
-// API: GET /web/brands?with_market=1 -> {data: [{name, market}]}; an older API returns {data: ["name", ...]}, which
-// lands in one "Other apps" group.
+// API: GET /web/brands?q= -> {data: [{name, slug, market}]}, at most 8 (server-side search, decision 47); rows
+// without a market land in one "Other apps" group.
 import { brandSlug } from "../nav.js";
 
 export const OTHER_MARKET = "Other apps";
@@ -94,20 +94,19 @@ export function pushRecent(brand) {
   }
 }
 
-// One shared fetch per page load.
-let cache = null;
-export function loadBrands(apiUrl, fetchImpl = globalThis.fetch) {
-  if (!cache) {
-    cache = fetchImpl(`${apiUrl || ""}/web/brands?with_market=1`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`brands ${r.status}`))))
-      .then(normaliseBrands)
-      .catch((e) => {
-        cache = null;
-        throw e;
-      });
-  }
-  return cache;
+// Decision 47 (2026-12-14): never the whole brand list. The picker sends what was typed and gets at most 8 matches
+// back (no total); a page that knows a slug resolves just that brand.
+// GET /web/brands?q=<text> -> {data: [{name, slug, market}]}; GET /web/brands?slug=<slug> -> {data: [brand]} or [].
+export function searchBrands(apiUrl, q, fetchImpl = globalThis.fetch) {
+  const text = String(q || "").trim();
+  if (!text) return Promise.resolve([]);
+  return fetchImpl(`${apiUrl || ""}/web/brands?${new URLSearchParams({ q: text })}`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`brands ${r.status}`))))
+    .then(normaliseBrands);
 }
-export function _resetBrandsCache() {
-  cache = null;
+export function brandBySlug(apiUrl, slug, fetchImpl = globalThis.fetch) {
+  if (!slug) return Promise.resolve(null);
+  return fetchImpl(`${apiUrl || ""}/web/brands?${new URLSearchParams({ slug })}`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`brands ${r.status}`))))
+    .then((j) => normaliseBrands(j)[0] || null);
 }

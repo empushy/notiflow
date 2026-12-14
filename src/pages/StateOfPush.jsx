@@ -180,7 +180,7 @@ export default function StateOfPush() {
             ))}
           </ul>
           <p className="text-sm text-slate-700">
-            Built on {SOP_TOTALS.pushes} pushes from {SOP_TOTALS.brands} brands across {SOP_TOTALS.categories} app categories (
+            Built on {SOP_TOTALS.pushes} pushes from brands across {SOP_TOTALS.categories} app categories (
             {SOP_TOTALS.window}), plus live data from autumn 2026.
           </p>
         </div>

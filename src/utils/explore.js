@@ -106,19 +106,20 @@ export function _resetExploreCache() {
 }
 
 // ---------------------------------------------------------------- step 3: brands, compare, rankings
-// The picker list from /web/explore/brands as BrandCombobox wants it ({name, slug, market label}); memoized.
-let brandsMemo = null;
-export function loadExploreBrands(apiUrl, meta, opts) {
-  if (!brandsMemo)
-    brandsMemo = fetchExplore(apiUrl, "brands", {}, opts).catch((e) => ((brandsMemo = null), Promise.reject(e)));
-  return brandsMemo.then((r) => toPicker(r.brands, meta));
+// The picker typeahead (decision 47, 2026-12-14): /web/explore/brands?q= answers at most 8 matches, never the list or
+// a total; ?key= resolves one brand already in the URL. Rows come back as BrandCombobox wants them.
+export function searchExploreBrands(apiUrl, meta, q, opts) {
+  const text = String(q || "").trim();
+  if (!text) return Promise.resolve([]);
+  return fetchExplore(apiUrl, "brands", { q: text }, opts).then((r) => toPicker(r.brands, meta));
+}
+export function exploreBrandByKey(apiUrl, meta, key, opts) {
+  if (!key) return Promise.resolve(null);
+  return fetchExplore(apiUrl, "brands", { key }, opts).then((r) => toPicker(r.brands, meta)[0] || null);
 }
 export function toPicker(brands, meta) {
   const labels = Object.fromEntries((meta?.windows?.[meta?.default_window || "8w"]?.markets || []).map((m) => [m.key, m.label]));
   return (brands || []).map((b) => ({ name: b.name, slug: b.key, market: labels[b.market] || "Other apps", icon: b.icon, marketKey: b.market }));
-}
-export function _resetBrandsMemo() {
-  brandsMemo = null;
 }
 
 // Metrics shared by the brand strip and Compare: [key, label, format, kind]. kind "share" draws a meter.

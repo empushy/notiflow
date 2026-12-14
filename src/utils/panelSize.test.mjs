@@ -1,0 +1,80 @@
+// Decision 47 (2026-12-14): never reveal how many apps or brands we track, to anyone, paying customers included.
+// Pickers search the server (at most 8 matches, no total); rankings show a top 10 plus "your brands" bands; no page
+// or constant carries a brand total.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { ARCHIVE, ARCHIVE_TEXT, SCALE_LINE } from "../constants.js";
+import { brandBySlug, searchBrands } from "./brands.js";
+import { exploreBrandByKey, searchExploreBrands } from "./explore.js";
+import { ARCHIVE_FALLBACK, archiveLabels } from "./siteNumbers.js";
+
+const META = { default_window: "8w", windows: { "8w": { markets: [{ key: "retail", label: "Shopping & beauty" }] } } };
+
+function fakeFetch(body) {
+  const calls = [];
+  const f = async (url) => {
+    calls.push(url);
+    return { ok: true, json: async () => body };
+  };
+  f.calls = calls;
+  return f;
+}
+
+test("brand pickers ask the server with the typed text, never for the whole list", async () => {
+  const f = fakeFetch({ data: [{ name: "Zeta Shop", slug: "zeta-shop", market: "Shopping & beauty" }] });
+  assert.deepEqual(await searchBrands("https://api", "  ", f), []);
+  assert.equal(f.calls.length, 0);
+  const hits = await searchBrands("https://api", "zet", f);
+  assert.equal(f.calls[0], "https://api/web/brands?q=zet");
+  assert.deepEqual(hits, [{ name: "Zeta Shop", slug: "zeta-shop", market: "Shopping & beauty" }]);
+  const one = await brandBySlug("https://api", "zeta-shop", f);
+  assert.equal(f.calls[1], "https://api/web/brands?slug=zeta-shop");
+  assert.equal(one.name, "Zeta Shop");
+  assert.equal(await brandBySlug("https://api", "nope", fakeFetch({ data: [] })), null);
+});
+
+test("Explore pickers search /web/explore/brands?q= and resolve one ?key=", async () => {
+  const f = fakeFetch({ brands: [{ key: "temu", name: "Temu", market: "retail", icon: null }] });
+  assert.deepEqual(await searchExploreBrands("https://api", META, "", { fetchImpl: f }), []);
+  const hits = await searchExploreBrands("https://api", META, "te", { fetchImpl: f });
+  assert.equal(f.calls[0], "https://api/web/explore/brands?q=te");
+  assert.equal(hits[0].market, "Shopping & beauty");
+  const one = await exploreBrandByKey("https://api", META, "temu", { fetchImpl: f });
+  assert.equal(f.calls[1], "https://api/web/explore/brands?key=temu");
+  assert.equal(one.slug, "temu");
+});
+
+test("no brand total in the site constants; the scale line is the approved one", () => {
+  assert.equal("brands" in ARCHIVE, false);
+  assert.equal("brands" in ARCHIVE_TEXT, false);
+  assert.equal("total_brands" in ARCHIVE_FALLBACK, false);
+  assert.equal("brands" in archiveLabels(), false);
+  assert.equal(SCALE_LINE, "brands across 45+ categories");
+});
+
+function walk(dir, out = []) {
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (/\.(jsx?|mjs|html)$/.test(n) && !n.endsWith(".test.mjs")) out.push(p);
+  }
+  return out;
+}
+
+test("no page shows a brand total, a full ranking or a full brand list", () => {
+  const root = new URL("../", import.meta.url);
+  const files = walk(root.pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+  const bad = [];
+  const rules = [
+    [/1[,.]?170\b|1\.1k\+? brands/, "brand total"],
+    [/Show the full ranking|full ranking with Watchlist|every brand ranked/, "full ranking"],
+    [/\/web\/brands\?with_market|loadBrands\(|loadExploreBrands\(/, "full brand list"],
+  ];
+  for (const f of files) {
+    const s = readFileSync(f, "utf8");
+    for (const [re, what] of rules) if (re.test(s)) bad.push(`${f}: ${what}`);
+  }
+  assert.deepEqual(bad, []);
+});

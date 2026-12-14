@@ -167,13 +167,13 @@ export function StarSteps() {
   );
 }
 
-// brands: the picker list ({name, slug}); pages: the user's Watchlist pages (paid) or []; suffix: preview query.
-export default function StarredRows({ brands = [], pages = [], suffix = "" }) {
+// pages: the user's Watchlist pages (paid) or []; suffix: preview query. Starred names map to slugs with brandSlug,
+// the same slug the API gives (decision 47: no brand list is loaded for this).
+export default function StarredRows({ pages = [], suffix = "" }) {
   const s = useStarred();
   const [upgrade, setUpgrade] = useState(false);
   if (s.loading && !pages.length) return <div className="h-40 animate-pulse rounded-xl bg-slate-50" />;
-  const byName = new Map(brands.map((b) => [b.name.toLowerCase(), b.slug]));
-  const rows = watchRows(s.brands, pages, s.limit, (n) => byName.get(n.toLowerCase()) || brandSlug(n));
+  const rows = watchRows(s.brands, pages, s.limit, brandSlug);
   if (!rows.length) return <StarSteps />;
   const locked = rows.filter((r) => r.locked);
   return (

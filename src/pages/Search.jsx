@@ -8,7 +8,7 @@ import { Search as SearchIcon, ChevronDown } from "lucide-react";
 
 import AppShell from "../components/layout/AppShell";
 import BrandCombobox from "../components/ui/BrandCombobox";
-import { loadBrands } from "../utils/brands";
+import { searchBrands } from "../utils/brands";
 import { cleanJoin } from "../utils/explore";
 import Loader from "../partials/dashboard/Loader";
 
@@ -551,8 +551,6 @@ function Search({ embedded = false }) {
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [selectedType, setSelectedType] = useState("");
   const [sortBy, setSortBy] = useState("relevance"); // "relevance" or "date"
-  const [brandOptions, setBrandOptions] = useState([]);
-  const [brandLoading, setBrandLoading] = useState(false);
   const [genres, setGenres] = useState([]);
   const [loadingMetadata, setLoadingMetadata] = useState(false);
   const [highlightSemantic, setHighlightSemantic] = useState(null);
@@ -564,18 +562,7 @@ function Search({ embedded = false }) {
     { key: "promotions", label: "Promotions", color: "#FECDD3" }, // rose-200
   ];
 
-  // Fetch brand options (searchable)
-  // Brand filter: the shared brand list, grouped by market (one combobox, nothing listed until you type).
-  const fetchBrands = useCallback(async () => {
-    try {
-      setBrandLoading(true);
-      setBrandOptions(await loadBrands(API_URL));
-    } catch (error) {
-      setBrandOptions([]);
-    } finally {
-      setBrandLoading(false);
-    }
-  }, []);
+  // Brand filter: the shared combobox, server-side search (decision 47: never the brand list).
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -599,8 +586,7 @@ function Search({ embedded = false }) {
   // Fetch metadata on component mount
   useEffect(() => {
     fetchMetadata();
-    fetchBrands();
-  }, [fetchBrands]);
+  }, []);
 
   const buildSearchParams = (rawQuery, brandFilter = []) => {
     const params = new URLSearchParams();
@@ -832,9 +818,8 @@ function Search({ embedded = false }) {
                         <BrandCombobox
                           id="search-brand"
                           label="Brand"
-                          brands={brandOptions}
-                          loading={brandLoading}
-                          exclude={brandOptions.filter((b) => selectedBrands.includes(b.name)).map((b) => b.slug)}
+                          search={(q) => searchBrands(API_URL, q)}
+                          exclude={selectedBrands.map((b) => brandSlug(b))}
                           onPick={(b) => setSelectedBrands((prev) => (prev.includes(b.name) ? prev : [...prev, b.name]))}
                         />
                         {selectedBrands.length > 0 && (

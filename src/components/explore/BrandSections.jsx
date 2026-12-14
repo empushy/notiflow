@@ -1,7 +1,7 @@
 // Explore step 3 (decisions 34 + 35, 2026-12-10): one brand over its market, brand vs brand, and ranked tables per
 // market. Every figure is pre-built (hub build_explore.py -> /web/explore/brand, /compare, /rankings); the tier is
-// decided on the server: free and signed-out get each ranking's top 3 and compare 2 brands, Watchlist gets full
-// rankings, more brands and the CSV export. Rates and shares only, never counts. Brands need 20+ pushes in the
+// decided on the server: free and signed-out get each ranking's top 3 and compare 2 brands, Watchlist gets a top 10
+// plus its own brands as bands, more brands and the CSV export. Rates and shares only, never counts. Brands need 20+ pushes in the
 // window for a figure; thinner brands say so.
 import React, { useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -113,7 +113,7 @@ export function BrandStrip({ meta, filters, state, scope }) {
 }
 
 // ------------------------------------------------------------------ brand vs brand
-export function ExploreCompareSection({ meta, filters, brands }) {
+export function ExploreCompareSection({ meta, filters, brands = [], searchBrands }) {
   const [params, setParams] = useSearchParams();
   const keys = (params.get("brands") || "").split(",").map((s) => s.trim().toLowerCase()).filter((s) => /^[a-z0-9-]{1,80}$/.test(s));
   const state = useExplore(keys.length ? "compare" : "meta", keys.length ? { brands: keys.join(","), window: filters.window } : {}, { auth: true });
@@ -123,7 +123,10 @@ export function ExploreCompareSection({ meta, filters, brands }) {
     else q.delete("brands");
     setParams(q, { replace: true });
   };
-  const byKey = Object.fromEntries(brands.map((b) => [b.slug, b]));
+  const byKey = {
+    ...Object.fromEntries((state.data?.brands || []).map((r) => r.brand).filter(Boolean).map((b) => [b.key, b])),
+    ...Object.fromEntries(brands.map((b) => [b.slug, b])),
+  };
   const upgrade = state.error && /403/.test(String(state.error.message));
   const cap = state.data?.max_brands || 2;
   return (
@@ -147,11 +150,11 @@ export function ExploreCompareSection({ meta, filters, brands }) {
           <Upgrade>Free accounts compare two brands at a time. Watchlist compares up to six.</Upgrade>
         ) : keys.length < cap ? (
           <div className="max-w-sm">
-            <BrandCombobox label={keys.length ? "Add a brand" : "Pick a brand"} brands={brands} exclude={keys} loading={!brands.length}
+            <BrandCombobox label={keys.length ? "Add a brand" : "Pick a brand"} search={searchBrands} exclude={keys}
               onPick={(b) => setKeys([...keys, b.slug])} />
           </div>
         ) : state.data?.tier !== "paid" ? (
-          <Upgrade>Free accounts compare two brands at a time. Watchlist compares up to six, plus full rankings and export.</Upgrade>
+          <Upgrade>Free accounts compare two brands at a time. Watchlist compares up to six, plus top-ten rankings and export.</Upgrade>
         ) : null}
       </section>
       {keys.length > 0 && !upgrade && (
@@ -239,47 +242,54 @@ function CompareTable({ meta, filters, rows, tier }) {
 }
 
 // ------------------------------------------------------------------ ranked tables
-const PAID_FIRST = 10;
+// Decision 47 (2026-12-14): the API sends each ranking's leading rows (ranks 1 to 10 at most) and, for Watchlist,
+// the customer's own and starred brands as a band (top quarter, middle half, bottom quarter), never a rank past the
+// top or a total. A withheld table is left out (decision 44).
+export const BAND_TEXT = { top_quarter: "Top quarter", middle_half: "Middle half", bottom_quarter: "Bottom quarter" };
+
+function RankRow({ r, place, def, brands, meta, filters, mine }) {
+  const b = brands[r.key] || {};
+  return (
+    <li className={`flex min-h-[48px] items-center gap-3 py-1.5 ${mine ? "rounded-lg bg-pink-50 px-2" : ""}`}>
+      {place}
+      <BrandIcon src={b.icon} name={b.name} size="h-7 w-7" />
+      <Link to={`/explore${writeFilters({ ...filters, brand: r.key, market: filters.market }, meta)}`}
+        className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 hover:text-pink-700 hover:underline">
+        {b.name || r.key}
+      </Link>
+      <span className="text-sm font-semibold tabular-nums text-slate-900">{rankValue(def.unit, r)}</span>
+    </li>
+  );
+}
 
 function RankingCard({ def, table, brands, meta, filters, tier }) {
-  const [all, setAll] = useState(false);
-  if (table.withheld)
-    return (
-      <section className={`${box} space-y-2`}>
-        <h3 className="font-semibold text-slate-900">{def.label}</h3>
-        <p className="text-sm text-slate-600">Too few brands with enough pushes here for a fair ranking.</p>
-      </section>
-    );
-  const rows = tier === "paid" && !all ? table.rows.slice(0, PAID_FIRST) : table.rows;
+  if (!table || table.withheld || !table.rows?.length) return null;
+  const own = table.mine || [];
   return (
     <section className={`${box} space-y-2`}>
       <h3 className="font-semibold text-slate-900">{def.label}</h3>
       <p className="text-sm text-slate-600">{def.note}</p>
       <ol className="divide-y divide-slate-100">
-        {rows.map((r, i) => {
-          const b = brands[r.key] || {};
-          const mine = r.key === filters.brand;
-          return (
-            <li key={r.key} className={`flex min-h-[48px] items-center gap-3 py-1.5 ${mine ? "rounded-lg bg-pink-50 px-2" : ""}`}>
-              <span className="w-6 text-right text-sm font-semibold tabular-nums text-slate-600">{i + 1}</span>
-              <BrandIcon src={b.icon} name={b.name} size="h-7 w-7" />
-              <Link to={`/explore${writeFilters({ ...filters, brand: r.key, market: filters.market }, meta)}`}
-                className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 hover:text-pink-700 hover:underline">
-                {b.name || r.key}
-              </Link>
-              <span className="text-sm font-semibold tabular-nums text-slate-900">{rankValue(def.unit, r)}</span>
-            </li>
-          );
-        })}
+        {table.rows.map((r, i) => (
+          <RankRow key={r.key} r={r} def={def} brands={brands} meta={meta} filters={filters}
+            mine={r.mine || r.key === filters.brand}
+            place={<span className="w-6 text-right text-sm font-semibold tabular-nums text-slate-600">{r.rank || i + 1}</span>} />
+        ))}
       </ol>
-      {tier === "paid" && table.rows.length > PAID_FIRST && (
-        <button type="button" onClick={() => setAll((a) => !a)} className={`${btn.link} min-h-[44px] text-sm`}>
-          {all ? "Show the top 10" : "Show the full ranking"}
-        </button>
+      {own.length > 0 && (
+        <div className="space-y-1 pt-1">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Your brands</p>
+          <ul className="divide-y divide-slate-100">
+            {own.map((r) => (
+              <RankRow key={r.key} r={r} def={def} brands={brands} meta={meta} filters={filters} mine
+                place={<span className="w-28 shrink-0 text-xs font-semibold text-slate-700">{BAND_TEXT[r.band] || ""}</span>} />
+            ))}
+          </ul>
+        </div>
       )}
       {tier !== "paid" && table.more && (
         <p className="text-sm text-slate-700">
-          <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">See the full ranking with Watchlist&nbsp;→</Link>
+          <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">See the top ten and where your brands sit with Watchlist&nbsp;→</Link>
         </p>
       )}
     </section>
@@ -295,8 +305,9 @@ export function ExploreRankingsSection({ meta, filters }) {
     <Loadable state={state}>
       {(d) => {
         const defs = d.definitions || [];
-        const general = defs.filter((x) => !x.tone);
-        const tone = defs.filter((x) => x.tone);
+        const shown = defs.filter((x) => d.tables?.[x.key]?.rows?.length);
+        const general = shown.filter((x) => !x.tone);
+        const tone = shown.filter((x) => x.tone);
         const exportCsv = async () => {
           setCsv("Preparing…");
           try {
@@ -308,7 +319,7 @@ export function ExploreRankingsSection({ meta, filters }) {
           }
         };
         const card = (def) => (
-          <RankingCard key={def.key} def={def} table={d.tables[def.key] || { withheld: "too_few_brands" }} brands={d.brands || {}}
+          <RankingCard key={def.key} def={def} table={d.tables[def.key]} brands={d.brands || {}}
             meta={meta} filters={filters} tier={d.tier} />
         );
         return (
@@ -327,7 +338,7 @@ export function ExploreRankingsSection({ meta, filters }) {
                 </div>
               )}
             </div>
-            {d.limited && <Upgrade>You see each ranking's top 3. Watchlist shows every brand ranked, with a CSV export.</Upgrade>}
+            {d.limited && <Upgrade>You see each ranking's top 3. Watchlist shows the top 10, where your own brands sit, and a CSV export.</Upgrade>}
             <div className="grid gap-4 lg:grid-cols-2">{general.map(card)}</div>
             {tone.length > 0 && (
               <>

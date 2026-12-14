@@ -23,7 +23,7 @@ import { LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
 import { API_URL } from "../../flags.js";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
-import { findBySlug, loadBrands, pushRecent } from "../../utils/brands";
+import { brandBySlug, pushRecent, searchBrands } from "../../utils/brands";
 import { CAVEAT, fmtDay } from "../../utils/watchlist";
 import { AlertSettings, BrandPage, Card, Fold, Picker, StaleLine, Status, useWatchlist } from "../Watchlist";
 
@@ -109,7 +109,7 @@ function Pitch({ signedIn }) {
 
 // Watchlist customer, nothing picked yet: the same 3 steps, done in place.
 function FirstVisit({ s, onSave, saving }) {
-  const markets = useMemo(() => [...new Set((s.catalogue || []).map((b) => b.market_label).filter(Boolean))], [s.catalogue]);
+  const markets = s.markets || [];
   const [market, setMarket] = useState(null);
   return (
     <section className="max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
@@ -129,7 +129,7 @@ function FirstVisit({ s, onSave, saving }) {
               </button>
             ))}
           </div>,
-          <Picker key="p" catalogue={s.catalogue || []} picks={s.me.brands || []} saving={saving} onSave={onSave} market={market} />,
+          <Picker key="p" search={s.search} picked={s.picked} picks={s.me.brands || []} saving={saving} onSave={onSave} market={market} />,
           null,
         ]}
       </Steps>
@@ -143,20 +143,12 @@ function SignedInWatch() {
   const s = useWatchlist();
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
-  const [brands, setBrands] = useState([]);
   const [params] = useSearchParams();
   const suffix = s.preview ? `?preview=${params.get("preview")}` : "";
   const pages = useMemo(() => {
     const by = Object.fromEntries((s.data?.pages || []).map((p) => [p.slug, p]));
     return (s.me?.brands || []).map((b) => by[b]).filter(Boolean);
   }, [s.data, s.me]);
-  useEffect(() => {
-    let live = true;
-    loadBrands(API_URL).then((b) => live && setBrands(b), () => live && setBrands([]));
-    return () => {
-      live = false;
-    };
-  }, []);
 
   const saveBrands = async (list) => {
     setSaving(true);
@@ -181,7 +173,7 @@ function SignedInWatch() {
       <LatestPushes />
       {free ? (
         <>
-          <StarredRows brands={brands} suffix={suffix} />
+          <StarredRows suffix={suffix} />
           <p className="max-w-2xl text-sm text-slate-700">
             Watchlist adds a weekly index against each rival&apos;s usual week, offers and campaign alerts, and full history.{" "}
             <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">€99 a month&nbsp;→</Link>
@@ -191,14 +183,14 @@ function SignedInWatch() {
         <Status s={s} />
       ) : (
         <>
-          <StarredRows brands={brands} pages={pages} suffix={suffix} />
+          <StarredRows pages={pages} suffix={suffix} />
           {!pages.length ? (
             <FirstVisit s={s} onSave={saveBrands} saving={saving} />
           ) : (
             <>
               {msg ? <p className="text-sm text-red-700">{msg}</p> : null}
               <Fold id="edit" summary="Add or remove Watchlist rivals">
-                <Picker catalogue={s.catalogue || []} picks={s.me.brands || []} saving={saving} onSave={saveBrands} />
+                <Picker search={s.search} picked={s.picked} picks={s.me.brands || []} saving={saving} onSave={saveBrands} />
               </Fold>
               {s.me.alerts_enabled ? (
                 <Fold id="alert-settings" summary="Alert settings">
@@ -241,28 +233,32 @@ export function WatchHome() {
 export function WatchBrand() {
   const { slug } = useParams();
   const s = useWatchlist();
-  const [brands, setBrands] = useState(null);
+  const [found, setFound] = useState(undefined);        // undefined = looking up, null = not a brand we track
   const [params] = useSearchParams();
   const suffix = s.preview ? `?preview=${params.get("preview")}` : "";
 
+  const watched = (s.data?.pages || []).find((x) => x.slug === slug) || null;
+  const alt = watched ? brandSlug(watched.name) : null;
+  // Resolve just this brand (decision 47: the page never loads the brand list).
   useEffect(() => {
     let live = true;
-    loadBrands(API_URL)
-      .then((b) => live && setBrands(b))
-      .catch(() => live && setBrands([]));
+    setFound(undefined);
+    brandBySlug(API_URL, slug)
+      .then((b) => b || (alt && alt !== slug ? brandBySlug(API_URL, alt) : null))
+      .then((b) => live && setFound(b || null))
+      .catch(() => live && setFound(null));
     return () => {
       live = false;
     };
-  }, []);
+  }, [slug, alt]);
 
-  const watched = (s.data?.pages || []).find((x) => x.slug === slug) || null;
-  const known = brands ? findBySlug(brands, slug) || (watched ? findBySlug(brands, brandSlug(watched.name)) : null) : null;
+  const known = found || null;
   const name = watched?.name || known?.name || null;
   useEffect(() => {
     if (known) pushRecent(known);
   }, [known]);
 
-  const loading = s.loading || brands === null;
+  const loading = s.loading || found === undefined;
   const sub = watched ? `${watched.market_label} · last 4 weeks to ${fmtDay(watched.window?.to)}` : known ? known.market : null;
 
   return (
@@ -307,23 +303,14 @@ export function WatchBrand() {
 
 // Open any brand: one combobox, grouped by market, nothing listed until you type.
 export function WatchBrands() {
-  const [brands, setBrands] = useState([]);
-  const [loading, setLoading] = useState(true);
   const nav = useNavigate();
-  useEffect(() => {
-    loadBrands(API_URL)
-      .then(setBrands)
-      .catch(() => setBrands([]))
-      .finally(() => setLoading(false));
-  }, []);
   return (
     <AppShell title="Open a brand" path="/watch/brands" width="max-w-3xl" className="space-y-6">
       <PageHead back={{ to: "/watch", label: "Watch" }} title="Open a brand" purpose="How often one brand pushes, when, and what about. Free for any brand we track." />
       <BrandCombobox
         id="open-brand"
         label="Brand"
-        brands={brands}
-        loading={loading}
+        search={(q) => searchBrands(API_URL, q)}
         onPick={(b) => {
           pushRecent(b);
           nav(`/watch/${b.slug}`);

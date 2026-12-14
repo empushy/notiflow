@@ -2,7 +2,7 @@
 // live: bring back the page that explains what NotiFlow is). Signed-in users go straight on to /watch.
 // MINIMAL.md: one message, one pink button, at most 3 short sections.
 //   1. Hero: what NotiFlow is, the Watchlist button (decision 19: EUR 99 a month), the free way in (Check), the
-//      Watchlist sample card and Kieran's approved size line "650k+ in-the-wild notifications from 1.1k+ brands in
+//      Watchlist sample card and Kieran's approved size line "650k+ in-the-wild notifications from brands across
 //      45+ categories" (the only size figure allowed outward).
 //   2. How to use it: four short examples, each linking into the product (Check, Watch, Explore, Pricing).
 //   3. From the data: approved finding cards (src/data/findings.json), each only from its show_from date.
@@ -72,7 +72,7 @@ function Hero() {
               Or check a push for free&nbsp;→
             </Link>
           </div>
-          <p className="text-sm text-slate-600">650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories.</p>
+          <p className="text-sm text-slate-600">650k+ in-the-wild notifications from brands across 45+ categories.</p>
         </div>
         <WatchlistSampleCard />
       </div>

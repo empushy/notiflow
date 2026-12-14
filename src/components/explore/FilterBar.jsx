@@ -157,7 +157,7 @@ function Off({ label, text, why }) {
 
 const Label = ({ children, first = false }) => <span className={`${first ? "" : "ml-1 "}hidden text-sm text-slate-600 sm:inline`}>{children}</span>;
 
-export default function FilterBar({ meta, filters, onChange, brands = [], tab = "overview", signedOut = false, onLocked }) {
+export default function FilterBar({ meta, filters, onChange, brands = [], searchBrands, tab = "overview", signedOut = false, onLocked }) {
   const applies = TAB_FILTERS[tab] || TAB_FILTERS.overview;
   const windows = Object.keys(meta?.windows || {}).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const markets = meta?.windows?.[filters.window]?.markets || [];
@@ -221,8 +221,7 @@ export default function FilterBar({ meta, filters, onChange, brands = [], tab = 
               <BrandCombobox
                 label="Brand"
                 hideLabel
-                brands={brands}
-                loading={!brands.length}
+                search={searchBrands}
                 placeholder="Type a brand name"
                 onPick={(b) => {
                   pickBrand(b);

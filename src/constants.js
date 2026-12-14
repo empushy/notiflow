@@ -25,21 +25,23 @@ export const BLOG_URL = "https://blog.empushy.com";
 
 // Approved archive totals (KNOWN A3, DECISIONS "Archive figures"). Fixed values: never read these from the live
 // counter (/web/total-stats) and never show a live count next to them. `categories` = app categories, not countries.
+// No brand or app total (decision 47, 2026-12-14): the approved scale line is SCALE_LINE.
 export const ARCHIVE = Object.freeze({
   pushes: 680147,
-  brands: 1170,
   categories: 47,
   label: "archive, Oct 2020 to Apr 2026",
   period: "Oct 2020 to Apr 2026",
   years: "2020–2026",
 });
 
-// Display strings for the archive totals ("680,147", "1,170", "47").
+// Display strings for the archive totals ("680,147", "47").
 export const ARCHIVE_TEXT = Object.freeze({
   pushes: ARCHIVE.pushes.toLocaleString("en-GB"),
-  brands: ARCHIVE.brands.toLocaleString("en-GB"),
   categories: String(ARCHIVE.categories),
 });
+
+// The approved scale line (decision 47): brands are described by category, never counted.
+export const SCALE_LINE = "brands across 45+ categories";
 
 // Default page meta (index.html carries the same values for crawlers that do not run JS).
 export const DEFAULT_TITLE = "NotiFlow: push notification intelligence";

@@ -4,7 +4,7 @@
 export { STATE_OF_PUSH as FEATURE_STATE_OF_PUSH } from "../flags.js";
 
 // Headline numbers from the report (every number labelled archive or live; no app counts).
-export const SOP_TOTALS = { pushes: "680,147", brands: "1,170", categories: "47", window: "archive 2020-2026" };
+export const SOP_TOTALS = { pushes: "680,147", categories: "47", window: "archive 2020-2026" };   // no brand total (decision 47)
 
 export const SOP_STATS = [
   {

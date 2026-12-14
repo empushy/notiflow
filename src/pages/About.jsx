@@ -2,7 +2,7 @@
 // Rules: no capture wording (how pushes are gathered is never described), no invented figures, no engagement or
 // urgency framing, and the only privacy claim is the methodology one ("personal details are masked").
 // Kieran, 8 Dec 2026: no ADAPT/IBM/PayPal, no "not a ranking" line, no "archive" or day/month dates (year only), the
-// only size line is his approved "650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories", and the
+// only size line is his approved "650k+ in-the-wild notifications from brands across 45+ categories", and the
 // sample card is HTML text so it reads at every width. Decision 22: it is the Watchlist sample (no old digest PNG).
 // Decision 19: the product named here is Watchlist (/watchlist).
 import React from "react";
@@ -42,7 +42,7 @@ function About() {
               See how the data is built&nbsp;→
             </a>
           </div>
-          <p className="text-sm text-slate-600">650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories.</p>
+          <p className="text-sm text-slate-600">650k+ in-the-wild notifications from brands across 45+ categories.</p>
         </div>
         <WatchlistSampleCard />
       </section>

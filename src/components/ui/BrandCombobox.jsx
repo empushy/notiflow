@@ -1,9 +1,10 @@
 // The one brand picker (decision 33, K2): a searchable combobox grouped by market.
 // - Nothing is listed until you type (recent picks only), so the covered-brand list is never shown at a glance.
-// - Type to filter: names that start with the text come first, at most 8 per market group.
+// - Type to search: `search(text)` asks the server, which answers at most 8 matches and never a total (decision 47,
+//   2026-12-14). Names that start with the text come first. A small local list can still be passed as `brands`.
 // - Keyboard: arrows move, Enter picks, Escape closes. Rows are 44 px tall for touch. The list never grows past
 //   the viewport (max-height from the dynamic viewport, scrolls inside).
-//   <BrandCombobox id="x" label="Brand" brands={[{name, slug, market}]} onPick={(b) => ...} exclude={[slug]} />
+//   <BrandCombobox id="x" label="Brand" search={(q) => Promise<[{name, slug, market}]>} onPick={(b) => ...} exclude={[slug]} />
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { filterBrands, recentBrands } from "../../utils/brands";
 
@@ -12,6 +13,8 @@ export default function BrandCombobox({
   label = "Brand",
   hideLabel = false,
   brands = [],
+  search = null,              // (text) => Promise<[{name, slug, market}]>, the server-side typeahead
+  searchKey = "",             // change it to search again for the same text (e.g. a market filter)
   onPick,
   exclude = [],
   placeholder = "Type a brand name",
@@ -29,14 +32,44 @@ export default function BrandCombobox({
   const [active, setActive] = useState(0);
   const wrap = useRef(null);
   const input = useRef(null);
+  const [hits, setHits] = useState({ q: "", items: [] });
+  const [searching, setSearching] = useState(false);
+
+  // Server search, debounced; a reply for older text is dropped. The latest `search` is read from a ref, so callers
+  // need not memoise it.
+  const searchRef = useRef(search);
+  searchRef.current = search;
+  const hasSearch = Boolean(search);
+  useEffect(() => {
+    const search = searchRef.current;
+    if (!search) return undefined;
+    const text = q.trim();
+    if (!text) {
+      setHits({ q: "", items: [] });
+      setSearching(false);
+      return undefined;
+    }
+    let live = true;
+    setSearching(true);
+    const t = setTimeout(() => {
+      Promise.resolve(search(text))
+        .then((items) => live && setHits({ q: text, items: items || [] }))
+        .catch(() => live && setHits({ q: text, items: [] }))
+        .finally(() => live && setSearching(false));
+    }, 200);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [q, hasSearch, searchKey]);
 
   const groups = useMemo(() => {
-    if (q.trim()) return filterBrands(brands, q, { exclude });
+    if (q.trim()) return filterBrands(hasSearch ? hits.items : brands, q, { exclude });
     if (!showRecent) return [];
     const known = new Set(brands.map((b) => b.slug));
-    const rec = recentBrands().filter((b) => !exclude.includes(b.slug) && (!brands.length || known.has(b.slug)));
+    const rec = recentBrands().filter((b) => !exclude.includes(b.slug) && (hasSearch || !brands.length || known.has(b.slug)));
     return rec.length ? [{ market: "Recent", items: rec }] : [];
-  }, [q, brands, exclude, showRecent]);
+  }, [q, brands, exclude, showRecent, hasSearch, hits]);
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
   useEffect(() => setActive(0), [q]);
@@ -74,7 +107,14 @@ export default function BrandCombobox({
 
   let idx = -1;
   const showList = open && !disabled;
-  const hint = loading ? "Loading brands…" : q.trim() ? (flat.length ? null : "No brand matches. Try fewer letters.") : "Type to find a brand.";
+  const text = q.trim();
+  const pending = Boolean(hasSearch && text && (searching || hits.q !== text));
+  let hint = "Type to find a brand.";
+  if (loading) hint = "Loading brands…";
+  else if (text && flat.length) hint = null;
+  else if (text && pending) hint = "Searching…";
+  else if (text && hasSearch && text.length < 2) hint = "Keep typing…";
+  else if (text) hint = "No brand matches. Try other letters.";
 
   return (
     <div ref={wrap} className={`relative ${className}`}>

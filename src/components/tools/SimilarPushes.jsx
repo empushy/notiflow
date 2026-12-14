@@ -84,7 +84,7 @@ export default function SimilarPushes({ title, body, market = null, marketLabel 
       </h3>
       <p className="text-sm text-slate-600 mt-1">
         {AGE_LINE[tier] || "The closest real pushes to yours, a year old or more."}
-        {scale && " From 650k+ in-the-wild notifications from 1.1k+ brands in 45+ categories."}
+        {scale && " From 650k+ in-the-wild notifications from brands across 45+ categories."}
         {filtered && ` Only from apps in ${marketLabel}.`}
       </p>
       {market && (

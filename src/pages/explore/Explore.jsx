@@ -24,7 +24,7 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { API_URL, CAMPAIGN_INSIGHTS } from "../../flags.js";
 import { MAIN_NAV, exploreTabs } from "../../nav.js";
-import { TAB_FILTERS, cardScope, loadExploreBrands, loadMeta, needsAccount, openFilters, readFilters, writeFilters } from "../../utils/explore";
+import { TAB_FILTERS, cardScope, exploreBrandByKey, loadMeta, needsAccount, openFilters, readFilters, searchExploreBrands, writeFilters } from "../../utils/explore";
 
 const Search = lazy(() => import("../Search"));
 
@@ -98,16 +98,30 @@ function useExploreFilters() {
       live = false;
     };
   }, [attempt]);
-  // the picker list (brands with a passing market); the bar works without it while it loads
+  const filters = meta ? readFilters(search, meta) : null;
+  // Brands named in the URL (the brand filter and Compare's ?brands=), resolved one key at a time: the page never
+  // loads the brand list (decision 47). Pickers search the server as you type.
   const [brands, setBrands] = useState([]);
+  const wanted = [filters?.brand, ...(new URLSearchParams(search).get("brands") || "").split(",")]
+    .map((k) => (k || "").trim().toLowerCase())
+    .filter((k) => /^[a-z0-9-]{1,80}$/.test(k))
+    .join(",");
   useEffect(() => {
     let live = true;
-    if (meta) loadExploreBrands(API_URL, meta).then((b) => live && setBrands(b), () => live && setBrands([]));
+    if (!meta || !wanted) return undefined;
+    const have = new Set(brands.map((b) => b.slug));
+    const missing = wanted.split(",").filter((k) => !have.has(k));
+    if (!missing.length) return undefined;
+    Promise.all(missing.map((k) => exploreBrandByKey(API_URL, meta, k).catch(() => null))).then((found) => {
+      const add = found.filter(Boolean);
+      if (live && add.length) setBrands((prev) => [...prev, ...add.filter((b) => !prev.some((p) => p.slug === b.slug))]);
+    });
     return () => {
       live = false;
     };
-  }, [meta]);
-  const filters = meta ? readFilters(search, meta) : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meta, wanted]);
+  const searchBrands = (q) => searchExploreBrands(API_URL, meta, q);
   const setFilters = (f, to = pathname) => {
     let q = writeFilters(f, meta);
     // Compare keeps its own ?brands= list when the window changes
@@ -115,14 +129,14 @@ function useExploreFilters() {
     if (keep) q = `${q ? `${q}&` : "?"}brands=${encodeURIComponent(keep)}`;
     navigate(`${to}${q}`, { replace: to === pathname });
   };
-  return { meta, filters, setFilters, brands, error, retry: () => setAttempt((a) => a + 1) };
+  return { meta, filters, setFilters, brands, searchBrands, error, retry: () => setAttempt((a) => a + 1) };
 }
 
 // One tab under the filter bar. `tab` keys utils/explore TAB_FILTERS + CARDS: which filters apply here and what each
 // card responds to. Signed out, a URL asking for another market, window or a brand shows the open view (all markets,
 // default window) with the sign-up sheet over it; the API answers 401 for those anyway.
 function FilteredExplore({ path, title, heading, Section, tab, strip = true, account = null }) {
-  const { meta, filters: asked, setFilters, brands, error, retry } = useExploreFilters();
+  const { meta, filters: asked, setFilters, brands, searchBrands, error, retry } = useExploreFilters();
   const { isAuthenticated, isLoading } = useAuth0();
   const { pathname, search } = useLocation();
   const [sheet, setSheet] = useState(null);            // {section, returnTo}
@@ -143,6 +157,7 @@ function FilteredExplore({ path, title, heading, Section, tab, strip = true, acc
       meta={meta}
       filters={filters}
       brands={brands}
+      searchBrands={searchBrands}
       tab={tab}
       signedOut={signedOut}
       onLocked={(patch) =>
@@ -164,7 +179,7 @@ function FilteredExplore({ path, title, heading, Section, tab, strip = true, acc
           {strip && filters.brand && isAuthenticated && (
             <BrandStrip meta={meta} filters={filters} state={brandState} scope={cardScope(tab, "strip", { filters, meta, brandName })} />
           )}
-          <Section meta={meta} filters={filters} brands={brands} brand={brand} brandName={brand ? brandName : ""} tab={tab} />
+          <Section meta={meta} filters={filters} brands={brands} searchBrands={searchBrands} brand={brand} brandName={brand ? brandName : ""} tab={tab} />
         </div>
       )}
       {sheet && <SignUpSheet section={sheet.section} returnTo={sheet.returnTo} onClose={() => setSheet(null)} />}
