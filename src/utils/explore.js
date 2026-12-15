@@ -92,8 +92,25 @@ export async function fetchExplore(apiUrl, path, params = {}, { token, fetchImpl
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== ""));
   const url = `${apiUrl}/web/explore/${path}${q.toString() ? `?${q}` : ""}`;
   const r = await fetchImpl(url, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
-  if (!r.ok) throw new Error(`explore ${path} ${r.status}`);
+  if (!r.ok) {
+    const e = new Error(`explore ${path} ${r.status}`);
+    e.status = r.status;
+    throw e;
+  }
   return r.json();
+}
+
+// What a failed /web/explore call shows (2026-12-15: a signed-in market switch showed "This couldn't be loaded"):
+//   "sign_in"      401: the account gate (signed out) or "log in again" (signed in, session expired); never an error
+//   "upgrade"      402/403: a paid-tier gate: the upgrade prompt
+//   "unavailable"  400/404: no figures for this market or look-back: a note, no retry
+//   "retry"        anything else (503 rebuilding, network, 5xx): the error box with Try again
+export function errorKind(error) {
+  const st = Number(error?.status) || Number((String(error?.message || "").match(/ (\d{3})$/) || [])[1]) || 0;
+  if (st === 401) return "sign_in";
+  if (st === 402 || st === 403) return "upgrade";
+  if (st === 400 || st === 404) return "unavailable";
+  return "retry";
 }
 
 let metaMemo = null;

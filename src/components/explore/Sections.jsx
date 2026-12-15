@@ -6,16 +6,17 @@
 // Not built on purpose: "Your brand", "Copy as slide", brand-named example pushes (no control, no placeholder).
 import React, { useEffect, useMemo, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
 import { API_URL } from "../../flags.js";
 import {
-  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, fetchExplore, hh, marketLabel, marketNoun, pct, writeFilters,
+  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, hh, marketLabel, marketNoun, pct, writeFilters,
 } from "../../utils/explore";
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
+import { LockedSection } from "./SignUpGate";
 import { sparkLabel } from "../../utils/pace";
 
 // One aggregate per (path, params); re-fetches when they change. `auth` sends the token when signed in (Tone tiers).
@@ -55,10 +56,46 @@ export function useExplore(path, params, { auth = false, skip = false } = {}) {
   return { ...state, retry: () => setAttempt((a) => a + 1) };
 }
 
+// A gate is never an error (2026-12-15): 401 shows the account gate (or "log in again" when the session expired),
+// 402/403 the upgrade prompt, 400/404 a plain note; only a real failure shows the error box with Try again.
 export function Loadable({ state, children }) {
   if (state.loading) return <LoadingState label="Loading…" />;
-  if (state.error) return <ErrorState onRetry={state.retry}>The figures are being rebuilt. Please try again in a moment.</ErrorState>;
+  if (state.error) return <LoadFailed state={state} />;
   return children(state.data);
+}
+
+function LoadFailed({ state }) {
+  const { isAuthenticated, loginWithRedirect } = useAuth0();
+  const { pathname, search } = useLocation();
+  const kind = errorKind(state.error);
+  if (kind === "sign_in" && !isAuthenticated) return <LockedSection section="filters" returnTo={pathname + search} />;
+  if (kind === "sign_in") {
+    return (
+      <div role="status" className={`${box} space-y-3 text-center`}>
+        <p className="text-base font-semibold text-slate-900">Your session has expired</p>
+        <p className="text-sm text-slate-700">Log in again to see this view.</p>
+        <button type="button" className={btn.primary} onClick={() => loginWithRedirect({ appState: { returnTo: pathname + search } })}>
+          Log in
+        </button>
+      </div>
+    );
+  }
+  if (kind === "upgrade") {
+    return (
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-pink-300 bg-pink-50 p-3 text-sm text-slate-800">
+        <span>This view comes with Watchlist.</span>
+        <Link to="/pricing" className={`${btn.link} inline-flex min-h-[44px] items-center`}>See plans&nbsp;→</Link>
+      </div>
+    );
+  }
+  if (kind === "unavailable") {
+    return (
+      <p role="status" className={`${box} text-sm text-slate-700`}>
+        There are no figures for this market over this look-back. Pick another market or a longer look-back.
+      </p>
+    );
+  }
+  return <ErrorState onRetry={state.retry}>The figures are being rebuilt. Please try again in a moment.</ErrorState>;
 }
 
 export const SectionHead = ({ title, note, id }) => (
@@ -86,7 +123,7 @@ function Foot({ base, extra }) {
 // Overview responds to every filter: findings narrow to the picked market, the tiles add the market and the brand
 // under each all-markets figure, and the market grid puts the picked market first and highlights it.
 export function ExploreOverviewSection({ meta, filters, brand, brandName = "" }) {
-  const state = useExplore("overview", { window: filters.window });
+  const state = useExplore("overview", { window: filters.window }, { auth: true });
   const ctx = { filters, meta, brandName };
   const label = marketLabel(meta, filters.window, filters.market);
   const one = filters.market !== "all";
@@ -249,7 +286,7 @@ function HeatMap({ block, title }) {
 }
 
 export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
-  const state = useExplore("when", { market: filters.market, window: filters.window });
+  const state = useExplore("when", { market: filters.market, window: filters.window }, { auth: true });
   const label = marketLabel(meta, filters.window, filters.market);
   const ctx = { filters, meta, brandName };
   const BF = brand?.figures || null;
