@@ -110,3 +110,34 @@ test("no page shows a brand total, a full ranking or a full brand list", () => {
   }
   assert.deepEqual(bad, []);
 });
+
+// ---------------------------------------------------------------- regression guard (fix/panel-size-guard, 2026-12-15)
+import { RANK_CAP, shownRankRows } from "./explore.js";
+import { MAX_LIST, scanDir, scanText } from "../../scripts/check_panel_size.mjs";
+
+test("rankings never show more than the agreed caps: free 3, Watchlist 10, thin markets by shown_top", () => {
+  const rows = Array.from({ length: 14 }, (_, i) => ({ key: `b${i}`, rank: i + 1 }));
+  assert.deepEqual({ ...RANK_CAP }, { free: 3, paid: 10 });
+  assert.equal(shownRankRows({ rows }, "free").length, 3);
+  assert.equal(shownRankRows({ rows }, undefined).length, 3);
+  assert.equal(shownRankRows({ rows }, "paid").length, 10);
+  assert.equal(shownRankRows({ rows, shown_top: 5 }, "paid").length, 5);
+  assert.equal(shownRankRows({ rows, shown_top: 5 }, "free").length, 3);
+  assert.deepEqual(shownRankRows({ rows: [{ key: "x", rank: 37 }] }, "paid"), []);   // a deep rank gives the size away
+  assert.deepEqual(shownRankRows(null, "paid"), []);
+});
+
+test("the page code never reads a brand, app or archive total from the API", () => {
+  const root = new URL("../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  const bad = walk(root).filter((f) =>
+    /\b(?:brand_count|total_brands|total_apps|apps_count|n_apps|total_markets|total_notifications)\b/.test(readFileSync(f, "utf8")));
+  assert.deepEqual(bad, []);
+});
+
+test("no brand list ships in the source or public files (check_panel_size, also run on dist by npm run build)", () => {
+  assert.equal(MAX_LIST, 8);
+  const top = new URL("../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  assert.deepEqual(scanDir(join(top, "public")), []);
+  assert.deepEqual(scanDir(join(top, "src")).filter((h) => !h.file.endsWith(".test.mjs")), []);
+  assert.equal(scanText(Array.from({ length: 9 }, (_, i) => `{"slug":"s${i}"}`).join(",")).length, 1);
+});

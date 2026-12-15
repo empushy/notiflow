@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check_utf8.mjs && vite build && node scripts/check_dist_secrets.mjs",
+    "build": "node scripts/check_utf8.mjs && vite build && node scripts/check_dist_secrets.mjs && node scripts/check_panel_size.mjs",
     "check:dist": "node scripts/check_dist_secrets.mjs",
     "test:dist-secrets": "node scripts/check_dist_secrets.mjs --self-test",
+    "test:panel-size": "node scripts/check_panel_size.mjs --self-test",
     "preview": "vite preview",
     "host": "vite --host",
     "check:utf8": "node scripts/check_utf8.mjs",

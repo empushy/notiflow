@@ -135,6 +135,14 @@ export const BRAND_METRICS = [
   ["chars", "Typical length", (v) => (v == null ? "–" : `${v} chars`), "rate"],
 ];
 
+// The agreed ranking caps (decision 47): free and signed-out top 3, Watchlist top 10 (thin markets 5 or 3, set by the
+// API's shown_top). The API already caps; the page caps again so a server slip can never show a longer ranking.
+export const RANK_CAP = Object.freeze({ free: 3, paid: 10 });
+export function shownRankRows(table, tier) {
+  const cap = Math.min(tier === "paid" ? RANK_CAP.paid : RANK_CAP.free, table?.shown_top || Infinity);
+  return (table?.rows || []).filter((r, i) => (r.rank || i + 1) <= cap).slice(0, cap);
+}
+
 // A ranking value as text, by the unit the builder gives it.
 export function rankValue(unit, row) {
   const v = row?.value;
