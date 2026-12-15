@@ -79,7 +79,12 @@ export function navGroups(flags = {}) {
     },
     {
       label: "Tools",
-      items: [{ to: "/check", label: "Check a push", hint: "Free: cut-offs, grade, emoji", match: ["/tools/"] }],
+      items: [
+        { to: "/check", label: "Check a push", hint: "Free: cut-offs, grade, emoji", match: ["/tools/"] },
+        ...(flags.EMAIL_SENDERS === true
+          ? [{ to: "/email-senders", label: "Email senders", hint: "Newsletters we follow for you" }]
+          : []),
+      ],
     },
     {
       label: "Account",

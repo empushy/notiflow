@@ -22,6 +22,7 @@ import {
   TRACKER_COPY_CHECK,
   WATCHLIST,
   CAMPAIGN_INSIGHTS,
+  EMAIL_SENDERS,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -78,6 +79,8 @@ export const ROUTES = [
   // Campaign Insights: hidden until its labels are refreshed (decision 33). Kept behind VITE_FEATURE_CAMPAIGN_INSIGHTS;
   // with the flag off the URL lands on Explore (REDIRECTS).
   { path: "/campaign-insights", flag: CAMPAIGN_INSIGHTS, auth: true, muted: true, Page: page(() => import("./pages/CampaignInsights")) },
+  // Email senders (2026-12-15): allowlisted accounts add brand newsletters per market; off unless VITE_FEATURE_EMAIL_SENDERS=1.
+  { path: "/email-senders", flag: EMAIL_SENDERS, auth: true, muted: true, Page: page(() => import("./pages/EmailSenders")) },
 ].filter((r) => r.flag !== false);
 
 // Children of /settings (all signed in).

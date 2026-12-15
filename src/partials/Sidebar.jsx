@@ -5,7 +5,7 @@ import logo from "../images/empushy_logo_3.png";
 import { activeNavItem, navGroups } from "../nav.js";
 import { NAV_ICONS } from "../components/layout/navIcons.jsx";
 import { LockIcon } from "../components/explore/SignUpGate";
-import { CAMPAIGN_INSIGHTS, METHODOLOGY } from "../flags.js";
+import { CAMPAIGN_INSIGHTS, EMAIL_SENDERS, METHODOLOGY } from "../flags.js";
 
 // Desktop navigation (rendered by AppShell, lg and up). Kieran 2026-12-14: the old three icons plus Explore's pill
 // row did not say where anything was. Now every page is listed once, grouped by job (Watch, Explore, Tools,
@@ -15,7 +15,7 @@ import { CAMPAIGN_INSIGHTS, METHODOLOGY } from "../flags.js";
 function Sidebar() {
   const { pathname } = useLocation();
   const { isAuthenticated } = useAuth0();
-  const groups = navGroups({ CAMPAIGN_INSIGHTS, METHODOLOGY }).filter((g) => isAuthenticated || g.label !== "Account");
+  const groups = navGroups({ CAMPAIGN_INSIGHTS, EMAIL_SENDERS, METHODOLOGY }).filter((g) => isAuthenticated || g.label !== "Account");
   const current = activeNavItem(groups, pathname);
 
   return (
