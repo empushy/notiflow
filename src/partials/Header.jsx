@@ -8,8 +8,9 @@ import { btn } from "../components/ui/tokens";
 import { MAIN_NAV, sectionOf } from "../nav.js";
 
 // Site header for every page (decision 33, structure B).
-// - Main nav = Watch · Explore · Check. Desktop: a row in this header, unless the page has the sidebar (`inApp`),
-//   which carries the same three. Mobile: the bottom tab bar (TabBar), so there is no drawer and no tall menu.
+// - Main nav = Watch · Explore · Check. Desktop: a row in this header, unless the page has the sidebar (`inApp`):
+//   then the sidebar carries the nav, the lockup and the account menu, and this header is phones-only (2026-12-15:
+//   a desktop bar holding just "Account" read as broken). Mobile: the bottom tab bar (TabBar), no drawer.
 // - Right side: signed out, Pricing + Sign in; signed in, the Account menu (plan, keys, Pricing, free tools, log out).
 function Header({ variant = "default", extraContent = null, inApp = false }) {
   const { isAuthenticated } = useAuth0();
@@ -22,7 +23,7 @@ function Header({ variant = "default", extraContent = null, inApp = false }) {
   return (
     <>
       <header
-        className={`sticky top-0 z-30 before:absolute before:inset-0 before:-z-10 before:backdrop-blur-xl max-lg:before:bg-white/90 shadow-[0_8px_28px_-24px_rgba(15,23,42,0.45)] ${
+        className={`sticky top-0 z-30 ${inApp ? "lg:hidden " : ""}before:absolute before:inset-0 before:-z-10 before:backdrop-blur-xl max-lg:before:bg-white/90 shadow-[0_8px_28px_-24px_rgba(15,23,42,0.45)] ${
           variant === "v2" || variant === "v3"
             ? "before:bg-white/86 after:absolute after:h-px after:inset-x-0 after:top-full after:bg-pink-200/80 after:-z-10"
             : "max-lg:shadow-sm lg:before:bg-white/72"
@@ -30,8 +31,7 @@ function Header({ variant = "default", extraContent = null, inApp = false }) {
       >
         <div className="px-4 sm:px-6 lg:px-10">
           <div className={`flex items-center justify-between h-16 gap-3 ${variant === "v2" || variant === "v3" ? "" : "lg:border-b border-pink-100"}`}>
-            {/* With the sidebar, the sidebar carries the lockup on desktop. */}
-            <BrandLockup to={isAuthenticated ? "/watch" : "/"} className={inApp ? "lg:hidden" : ""} />
+            <BrandLockup to={isAuthenticated ? "/watch" : "/"} />
 
             <div className="flex items-center gap-1">
               {extraContent ? <div className="hidden lg:flex items-center pr-3">{extraContent}</div> : null}

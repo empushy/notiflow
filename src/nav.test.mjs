@@ -72,17 +72,37 @@ test("brand picker never lists everything and groups by market", () => {
   assert.ok(capped.reduce((n, x) => n + x.items.length, 0) <= 8);
 });
 
-test("sidebar groups: Watch, Explore, Tools, Account; every row has a one-line hint", async () => {
+test("sidebar groups: Watch, Explore, Tools; one line per page with an icon and a short tooltip hint", async () => {
   const { navGroups } = await import("./nav.js");
   const g = navGroups({});
-  assert.deepEqual(g.map((x) => x.label), ["Watch", "Explore", "Tools", "Account"]);
-  for (const it of g.flatMap((x) => x.items)) {
+  assert.deepEqual(g.map((x) => x.label), ["Watch", "Explore", "Tools"]);
+  const items = g.flatMap((x) => x.items);
+  assert.ok(items.length <= 10, "the sidebar stays short: " + items.length);
+  for (const it of items) {
     assert.ok(it.hint && it.hint.length <= 32 && !/[.!?]\s/.test(it.hint), it.label + ": " + it.hint);
+    assert.ok(it.label.length <= 16, "one-line label: " + it.label);
+    assert.ok(it.icon, "icon: " + it.label);
   }
+  assert.equal(new Set(items.map((i) => i.icon)).size, items.length, "every row has its own icon");
   // locked Explore rows keep their account key (signed-out lock); Campaigns only with its flag
   assert.deepEqual(g[1].items.filter((i) => i.account).map((i) => i.account), ["tone", "rankings", "compare", "search"]);
   assert.equal(navGroups({ CAMPAIGN_INSIGHTS: true })[1].items.some((i) => i.to === "/campaign-insights"), true);
-  assert.equal(navGroups({ METHODOLOGY: false })[3].items.some((i) => i.to === "/methodology"), false);
+  // account pages live in the account menu at the foot of the sidebar, not as a fourth group
+  assert.equal(items.some((i) => i.to.startsWith("/settings") || i.to === "/pricing"), false);
+});
+
+test("every sidebar icon key and account menu row has an icon", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("./components/layout/navIcons.jsx", import.meta.url), "utf8");
+  const { navGroups, accountNav } = await import("./nav.js");
+  for (const it of navGroups({ CAMPAIGN_INSIGHTS: true }).flatMap((x) => x.items)) assert.ok(src.includes(`  ${it.icon}:`), it.icon);
+  for (const it of accountNav({}).filter((i) => i.to !== "/check")) assert.ok(src.includes(`"${it.to}":`), it.to);
+});
+
+test("account pages light the account menu, and only them", async () => {
+  const { isAccountPath } = await import("./nav.js");
+  for (const p of ["/settings/billing", "/settings/api-keys", "/settings/account", "/pricing", "/methodology"]) assert.equal(isAccountPath(p), true, p);
+  for (const p of ["/watch", "/check", "/explore", "/", "/tools/grade"]) assert.equal(isAccountPath(p), false, p);
 });
 
 test("exactly one sidebar row is current for every route", async () => {
@@ -99,9 +119,9 @@ test("exactly one sidebar row is current for every route", async () => {
     "/campaign-insights": "/campaign-insights",
     "/check": "/check",
     "/tools/grade": "/check",
-    "/settings/billing": "/settings/billing",
-    "/settings/api-keys": "/settings/api-keys",
-    "/pricing": "/pricing",
+    "/settings/billing": null,
+    "/settings/api-keys": null,
+    "/pricing": null,
     "/": null,
     "/about": null,
   };
