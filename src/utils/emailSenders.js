@@ -69,6 +69,7 @@ export async function fetchSenders(getToken, fetchImpl = globalThis.fetch) {
   return {
     markets: Array.isArray(body.markets) ? body.markets : [],
     senders: Array.isArray(body.senders) ? body.senders : [],
+    canManage: body.can_manage === true,
   };
 }
 

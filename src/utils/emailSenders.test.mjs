@@ -54,7 +54,7 @@ test("fetch and add send the bearer token and map errors", async () => {
     calls.push([url, opts]);
     return { ok: true, status: opts?.method === "POST" ? 201 : 200, json: async () => ({ markets: ["FR"], senders: [], sender: { brand: "X" } }) };
   };
-  assert.deepEqual(await fetchSenders(token, ok), { markets: ["FR"], senders: [] });
+  assert.deepEqual(await fetchSenders(token, ok), { markets: ["FR"], senders: [], canManage: false });
   assert.equal(calls[0][1].headers.Authorization, "Bearer t0k");
   const r = await addSender(token, { brand: " X ", domain: "x.fr", market: "FR" }, ok);
   assert.equal(r.created, true);

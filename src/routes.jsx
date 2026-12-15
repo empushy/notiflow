@@ -75,6 +75,8 @@ export const ROUTES = [
   { path: "/explore/rankings", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreRankings") },
   { path: "/explore/compare", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreCompare") },
   { path: "/explore/search", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreSearch") },
+  // Email next to the push markets (2026-12-15): allowlisted accounts only; off unless VITE_FEATURE_EMAIL_SENDERS=1.
+  { path: "/explore/email", flag: EMAIL_SENDERS, auth: true, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
   { path: "/check", muted: true, Page: page(() => import("./pages/check/Check")) },
   // Campaign Insights: hidden until its labels are refreshed (decision 33). Kept behind VITE_FEATURE_CAMPAIGN_INSIGHTS;
   // with the flag off the URL lands on Explore (REDIRECTS).

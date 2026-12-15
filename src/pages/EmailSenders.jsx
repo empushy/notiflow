@@ -17,6 +17,7 @@ import {
   fetchSenders,
   groupByMarket,
 } from "../utils/emailSenders.js";
+import { fetchManualQueue, markSender } from "../utils/emailInsights.js";
 
 const input =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500";
@@ -104,6 +105,124 @@ function AddForm({ markets, onAdded }) {
   );
 }
 
+function CopyText({ text }) {
+  const [done, setDone] = useState(false);
+  if (!text) return <span className="text-slate-500">Shown after the first inbox check</span>;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setDone(true);
+      setTimeout(() => setDone(false), 1500);
+    } catch {
+      setDone(false);
+    }
+  };
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm text-slate-900">{text}</code>
+      <button type="button" onClick={copy} className="text-xs font-semibold text-pink-700 hover:underline">
+        {done ? "Copied" : "Copy"}
+      </button>
+    </span>
+  );
+}
+
+// Manual sign-up queue (the API's admin list only; everyone else gets 403 and sees nothing): the brands a person has to sign up to in a normal browser. Each row
+// has the sign-up page, the address to enter and one button for when the form is sent.
+function ManualQueue({ onChanged }) {
+  const { getAccessTokenSilently } = useAuth0();
+  const [state, setState] = useState({ loading: true, rows: [] });
+  const [busy, setBusy] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      const body = await fetchManualQueue(getAccessTokenSilently);
+      setState({ loading: false, rows: body.queue || [] });
+    } catch (err) {
+      setState({ loading: false, rows: [], error: err.code || "error" });
+    }
+  }, [getAccessTokenSilently]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const mark = async (row) => {
+    setBusy(row.sender_id);
+    try {
+      await markSender(getAccessTokenSilently, row.sender_id, "subscribed");
+      setState((s) => ({ ...s, rows: s.rows.filter((r) => r.sender_id !== row.sender_id), note: `${row.brand} (${MARKET_NAMES[row.market] || row.market}) marked as signed up.` }));
+      onChanged();
+    } catch {
+      setState((s) => ({ ...s, note: "That didn't save. Please try again." }));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  if (state.loading || state.error === "no_access") return null;
+  return (
+    <section className="nf-panel-strong rounded-2xl p-5 space-y-3" aria-labelledby="queue-head">
+      <div>
+        <h2 id="queue-head" className="text-lg font-bold text-slate-900">Sign up by hand</h2>
+        <p className="text-sm text-slate-600">
+          Open the page in your normal browser, enter the address shown, tick the newsletter box only, then press the button.
+        </p>
+      </div>
+      {state.note && (
+        <p role="status" className="text-sm text-slate-700">
+          {state.note}
+        </p>
+      )}
+      {state.error ? (
+        <ErrorState onRetry={load} />
+      ) : state.rows.length ? (
+        <ul className="divide-y divide-slate-100">
+          {state.rows.map((r) => (
+            <li key={r.sender_id} className="grid gap-2 py-3 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div className="space-y-1 text-sm">
+                <p>
+                  <span className="font-semibold text-slate-900">{r.brand}</span>{" "}
+                  <span className="text-slate-600">{MARKET_NAMES[r.market] || r.market}</span>
+                  {r.needs_account && (
+                    <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">Needs an account: waiting for approval</span>
+                  )}
+                </p>
+                {r.signup_url && (
+                  <p>
+                    <a href={r.signup_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-pink-700 hover:underline">
+                      {r.signup_url}
+                    </a>
+                  </p>
+                )}
+                <p className="text-slate-700">
+                  Address: <CopyText text={r.alias_address} />
+                </p>
+                {r.alias_catchall && (
+                  <p className="text-slate-600">
+                    If the form refuses "+": <CopyText text={r.alias_catchall} />
+                  </p>
+                )}
+                {r.status_reason && <p className="text-slate-500">{r.status_reason}</p>}
+              </div>
+              <button
+                type="button"
+                disabled={busy === r.sender_id || r.needs_account}
+                onClick={() => mark(r)}
+                className="rounded-lg bg-pink-700 px-4 py-2 text-sm font-semibold text-white hover:bg-pink-800 disabled:opacity-50"
+              >
+                {busy === r.sender_id ? "Saving…" : "Mark signed up"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-slate-600">Nothing waiting. New brands that need a person show up here.</p>
+      )}
+    </section>
+  );
+}
+
 export default function EmailSenders() {
   const { getAccessTokenSilently } = useAuth0();
   const [state, setState] = useState({ loading: true, error: null, markets: [], senders: [] });
@@ -134,6 +253,7 @@ export default function EmailSenders() {
         <ErrorState onRetry={load} />
       ) : (
         <>
+          {state.canManage && <ManualQueue onChanged={load} />}
           <AddForm markets={state.markets} onAdded={load} />
           {groups.length ? (
             groups.map((g) => (
