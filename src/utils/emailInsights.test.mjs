@@ -72,6 +72,13 @@ test("fetchers send the token and map errors", async () => {
   await assert.rejects(fetchEmailInsights(token, { market: "FR", window: "4w" }, off), (e) => e.code === "off");
 });
 
+test("decision 50: no e-mail body, preheader or subject-line feed on the page; the API note only", () => {
+  const src = readFileSync(new URL("../pages/explore/ExploreEmail.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /Latest subject lines|\.examples|preheader|\.subject\b|text_head|body_ref|dangerouslySetInnerHTML|<img/);
+  assert.match(src, /\{r\.note \|\| /);
+  assert.doesNotMatch(src, /\{NAME\}/);
+});
+
 test("copy stays inside the outward rules (public repo: no collection words, no counts)", () => {
   for (const file of ["./emailInsights.js", "../pages/explore/ExploreEmail.jsx", "../pages/EmailSenders.jsx"]) {
     const src = readFileSync(new URL(file, import.meta.url), "utf8");

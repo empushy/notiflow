@@ -5,8 +5,8 @@
 //   2. When they send: weekday shares, four hour blocks, the 24-hour strip
 //   3. Offer types and tone (five families, once enough e-mails are labelled)
 //   4. Brands you follow (Watchlist style): cadence band, share of the set's e-mails, busiest slot, offer, urgency, tone,
-//      latest subject lines; brands still being signed up show their status only
-//   5. Latest subject lines in the market
+//      and the API's one-sentence note (at most one short credited example line; none for figures-only brands);
+//      brands still being signed up show their status only. No e-mail body or subject-line list (decision 50).
 import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -127,7 +127,7 @@ function Brands({ rows, market }) {
             <th className="py-2 pr-3 font-semibold">With an offer</th>
             <th className="py-2 pr-3 font-semibold">Urgent</th>
             <th className="py-2 pr-3 font-semibold">Tone</th>
-            <th className="py-2 font-semibold">Latest subject lines</th>
+            <th className="py-2 font-semibold">Note</th>
           </tr>
         </thead>
         <tbody>
@@ -159,13 +159,7 @@ function Brands({ rows, market }) {
                     </td>
                     <td className="py-3 pr-3 tabular-nums text-slate-900">{share(f.urgency_share)}</td>
                     <td className="py-3 pr-3 text-slate-800">{f.tone_top || "–"}</td>
-                    <td className="py-3 text-slate-800">
-                      {(r.examples || []).slice(0, 2).map((s, i) => (
-                        <span key={i} className="block italic">
-                          “{s}”
-                        </span>
-                      ))}
-                    </td>
+                    <td className="max-w-xs py-3 text-slate-800">{r.note || "–"}</td>
                   </>
                 ) : (
                   <td colSpan={6} className="py-3 text-slate-600">
@@ -294,26 +288,6 @@ export default function ExploreEmail() {
           <Section title="Brands you follow" note={`${marketName(data.market)}, ${EMAIL_WINDOWS[data.window].toLowerCase()}`}>
             <Brands rows={data.senders || []} market={data.market} />
           </Section>
-          {data.examples?.length > 0 && (
-            <Section title="Latest subject lines" note="Names in greetings are hidden">
-              <ul className="divide-y divide-slate-100">
-                {data.examples.map((e, i) => (
-                  <li key={i} className="grid gap-1 py-2.5 sm:grid-cols-[8rem_1fr_9rem] sm:items-baseline sm:gap-3">
-                    <span className="font-semibold text-slate-900">{e.brand}</span>
-                    <span className="text-slate-800">
-                      {e.subject}
-                      {e.preheader && <span className="block text-sm text-slate-600">{e.preheader}</span>}
-                    </span>
-                    <span className="text-sm text-slate-600 sm:text-right">
-                      {dayName(e.weekday)} {hourText(e.hour)}
-                      {e.offer && <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">Offer</span>}
-                      {e.urgent && <span className="ml-1 rounded bg-pink-50 px-1.5 py-0.5 text-xs font-semibold text-pink-800">Urgent</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
           <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">
             Newsletters received by a subscriber in {marketName(data.market)}, {data.from} to {data.to}, local time. Shares are of the e-mails
             from the brands you follow. Cadence in bands.

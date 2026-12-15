@@ -19,7 +19,7 @@ test("the flag is off by default and the nav row only shows with it", () => {
 });
 
 test("every API status has a label; copy never uses the banned words", () => {
-  assert.deepEqual(Object.keys(STATUS_TEXT).sort(), ["active", "failed", "manual", "pending", "subscribed"]);
+  assert.deepEqual(Object.keys(STATUS_TEXT).sort(), ["active", "failed", "manual", "pending", "skipped", "subscribed"]);
   for (const file of ["./emailSenders.js", "../pages/EmailSenders.jsx"]) {
     const src = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.doesNotMatch(src, /captur|scrap/i, file);

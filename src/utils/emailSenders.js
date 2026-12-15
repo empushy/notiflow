@@ -9,6 +9,7 @@ export const STATUS_TEXT = {
   manual: "Needs manual sign-up",
   active: "Receiving",
   failed: "Failed",
+  skipped: "Not followed",
 };
 
 export const STATUS_TONE = {
@@ -17,6 +18,7 @@ export const STATUS_TONE = {
   manual: "bg-amber-50 text-amber-800",
   active: "bg-emerald-50 text-emerald-800",
   failed: "bg-rose-50 text-rose-800",
+  skipped: "bg-slate-100 text-slate-600",
 };
 
 export const MARKET_NAMES = {

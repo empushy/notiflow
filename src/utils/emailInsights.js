@@ -1,6 +1,8 @@
 // Explore > Email (flag VITE_FEATURE_EMAIL_SENDERS, default off; the API's own flag and allowlist decide access).
 // Brand newsletters per sender market, next to the push markets: send days and hours, cadence bands, offer share,
-// urgency and tone shares, subject-line examples, and one row per followed brand (Watchlist style).
+// urgency and tone shares, and one row per followed brand (Watchlist style) with a one-sentence note from the API.
+// Decision 50: no e-mail body, preheader or subject-line list is ever shown; the note holds at most one short,
+// credited example line (none for figures-only brands), built by the API.
 // API: GET /web/email/insights?market=FR&window=4w   (signed in; allowlisted)
 //      GET /web/email/queue                          (manual sign-up queue; admins only, 403 otherwise)
 //      POST /web/email/senders/<id>/status {status}  (admins only)
