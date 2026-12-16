@@ -12,7 +12,7 @@ import { useNavigate } from "react-router-dom";
 
 import BrandCombobox from "../ui/BrandCombobox";
 import { LockIcon } from "./SignUpGate";
-import { EMAIL_SENDERS } from "../../flags.js";
+import { EMAIL_INSIGHTS } from "../../flags.js";
 import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption } from "../../utils/explore";
 
 const EMAIL_MARKET = "email-newsletters";
@@ -168,8 +168,8 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
     ...o,
     locked: lockedOption("market", o.value, meta, signedOut),
   }));
-  // Email newsletters sit next to the push markets (flag VITE_FEATURE_EMAIL_SENDERS); picking it opens Explore > Email.
-  if (EMAIL_SENDERS && !signedOut) marketOpts.push({ value: EMAIL_MARKET, label: "Email newsletters", locked: false });
+  // Email newsletters sit next to the push markets (flag VITE_FEATURE_EMAIL_INSIGHTS); picking it opens Explore > Email.
+  if (EMAIL_INSIGHTS) marketOpts.push({ value: EMAIL_MARKET, label: "Email newsletters", locked: false });
   const navigate = useNavigate();
   const windowOpts = windows.map((w) => ({ value: w, label: WINDOW_LABEL[w] || w, locked: lockedOption("window", w, meta, signedOut) }));
   const set = (patch) => onChange({ ...filters, ...patch });

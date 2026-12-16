@@ -23,6 +23,7 @@ import {
   WATCHLIST,
   CAMPAIGN_INSIGHTS,
   EMAIL_SENDERS,
+  EMAIL_INSIGHTS,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -75,8 +76,10 @@ export const ROUTES = [
   { path: "/explore/rankings", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreRankings") },
   { path: "/explore/compare", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreCompare") },
   { path: "/explore/search", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreSearch") },
-  // Email next to the push markets (2026-12-15): allowlisted accounts only; off unless VITE_FEATURE_EMAIL_SENDERS=1.
-  { path: "/explore/email", flag: EMAIL_SENDERS, auth: true, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
+  // Explore > Email (2026-12-16): signed out sees one headline, each view is free with an account, "Your brands" is
+  // Watchlist (the page asks the API, which decides). Off unless VITE_FEATURE_EMAIL_INSIGHTS=1.
+  { path: "/explore/email", flag: EMAIL_INSIGHTS, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
+  { path: "/explore/email/:view", flag: EMAIL_INSIGHTS, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
   { path: "/check", muted: true, Page: page(() => import("./pages/check/Check")) },
   // Campaign Insights: hidden until its labels are refreshed (decision 33). Kept behind VITE_FEATURE_CAMPAIGN_INSIGHTS;
   // with the flag off the URL lands on Explore (REDIRECTS).

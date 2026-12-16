@@ -74,6 +74,9 @@ export const CAMPAIGN_INSIGHTS = on(() => import.meta.env.VITE_FEATURE_CAMPAIGN_
 // Email senders (2026-12-15): the brand newsletters we follow per market (/email-senders). Off unless "1"; the API
 // (its own flag + allowlist) decides who sees data.
 export const EMAIL_SENDERS = on(() => import.meta.env.VITE_FEATURE_EMAIL_SENDERS);
+// Explore > Email for customers (2026-12-16): send times, offers, subject lines, email tools, Watchlist brand view.
+// Off unless "1"; the API's EMAIL_INSIGHTS_ENABLED decides whether there is data. Signed out sees one headline.
+export const EMAIL_INSIGHTS = on(() => import.meta.env.VITE_FEATURE_EMAIL_INSIGHTS);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -101,4 +104,5 @@ export const FLAGS = {
   WATCHLIST_HIDE_SHORT_BASELINE,
   CAMPAIGN_INSIGHTS,
   EMAIL_SENDERS,
+  EMAIL_INSIGHTS,
 };

@@ -39,6 +39,7 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_DEMO',
   'VITE_FEATURE_CAMPAIGN_INSIGHTS',
   'VITE_FEATURE_EMAIL_SENDERS',
+  'VITE_FEATURE_EMAIL_INSIGHTS',
 ]
 
 export default defineConfig(({ mode }) => {
