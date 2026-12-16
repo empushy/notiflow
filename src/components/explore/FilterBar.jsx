@@ -8,11 +8,14 @@
 // sheet (onLocked gets the filters the visitor tried, so sign-up returns them there).
 import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 
 import BrandCombobox from "../ui/BrandCombobox";
 import { LockIcon } from "./SignUpGate";
+import { EMAIL_INSIGHTS } from "../../flags.js";
 import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption } from "../../utils/explore";
 
+const EMAIL_MARKET = "email-newsletters";
 const isWide = () => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 640px)").matches;
 const chip = (on) =>
   `inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition ${
@@ -165,6 +168,9 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
     ...o,
     locked: lockedOption("market", o.value, meta, signedOut),
   }));
+  // Email newsletters sit next to the push markets (flag VITE_FEATURE_EMAIL_INSIGHTS); picking it opens Explore > Email.
+  if (EMAIL_INSIGHTS) marketOpts.push({ value: EMAIL_MARKET, label: "Email newsletters", locked: false });
+  const navigate = useNavigate();
   const windowOpts = windows.map((w) => ({ value: w, label: WINDOW_LABEL[w] || w, locked: lockedOption("window", w, meta, signedOut) }));
   const set = (patch) => onChange({ ...filters, ...patch });
   const brandLocked = lockedOption("brand", null, meta, signedOut);
@@ -188,7 +194,9 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
             options={marketOpts}
             on={filters.market !== "all"}
             onLocked={(v) => onLocked?.({ market: v })}
-            onPick={(v) => set({ market: v, brand: brand && brand.marketKey !== v ? "" : filters.brand })}
+            onPick={(v) =>
+              v === EMAIL_MARKET ? navigate("/explore/email") : set({ market: v, brand: brand && brand.marketKey !== v ? "" : filters.brand })
+            }
           />
         )}
         <Label>Brand</Label>

@@ -54,6 +54,7 @@ export const EXPLORE_TABS = [
   { to: "/explore/compare", label: "Compare brands", account: "compare", hint: "Brands side by side" },
   { to: "/explore/search", label: "Search pushes", account: "search", hint: "Any push, word for word" },
   { to: "/campaign-insights", label: "Campaigns", flag: "CAMPAIGN_INSIGHTS", hint: "Campaign types by week" },
+  { to: "/explore/email", label: "Email", flag: "EMAIL_INSIGHTS", hint: "Brand newsletters by market" },
 ];
 
 export function exploreTabs(flags = {}) {
@@ -74,6 +75,7 @@ const EXPLORE_ICONS = {
   "/explore/compare": "compare",
   "/explore/search": "search",
   "/campaign-insights": "campaigns",
+  "/explore/email": "email",
 };
 
 export function navGroups(flags = {}) {
@@ -91,7 +93,12 @@ export function navGroups(flags = {}) {
     },
     {
       label: "Tools",
-      items: [{ to: "/check", label: "Check a push", hint: "Free: cut-offs, grade, emoji", match: ["/tools/"], icon: "check" }],
+      items: [
+        { to: "/check", label: "Check a push", hint: "Free: cut-offs, grade, emoji", match: ["/tools/"], icon: "check" },
+        ...(flags.EMAIL_SENDERS === true
+          ? [{ to: "/email-senders", label: "Email senders", hint: "Newsletters we follow for you", icon: "senders" }]
+          : []),
+      ],
     },
   ];
 }

@@ -6,6 +6,7 @@
 //   /explore/rankings Ranked tables per market (top 3 free, full + CSV export with Watchlist; decisions 34 + 35)
 //   /explore/search   Search pushes, word for word (sign-in needed: free)
 //   Campaigns joins as a tab only with VITE_FEATURE_CAMPAIGN_INSIGHTS=1 (labels refreshed); /campaign-insights.
+//   /explore/email    Brand newsletters by market (VITE_FEATURE_EMAIL_INSIGHTS=1; pages/explore/ExploreEmail.jsx)
 // Every filtered tab shares the sticky filter bar (market, brand, window, same weeks last year), kept in the URL.
 // Filters a tab cannot use show disabled with the reason; each card says its scope (utils/explore CARDS).
 // Figures come pre-built from /web/explore/* (hub/pipelines/explore/build_explore.py); nothing is computed here.
@@ -22,7 +23,7 @@ import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../..
 import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExplore } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
-import { API_URL, CAMPAIGN_INSIGHTS } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS } from "../../flags.js";
 import { EXPLORE_TABS, MAIN_NAV, exploreTabs } from "../../nav.js";
 import { TAB_FILTERS, cardScope, exploreBrandByKey, loadMeta, needsAccount, openFilters, readFilters, searchExploreBrands, writeFilters } from "../../utils/explore";
 
@@ -37,7 +38,7 @@ const tab = (on) =>
   }`;
 
 export function ExploreTabs() {
-  const tabs = exploreTabs({ CAMPAIGN_INSIGHTS });
+  const tabs = exploreTabs({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS });
   const { isAuthenticated, isLoading } = useAuth0();
   const { pathname } = useLocation();
   const [sheet, setSheet] = useState(null);         // the locked tab the visitor tapped

@@ -71,12 +71,18 @@ export const WATCHLIST_HIDE_SHORT_BASELINE = on(() => import.meta.env.VITE_FEATU
 // Campaign Insights (decision 33, 2026-12-10): hidden until its campaign labels are refreshed on 2026 data. Off: the
 // route redirects to /explore and no nav or tab links to it. "1": /campaign-insights works and Explore shows the tab.
 export const CAMPAIGN_INSIGHTS = on(() => import.meta.env.VITE_FEATURE_CAMPAIGN_INSIGHTS);
+// Email senders (2026-12-15): the brand newsletters we follow per market (/email-senders). Off unless "1"; the API
+// (its own flag + allowlist) decides who sees data.
+export const EMAIL_SENDERS = on(() => import.meta.env.VITE_FEATURE_EMAIL_SENDERS);
+// Explore > Email for customers (2026-12-16): send times, offers, subject lines, email tools, Watchlist brand view.
+// On since 2026-12-16 (Kieran); "0" switches it off. The API's EMAIL_INSIGHTS_ENABLED decides whether there is data. Signed out sees one headline.
+export const EMAIL_INSIGHTS = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_INSIGHTS);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
 // The launched set (default on); tests check every other flag stays default off.
-export const DEFAULT_ON = ["WATCHLIST", "METHODOLOGY"];
+export const DEFAULT_ON = ["WATCHLIST", "METHODOLOGY", "EMAIL_INSIGHTS"];
 
 export const FLAGS = {
   TRACKER,
@@ -97,4 +103,6 @@ export const FLAGS = {
   PII_STORAGE_LIVE,
   WATCHLIST_HIDE_SHORT_BASELINE,
   CAMPAIGN_INSIGHTS,
+  EMAIL_SENDERS,
+  EMAIL_INSIGHTS,
 };

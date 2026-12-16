@@ -1,0 +1,468 @@
+// Explore > Email (VITE_FEATURE_EMAIL_INSIGHTS=1; the API's EMAIL_INSIGHTS_ENABLED decides whether there is data).
+// What brand newsletters look like in each market, brand-weighted (each brand counts once). Minimal: the summary at
+// /explore/email says one thing per view and links to that view's page (/explore/email/<view>, utils/emailDash.js).
+// Signed out: the summary's send-time headline only (all markets, last 8 weeks); every other view is free with an
+// account. "Your brands" is Watchlist: your own and followed brands against the market's bands, never other brands.
+// Shares and bands only (decision 47): no counts, no brand lists, no e-mail text (decision 50), no open or click
+// figures. Views not ready for a market are simply absent; nothing says why.
+import React, { useEffect, useState } from "react";
+import { useAuth0 } from "@auth0/auth0-react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+
+import AppShell from "../../components/layout/AppShell";
+import { Meter, Tile, box } from "../../components/explore/parts";
+import { LockIcon, LockedSection } from "../../components/explore/SignUpGate";
+import { NextStep, PageHead } from "../../components/ui/PageHead";
+import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
+import { ExploreTabs } from "./Explore";
+import { API_URL } from "../../flags.js";
+import { HEAT_RAMP } from "../../utils/explore";
+import {
+  DAYS,
+  EMAIL_VIEWS,
+  EMAIL_WINDOWS,
+  POSITION_TEXT,
+  dayName,
+  fetchEmailView,
+  heatBin,
+  hourText,
+  isOpenView,
+  marketName,
+  message,
+  readEmailFilters,
+  share,
+  viewBySlug,
+  writeEmailFilters,
+} from "../../utils/emailDash.js";
+
+const FALLBACK_MARKETS = ["all", "FR", "ES", "IT", "BE"];
+const FOOT = "NotiFlow tracks the marketing emails brands send to their subscribers. Each brand counts once; times are local to each market.";
+
+const chip = (on) =>
+  `inline-flex min-h-[40px] shrink-0 items-center rounded-full px-4 text-sm font-semibold transition ${
+    on ? "bg-pink-700 text-white" : "border border-slate-300 bg-white text-slate-900 hover:border-slate-900"
+  }`;
+
+function useEmailView(api, filters, { skip = false, needToken = false } = {}) {
+  const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
+  const [state, setState] = useState({ loading: true });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (skip || isLoading) return undefined;
+    if (needToken && !isAuthenticated) {
+      setState({ error: { code: "sign_up" } });
+      return undefined;
+    }
+    let live = true;
+    setState({ loading: true });
+    (async () => {
+      let token;
+      if (isAuthenticated) {
+        try {
+          token = await getAccessTokenSilently();
+        } catch {
+          token = undefined;
+        }
+      }
+      return fetchEmailView(API_URL, api, filters, { token });
+    })().then(
+      (data) => live && setState({ data }),
+      (error) => live && setState({ error }),
+    );
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, filters.market, filters.window, skip, needToken, isAuthenticated, isLoading, attempt]);
+  return { ...state, retry: () => setAttempt((a) => a + 1) };
+}
+
+function Filters({ markets, filters, onPick, signedOut }) {
+  return (
+    <div className="sticky top-16 z-20 -mx-4 border-y border-slate-200 bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-sm">
+      <div role="group" aria-label="Filters" className="flex gap-2 overflow-x-auto sm:flex-wrap">
+        {markets.map((m) => {
+          const locked = signedOut && m !== "all";
+          return (
+            <button key={m} type="button" className={chip(filters.market === m)} aria-pressed={filters.market === m} onClick={() => onPick({ market: m }, locked)}>
+              {locked && <LockIcon className="mr-1.5 h-3 w-3" />}
+              {marketName(m)}
+            </button>
+          );
+        })}
+        <span className="mx-1 hidden w-px self-stretch bg-slate-200 sm:block" aria-hidden="true" />
+        {Object.entries(EMAIL_WINDOWS).map(([k, label]) => {
+          const locked = signedOut && k !== "8w";
+          return (
+            <button key={k} type="button" className={chip(filters.window === k)} aria-pressed={filters.window === k} onClick={() => onPick({ window: k }, locked)}>
+              {locked && <LockIcon className="mr-1.5 h-3 w-3" />}
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Message({ children }) {
+  return <p className="text-lg font-semibold leading-snug text-slate-900 sm:text-xl">{children}</p>;
+}
+
+function Section({ title, children, aside }) {
+  return (
+    <section className={`${box} space-y-3`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Pending({ market }) {
+  return (
+    <EmptyState title="On its way">
+      This view for {marketName(market)} is being prepared. Try all markets or another period.
+    </EmptyState>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ summary cards
+function SummaryCard({ view, filters, signedOut, paid, beta }) {
+  const locked = (signedOut && view.need !== "public") || (signedOut && !isOpenView(filters));
+  const skip = locked || view.need === "paid" || (view.slug === "welcome" && !beta);
+  const state = useEmailView(view.api, filters, { skip });
+  const to = `/explore/email/${view.slug}${writeEmailFilters(filters)}`;
+  if (view.slug === "welcome" && !beta) return null;
+  let body;
+  if (locked)
+    body = (
+      <p className="flex items-center gap-2 text-sm text-slate-700">
+        <LockIcon className="h-3.5 w-3.5 text-pink-700" />
+        {view.need === "paid" ? "Part of Watchlist" : "Free with an account"}
+      </p>
+    );
+  else if (view.need === "paid" && !paid) body = <p className="text-sm text-slate-700">Your own and followed brands against the market. Part of Watchlist.</p>;
+  else if (view.need === "paid") body = <p className="text-sm text-slate-700">Your own and followed brands against the market.</p>;
+  else if (state.loading) body = <p className="text-sm text-slate-600">Loading…</p>;
+  else if (state.error) body = <p className="text-sm text-slate-600">Please try again in a moment.</p>;
+  else body = message(view.slug, state.data) ? <Message>{message(view.slug, state.data)}</Message> : null;
+  if (!body) return null;
+  return (
+    <Link to={to} className={`${box} group block space-y-2 transition hover:border-slate-400`}>
+      <h2 className="flex items-center justify-between text-sm font-semibold text-slate-600">
+        {view.title}
+        <span className="text-pink-700 group-hover:underline" aria-hidden="true">→</span>
+      </h2>
+      {body}
+    </Link>
+  );
+}
+
+function Summary({ filters, signedOut, paid, beta }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      {EMAIL_VIEWS.map((v) => (
+        <SummaryCard key={v.slug} view={v} filters={filters} signedOut={signedOut} paid={paid} beta={beta} />
+      ))}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------- detail views
+function Heatmap({ rows }) {
+  const max = Math.max(...rows.flat(), 0);
+  return (
+    <div>
+      <div className="grid grid-cols-[2.25rem_repeat(24,minmax(0,1fr))] gap-[2px]" role="img" aria-label="Share of a typical brand's emails by weekday and hour">
+        {rows.map((r, i) => (
+          <React.Fragment key={DAYS[i]}>
+            <span className="pr-1 text-xs leading-4 text-slate-600">{DAYS[i]}</span>
+            {r.map((v, h) => (
+              <span key={h} title={`${dayName(DAYS[i])} ${hourText(h)}: ${share(v)}`} className="h-4 rounded-[3px] sm:h-5" style={{ background: HEAT_RAMP[heatBin(v, max)] }} />
+            ))}
+          </React.Fragment>
+        ))}
+      </div>
+      <div className="mt-1 grid grid-cols-[2.25rem_1fr] text-xs text-slate-600">
+        <span />
+        <span className="flex justify-between">
+          {["00", "06", "12", "18", "23"].map((t) => (
+            <span key={t}>{t}:00</span>
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function When({ d }) {
+  return (
+    <>
+      <Message>{message("when", d)}</Message>
+      {d.heatmap && (
+        <Section title="Through the week" aside={<span className="text-sm text-slate-600">Darker = busier</span>}>
+          <Heatmap rows={d.heatmap} />
+        </Section>
+      )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {d.dayparts && (
+          <Section title="By time of day">
+            <ul>{d.dayparts.map((p) => <Meter key={p.label} label={p.label} value={p.share} valueText={share(p.share)} />)}</ul>
+          </Section>
+        )}
+        {d.cadence?.bands && (
+          <Section title="How often a brand sends" aside={<span className="text-sm text-slate-600">Typical: {d.cadence.typical}</span>}>
+            <ul>{d.cadence.bands.map((b) => <Meter key={b.label} label={b.label} value={b.share} valueText={share(b.share)} />)}</ul>
+          </Section>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Offers({ d }) {
+  return (
+    <>
+      <Message>{message("offers", d)}</Message>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {d.depth && (
+          <Section title="How deep the % off goes" aside={<span className="text-sm text-slate-600">Emails with a % off</span>}>
+            <ul>{d.depth.map((b) => <Meter key={b.key} label={b.label} value={b.share} valueText={share(b.share)} />)}</ul>
+          </Section>
+        )}
+        <div className="grid grid-cols-2 gap-3 self-start">
+          <Tile label="States a % off" value={share(d.percent_share)} foot="of a typical brand's emails" />
+          {d.upto_share != null && <Tile label={'Framed as "up to"'} value={share(d.upto_share)} foot="of those with a % off" />}
+          {d.urgency_share != null && <Tile label="Time pressure" value={share(d.urgency_share)} foot="at least, e.g. last chance" />}
+          {d.scarcity_share != null && <Tile label="Limited stock" value={share(d.scarcity_share)} foot="at least" />}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Subjects({ d }) {
+  return (
+    <>
+      <Message>{message("subjects", d)}</Message>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Section title="Subject length">
+          <ul>{d.length.map((b) => <Meter key={b.key} label={b.label} value={b.share} valueText={share(b.share)} />)}</ul>
+        </Section>
+        <Section title="What subject lines use">
+          <ul>
+            {d.features.map((f) => <Meter key={f.key} label={f.label} value={f.share} valueText={share(f.share)} />)}
+            {d.preheader_share != null && <Meter label="A designed preheader" value={d.preheader_share} valueText={share(d.preheader_share)} />}
+          </ul>
+        </Section>
+      </div>
+    </>
+  );
+}
+
+function Welcome({ d }) {
+  return (
+    <>
+      <Message>{message("welcome", d)}</Message>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Section title="Time to the first email">
+          <ul>{d.delay.map((b) => <Meter key={b.label} label={b.label} value={b.share} valueText={share(b.share)} />)}</ul>
+        </Section>
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Tile label="Ask to confirm" value={share(d.double_optin_share)} foot="double opt-in" />
+            {d.first_is_welcome_share != null && <Tile label="Start with a welcome" value={share(d.first_is_welcome_share)} foot="first email" />}
+          </div>
+          {d.week1 && (
+            <Section title="Emails in the first week" aside={<span className="text-sm text-slate-600">Typical: {d.week1_typical}</span>}>
+              <ul>{d.week1.map((b) => <Meter key={b.label} label={b.label} value={b.share} valueText={share(b.share)} />)}</ul>
+            </Section>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Stack({ cell }) {
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <div>
+        <h3 className="mb-1 text-sm font-semibold text-slate-700">Email and CRM tools</h3>
+        <ul>{cell.families.map((f) => <Meter key={f.label} label={f.label} value={f.share} valueText={share(f.share)} />)}</ul>
+        {cell.vendors?.length > 0 && (
+          <ul className="mt-2 border-t border-slate-100 pt-2">
+            {cell.vendors.map((f) => <Meter key={f.label} label={f.label} value={f.share} valueText={share(f.share)} muted />)}
+          </ul>
+        )}
+      </div>
+      <div>
+        <h3 className="mb-1 text-sm font-semibold text-slate-700">Cookie consent tools</h3>
+        <ul>{cell.consent.map((f) => <Meter key={f.label} label={f.label} value={f.share} valueText={share(f.share)} />)}</ul>
+      </div>
+    </div>
+  );
+}
+
+function Tools({ d }) {
+  return (
+    <>
+      <Message>{message("tools", d)}</Message>
+      <Section title="Seen on brand websites" aside={<span className="text-sm text-slate-600">Tool seen on {share(d.detected_share)} of sites</span>}>
+        <Stack cell={d} />
+      </Section>
+      {d.by_market?.map((m) => (
+        <Section key={m.market} title={marketName(m.market)}>
+          <Stack cell={m} />
+        </Section>
+      ))}
+      {d.by_category?.map((c) => (
+        <Section key={c.category} title={c.category.charAt(0).toUpperCase() + c.category.slice(1).replace(/_/g, " ")}>
+          <Stack cell={c} />
+        </Section>
+      ))}
+      <p className="text-sm text-slate-600">Tools load in many ways; a site can use more than we can see, so read these as at least.</p>
+    </>
+  );
+}
+
+function BandBar({ f, label }) {
+  const b = f.band;
+  return (
+    <li className="space-y-1 py-2">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="text-slate-800">{label}</span>
+        <span className="font-semibold tabular-nums text-slate-900">{share(f.value)}</span>
+      </div>
+      <div className="relative h-2.5 rounded-full bg-slate-100" aria-hidden="true">
+        {b && <span className="absolute inset-y-0 rounded-full bg-slate-300" style={{ left: `${b.p25 * 100}%`, width: `${Math.max(1, (b.p75 - b.p25) * 100)}%` }} />}
+        <span className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-pink-700" style={{ left: `${f.value * 100}%` }} />
+      </div>
+      {f.position && <p className="text-xs text-slate-600">{POSITION_TEXT[f.position]} (grey: the middle half of brands in this market)</p>}
+    </li>
+  );
+}
+
+function Brands({ d }) {
+  if (!d.brands.length)
+    return (
+      <EmptyState title="Follow a brand to see it here" action={<Link to="/watch/brands" className="font-semibold text-pink-700 hover:underline">Open a brand</Link>}>
+        Your Watchlist brands and the brands you star show here, each next to its market.
+      </EmptyState>
+    );
+  const labels = Object.fromEntries(d.metrics.map((m) => [m.key, m.label]));
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {d.brands.map((b) => (
+        <Section key={`${b.brand}-${b.market}`} title={`${b.brand} · ${marketName(b.market)}`}>
+          {b.figures ? (
+            <>
+              {(b.cadence || b.market_cadence) && (
+                <p className="text-sm text-slate-700">
+                  {b.cadence ? `Sends ${b.cadence.toLowerCase()}` : "Send rate on its way"}
+                  {b.market_cadence ? `; a typical brand here sends ${b.market_cadence.toLowerCase()}.` : "."}
+                </p>
+              )}
+              <ul>{b.figures.map((f) => <BandBar key={f.key} f={f} label={labels[f.key]} />)}</ul>
+            </>
+          ) : (
+            <p className="text-sm text-slate-600">Figures for this brand are on their way.</p>
+          )}
+          {b.stack && (b.stack.families.length > 0 || b.stack.consent.length > 0) && (
+            <p className="border-t border-slate-100 pt-2 text-sm text-slate-700">
+              Tools seen on its website: {[...b.stack.families, ...b.stack.consent].join(", ")}.
+            </p>
+          )}
+        </Section>
+      ))}
+    </div>
+  );
+}
+
+const DETAIL = { when: When, offers: Offers, subjects: Subjects, welcome: Welcome, tools: Tools, brands: Brands };
+
+function Detail({ view, filters, signedOut, paid }) {
+  const locked = signedOut && (view.need !== "public" || !isOpenView(filters));
+  const state = useEmailView(view.api, filters, { skip: locked || (view.need === "paid" && !paid) });
+  const returnTo = `/explore/email/${view.slug}${writeEmailFilters(filters)}`;
+  if (locked) return <LockedSection section="email" returnTo={returnTo} />;
+  if (view.need === "paid" && !paid)
+    return (
+      <EmptyState title="Part of Watchlist" action={<Link to="/pricing" className="font-semibold text-pink-700 hover:underline">See Watchlist</Link>}>
+        See your own and followed brands' emails next to their market.
+      </EmptyState>
+    );
+  if (state.loading) return <LoadingState label="Loading…" />;
+  if (state.error?.code === "sign_up") return <LockedSection section="email" returnTo={returnTo} />;
+  if (state.error?.code === "upgrade")
+    return <EmptyState title="Part of Watchlist" action={<Link to="/pricing" className="font-semibold text-pink-700 hover:underline">See Watchlist</Link>}>See your brands next to their market.</EmptyState>;
+  if (state.error) return <ErrorState onRetry={state.retry} />;
+  const d = state.data;
+  const View = DETAIL[view.slug];
+  if (view.slug !== "brands" && (!d.ready || (view.slug === "when" && d.teaser && !message("when", d)))) return <Pending market={filters.market} />;
+  return (
+    <div className="space-y-4">
+      <View d={d} />
+      {view.slug === "when" && d.teaser && <LockedSection section="email" returnTo={returnTo} />}
+    </div>
+  );
+}
+
+export default function ExploreEmail() {
+  const { isAuthenticated, isLoading } = useAuth0();
+  const { view: slug } = useParams();
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const view = slug ? viewBySlug(slug) : null;
+  const signedOut = !isLoading && !isAuthenticated;
+  // The overview call tells the page the markets, the caller's tier and whether beta views are on.
+  const [info, setInfo] = useState({ markets: FALLBACK_MARKETS, tier: "public", beta: false });
+  const filters = readEmailFilters(search, info.markets);
+  const probe = useEmailView("overview", { market: "all", window: "8w" }, { skip: isLoading });
+  useEffect(() => {
+    if (probe.data) setInfo({ markets: probe.data.markets || FALLBACK_MARKETS, tier: probe.data.tier || "public", beta: !!probe.data.beta });
+  }, [probe.data]);
+  const paid = info.tier === "paid";
+  const [sheet, setSheet] = useState(false);
+  const pick = (patch, locked) => {
+    if (locked) return setSheet(true);
+    navigate(`${slug ? `/explore/email/${slug}` : "/explore/email"}${writeEmailFilters({ ...filters, ...patch })}`, { replace: true });
+    return undefined;
+  };
+
+  return (
+    <AppShell title={view ? `Email: ${view.title}` : "Explore: email"} description="Brand newsletters by market" path={slug ? `/explore/email/${slug}` : "/explore/email"} width="max-w-6xl" className="space-y-5">
+      <PageHead
+        kicker="Explore · Email"
+        title={view ? view.title : "What brand newsletters look like"}
+        purpose={view ? null : "Send times, offers, subject lines and the tools behind them, market by market."}
+        back={view ? { to: `/explore/email${writeEmailFilters(filters)}`, label: "All email views" } : null}
+      />
+      <ExploreTabs />
+      {slug && !view ? (
+        <EmptyState title="This page moved" action={<Link to="/explore/email" className="font-semibold text-pink-700 hover:underline">All email views</Link>} />
+      ) : (
+        <>
+          {view?.slug !== "brands" && <Filters markets={info.markets} filters={filters} onPick={pick} signedOut={signedOut} />}
+          {sheet && signedOut && (
+            <div className="relative">
+              <LockedSection section="email" returnTo={`/explore/email${slug ? `/${slug}` : ""}`} />
+            </div>
+          )}
+          {view ? (
+            <Detail view={view} filters={filters} signedOut={signedOut} paid={paid} />
+          ) : (
+            <Summary filters={filters} signedOut={signedOut} paid={paid} beta={info.beta} />
+          )}
+          <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">
+            {FOOT} {marketName(filters.market)}, {EMAIL_WINDOWS[filters.window].toLowerCase()}.
+          </p>
+        </>
+      )}
+      {!view && <NextStep to="/explore">Push notifications by market</NextStep>}
+    </AppShell>
+  );
+}
