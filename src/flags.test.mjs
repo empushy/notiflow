@@ -8,7 +8,7 @@ import * as flags from "./flags.js";
 test("outside a Vite build (env unset) only the launched flags are on", () => {
   assert.deepEqual(
     [...flags.DEFAULT_ON].sort(),
-    ["METHODOLOGY", "WATCHLIST"],
+    ["EMAIL_INSIGHTS", "METHODOLOGY", "WATCHLIST"],
   );
   // Decision 19 (2026-12-08): the watchlist is the product; the tracker and its tools are off unless set to "1".
   for (const name of ["TRACKER", "TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK"]) {

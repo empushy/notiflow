@@ -24,8 +24,8 @@ const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/
 const PAGE = code(readFileSync(new URL("../pages/explore/ExploreEmail.jsx", import.meta.url), "utf8"));
 const UTIL = code(readFileSync(new URL("./emailDash.js", import.meta.url), "utf8"));
 
-test("the Email tab and route only exist with VITE_FEATURE_EMAIL_INSIGHTS (default off)", () => {
-  assert.equal(FLAGS.EMAIL_INSIGHTS, false);
+test("the Email tab and route follow VITE_FEATURE_EMAIL_INSIGHTS (on by default since 2026-12-16)", () => {
+  assert.equal(FLAGS.EMAIL_INSIGHTS, true);
   const has = (f) => exploreTabs(f).some((t) => t.to === "/explore/email");
   assert.equal(has({}), false);
   assert.equal(has({ EMAIL_SENDERS: true }), false);
