@@ -45,8 +45,8 @@ test("filters round-trip through the URL and fall back to all markets, 8 weeks",
   assert.deepEqual(readEmailFilters("?market=fr&window=4w", m), { ...d, market: "FR", window: "4w" });
   assert.deepEqual(readEmailFilters("?market=DE&window=1y", m), { ...d, market: "all", window: "8w" });
   assert.deepEqual(readEmailFilters("?market=ALL", m), { ...d, market: "all", window: "8w" });
-  assert.deepEqual(readEmailFilters("?sector=travel&language=FR&brand=Wonderbox&window=2w", m),
-    { sector: "travel", market: "all", language: "fr", window: "2w", brand: "wonderbox" });
+  assert.deepEqual(readEmailFilters("?sector=travel&language=FR&brand=Example-Brand&window=2w", m),
+    { sector: "travel", market: "all", language: "fr", window: "2w", brand: "example-brand" });
   assert.ok(!isOpenView({ market: "all", window: "8w", sector: "travel" }));
   assert.equal(writeEmailFilters({ market: "all", window: "8w" }), "");
   assert.equal(writeEmailFilters({ market: "ES", window: "12w" }), "?market=ES&window=12w");

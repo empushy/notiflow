@@ -4,7 +4,7 @@
 //   market    country, ISO 3166 alpha-2 upper case (UK is read as GB); "all" = every country
 //   language  ISO 639-1, lower case; "all" = every language (the language of the message itself)
 //   window    2w | 4w | 8w | 12w; default 8w
-//   brand     the push brand key (a slug, e.g. "wonderbox")
+//   brand     the push brand key (a slug, e.g. "example-brand")
 // Push Explore's old ?market=<sector key> still reads as the sector there. Pure (node --test).
 
 export const FILTER_NAMES = ["sector", "market", "language", "window", "brand"];
