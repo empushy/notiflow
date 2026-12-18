@@ -81,7 +81,7 @@ function useEmailView(api, filters, { skip = false, needToken = false } = {}) {
   return { ...state, retry: () => setAttempt((a) => a + 1) };
 }
 
-const select = "min-h-[40px] shrink-0 rounded-full border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 hover:border-slate-900";
+const select = "min-h-[40px] shrink-0 rounded-full border border-slate-300 bg-white pl-3 pr-8 text-sm font-semibold text-slate-900 hover:border-slate-900";
 
 function MoreFilters({ filters, onPick, signedOut }) {
   const [brand, setBrand] = useState(filters.brand || "");

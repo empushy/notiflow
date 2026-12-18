@@ -33,8 +33,8 @@ const v = (key, label, share) => ({ key, label, share });
 export const SAMPLE = {
   sample: true, ready: true, early_read: true, market: "all", window: "8w",
   sections: [
-    { key: "types", title: "What they send", question: "Which kinds of e-mail brands send", labels: [
-      { key: "mail_type", label: "Kind of e-mail", kind: "cat", validated: true, values: [
+    { key: "types", title: "What they send", question: "Which kinds of email brands send", labels: [
+      { key: "mail_type", label: "Kind of email", kind: "cat", validated: true, values: [
         v("promo", "Promotion", 0.45), v("newsletter", "Newsletter", 0.3), v("welcome", "Welcome", 0.1),
         v("transactional", "Order or account", 0.1), v("re_engagement", "Win-back", 0.05)] }] },
     { key: "tone", title: "Tone", question: "The same tone families as push", labels: [
