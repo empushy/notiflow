@@ -35,12 +35,15 @@ function Section({ title, children }) {
   );
 }
 
-// Which markets the tracker covers, in the www /tracker wording. Status only: no app counts, no volumes.
+// Which markets NotiFlow covers, in the product's market names (UX audit 2026-12-18 C3: the old tracker table said
+// retail was "Waitlist, not on sale yet" while Pricing sells Watchlist with a Shopping & beauty sample).
+// PROPOSED WORDING, Kieran to confirm. Status only: no app counts, no volumes.
 const MARKETS = [
-  ["News & weather", "ready", "Weekly. An international read: many publishers are outside Ireland and the UK."],
-  ["Entertainment & video", "building", "Weekly. Each digest carries its coverage label."],
-  ["Mobile games", "building", "Monthly. Each digest carries its coverage label."],
-  ["Retail (fashion first)", "waitlist", "Not on sale yet. Fashion opens first."],
+  ["Shopping & beauty", "watchlist", "On sale now: follow up to five brands. The sample on Pricing is from this market."],
+  ["News & weather", "watchlist", "An international read: many publishers are outside Ireland and the UK."],
+  ["Entertainment & video", "watchlist", "Each figure carries its coverage label."],
+  ["Books & comics", "watchlist", "Each figure carries its coverage label."],
+  ["Games", "building", "Market figures in Explore only. Each figure carries its coverage label."],
   ["Home and fintech", "none", "Tell us if you need one of these."],
 ];
 

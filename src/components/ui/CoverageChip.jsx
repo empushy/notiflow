@@ -16,6 +16,7 @@ export function coverageStyle(label) {
 
 // Market readiness uses the same chip shape (one chip style everywhere), with the www /tracker wording.
 const READINESS = {
+  watchlist: { word: "In Watchlist", ...COVERAGE_STYLES.good },
   ready: { word: "Pilot-ready", ...COVERAGE_STYLES.good },
   building: { word: "Building", ...COVERAGE_STYLES.partial },
   waitlist: { word: "Waitlist", cls: "bg-pink-50 text-pink-800 ring-pink-200", icon: "…" },
