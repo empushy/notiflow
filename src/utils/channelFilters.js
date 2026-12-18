@@ -5,10 +5,16 @@
 //   language  ISO 639-1, lower case; "all" = every language (the language of the message itself)
 //   window    2w | 4w | 8w | 12w; default 8w
 //   brand     the push brand key (a slug, e.g. "example-brand")
+//   segment   kind of sender; default consumer_commercial; "all" = every kind listed in SEGMENT_NAMES
 // Push Explore's old ?market=<sector key> still reads as the sector there. Pure (node --test).
 
-export const FILTER_NAMES = ["sector", "market", "language", "window", "brand"];
+export const FILTER_NAMES = ["sector", "market", "language", "window", "brand", "segment"];
 export const DEFAULT_WINDOW = "8w";
+export const DEFAULT_SEGMENT = "consumer_commercial";
+export const SEGMENT_NAMES = {
+  consumer_commercial: "Consumer brands", b2b: "Business to business", education: "Education",
+  government: "Government", nonprofit: "Non-profit", religious: "Religious", research: "Research",
+};
 export const SHARED_WINDOWS = { "2w": "Last 2 weeks", "4w": "Last 4 weeks", "8w": "Last 8 weeks", "12w": "Last 12 weeks" };
 const MARKET_ALIASES = { UK: "GB", EL: "GR" };
 
@@ -51,6 +57,7 @@ export function readShared(search, allowed = {}) {
   const language = (q.get("language") || q.get("lang") || "all").trim().toLowerCase().split(/[-_]/)[0];
   const window = (q.get("window") || DEFAULT_WINDOW).trim();
   const brand = (q.get("brand") || "").trim().toLowerCase();
+  const segment = (q.get("segment") || DEFAULT_SEGMENT).trim().toLowerCase();
   const windows = allowed.windows || Object.keys(SHARED_WINDOWS);
   return {
     sector: sector !== "all" && KEY.test(sector) && ok(allowed.sectors, sector) ? sector : "all",
@@ -58,6 +65,7 @@ export function readShared(search, allowed = {}) {
     language: language !== "all" && /^[a-z]{2}$/.test(language) && ok(allowed.languages, language) ? language : "all",
     window: windows.includes(window) ? window : DEFAULT_WINDOW,
     brand: KEY.test(brand) ? brand : "",
+    segment: segment === "all" || SEGMENT_NAMES[segment] ? segment : DEFAULT_SEGMENT,
   };
 }
 
@@ -66,6 +74,10 @@ export function writeShared(f = {}) {
   const q = new URLSearchParams();
   for (const k of FILTER_NAMES) {
     const v = f[k];
+    if (k === "segment") {
+      if (v && v !== DEFAULT_SEGMENT) q.set(k, v);
+      continue;
+    }
     if (!v || v === "all" || (k === "window" && v === DEFAULT_WINDOW)) continue;
     q.set(k, v);
   }
@@ -76,13 +88,14 @@ export function writeShared(f = {}) {
 // filters -> API query (every value, so the answer's filters block echoes the full set).
 export function apiQuery(f = {}) {
   const q = new URLSearchParams();
-  for (const k of FILTER_NAMES) if (f[k] && f[k] !== "all") q.set(k, f[k]);
+  for (const k of FILTER_NAMES) if (f[k] && (f[k] !== "all" || k === "segment")) q.set(k, f[k]);
   return q.toString();
 }
 
 export const isDefaultShared = (f = {}) =>
   (f.sector || "all") === "all" && (f.market || "all") === "all" && (f.language || "all") === "all" &&
-  (f.window || DEFAULT_WINDOW) === DEFAULT_WINDOW && !f.brand;
+  (f.window || DEFAULT_WINDOW) === DEFAULT_WINDOW && !f.brand &&
+  (f.segment || DEFAULT_SEGMENT) === DEFAULT_SEGMENT;
 
 // The API's filters block -> one line naming what was not applied, or "" (e.g. push Explore has no country cut).
 export function notAppliedLine(block) {

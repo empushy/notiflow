@@ -18,7 +18,7 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { ExploreTabs } from "./Explore";
 import { API_URL } from "../../flags.js";
-import { LANGUAGE_NAMES, SECTOR_NAMES, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
+import { DEFAULT_SEGMENT, LANGUAGE_NAMES, SECTOR_NAMES, SEGMENT_NAMES, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
 import { SAMPLE, fetchLabelsAccess, labelRows, sampleAllowed } from "../../utils/emailLabels.js";
 import { HEAT_RAMP } from "../../utils/explore";
 import {
@@ -93,6 +93,12 @@ function MoreFilters({ filters, onPick, signedOut }) {
       <select id="email-sector" className={select} value={filters.sector} onChange={pickSelect("sector")}>
         <option value="all">All sectors</option>
         {Object.entries(SECTOR_NAMES).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+      </select>
+      <label className="sr-only" htmlFor="email-segment">Kind of sender</label>
+      <select id="email-segment" className={select} value={filters.segment || DEFAULT_SEGMENT}
+        onChange={(e) => onPick({ segment: e.target.value }, signedOut && e.target.value !== DEFAULT_SEGMENT)}>
+        {Object.entries(SEGMENT_NAMES).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        <option value="all">All kinds of sender</option>
       </select>
       <label className="sr-only" htmlFor="email-language">Language</label>
       <select id="email-language" className={select} value={filters.language} onChange={pickSelect("language")}>

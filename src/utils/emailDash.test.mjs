@@ -41,12 +41,12 @@ test("the Email tab and route follow VITE_FEATURE_EMAIL_INSIGHTS (on by default 
 
 test("filters round-trip through the URL and fall back to all markets, 8 weeks", () => {
   const m = ["all", "FR", "ES"];
-  const d = { sector: "all", language: "all", brand: "" };
+  const d = { sector: "all", language: "all", brand: "", segment: "consumer_commercial" };
   assert.deepEqual(readEmailFilters("?market=fr&window=4w", m), { ...d, market: "FR", window: "4w" });
   assert.deepEqual(readEmailFilters("?market=DE&window=1y", m), { ...d, market: "all", window: "8w" });
   assert.deepEqual(readEmailFilters("?market=ALL", m), { ...d, market: "all", window: "8w" });
   assert.deepEqual(readEmailFilters("?sector=travel&language=FR&brand=Example-Brand&window=2w", m),
-    { sector: "travel", market: "all", language: "fr", window: "2w", brand: "example-brand" });
+    { ...d, sector: "travel", market: "all", language: "fr", window: "2w", brand: "example-brand" });
   assert.ok(!isOpenView({ market: "all", window: "8w", sector: "travel" }));
   assert.equal(writeEmailFilters({ market: "all", window: "8w" }), "");
   assert.equal(writeEmailFilters({ market: "ES", window: "12w" }), "?market=ES&window=12w");
