@@ -5,6 +5,7 @@
 // 403 star_limit when a free account adds one past it (saveStarred throws an error with code "star_limit").
 // Also the live pushes: GET /web/recent-notifications (public strip) and /web/notifications/starred (signed in).
 import { API_URL } from "../flags.js";
+import { getCache } from "./getCache.js";
 
 export async function fetchStarredInfo(getToken, fetchImpl = globalThis.fetch) {
   const token = await getToken();
@@ -46,13 +47,21 @@ export async function fetchRecentPushes(limit = 4, fetchImpl = globalThis.fetch)
   return Array.isArray(json.notifications) ? json.notifications : [];
 }
 
-export async function fetchBrandPushes(getToken, brand, limit = 3, fetchImpl = globalThis.fetch) {
+// A brand's latest pushes, kept for a minute (Watch remounts the rows on every visit; the strip above polls the newest
+// pushes anyway). A test passing fetchImpl always fetches.
+export const BRAND_PUSHES_TTL_MS = 60 * 1000;
+
+export async function fetchBrandPushes(getToken, brand, limit = 3, fetchImpl) {
   const token = await getToken();
   const q = new URLSearchParams({ brand, limit: String(limit) });
-  const res = await fetchImpl(`${API_URL}/web/notifications/starred?${q}`, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = await res.json();
-  return Array.isArray(json.notifications) ? json.notifications : [];
+  const url = `${API_URL}/web/notifications/starred?${q}`;
+  const load = async () => {
+    const res = await (fetchImpl || globalThis.fetch)(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    return Array.isArray(json.notifications) ? json.notifications : [];
+  };
+  return fetchImpl ? load() : getCache.cached(`pushes ${url} ${token || ""}`, BRAND_PUSHES_TTL_MS, load);
 }
 
 // ---------------------------------------------------------------- pure helpers (node --test)

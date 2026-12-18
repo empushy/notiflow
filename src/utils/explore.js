@@ -1,5 +1,6 @@
 // Explore v2 (decision 33 follow-up; insights spec 2026-12-10): filters in the URL, the /web/explore/* calls and
 // small formatters. Pure except the fetch helpers, so `node --test` can import it.
+import { getCache } from "./getCache.js";
 
 // Labels for every look-back the builder may publish; the bar lists only the windows meta has.
 export const WINDOW_LABEL = {
@@ -90,16 +91,25 @@ export function cleanJoin(s) {
 export const HEAT_RAMP = ["#fdf2f8", "#fbcfe8", "#f472b6", "#db2777", "#9d174d"];
 export const HEAT_LEGEND = ["quiet", "", "", "", "busiest"];
 
-export async function fetchExplore(apiUrl, path, params = {}, { token, fetchImpl = globalThis.fetch } = {}) {
+// Explore figures are rebuilt once a day: a page that asks again within EXPLORE_TTL_MS (Watch and Explore both read
+// overview/pace/when; tab switches remount them) gets the answer it already has, and two cards asking at once share
+// one call. Only the browser path is cached; a test passing fetchImpl always fetches.
+export const EXPLORE_TTL_MS = 5 * 60 * 1000;
+
+export async function fetchExplore(apiUrl, path, params = {}, { token, fetchImpl } = {}) {
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== ""));
   const url = `${apiUrl}/web/explore/${path}${q.toString() ? `?${q}` : ""}`;
-  const r = await fetchImpl(url, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
-  if (!r.ok) {
-    const e = new Error(`explore ${path} ${r.status}`);
-    e.status = r.status;
-    throw e;
-  }
-  return r.json();
+  const load = async () => {
+    const r = await (fetchImpl || globalThis.fetch)(url, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
+    if (!r.ok) {
+      const e = new Error(`explore ${path} ${r.status}`);
+      e.status = r.status;
+      throw e;
+    }
+    return r.json();
+  };
+  if (fetchImpl) return load();
+  return getCache.cached(`explore ${url} ${token || ""}`, EXPLORE_TTL_MS, load);
 }
 
 // What a failed /web/explore call shows (2026-12-15: a signed-in market switch showed "This couldn't be loaded"):
@@ -131,6 +141,7 @@ export function loadMeta(apiUrl, opts) {
 }
 export function _resetExploreCache() {
   metaMemo = null;
+  getCache.clear();
 }
 
 // ---------------------------------------------------------------- step 3: brands, compare, rankings

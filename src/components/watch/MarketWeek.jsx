@@ -26,7 +26,10 @@ const stored = () => {
 function Body({ meta, market }) {
   const win = pickWindow(meta, market);
   const ov = useExplore("overview", { window: win }, { auth: true });
-  const ov8 = useExplore("overview", { window: meta.default_window || "8w" });
+  // the default look-back's weekly line; when the market's window IS the default, the call above already has it
+  const dw = meta.default_window || "8w";
+  const ov8own = useExplore("overview", { window: dw }, { skip: win === dw });
+  const ov8 = win === dw ? ov : ov8own;
   const when = useExplore("when", { market, window: win }, { auth: true });
   const pace = useExplore("pace", { market }, { auth: true });
   if (ov.loading || ov8.loading || pace.loading) return <p className="text-sm text-slate-600">Loading the week…</p>;
