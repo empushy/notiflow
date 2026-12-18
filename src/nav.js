@@ -61,48 +61,53 @@ export function exploreTabs(flags = {}) {
   return EXPLORE_TABS.filter((t) => !t.flag || flags[t.flag] === true);
 }
 
-// The signed-in sidebar (Kieran 2026-12-14: "the pill navigation is not intuitive"). Every page a signed-in user
-// can open, grouped by job, each with a one-line hint, so the menu explains itself. The mobile tab bar and the
-// signed-out header keep the three sections (MAIN_NAV); Explore's in-page tabs read the same EXPLORE_TABS.
-// `match`: extra path prefixes that make the row current (a brand page lights "Open a brand").
+// The signed-in sidebar. Kieran 2026-12-15 ("the menu on the left is terrible"): one line per page with an icon, three
+// quiet group labels (Watch, Explore, Tools), the hint only as a tooltip, and the account (plan, keys, settings,
+// pricing, log out) in one menu at the foot of the sidebar instead of a fourth group plus a header menu.
+// The mobile tab bar and the signed-out header keep the three sections (MAIN_NAV); Explore's in-page tabs read the
+// same EXPLORE_TABS. `match`: extra path prefixes that make the row current (a brand page lights "Brands").
+// `icon`: a key into SIDEBAR_ICONS (components/layout/navIcons.jsx); nav.js stays free of JSX for `node --test`.
+const EXPLORE_ICONS = {
+  "/explore": "overview",
+  "/explore/when": "when",
+  "/explore/tone": "tone",
+  "/explore/rankings": "rankings",
+  "/explore/compare": "compare",
+  "/explore/search": "search",
+  "/campaign-insights": "campaigns",
+  "/explore/email": "email",
+};
+
 export function navGroups(flags = {}) {
   return [
     {
       label: "Watch",
       items: [
-        { to: "/watch", label: "This week", hint: "Your market and starred brands", end: true },
-        { to: "/watch/brands", label: "Open a brand", hint: "Any brand's rhythm and pushes", match: ["/watch/"] },
+        { to: "/watch", label: "This week", hint: "Your market and starred brands", end: true, icon: "week" },
+        { to: "/watch/brands", label: "Brands", hint: "Any brand's rhythm and pushes", match: ["/watch/"], icon: "brands" },
       ],
     },
     {
       label: "Explore",
-      items: exploreTabs(flags).map(({ to, label, hint, end, account }) => ({ to, label, hint, end, account })),
+      items: exploreTabs(flags).map(({ to, label, hint, end, account }) => ({ to, label, hint, end, account, icon: EXPLORE_ICONS[to] })),
     },
     {
       label: "Tools",
       items: [
-        { to: "/check", label: "Check a push", hint: "Free: cut-offs, grade, emoji", match: ["/tools/"] },
+        { to: "/check", label: "Check a push", hint: "Free: cut-offs, grade, emoji", match: ["/tools/"], icon: "check" },
         ...(flags.EMAIL_SENDERS === true
-          ? [{ to: "/email-senders", label: "Email senders", hint: "Newsletters we follow for you" }]
+          ? [{ to: "/email-senders", label: "Email senders", hint: "Newsletters we follow for you", icon: "senders" }]
           : []),
       ],
-    },
-    {
-      label: "Account",
-      items: accountNav(flags)
-        .filter((i) => i.to !== "/check")
-        .map((i) => ({ ...i, hint: ACCOUNT_HINTS[i.to] || "" })),
     },
   ];
 }
 
-const ACCOUNT_HINTS = {
-  "/settings/billing": "Your plan and invoices",
-  "/settings/api-keys": "Keys for the NotiFlow API",
-  "/settings/account": "Email, stars and alerts",
-  "/pricing": "Plans and prices",
-  "/methodology": "Where the figures come from",
-};
+// Pages that live in the account menu at the foot of the sidebar (its button shows as current there).
+export function isAccountPath(pathname = "") {
+  const p = String(pathname || "").split("?")[0];
+  return accountNav({}).some((i) => i.to !== "/check" && (p === i.to || p.startsWith(`${i.to}/`))) || p.startsWith("/settings/");
+}
 
 // The one current row for a path: an exact match wins, then the longest `match` prefix, then a sub-path of a row.
 export function activeNavItem(groups, pathname = "") {

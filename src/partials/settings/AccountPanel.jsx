@@ -78,7 +78,6 @@ function AccountPanel() {
   return (
     <div className="grow">
       <div className="p-6 space-y-6">
-        <h2 className="text-2xl text-slate-900 dark:text-gray-100 font-bold mb-5">My Account</h2>
 
         {isLoading ? (
           <div className="text-sm text-slate-600">Loading account details…</div>

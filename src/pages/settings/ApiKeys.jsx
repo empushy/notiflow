@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Eye, EyeOff, Copy } from "lucide-react";
 
-import AppShell from "../../components/layout/AppShell";
+import AppShell, { APP_COLUMN } from "../../components/layout/AppShell";
+import { PageHead } from "../../components/ui/PageHead";
 import SettingsSidebar from "../../partials/settings/SettingsSidebar";
 import { CONTACT_EMAIL } from "../../constants.js";
 
@@ -101,12 +102,9 @@ function ApiKeys() {
 
   return (
     <AppShell title="API keys" path="/settings/api-keys" width="none">
-          <div className="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto">
-            {/* Page header */}
+          <div className={APP_COLUMN}>
             <div className="mb-8">
-              <h1 className="text-2xl md:text-3xl text-slate-900 font-bold tracking-tight">
-                Account Settings
-              </h1>
+              <PageHead kicker="Settings" title="API keys" />
             </div>
 
             {/* Content */}
