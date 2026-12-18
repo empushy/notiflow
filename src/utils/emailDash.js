@@ -55,6 +55,11 @@ export function heatBin(value, max) {
   return r >= 0.8 ? 4 : r >= 0.55 ? 3 : r >= 0.3 ? 2 : 1;
 }
 
+// "31 to 50" -> "31 to 50 characters" (the API names the unit on the first band only).
+export function withUnit(band = "") {
+  return /^\s*(?:up to\s+|over\s+)?\d+(?:\s*(?:to|-|\u2013)\s*\d+)?\+?\s*$/i.test(band) ? `${band.trim()} characters` : band;
+}
+
 export function topShare(rows = []) {
   return rows.reduce((best, r) => (r && r.share != null && (!best || r.share > best.share) ? r : best), null);
 }
@@ -70,7 +75,8 @@ export function message(view, d) {
         if (bits.length) return `Brand newsletters land most ${bits.join(" and ")}.`;
         return d.cadence?.typical ? `A typical brand sends ${lower(d.cadence.typical)}.` : null;
       }
-      if (p.weekday) return `Most brand newsletters land on ${dayName(p.weekday)}, around ${hourText(p.hour)}.`;
+      // The busiest day, not "most" newsletters (the peak day is often under a fifth of the week).
+      if (p.weekday) return `Brand newsletters land most often on ${dayName(p.weekday)}, around ${hourText(p.hour)}.`;
       return d.cadence?.typical ? `A typical brand sends ${lower(d.cadence.typical)}.` : null;
     }
     case "offers": {
@@ -80,13 +86,16 @@ export function message(view, d) {
     }
     case "subjects": {
       const f = Object.fromEntries((d.features || []).map((x) => [x.key, x.share]));
-      return `Most subject lines run ${lower(d.typical_length)}; ${share(f.emoji)} carry an emoji.`;
+      return `Most subject lines run ${withUnit(lower(d.typical_length))}; ${share(f.emoji)} carry an emoji.`;
     }
     case "welcome":
       return d.typical_delay ? `The first email usually arrives ${welcomeWhen(d.typical_delay)}.` : null;
     case "labels": {
       const types = (d.sections || []).find((s) => s.key === "types")?.labels?.[0];
-      const top = topShare(types?.values);
+      // "Most common" needs the kinds to compete: with one kind shown (the others still being checked) it was false
+      // ("Sign-up confirmation is the most common kind", at 0%). Then the page leads with its generic line.
+      const shown = (types?.values || []).filter((v) => v && v.share > 0);
+      const top = shown.length >= 2 ? topShare(shown) : null;
       return top ? `${top.label} is the most common kind of email a typical brand sends.` : null;
     }
     case "tools": {

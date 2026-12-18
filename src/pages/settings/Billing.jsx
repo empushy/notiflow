@@ -170,6 +170,8 @@ export default function Billing() {
               <PlanCard view={view} onPortal={onPortal} portalState={portalState} />
             )}
 
+            {/* Nothing to cancel on Free (UX audit 2026-12-18): the card shows only once there is a plan. */}
+            {!state.loading && !state.error && view.kind !== "free" && (
             <section className={card.base}>
               <h2 className={type.h3}>Cancel</h2>
               <p className={`${type.body} mt-1`}>
@@ -177,6 +179,7 @@ export default function Billing() {
                 You keep access until the end of the period you paid for.
               </p>
             </section>
+            )}
           </div>
         </div>
       </div>

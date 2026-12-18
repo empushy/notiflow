@@ -61,6 +61,17 @@ export function exploreTabs(flags = {}) {
   return EXPLORE_TABS.filter((t) => !t.flag || flags[t.flag] === true);
 }
 
+// The Explore filters that travel with a link to another filtered Explore page (UX audit 2026-12-18: the signed-in
+// sidebar dropped them, so a market picked on When was lost on Tone). Only these keys; anything else stays behind.
+export const KEPT_FILTERS = ["sector", "market", "language", "window", "compare", "brand"];
+
+export function withKeptFilters(to, search = "", filters = false) {
+  if (!filters) return to;
+  const q = new URLSearchParams(search || "");
+  const kept = new URLSearchParams([...q].filter(([k]) => KEPT_FILTERS.includes(k))).toString();
+  return kept ? `${to}?${kept}` : to;
+}
+
 // The signed-in sidebar. Kieran 2026-12-15 ("the menu on the left is terrible"): one line per page with an icon, three
 // quiet group labels (Watch, Explore, Tools), the hint only as a tooltip, and the account (plan, keys, settings,
 // pricing, log out) in one menu at the foot of the sidebar instead of a fourth group plus a header menu.
@@ -89,7 +100,7 @@ export function navGroups(flags = {}) {
     },
     {
       label: "Explore",
-      items: exploreTabs(flags).map(({ to, label, hint, end, account }) => ({ to, label, hint, end, account, icon: EXPLORE_ICONS[to] })),
+      items: exploreTabs(flags).map(({ to, label, hint, end, account, filters }) => ({ to, label, hint, end, account, filters, icon: EXPLORE_ICONS[to] })),
     },
     {
       label: "Tools",

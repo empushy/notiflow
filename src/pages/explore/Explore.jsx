@@ -24,7 +24,7 @@ import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExpl
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS } from "../../flags.js";
-import { EXPLORE_TABS, MAIN_NAV, exploreTabs } from "../../nav.js";
+import { EXPLORE_TABS, MAIN_NAV, exploreTabs, withKeptFilters } from "../../nav.js";
 import { TAB_FILTERS, cardScope, exploreBrandByKey, loadMeta, needsAccount, openFilters, readFilters, retryText, searchExploreBrands, writeFilters } from "../../utils/explore";
 
 const Search = lazy(() => import("../Search"));
@@ -40,11 +40,9 @@ const tab = (on) =>
 export function ExploreTabs() {
   const tabs = exploreTabs({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS });
   const { isAuthenticated, isLoading } = useAuth0();
-  const { pathname } = useLocation();
-  const [sheet, setSheet] = useState(null);         // the locked tab the visitor tapped
   // the filters (and only they) travel with the tabs that read them
-  const q = new URLSearchParams(useLocation().search);
-  const kept = new URLSearchParams([...q].filter(([k]) => ["sector", "market", "language", "window", "compare", "brand"].includes(k))).toString();
+  const { pathname, search } = useLocation();
+  const [sheet, setSheet] = useState(null);         // the locked tab the visitor tapped
   // On phones the strip scrolls sideways: bring the current tab into view (UX audit 2026-12-18: on /explore/email at
   // 360 px the current "Email" tab sat off-screen, so the page showed no current tab at all).
   const strip = useRef(null);
@@ -60,7 +58,7 @@ export function ExploreTabs() {
     <nav ref={strip} aria-label="Explore pages" className={`-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 ${isAuthenticated ? "lg:hidden" : ""}`}>
       <ul className="flex gap-1 border-b border-slate-200">
         {tabs.map((t) => {
-          const to = t.filters && kept ? `${t.to}?${kept}` : t.to;
+          const to = withKeptFilters(t.to, search, t.filters);
           if (t.account && !isAuthenticated && !isLoading)
             return (
               <li key={t.to}>
@@ -85,15 +83,27 @@ export function ExploreTabs() {
   );
 }
 
-function ExploreShell({ path, title, heading = "What is normal in your market", children, next = { to: "/watch", label: "See your rivals against this" }, bar = null }) {
+// One heading per page (UX audit 2026-12-18: When, Tone, Rankings, Compare and Search all said "What is normal in
+// your market", so the H1 never told you which page you were on). The tab hint stays the line under it.
+const HEADINGS = {
+  "/explore/when": ["When your market pushes", "Busiest hours and days, against the same weeks last year."],
+  "/explore/tone": ["How pushes sound", "The tone families pushes use, and how they shift."],
+  "/explore/rankings": ["Top brands in each market", "Who leads on offers, emoji, timing and tone."],
+  "/explore/compare": ["Compare brands side by side", "Their rhythm and wording, next to each other and their market."],
+  "/explore/search": ["Search pushes, word for word", "Find any push by a word or phrase."],
+};
+
+function ExploreShell({ path, title, heading, children, next = { to: "/watch", label: "See your rivals against this" }, bar = null }) {
   const { isAuthenticated } = useAuth0();
   const here = EXPLORE_TABS.find((t) => t.to === path);
+  const [h1, line] = HEADINGS[path] || [];
+  heading = heading || h1 || "What is normal in your market";
   return (
     <AppShell title={title} description={MAIN_NAV[1].purpose} path={path} width="max-w-6xl" className="space-y-6" index={!isAuthenticated}>
       <PageHead
         kicker={here && here.to !== "/explore" ? `Explore · ${here.label}` : "Explore"}
         title={heading}
-        purpose={here?.hint ? `${here.hint}.` : MAIN_NAV[1].purpose}
+        purpose={line || (here?.hint ? `${here.hint}.` : MAIN_NAV[1].purpose)}
       />
       <ExploreTabs />
       {bar}

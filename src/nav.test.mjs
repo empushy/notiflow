@@ -127,3 +127,25 @@ test("exactly one sidebar row is current for every route", async () => {
   };
   for (const [path, want] of Object.entries(cases)) assert.equal(activeNavItem(g, path), want, path);
 });
+
+test("Explore filters travel with the sidebar and the tabs (UX audit 2026-12-18)", async () => {
+  const { navGroups, withKeptFilters } = await import("./nav.js");
+  assert.equal(withKeptFilters("/explore/tone", "?sector=games&window=4w&q=x&brands=a,b", true), "/explore/tone?sector=games&window=4w");
+  assert.equal(withKeptFilters("/explore/tone", "", true), "/explore/tone");
+  assert.equal(withKeptFilters("/explore/compare", "?sector=games", undefined), "/explore/compare");
+  const explore = navGroups({})[1].items;
+  assert.deepEqual(explore.filter((i) => i.filters).map((i) => i.to), ["/explore", "/explore/when", "/explore/tone", "/explore/rankings"]);
+  // the sidebar and the in-page tabs use the same helper
+  const fs = await import("node:fs");
+  for (const f of ["./partials/Sidebar.jsx", "./pages/explore/Explore.jsx"]) {
+    assert.ok(fs.readFileSync(new URL(f, import.meta.url), "utf8").includes("withKeptFilters("), f);
+  }
+});
+
+test("no withheld-data notes in the app copy (outward rule)", async () => {
+  const fs = await import("node:fs");
+  for (const f of ["./components/explore/parts.jsx", "./pages/Watchlist.jsx"]) {
+    const src = fs.readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\/.*|\{\/\*[\s\S]*?\*\/\}/g, "");
+    assert.ok(!/not enough (?:weeks|data)/i.test(src), f);
+  }
+});

@@ -19,11 +19,12 @@ function SettingsSidebar() {
   return (
     <nav
       aria-label="Settings"
-      className="flex flex-nowrap overflow-x-auto no-scrollbar md:block md:overflow-auto px-3 py-6 border-b md:border-b-0 md:border-r border-white/70 min-w-[15rem] md:space-y-3"
+      className="px-3 py-4 md:py-6 border-b md:border-b-0 md:border-r border-white/70 md:min-w-[15rem] md:space-y-3"
     >
       <div>
-        <div className="text-xs font-semibold text-slate-500 uppercase mb-3">Settings</div>
-        <ul className="flex flex-nowrap md:block mr-3 md:mr-0">
+        {/* The page kicker already says Settings on phones; the label only heads the desktop column. */}
+        <div className="hidden md:block text-xs font-semibold text-slate-600 uppercase mb-3">Settings</div>
+        <ul className="flex flex-wrap gap-1 md:block">
           {ITEMS.map((it) => (
             <li key={it.to} className="mr-0.5 md:mr-0 md:mb-0.5">
               <NavLink

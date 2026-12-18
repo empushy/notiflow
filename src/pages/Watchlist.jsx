@@ -288,12 +288,15 @@ export function BrandPage({ p }) {
             <p className="text-sm text-slate-600">No themed multi-day campaign in the last 12 weeks.</p>
           )}
           <div className="mt-3">
+            {/* No figure yet: the line is left out (outward rule: no withheld-data notes). */}
+            {atLeast(cs.brand_at_least) ? (
             <p className="text-sm text-slate-900">
               Pushes that belong to a multi-day campaign:{" "}
-              <strong>{atLeast(cs.brand_at_least) || "not enough data"}</strong>
+              <strong>{atLeast(cs.brand_at_least)}</strong>
               {atLeast(cs.market_at_least) ? <> (market: {atLeast(cs.market_at_least)})</> : null}
               <span className="ml-2 inline-flex px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold uppercase">beta</span>
             </p>
+            ) : null}
             <p className="text-[11px] text-slate-600 mt-1">{cs.note}</p>
           </div>
         </section>

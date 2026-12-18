@@ -59,15 +59,20 @@ test("one message per view; none until the view is ready", () => {
   assert.equal(message("labels", { ready: true, sections: [{ key: "types", labels: [{ values: [{ label: "Promotion", share: 0.4 }, { label: "Newsletter", share: 0.3 }] }] }] }),
     "Promotion is the most common kind of email a typical brand sends.");
   assert.equal(message("labels", { ready: true, sections: [] }), null);
+  // one kind shown (the rest held back while they are checked): never "the most common"
+  assert.equal(message("labels", { ready: true, sections: [{ key: "types", labels: [{ values: [{ label: "Sign-up confirmation", share: 0.004 }] }] }] }), null);
+  assert.equal(message("labels", { ready: true, sections: [{ key: "types", labels: [{ values: [{ label: "Promotion", share: 0.4 }, { label: "Win-back", share: 0 }] }] }] }), null);
   assert.equal(message("when", { ready: false }), null);
-  assert.equal(message("when", { ready: true, peak: { weekday: "Tue", hour: 9 } }), "Most brand newsletters land on Tuesday, around 09:00.");
+  assert.equal(message("when", { ready: true, peak: { weekday: "Tue", hour: 9 } }), "Brand newsletters land most often on Tuesday, around 09:00.");
   assert.equal(message("when", { ready: true, teaser: true, peak: { weekday: "Thu", daypart: "Morning (6-12)" } }),
     "Brand newsletters land most on Thursday and in the morning.");
   assert.equal(message("when", { ready: true, teaser: true, cadence: { typical: "1-2 a week" } }), "A typical brand sends 1-2 a week.");
   assert.equal(message("offers", { ready: true, percent_share: 0.31, depth: [{ label: "Under 20%", share: 0.2 }, { label: "30-49%", share: 0.5 }] }),
     "31% of a typical brand's emails state a % off, most often 30-49%.");
   assert.equal(message("subjects", { ready: true, typical_length: "31 to 50", features: [{ key: "emoji", share: 0.24 }] }),
-    "Most subject lines run 31 to 50; 24% carry an emoji.");
+    "Most subject lines run 31 to 50 characters; 24% carry an emoji.");
+  assert.equal(message("subjects", { ready: true, typical_length: "Up to 30 characters", features: [{ key: "emoji", share: 0.1 }] }),
+    "Most subject lines run up to 30 characters; 10% carry an emoji.");
   assert.equal(message("welcome", { ready: true, typical_delay: "Under 5 minutes" }), "The first email usually arrives within 5 minutes.");
   assert.equal(message("tools", { ready: true, families: [{ label: "Enterprise cloud", share: 0.3 }] }),
     "Enterprise cloud tools are the most common we see on brand websites.");

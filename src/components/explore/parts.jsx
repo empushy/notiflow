@@ -44,7 +44,8 @@ export function Meter({ label, value, tick, mark, markText, max = 1, valueText, 
 export function Spark({ rows, label }) {
   const W = 120, H = 28;
   const { segments, last, base } = sparkSegments(rows, W, H);
-  if (!segments.length) return <p className="h-7 text-sm text-slate-600">Not enough weeks yet</p>;
+  // No line yet: keep the row height and say nothing (outward rule: no withheld-data notes).
+  if (!segments.length) return <span className="block h-7" aria-hidden="true" />;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-7 w-32" role="img" aria-label={label}>
       {base != null && <line x1="0" x2={W} y1={base} y2={base} stroke="#e2e8f0" strokeDasharray="2 2" />}

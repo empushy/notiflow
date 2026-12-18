@@ -67,7 +67,7 @@ export default function AccountMenu({ variant = "header", collapsed = false }) {
           </span>
           <span className={collapsed ? "sr-only" : "min-w-0 flex-1"}>
             <span className="block text-sm font-medium leading-tight text-slate-900">Account</span>
-            {email ? <span className="block truncate text-xs leading-tight text-slate-500">{email}</span> : null}
+            {email ? <span className="block truncate text-xs leading-tight text-slate-600">{email}</span> : null}
           </span>
           {!collapsed && <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />}
         </button>

@@ -20,7 +20,7 @@ import MarketWeek from "../../components/watch/MarketWeek";
 import StarButton from "../../components/watch/StarButton";
 import StarredRows from "../../components/watch/StarredRows";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
-import { LoadingState } from "../../components/ui/States";
+import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
 import { API_URL } from "../../flags.js";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
@@ -151,6 +151,11 @@ function SignedInWatch() {
     return (s.me?.brands || []).map((b) => by[b]).filter(Boolean);
   }, [s.data, s.me]);
 
+  // A brand page's "Add or remove rivals" lands here with #edit: open that fold and bring it into view.
+  useEffect(() => {
+    if (!s.loading && window.location.hash === "#edit") document.getElementById("edit")?.scrollIntoView({ block: "start" });
+  }, [s.loading]);
+
   const saveBrands = async (list) => {
     setSaving(true);
     const r = await s.save("/brands", { brands: list });
@@ -191,7 +196,7 @@ function SignedInWatch() {
           ) : (
             <>
               {msg ? <p className="text-sm text-red-700">{msg}</p> : null}
-              <Fold id="edit" summary="Add or remove Watchlist rivals">
+              <Fold id="edit" summary="Add or remove Watchlist rivals" open={typeof window !== "undefined" && window.location.hash === "#edit"}>
                 <Picker search={s.search} picked={s.picked} picks={s.me.brands || []} saving={saving} onSave={saveBrands} />
               </Fold>
               {s.me.alerts_enabled ? (
@@ -236,6 +241,8 @@ export function WatchBrand() {
   const { slug } = useParams();
   const s = useWatchlist();
   const [found, setFound] = useState(undefined);        // undefined = looking up, null = not a brand we track
+  const [lookupFailed, setLookupFailed] = useState(false); // the lookup itself failed (rate limit, 5xx): not "not found"
+  const [attempt, setAttempt] = useState(0);
   const [params] = useSearchParams();
   const suffix = s.preview ? `?preview=${params.get("preview")}` : "";
 
@@ -245,14 +252,19 @@ export function WatchBrand() {
   useEffect(() => {
     let live = true;
     setFound(undefined);
+    setLookupFailed(false);
     brandBySlug(API_URL, slug)
       .then((b) => b || (alt && alt !== slug ? brandBySlug(API_URL, alt) : null))
       .then((b) => live && setFound(b || null))
-      .catch(() => live && setFound(null));
+      .catch(() => {
+        if (!live) return;
+        setLookupFailed(true);
+        setFound(null);
+      });
     return () => {
       live = false;
     };
-  }, [slug, alt]);
+  }, [slug, alt, attempt]);
 
   const known = found || null;
   const name = watched?.name || known?.name || null;
@@ -261,16 +273,22 @@ export function WatchBrand() {
   }, [known]);
 
   const loading = s.loading || found === undefined;
+  // Watchlist customers (the API granted access) add a brand as a rival; everyone else sees what Watchlist adds.
+  const hasWatchlist = !s.loading && !!s.me && s.error !== "no_access";
   const sub = watched ? `${watched.market_label} · last 4 weeks to ${fmtDay(watched.window?.to)}` : known ? known.market : null;
 
   return (
     <AppShell title={name || "Brand"} path={`/watch/${slug}`} width="max-w-5xl" className="space-y-8">
-      <PageHead back={{ to: `/watch${suffix}`, label: "Watch" }} title={name || (loading ? "Loading…" : "Brand not found")} purpose={sub}>
+      <PageHead back={{ to: `/watch${suffix}`, label: "Watch" }} title={name || (loading ? "Loading…" : lookupFailed ? "Brand" : "Brand not found")} purpose={sub}>
         {watched ? <StaleLine data={s.data} /> : null}
         {name ? <StarButton brand={known?.name || name} className="mt-2" /> : null}
       </PageHead>
       {loading ? (
         <LoadingState label="Loading this brand…" />
+      ) : !name && lookupFailed ? (
+        <ErrorState title="We couldn't load this brand" onRetry={() => setAttempt((a) => a + 1)}>
+          Please try again in a moment.
+        </ErrorState>
       ) : !name ? (
         <Card title="We don't track this brand">
           <p className="text-sm text-slate-700">
@@ -284,11 +302,18 @@ export function WatchBrand() {
         <>
           {watched ? (
             <BrandPage p={watched} />
+          ) : hasWatchlist ? (
+            <p className="text-sm text-slate-700">
+              Add this brand as a rival to see its changes and offers and get its alerts.{" "}
+              <Link to={`/watch${suffix}#edit`} className="font-semibold text-pink-700 hover:underline">
+                Add or remove rivals&nbsp;→
+              </Link>
+            </p>
           ) : (
             <p className="text-sm text-slate-700">
               Changes, offers and alerts for this brand come with Watchlist.{" "}
-              <Link to="/watch" className="font-semibold text-pink-700 hover:underline">
-                How Watch works&nbsp;→
+              <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">
+                See Watchlist&nbsp;→
               </Link>
             </p>
           )}

@@ -326,7 +326,7 @@ const buildIcon = (notif = {}) => {
 // Explore > Search pushes (decision 33). `embedded`: rendered inside the Explore page (no shell, no H1 of its own).
 // ?brand=<name> (from a brand page) opens that brand's latest pushes; ?q= runs a search.
 function Search({ embedded = false }) {
-  const [urlParams] = useSearchParams();
+  const [urlParams, setUrlParams] = useSearchParams();
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -364,6 +364,8 @@ function Search({ embedded = false }) {
   const [filteredNotifications, setFilteredNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [searchError, setSearchError] = useState(false);   // the API failed: say so, never "no pushes found"
+  const resultsTop = useRef(null);
   const { getAccessTokenSilently } = useAuth0();
 
   // Filter and sort state
@@ -456,32 +458,20 @@ function Search({ embedded = false }) {
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
-
-    setLoading(true);
-    setHasSearched(true);
-    
-    try {
-      const at = await getAccessTokenSilently();
-      const params = buildSearchParams(searchQuery);
-      const response = await fetch(`${API_URL}/web/notification-text?${params}`, {
-        method: "GET",
-        headers: { Authorization: `Bearer ${at}` },
-      });
-      const data = await response.json();
-      const normalized = (data.data || []).map(normalizeNotification);
-      setAllNotifications(normalized);
-    } catch (error) {
-      console.error("Error searching notifications:", error);
-      setAllNotifications([]);
-    } finally {
-      setLoading(false);
-    }
+    performSearch(searchQuery);
   };
 
+  // UX audit 2026-12-18: an API error used to show "No notifications found", and the query was not in the URL (a
+  // reload or a shared link lost it). Now an error says so with a retry, and ?q= (plus ?brand=) is kept.
   const performSearch = async (query, brandFilter = []) => {
     setSearchQuery(query);
     setHasSearched(true);
+    setSearchError(false);
     setLoading(true);
+    const next = new URLSearchParams(urlParams);
+    if (query && query !== "*") next.set("q", query);
+    else next.delete("q");
+    if (next.toString() !== urlParams.toString()) setUrlParams(next, { replace: true });
 
     try {
       const at = await getAccessTokenSilently();
@@ -490,15 +480,23 @@ function Search({ embedded = false }) {
         method: "GET",
         headers: { Authorization: `Bearer ${at}` },
       });
+      if (!response.ok) throw new Error(`search ${response.status}`);
       const data = await response.json();
       const normalized = (data.data || []).map(normalizeNotification);
       setAllNotifications(normalized);
     } catch (error) {
-      console.error("Error searching notifications:", error);
+      console.error("Error searching pushes:", error);
       setAllNotifications([]);
+      setSearchError(true);
     } finally {
       setLoading(false);
     }
+  };
+
+  // A new page of results starts at its top (on a phone the pager sits a screen below it).
+  const goToPage = (page) => {
+    setCurrentPage(page);
+    resultsTop.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -543,6 +541,7 @@ function Search({ embedded = false }) {
                     />
                     <button
                       type="submit"
+                      aria-label="Search"
                       className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-pink-700 transition-colors"
                     >
                       <SearchIcon className="w-6 h-6" />
@@ -585,6 +584,7 @@ function Search({ embedded = false }) {
                   />
                   <button
                     type="submit"
+                    aria-label="Search"
                     className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-pink-700 transition-colors"
                   >
                     <SearchIcon className="w-5 h-5" />
@@ -598,16 +598,31 @@ function Search({ embedded = false }) {
                 </div>
               )}
 
-              {!loading && allNotifications.length === 0 && (
+              {!loading && searchError && (
+                <div role="alert" className="text-center py-16">
+                  <p className="text-slate-800 text-lg font-semibold">Search is not answering right now.</p>
+                  <p className="mt-1 text-slate-600">Please try again in a moment.</p>
+                  <button
+                    type="button"
+                    onClick={() => performSearch(searchQuery, selectedBrands)}
+                    className="mt-4 min-h-[44px] rounded-lg border border-slate-300 bg-white px-5 font-semibold text-slate-900 hover:border-slate-900"
+                  >
+                    Try again
+                  </button>
+                </div>
+              )}
+
+              {!loading && !searchError && allNotifications.length === 0 && (
                 <div className="text-center py-16">
                   <p className="text-slate-600 text-lg">
-                    No notifications found for "<span className="font-semibold">{searchQuery}</span>"
+                    No pushes found for "<span className="font-semibold">{searchQuery}</span>"
                   </p>
                   <button
                     onClick={() => {
                       setHasSearched(false);
                       setSearchQuery("");
                       clearFilters();
+                      setUrlParams(new URLSearchParams(), { replace: true });
                     }}
                     className="mt-4 px-5 py-2 text-pink-700 hover:text-pink-700 font-medium transition-colors"
                   >
@@ -714,13 +729,13 @@ function Search({ embedded = false }) {
                   </motion.div>
 
                   {/* Results count */}
-                  <div className="mb-6 text-center">
+                  <div ref={resultsTop} className="mb-6 scroll-mt-20 text-center">
                     <p className="text-slate-600 text-sm">
                       Found{" "}
                       <span className="font-semibold text-slate-900">
                         {filteredNotifications.length}
                       </span>{" "}
-                      notification{filteredNotifications.length !== 1 ? "s" : ""}
+                      push{filteredNotifications.length !== 1 ? "es" : ""}
                       {hasActiveFilters && " (filtered)"}
                     </p>
                   </div>
@@ -733,7 +748,7 @@ function Search({ embedded = false }) {
                       className="text-center py-12"
                     >
                       <p className="text-slate-600">
-                        No notifications match your filters.{" "}
+                        No pushes match your filters.{" "}
                         <button
                           onClick={clearFilters}
                           className="text-pink-700 hover:text-pink-700 font-medium"
@@ -764,16 +779,20 @@ function Search({ embedded = false }) {
 
                       {/* Pagination Controls */}
                       {filteredNotifications.length > itemsPerPage && (
-                        <div className="mt-8 flex items-center justify-center gap-2">
+                        <nav aria-label="Result pages" className="mt-8 flex flex-wrap items-center justify-center gap-2">
                           <button
-                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                            type="button"
+                            onClick={() => goToPage(Math.max(1, currentPage - 1))}
                             disabled={currentPage === 1}
                             className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-slate-700 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                           >
                             Previous
                           </button>
                           
-                          <div className="flex items-center gap-1">
+                          <span className="text-sm text-slate-700 sm:hidden" aria-live="polite">
+                            Page {currentPage} of {Math.ceil(filteredNotifications.length / itemsPerPage)}
+                          </span>
+                          <div className="hidden items-center gap-1 sm:flex">
                             {Array.from({ length: Math.ceil(filteredNotifications.length / itemsPerPage) }, (_, i) => i + 1)
                               .filter((page) => {
                                 const totalPages = Math.ceil(filteredNotifications.length / itemsPerPage);
@@ -788,7 +807,9 @@ function Search({ embedded = false }) {
                                     <span className="px-2 text-slate-500">...</span>
                                   )}
                                   <button
-                                    onClick={() => setCurrentPage(page)}
+                                    type="button"
+                                    aria-current={currentPage === page ? "page" : undefined}
+                                    onClick={() => goToPage(page)}
                                     className={`w-10 h-10 rounded-lg text-sm font-medium transition-colors ${
                                       currentPage === page
                                         ? 'bg-pink-700 text-white'
@@ -803,13 +824,14 @@ function Search({ embedded = false }) {
                           </div>
 
                           <button
-                            onClick={() => setCurrentPage((p) => Math.min(Math.ceil(filteredNotifications.length / itemsPerPage), p + 1))}
+                            type="button"
+                            onClick={() => goToPage(Math.min(Math.ceil(filteredNotifications.length / itemsPerPage), currentPage + 1))}
                             disabled={currentPage === Math.ceil(filteredNotifications.length / itemsPerPage)}
                             className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-slate-700 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                           >
                             Next
                           </button>
-                        </div>
+                        </nav>
                       )}
                     </>
                   )}

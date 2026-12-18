@@ -3,7 +3,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useLocation } from "react-router-dom";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import logo from "../images/empushy_logo_3.png";
-import { activeNavItem, navGroups } from "../nav.js";
+import { activeNavItem, navGroups, withKeptFilters } from "../nav.js";
 import { SIDEBAR_ICONS } from "../components/layout/navIcons.jsx";
 import AccountMenu from "../components/layout/AccountMenu";
 import { LockIcon } from "../components/explore/SignUpGate";
@@ -35,7 +35,7 @@ function useCollapsed() {
 }
 
 function Sidebar() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { isAuthenticated, isLoading } = useAuth0();
   const [collapsed, setCollapsed] = useCollapsed();
   const groups = navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS });
@@ -97,7 +97,7 @@ function Sidebar() {
                   return (
                     <li key={it.to}>
                       <Link
-                        to={it.to}
+                        to={withKeptFilters(it.to, search, it.filters)}
                         aria-current={on ? "page" : undefined}
                         title={collapsed ? `${it.label}: ${it.hint}` : it.hint}
                         className={`flex h-9 items-center gap-3 rounded-md text-sm font-medium transition-colors ${
