@@ -13,7 +13,7 @@ import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
 import { API_URL } from "../../flags.js";
 import {
-  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, hh, marketLabel, marketNoun, pct, writeFilters,
+  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, writeFilters,
 } from "../../utils/explore";
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
 import { LockedSection } from "./SignUpGate";
@@ -95,7 +95,7 @@ function LoadFailed({ state }) {
       </p>
     );
   }
-  return <ErrorState onRetry={state.retry}>The figures are being rebuilt. Please try again in a moment.</ErrorState>;
+  return <ErrorState onRetry={state.retry}>{retryText(state.error)}</ErrorState>;
 }
 
 export const SectionHead = ({ title, note, id }) => (

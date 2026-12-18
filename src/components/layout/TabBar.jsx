@@ -1,7 +1,7 @@
 // Mobile bottom tab bar: Watch · Explore · Check (decision 33). Below lg only; every page pads its bottom by the
 // bar's height (shells add pb-16 lg:pb-0), so the bar never covers content. 3 tabs fit any phone width.
 import React from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { MAIN_NAV, sectionOf } from "../../nav.js";
 import { NAV_ICONS } from "./navIcons.jsx";
 
@@ -19,7 +19,8 @@ export default function TabBar() {
           const active = current?.to === s.to;
           return (
             <li key={s.to}>
-              <NavLink
+              {/* Link, not NavLink: NavLink drops aria-current on /tools/* (Check) */}
+              <Link
                 to={s.to}
                 aria-current={active ? "page" : undefined}
                 className={`flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold ${
@@ -28,7 +29,7 @@ export default function TabBar() {
               >
                 {NAV_ICONS[s.label]}
                 {s.label}
-              </NavLink>
+              </Link>
             </li>
           );
         })}

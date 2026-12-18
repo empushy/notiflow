@@ -30,7 +30,7 @@ export function ToolShell({ title, description, path, skipLabel = "Skip to the t
 }
 
 export function ToolHero({ eyebrow = "Free tool", hub = false, children, lead }) {
-  const pill = "inline-block text-[13px] font-bold uppercase tracking-wider text-pink-700 bg-pink-100 rounded-full px-3 py-1";
+  const pill = "inline-block text-[13px] font-bold uppercase tracking-wider text-pink-800 bg-pink-100 rounded-full px-3 py-1";
   return (
     <header className="pt-2">
       {hub ? (

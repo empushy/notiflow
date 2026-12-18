@@ -89,7 +89,7 @@ export default function BenchmarkDocs() {
       wide
     >
       <header className="pt-2">
-        <span className="inline-block text-[13px] font-bold uppercase tracking-wider text-pink-700 bg-pink-100 rounded-full px-3 py-1">
+        <span className="inline-block text-[13px] font-bold uppercase tracking-wider text-pink-800 bg-pink-100 rounded-full px-3 py-1">
           For partners
         </span>
         <h1 className="font-extrabold text-[2rem] leading-tight sm:text-5xl sm:leading-tight tracking-tight text-slate-950 mt-3 mb-3">

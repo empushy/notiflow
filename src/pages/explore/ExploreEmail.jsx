@@ -81,7 +81,8 @@ function useEmailView(api, filters, { skip = false, needToken = false } = {}) {
   return { ...state, retry: () => setAttempt((a) => a + 1) };
 }
 
-const select = "min-h-[40px] shrink-0 rounded-full border border-slate-300 bg-white pl-3 pr-8 text-sm font-semibold text-slate-900 hover:border-slate-900";
+// 16 px and 44 px tall on phones: iOS zooms the page into any field under 16 px when it gets focus (UX audit 2026-12-18).
+const select = "min-h-[44px] sm:min-h-[40px] shrink-0 rounded-full border border-slate-300 bg-white pl-3 pr-8 text-base sm:text-sm font-semibold text-slate-900 hover:border-slate-900";
 
 function MoreFilters({ filters, onPick, signedOut }) {
   const [brand, setBrand] = useState(filters.brand || "");

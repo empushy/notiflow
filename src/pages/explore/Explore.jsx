@@ -12,7 +12,7 @@
 // Figures come pre-built from /web/explore/* (hub/pipelines/explore/build_explore.py); nothing is computed here.
 // Decision 36 (sign-up gate): signed out, only Overview and When open. Tone, Rankings, Compare brands, Search pushes
 // and the brand overlay show a lock and a sign-up sheet (components/explore/SignUpGate.jsx); the API answers 401.
-import React, { lazy, Suspense, useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
@@ -25,7 +25,7 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS } from "../../flags.js";
 import { EXPLORE_TABS, MAIN_NAV, exploreTabs } from "../../nav.js";
-import { TAB_FILTERS, cardScope, exploreBrandByKey, loadMeta, needsAccount, openFilters, readFilters, searchExploreBrands, writeFilters } from "../../utils/explore";
+import { TAB_FILTERS, cardScope, exploreBrandByKey, loadMeta, needsAccount, openFilters, readFilters, retryText, searchExploreBrands, writeFilters } from "../../utils/explore";
 
 const Search = lazy(() => import("../Search"));
 
@@ -45,8 +45,19 @@ export function ExploreTabs() {
   // the filters (and only they) travel with the tabs that read them
   const q = new URLSearchParams(useLocation().search);
   const kept = new URLSearchParams([...q].filter(([k]) => ["sector", "market", "language", "window", "compare", "brand"].includes(k))).toString();
+  // On phones the strip scrolls sideways: bring the current tab into view (UX audit 2026-12-18: on /explore/email at
+  // 360 px the current "Email" tab sat off-screen, so the page showed no current tab at all).
+  const strip = useRef(null);
+  useEffect(() => {
+    const nav = strip.current;
+    const cur = nav && nav.querySelector('[aria-current="page"]');
+    if (!nav || !cur || nav.scrollWidth <= nav.clientWidth) return;
+    const left = cur.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    if (left < nav.scrollLeft || left + cur.offsetWidth > nav.scrollLeft + nav.clientWidth)
+      nav.scrollLeft = Math.max(0, left - (nav.clientWidth - cur.offsetWidth) / 2);
+  }, [pathname, isAuthenticated, isLoading]);
   return (
-    <nav aria-label="Explore pages" className={`-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 ${isAuthenticated ? "lg:hidden" : ""}`}>
+    <nav ref={strip} aria-label="Explore pages" className={`-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 ${isAuthenticated ? "lg:hidden" : ""}`}>
       <ul className="flex gap-1 border-b border-slate-200">
         {tabs.map((t) => {
           const to = t.filters && kept ? `${t.to}?${kept}` : t.to;
@@ -54,7 +65,7 @@ export function ExploreTabs() {
             return (
               <li key={t.to}>
                 <button type="button" onClick={() => setSheet({ section: t.account, to })} className={tab(pathname === t.to)}
-                  aria-label={`${t.label} (free account)`}>
+                  aria-label={`${t.label} (free account)`} aria-current={pathname === t.to ? "page" : undefined}>
                   <LockIcon />
                   {t.label}
                 </button>
@@ -178,7 +189,7 @@ function FilteredExplore({ path, title, heading, Section, tab, strip = true, acc
   return (
     <ExploreShell path={path} title={title} heading={heading} bar={bar}>
       {error ? (
-        <ErrorState onRetry={retry}>The figures are being rebuilt. Please try again in a moment.</ErrorState>
+        <ErrorState onRetry={retry}>{retryText(error)}</ErrorState>
       ) : !meta || (account && isLoading) ? (
         <LoadingState label="Loading…" />
       ) : account && signedOut ? (

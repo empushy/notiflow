@@ -160,7 +160,7 @@ export default function Methodology() {
       wide
     >
       <header className="pt-2">
-        <span className="inline-block text-[13px] font-bold uppercase tracking-wider text-pink-700 bg-pink-100 rounded-full px-3 py-1">
+        <span className="inline-block text-[13px] font-bold uppercase tracking-wider text-pink-800 bg-pink-100 rounded-full px-3 py-1">
           Methodology
         </span>
         <h1 className="font-extrabold text-[2rem] leading-[1.15] sm:text-5xl sm:leading-tight tracking-tight text-slate-950 mt-3 mb-3">
@@ -347,13 +347,13 @@ export default function Methodology() {
 
       <section aria-labelledby="cta-h" className="pt-4">
         <h2 id="cta-h" className={h2}>See it applied</h2>
-        <p className="text-slate-700">Every figure in the Monday market digest carries one of these labels.</p>
+        <p className="text-slate-700">Every Watchlist figure carries one of these labels.</p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
-            Start the market tracker
+            Start your watchlist
           </a>
-          <a href="/tools" className={`${btn.link} text-left`}>
-            Try the free tools&nbsp;→
+          <a href="/check" className={`${btn.link} text-left`}>
+            Check a push for free&nbsp;→
           </a>
         </div>
       </section>

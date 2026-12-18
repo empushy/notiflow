@@ -20,6 +20,8 @@ export function authPath(path) {
 // Gate copy for /auth, keyed by where the user is going.
 export function gateCopy(next) {
   const n = next || "";
+  if (n === "/watch/brands" || n.startsWith("/watch/brands?"))
+    return { title: "Sign in to see every brand", body: "Any brand's rhythm and pushes. Free with an account." };
   if (n.startsWith("/watch/"))
     return { title: "Sign in to open this brand", body: "How often it pushes, when, and what about. Free with an account." };
   if (n.startsWith("/explore/search"))
@@ -33,6 +35,7 @@ export function gateCopy(next) {
   if (n.startsWith("/settings")) return { title: "Sign in to manage your account", body: "Your plan, billing and API key." };
   return {
     title: "Sign in to NotiFlow",
-    body: "Search tracked pushes, see brand insights and get your API key. Free to start.",
+    // Structure B words (UX audit 2026-12-18): "brand insights" was a retired page name.
+    body: "Rankings, tone, brand pages and push search are free with an account.",
   };
 }

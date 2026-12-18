@@ -115,6 +115,15 @@ export function errorKind(error) {
   return "retry";
 }
 
+// The retry box's line. No HTTP status = the request never reached the API (offline, blocked, DNS): say so instead of
+// "being rebuilt", which sent people to wait for a rebuild that was not happening (UX audit 2026-12-18).
+export const RETRY_REBUILD = "The figures are being rebuilt. Please try again in a moment.";
+export const RETRY_OFFLINE = "We couldn't reach NotiFlow. Check your connection, then try again.";
+export function retryText(error) {
+  const st = Number(error?.status) || Number((String(error?.message || "").match(/ (\d{3})$/) || [])[1]) || 0;
+  return st ? RETRY_REBUILD : RETRY_OFFLINE;
+}
+
 let metaMemo = null;
 export function loadMeta(apiUrl, opts) {
   if (!metaMemo) metaMemo = fetchExplore(apiUrl, "meta", {}, opts).catch((e) => ((metaMemo = null), Promise.reject(e)));

@@ -10,14 +10,15 @@ function PageNotFound() {
       <h1 className={type.pageH1}>This page doesn't exist.</h1>
       <p className={type.lead}>It may have moved when we tidied up the dashboard.</p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
-        <Link to="/pricing" className={btn.primary}>
-          Market tracker
+        {/* Current names (UX audit 2026-12-18): "Market tracker" was the retired product (decision 19). */}
+        <Link to="/" className={btn.primary}>
+          Go to the NotiFlow home
         </Link>
         <Link to="/check" className={btn.secondary}>
-          Free tools
+          Check a push
         </Link>
-        <Link to="/" className={btn.secondary}>
-          Go to the NotiFlow home
+        <Link to="/pricing" className={btn.secondary}>
+          Pricing
         </Link>
       </div>
     </PublicShell>

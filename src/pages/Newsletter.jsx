@@ -50,7 +50,7 @@ function Newsletter() {
   return (
     <PublicShell
       title="NotiFlow Weekly: one push chart a week"
-      description="One chart a week from the NotiFlow archive or live data, and one push worth a look. Free."
+      description="One chart a week from NotiFlow data, and one push worth a look. Free."
       path="/newsletter"
       width="max-w-2xl"
       innerClassName="px-6 lg:px-8 pt-10 pb-16 space-y-6"
@@ -58,7 +58,7 @@ function Newsletter() {
       <p className={eyebrow}>NotiFlow Weekly</p>
       <h1 className={type.pageH1}>One push chart a week. Free.</h1>
       <p className={type.lead}>
-        One chart from the NotiFlow archive or live data (a share, an index or a multiple), and one push worth a look.
+        One chart from NotiFlow data (a share, an index or a multiple), and one push worth a look.
         Three minutes to read.
       </p>
       <form className="space-y-3" onSubmit={handleSubmit}>

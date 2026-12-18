@@ -1,6 +1,6 @@
 import React from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import BrandLockup from "../components/ui/BrandLockup";
 import AccountMenu from "../components/layout/AccountMenu";
 import TabBar from "../components/layout/TabBar";
@@ -38,9 +38,10 @@ function Header({ variant = "default", extraContent = null, inApp = false }) {
               {!inApp && (
                 <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
                   {MAIN_NAV.map((s) => (
-                    <NavLink key={s.to} to={s.to} className={() => linkClass(current?.to === s.to)} aria-current={current?.to === s.to ? "page" : undefined}>
+                    // Link, not NavLink: NavLink drops aria-current unless the URL is under `to`, so /tools/* lost it on Check.
+                    <Link key={s.to} to={s.to} className={linkClass(current?.to === s.to)} aria-current={current?.to === s.to ? "page" : undefined}>
                       {s.label}
-                    </NavLink>
+                    </Link>
                   ))}
                 </nav>
               )}

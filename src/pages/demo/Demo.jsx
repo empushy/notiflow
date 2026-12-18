@@ -42,7 +42,7 @@ function Panel({ title, cov, beta, children, note, badge }) {
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <h3 className="font-bold text-[17px] text-slate-950 mr-auto">
           {title}
-          {beta && <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-wider text-pink-700 bg-pink-100 rounded-full px-2 py-0.5">beta</span>}
+          {beta && <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-wider text-pink-800 bg-pink-100 rounded-full px-2 py-0.5">beta</span>}
         </h3>
         {badge ? (
           <span className="inline-block whitespace-nowrap text-[12px] font-semibold border rounded-full px-2 py-0.5 bg-slate-50 text-slate-700 border-slate-300">{badge}</span>
@@ -428,7 +428,7 @@ export default function Demo() {
         <>
           <header className="flex flex-wrap items-end gap-3">
             <div className="mr-auto">
-              <span className="inline-block text-[13px] font-bold uppercase tracking-wider text-pink-700 bg-pink-100 rounded-full px-3 py-1">Live demo, read-only</span>
+              <span className="inline-block text-[13px] font-bold uppercase tracking-wider text-pink-800 bg-pink-100 rounded-full px-3 py-1">Live demo, read-only</span>
               <h1 className="font-extrabold text-3xl sm:text-4xl tracking-tight text-slate-950 mt-2">Push notifications, market by market</h1>
               <p className="text-slate-700 mt-1">
                 {snap.standard_line} Data {range(snap.window.start, snap.window.end)}.

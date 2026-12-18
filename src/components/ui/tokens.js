@@ -26,7 +26,8 @@ export const card = {
 };
 
 export const iconTile = "flex-none w-11 h-11 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center";
-export const eyebrow = "inline-block text-[13px] font-bold uppercase tracking-wider text-pink-700 bg-pink-100 rounded-full px-3 py-1";
+// Eyebrow pill: pink-800 on pink-100 (5.9:1). pink-700 was 4.2:1, under WCAG AA for 13 px text (UX audit 2026-12-18).
+export const eyebrow = "inline-block text-[13px] font-bold uppercase tracking-wider text-pink-800 bg-pink-100 rounded-full px-3 py-1";
 export const gradText = "nf-grad";
 
 // Mobile lists (MINIMAL.md "Mobile": no stacks of boxed or bordered blocks below 640 px). On desktop each item keeps
