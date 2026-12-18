@@ -1,0 +1,92 @@
+// One filter contract for push and email (the API's app/services/channel_filters.py): the same five URL and API
+// parameters on both Explore pages, read and written the same way.
+//   sector    push sector key (retail, news, travel, ...), lower case; "all" = every sector
+//   market    country, ISO 3166 alpha-2 upper case (UK is read as GB); "all" = every country
+//   language  ISO 639-1, lower case; "all" = every language (the language of the message itself)
+//   window    2w | 4w | 8w | 12w; default 8w
+//   brand     the push brand key (a slug, e.g. "wonderbox")
+// Push Explore's old ?market=<sector key> still reads as the sector there. Pure (node --test).
+
+export const FILTER_NAMES = ["sector", "market", "language", "window", "brand"];
+export const DEFAULT_WINDOW = "8w";
+export const SHARED_WINDOWS = { "2w": "Last 2 weeks", "4w": "Last 4 weeks", "8w": "Last 8 weeks", "12w": "Last 12 weeks" };
+const MARKET_ALIASES = { UK: "GB", EL: "GR" };
+
+// Push sector keys (brand-meta schema A1) and their names on the dashboard.
+export const SECTOR_NAMES = {
+  retail: "Shopping & beauty", news: "News & weather", finance: "Finance", travel: "Travel", food: "Food & drink",
+  games: "Games", health: "Health & fitness", lifestyle: "Lifestyle", books: "Books & comics", education: "Education",
+  sport: "Sport", tools: "Tools & other", social: "Social", streaming: "Entertainment & video", other: "Other",
+};
+export const LANGUAGE_NAMES = {
+  en: "English", fr: "French", es: "Spanish", it: "Italian", de: "German", nl: "Dutch", pt: "Portuguese",
+  sv: "Swedish", da: "Danish", nb: "Norwegian", no: "Norwegian", fi: "Finnish", pl: "Polish",
+};
+export const COUNTRY_NAMES = {
+  FR: "France", ES: "Spain", IT: "Italy", BE: "Belgium", DE: "Germany", NL: "Netherlands", GB: "United Kingdom",
+  IE: "Ireland", PT: "Portugal", AT: "Austria", CH: "Switzerland", SE: "Sweden", DK: "Denmark", NO: "Norway",
+  FI: "Finland", PL: "Poland",
+};
+
+export const sectorName = (k) => (!k || k === "all" ? "All sectors" : SECTOR_NAMES[k] || k);
+export const languageName = (k) => (!k || k === "all" ? "All languages" : LANGUAGE_NAMES[k] || k.toUpperCase());
+export const countryName = (k) => (!k || k === "all" ? "All markets" : COUNTRY_NAMES[k] || k);
+
+export function normMarket(v) {
+  const m = String(v || "all").trim();
+  if (!m || m.toLowerCase() === "all") return "all";
+  const u = m.toUpperCase();
+  return MARKET_ALIASES[u] || u;
+}
+
+const KEY = /^[a-z0-9][a-z0-9_-]{0,47}$/;
+
+// URL search -> filters. Unknown or malformed values fall back to the default (the page never shows an error for a
+// hand-edited URL). allowed: {markets, sectors, languages, windows} lists (omit = any well-formed value).
+export function readShared(search, allowed = {}) {
+  const q = new URLSearchParams(search || "");
+  const ok = (list, v) => !list || list.includes(v);
+  const sector = (q.get("sector") || "all").trim().toLowerCase();
+  const market = normMarket(q.get("market"));
+  const language = (q.get("language") || q.get("lang") || "all").trim().toLowerCase().split(/[-_]/)[0];
+  const window = (q.get("window") || DEFAULT_WINDOW).trim();
+  const brand = (q.get("brand") || "").trim().toLowerCase();
+  const windows = allowed.windows || Object.keys(SHARED_WINDOWS);
+  return {
+    sector: sector !== "all" && KEY.test(sector) && ok(allowed.sectors, sector) ? sector : "all",
+    market: market !== "all" && /^[A-Z]{2}$/.test(market) && ok(allowed.markets, market) ? market : "all",
+    language: language !== "all" && /^[a-z]{2}$/.test(language) && ok(allowed.languages, language) ? language : "all",
+    window: windows.includes(window) ? window : DEFAULT_WINDOW,
+    brand: KEY.test(brand) ? brand : "",
+  };
+}
+
+// filters -> "?a=b" with only the non-default values, in FILTER_NAMES order ("" when all are default).
+export function writeShared(f = {}) {
+  const q = new URLSearchParams();
+  for (const k of FILTER_NAMES) {
+    const v = f[k];
+    if (!v || v === "all" || (k === "window" && v === DEFAULT_WINDOW)) continue;
+    q.set(k, v);
+  }
+  const s = q.toString();
+  return s ? `?${s}` : "";
+}
+
+// filters -> API query (every value, so the answer's filters block echoes the full set).
+export function apiQuery(f = {}) {
+  const q = new URLSearchParams();
+  for (const k of FILTER_NAMES) if (f[k] && f[k] !== "all") q.set(k, f[k]);
+  return q.toString();
+}
+
+export const isDefaultShared = (f = {}) =>
+  (f.sector || "all") === "all" && (f.market || "all") === "all" && (f.language || "all") === "all" &&
+  (f.window || DEFAULT_WINDOW) === DEFAULT_WINDOW && !f.brand;
+
+// The API's filters block -> one line naming what was not applied, or "" (e.g. push Explore has no country cut).
+export function notAppliedLine(block) {
+  const rows = block?.not_applied || [];
+  if (!rows.length) return "";
+  return rows.map((r) => `${r.filter[0].toUpperCase()}${r.filter.slice(1)} not applied: ${r.reason}.`).join(" ");
+}

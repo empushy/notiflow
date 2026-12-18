@@ -44,7 +44,7 @@ export function ExploreTabs() {
   const [sheet, setSheet] = useState(null);         // the locked tab the visitor tapped
   // the filters (and only they) travel with the tabs that read them
   const q = new URLSearchParams(useLocation().search);
-  const kept = new URLSearchParams([...q].filter(([k]) => ["market", "window", "compare", "brand"].includes(k))).toString();
+  const kept = new URLSearchParams([...q].filter(([k]) => ["sector", "market", "language", "window", "compare", "brand"].includes(k))).toString();
   return (
     <nav aria-label="Explore pages" className={`-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 ${isAuthenticated ? "lg:hidden" : ""}`}>
       <ul className="flex gap-1 border-b border-slate-200">

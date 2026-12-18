@@ -7,14 +7,16 @@ export const WINDOW_LABEL = {
 };
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-// Filters <-> URL (?market=&window=&compare=): links and shared views reproduce the same view.
+// Filters <-> URL (?sector=&window=&compare=&brand=): links and shared views reproduce the same view. The push "market"
+// is the sector: it is written as ?sector= (the shared push + email name, utils/channelFilters.js) and the old ?market=
+// still reads, so older links keep working.
 export function readFilters(search, meta) {
   const q = new URLSearchParams(search || "");
   const windows = meta?.windows || {};
   const def = meta?.default_window || "8w";
   const window = windows[q.get("window")] ? q.get("window") : def;
   const markets = (windows[window]?.markets || []).map((m) => m.key);
-  const m = (q.get("market") || "all").toLowerCase();
+  const m = (q.get("sector") || q.get("market") || "all").toLowerCase();
   // brand: a slug (the API checks it is a listed brand); one brand overlays its figures on its market
   const b = (q.get("brand") || "").toLowerCase();
   return { market: markets.includes(m) ? m : "all", window, compare: q.get("compare") !== "off", brand: /^[a-z0-9-]{1,80}$/.test(b) ? b : "" };
@@ -22,7 +24,7 @@ export function readFilters(search, meta) {
 
 export function writeFilters(f, meta) {
   const q = new URLSearchParams();
-  if (f.market && f.market !== "all") q.set("market", f.market);
+  if (f.market && f.market !== "all") q.set("sector", f.market);
   if (f.window && f.window !== (meta?.default_window || "8w")) q.set("window", f.window);
   if (f.compare === false) q.set("compare", "off");
   if (f.brand) q.set("brand", f.brand);

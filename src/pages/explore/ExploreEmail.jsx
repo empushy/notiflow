@@ -5,6 +5,8 @@
 // account. "Your brands" is Watchlist: your own and followed brands against the market's bands, never other brands.
 // Shares and bands only (decision 47): no counts, no brand lists, no e-mail text (decision 50), no open or click
 // figures. Views not ready for a market are simply absent; nothing says why.
+// Filters: the shared push + email set (utils/channelFilters.js): sector, market, language, period, brand.
+// "What they send" (/explore/email/labels) shows only when the API grants it (allowlist until the labels launch).
 import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -16,6 +18,8 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { ExploreTabs } from "./Explore";
 import { API_URL } from "../../flags.js";
+import { LANGUAGE_NAMES, SECTOR_NAMES, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
+import { SAMPLE, fetchLabelsAccess, labelRows, sampleAllowed } from "../../utils/emailLabels.js";
 import { HEAT_RAMP } from "../../utils/explore";
 import {
   DAYS,
@@ -73,8 +77,46 @@ function useEmailView(api, filters, { skip = false, needToken = false } = {}) {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, filters.market, filters.window, skip, needToken, isAuthenticated, isLoading, attempt]);
+  }, [api, filters.market, filters.window, filters.sector, filters.language, filters.brand, skip, needToken, isAuthenticated, isLoading, attempt]);
   return { ...state, retry: () => setAttempt((a) => a + 1) };
+}
+
+const select = "min-h-[40px] shrink-0 rounded-full border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 hover:border-slate-900";
+
+function MoreFilters({ filters, onPick, signedOut }) {
+  const [brand, setBrand] = useState(filters.brand || "");
+  useEffect(() => setBrand(filters.brand || ""), [filters.brand]);
+  const pickSelect = (name) => (e) => onPick({ [name]: e.target.value }, signedOut && e.target.value !== "all");
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      <label className="sr-only" htmlFor="email-sector">Sector</label>
+      <select id="email-sector" className={select} value={filters.sector} onChange={pickSelect("sector")}>
+        <option value="all">All sectors</option>
+        {Object.entries(SECTOR_NAMES).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+      </select>
+      <label className="sr-only" htmlFor="email-language">Language</label>
+      <select id="email-language" className={select} value={filters.language} onChange={pickSelect("language")}>
+        <option value="all">All languages</option>
+        {Object.entries(LANGUAGE_NAMES).filter(([k]) => k !== "no").map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+      </select>
+      <form
+        className="flex items-center gap-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const b = brand.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+          onPick({ brand: b }, signedOut && !!b);
+        }}
+      >
+        <label className="sr-only" htmlFor="email-brand">Brand</label>
+        <input id="email-brand" className={`${select} w-36 font-normal`} placeholder="Brand" value={brand} onChange={(e) => setBrand(e.target.value)} />
+        {filters.brand && (
+          <button type="button" className="text-sm font-semibold text-pink-700 hover:underline" onClick={() => onPick({ brand: "" }, false)}>
+            Clear
+          </button>
+        )}
+      </form>
+    </div>
+  );
 }
 
 function Filters({ markets, filters, onPick, signedOut }) {
@@ -101,6 +143,7 @@ function Filters({ markets, filters, onPick, signedOut }) {
           );
         })}
       </div>
+      <MoreFilters filters={filters} onPick={onPick} signedOut={signedOut} />
     </div>
   );
 }
@@ -130,12 +173,24 @@ function Pending({ market }) {
 }
 
 // ------------------------------------------------------------------------------------------------ summary cards
-function SummaryCard({ view, filters, signedOut, paid, beta }) {
+function SummaryCard({ view, filters, signedOut, paid, beta, labels }) {
+  const hidden = (view.slug === "welcome" && !beta) || (view.need === "labels" && !labels.access);
   const locked = (signedOut && view.need !== "public") || (signedOut && !isOpenView(filters));
-  const skip = locked || view.need === "paid" || (view.slug === "welcome" && !beta);
+  const skip = hidden || locked || view.need === "paid" || (view.need === "labels" && labels.sample);
   const state = useEmailView(view.api, filters, { skip });
-  const to = `/explore/email/${view.slug}${writeEmailFilters(filters)}`;
-  if (view.slug === "welcome" && !beta) return null;
+  const to = `/explore/email/${view.slug}${writeEmailFilters(filters)}${labels.sample && view.need === "labels" ? `${writeEmailFilters(filters) ? "&" : "?"}sample=1` : ""}`;
+  if (hidden) return null;
+  if (view.need === "labels" && labels.sample) {
+    return (
+      <Link to={to} className={`${box} group block space-y-2 transition hover:border-slate-400`}>
+        <h2 className="flex items-center justify-between text-sm font-semibold text-slate-600">
+          {view.title} <span className="text-pink-700 group-hover:underline" aria-hidden="true">→</span>
+        </h2>
+        <Message>{message("labels", SAMPLE)}</Message>
+        <p className="text-sm text-slate-600">Sample layout, not real figures.</p>
+      </Link>
+    );
+  }
   let body;
   if (locked)
     body = (
@@ -147,6 +202,7 @@ function SummaryCard({ view, filters, signedOut, paid, beta }) {
   else if (view.need === "paid" && !paid) body = <p className="text-sm text-slate-700">Your own and followed brands against the market. Part of Watchlist.</p>;
   else if (view.need === "paid") body = <p className="text-sm text-slate-700">Your own and followed brands against the market.</p>;
   else if (state.loading) body = <p className="text-sm text-slate-600">Loading…</p>;
+  else if (state.error?.code === "off") body = null;
   else if (state.error) body = <p className="text-sm text-slate-600">Please try again in a moment.</p>;
   else body = message(view.slug, state.data) ? <Message>{message(view.slug, state.data)}</Message> : null;
   if (!body) return null;
@@ -161,11 +217,11 @@ function SummaryCard({ view, filters, signedOut, paid, beta }) {
   );
 }
 
-function Summary({ filters, signedOut, paid, beta }) {
+function Summary({ filters, signedOut, paid, beta, labels }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {EMAIL_VIEWS.map((v) => (
-        <SummaryCard key={v.slug} view={v} filters={filters} signedOut={signedOut} paid={paid} beta={beta} />
+        <SummaryCard key={v.slug} view={v} filters={filters} signedOut={signedOut} paid={paid} beta={beta} labels={labels} />
       ))}
     </div>
   );
@@ -382,13 +438,53 @@ function Brands({ d }) {
   );
 }
 
-const DETAIL = { when: When, offers: Offers, subjects: Subjects, welcome: Welcome, tools: Tools, brands: Brands };
+function EarlyRead() {
+  return <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">Early read</span>;
+}
 
-function Detail({ view, filters, signedOut, paid }) {
-  const locked = signedOut && (view.need !== "public" || !isOpenView(filters));
-  const state = useEmailView(view.api, filters, { skip: locked || (view.need === "paid" && !paid) });
+function Labels({ d }) {
+  return (
+    <>
+      {d.sample && (
+        <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Sample layout with invented figures, for review only. Sign in on the live site to see the real view.</p>
+      )}
+      <Message>{message("labels", d) || "What a typical brand's emails carry, label by label."}</Message>
+      {d.early_read && !d.sample && (
+        <p className="text-sm text-slate-700">Labels marked early read are still being checked and are shown to you only.</p>
+      )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {d.sections.map((sec) => (
+          <Section key={sec.key} title={sec.title} aside={<span className="text-sm text-slate-600">{sec.question}</span>}>
+            {sec.labels.map((lab) => (
+              <div key={lab.key} className="space-y-1">
+                {(lab.kind !== "bool" || !lab.validated) && (
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                    {lab.kind !== "bool" && lab.label}
+                    {!lab.validated && <EarlyRead />}
+                  </h3>
+                )}
+                <ul>{labelRows(lab).map((r) => <Meter key={r.key} label={r.label} value={r.share} valueText={share(r.share)} />)}</ul>
+                {lab.multi && <p className="text-xs text-slate-600">An email can carry more than one.</p>}
+              </div>
+            ))}
+          </Section>
+        ))}
+      </div>
+    </>
+  );
+}
+
+const DETAIL = { when: When, offers: Offers, subjects: Subjects, welcome: Welcome, tools: Tools, brands: Brands, labels: Labels };
+
+function Detail({ view, filters, signedOut, paid, labels }) {
+  const sample = view.need === "labels" && labels.sample;
+  const locked = !sample && signedOut && (view.need !== "public" || !isOpenView(filters));
+  const state = useEmailView(view.api, filters, { skip: sample || locked || (view.need === "paid" && !paid) || (view.need === "labels" && !labels.access) });
   const returnTo = `/explore/email/${view.slug}${writeEmailFilters(filters)}`;
+  if (sample) return <Labels d={SAMPLE} />;
   if (locked) return <LockedSection section="email" returnTo={returnTo} />;
+  if (view.need === "labels" && (!labels.access || state.error?.code === "off"))
+    return <EmptyState title="Not open yet" action={<Link to="/explore/email" className="font-semibold text-pink-700 hover:underline">All email views</Link>} />;
   if (view.need === "paid" && !paid)
     return (
       <EmptyState title="Part of Watchlist" action={<Link to="/pricing" className="font-semibold text-pink-700 hover:underline">See Watchlist</Link>}>
@@ -403,12 +499,33 @@ function Detail({ view, filters, signedOut, paid }) {
   const d = state.data;
   const View = DETAIL[view.slug];
   if (view.slug !== "brands" && (!d.ready || (view.slug === "when" && d.teaser && !message("when", d)))) return <Pending market={filters.market} />;
+  const skipped = notAppliedLine(d.filters);
   return (
     <div className="space-y-4">
       <View d={d} />
+      {skipped && <p className="text-sm text-slate-600">{skipped}</p>}
       {view.slug === "when" && d.teaser && <LockedSection section="email" returnTo={returnTo} />}
     </div>
   );
+}
+
+// Whether this account sees "What they send" (the API's allowlist until the labels launch), or the preview sample.
+function useLabelsAccess() {
+  const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
+  const sample = sampleAllowed();
+  const [access, setAccess] = useState({ access: sample, early_read: false, sample });
+  useEffect(() => {
+    if (sample || isLoading || !isAuthenticated) return undefined;
+    let live = true;
+    getAccessTokenSilently()
+      .then((token) => fetchLabelsAccess(API_URL, { token }))
+      .catch(() => ({ access: false, early_read: false }))
+      .then((a) => live && setAccess({ ...a, sample: false }));
+    return () => {
+      live = false;
+    };
+  }, [sample, isLoading, isAuthenticated, getAccessTokenSilently]);
+  return access;
 }
 
 export default function ExploreEmail() {
@@ -426,6 +543,7 @@ export default function ExploreEmail() {
     if (probe.data) setInfo({ markets: probe.data.markets || FALLBACK_MARKETS, tier: probe.data.tier || "public", beta: !!probe.data.beta });
   }, [probe.data]);
   const paid = info.tier === "paid";
+  const labels = useLabelsAccess();
   const [sheet, setSheet] = useState(false);
   const pick = (patch, locked) => {
     if (locked) return setSheet(true);
@@ -453,12 +571,13 @@ export default function ExploreEmail() {
             </div>
           )}
           {view ? (
-            <Detail view={view} filters={filters} signedOut={signedOut} paid={paid} />
+            <Detail view={view} filters={filters} signedOut={signedOut} paid={paid} labels={labels} />
           ) : (
-            <Summary filters={filters} signedOut={signedOut} paid={paid} beta={info.beta} />
+            <Summary filters={filters} signedOut={signedOut} paid={paid} beta={info.beta} labels={labels} />
           )}
           <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">
-            {FOOT} {marketName(filters.market)}, {EMAIL_WINDOWS[filters.window].toLowerCase()}.
+            {FOOT} {[marketName(filters.market), sectorName(filters.sector), languageName(filters.language)].join(", ")}
+            {filters.brand ? `, ${filters.brand}` : ""}, {EMAIL_WINDOWS[filters.window].toLowerCase()}.
           </p>
         </>
       )}

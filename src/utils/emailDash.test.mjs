@@ -41,9 +41,13 @@ test("the Email tab and route follow VITE_FEATURE_EMAIL_INSIGHTS (on by default 
 
 test("filters round-trip through the URL and fall back to all markets, 8 weeks", () => {
   const m = ["all", "FR", "ES"];
-  assert.deepEqual(readEmailFilters("?market=fr&window=4w", m), { market: "FR", window: "4w" });
-  assert.deepEqual(readEmailFilters("?market=DE&window=1y", m), { market: "all", window: "8w" });
-  assert.deepEqual(readEmailFilters("?market=ALL", m), { market: "all", window: "8w" });
+  const d = { sector: "all", language: "all", brand: "" };
+  assert.deepEqual(readEmailFilters("?market=fr&window=4w", m), { ...d, market: "FR", window: "4w" });
+  assert.deepEqual(readEmailFilters("?market=DE&window=1y", m), { ...d, market: "all", window: "8w" });
+  assert.deepEqual(readEmailFilters("?market=ALL", m), { ...d, market: "all", window: "8w" });
+  assert.deepEqual(readEmailFilters("?sector=travel&language=FR&brand=Wonderbox&window=2w", m),
+    { sector: "travel", market: "all", language: "fr", window: "2w", brand: "wonderbox" });
+  assert.ok(!isOpenView({ market: "all", window: "8w", sector: "travel" }));
   assert.equal(writeEmailFilters({ market: "all", window: "8w" }), "");
   assert.equal(writeEmailFilters({ market: "ES", window: "12w" }), "?market=ES&window=12w");
   assert.ok(isOpenView({ market: "all", window: "8w" }) && !isOpenView({ market: "FR", window: "8w" }));
@@ -52,6 +56,9 @@ test("filters round-trip through the URL and fall back to all markets, 8 weeks",
 });
 
 test("one message per view; none until the view is ready", () => {
+  assert.equal(message("labels", { ready: true, sections: [{ key: "types", labels: [{ values: [{ label: "Promotion", share: 0.4 }, { label: "Newsletter", share: 0.3 }] }] }] }),
+    "Promotion is the most common kind of email a typical brand sends.");
+  assert.equal(message("labels", { ready: true, sections: [] }), null);
   assert.equal(message("when", { ready: false }), null);
   assert.equal(message("when", { ready: true, peak: { weekday: "Tue", hour: 9 } }), "Most brand newsletters land on Tuesday, around 09:00.");
   assert.equal(message("when", { ready: true, teaser: true, peak: { weekday: "Thu", daypart: "Morning (6-12)" } }),
@@ -73,8 +80,9 @@ test("heat bins are relative to the busiest cell", () => {
 });
 
 test("views: one page each, brand view is Watchlist", () => {
-  assert.deepEqual(EMAIL_VIEWS.map((v) => v.slug), ["when", "offers", "subjects", "welcome", "tools", "brands"]);
+  assert.deepEqual(EMAIL_VIEWS.map((v) => v.slug), ["when", "offers", "subjects", "welcome", "tools", "brands", "labels"]);
   assert.equal(viewBySlug("brands").need, "paid");
+  assert.equal(viewBySlug("labels").need, "labels");                   // shown only when the API grants access
   assert.equal(viewBySlug("when").need, "public");
   assert.equal(viewBySlug("nope"), null);
 });

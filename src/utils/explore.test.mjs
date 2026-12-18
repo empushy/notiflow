@@ -20,7 +20,8 @@ test("filters round-trip through the URL and fall back to safe defaults", () => 
   assert.equal(readFilters("?market=games&window=2w", META).market, "all");
   assert.equal(readFilters("?window=52w", META).window, "8w");
   assert.equal(writeFilters({ market: "all", window: "8w", compare: true }, META), "");
-  assert.equal(writeFilters({ market: "retail", window: "2w", compare: false }, META), "?market=retail&window=2w&compare=off");
+  assert.equal(writeFilters({ market: "retail", window: "2w", compare: false }, META), "?sector=retail&window=2w&compare=off");
+  assert.equal(readFilters("?sector=games&window=8w", META).market, "games");          // the shared push + email name
   assert.equal(marketLabel(META, "8w", "games"), "Games");
   assert.equal(marketLabel(META, "8w", "all"), "All markets");
 });

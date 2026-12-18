@@ -7,12 +7,15 @@
 //   /explore/email/welcome    the first week after sign-up (once cleared)
 //   /explore/email/tools      email tools seen on brand websites: vendor families, consent tools
 //   /explore/email/brands     your own and followed brands against the market's bands (Watchlist)
-// API: GET /web/email/{overview,mix,subjects,welcome,esp,brand}?market=all|FR|..&window=4w|8w|12w
+//   /explore/email/labels     the labelled views (mail type, tone, persuasion, offers, ...): allowlist until launched
+// API: GET /web/email/{overview,mix,subjects,welcome,esp,brand,labels}?sector=&market=&language=&window=&brand= (the
+// shared push + email filters, utils/channelFilters.js)
 // Shares and bands only: the API sends no counts and this file never derives one. No e-mail text is shown.
 // Pure helpers (node --test).
 import { MARKET_NAMES } from "./emailSenders.js";
+import { COUNTRY_NAMES, SHARED_WINDOWS, apiQuery, isDefaultShared, readShared, writeShared } from "./channelFilters.js";
 
-export const EMAIL_WINDOWS = { "4w": "Last 4 weeks", "8w": "Last 8 weeks", "12w": "Last 12 weeks" };
+export const EMAIL_WINDOWS = SHARED_WINDOWS;
 export const DEFAULT_WINDOW = "8w";
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const DAY_NAMES = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
@@ -25,33 +28,25 @@ export const EMAIL_VIEWS = [
   { slug: "welcome", api: "welcome", title: "The first week", need: "free" },
   { slug: "tools", api: "esp", title: "Email tools", need: "free" },
   { slug: "brands", api: "brand", title: "Your brands", need: "paid" },
+  { slug: "labels", api: "labels", title: "What they send", need: "labels" },
 ];
 export const viewBySlug = (slug) => EMAIL_VIEWS.find((v) => v.slug === slug) || null;
 
-export const marketName = (m) => (m === "all" ? "All markets" : MARKET_NAMES[m] || m);
+export const marketName = (m) => (m === "all" ? "All markets" : MARKET_NAMES[m] || COUNTRY_NAMES[m] || m);
 export const share = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
 export const dayName = (d) => DAY_NAMES[d] || d || "–";
 export const hourText = (h) => (h == null ? "–" : `${String(h).padStart(2, "0")}:00`);
 const lower = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
-// ?market=FR&window=4w -> {market, window}; unknown values fall back to all markets / 8 weeks.
+// ?sector=&market=FR&language=&window=4w&brand= -> the shared filters; unknown values fall back to the defaults.
 export function readEmailFilters(search, markets = ["all"]) {
-  const q = new URLSearchParams(search || "");
-  const raw = q.get("market") || "";
-  const m = raw.toLowerCase() === "all" ? "all" : raw.toUpperCase();
-  const w = q.get("window") || "";
-  return { market: markets.includes(m) ? m : "all", window: EMAIL_WINDOWS[w] ? w : DEFAULT_WINDOW };
+  return readShared(search, { markets });
 }
 
-export function writeEmailFilters({ market, window }) {
-  const q = new URLSearchParams();
-  if (market && market !== "all") q.set("market", market);
-  if (window && window !== DEFAULT_WINDOW) q.set("window", window);
-  const s = q.toString();
-  return s ? `?${s}` : "";
-}
+export const writeEmailFilters = (f) => writeShared(f);
 
-export const isOpenView = (f) => f.market === "all" && f.window === DEFAULT_WINDOW;
+// The signed-out teaser: every filter at its default.
+export const isOpenView = (f) => isDefaultShared(f);
 
 // Heat-map colour bin 0..4 for a cell, relative to the busiest cell (one hue, light -> dark).
 export function heatBin(value, max) {
@@ -89,6 +84,11 @@ export function message(view, d) {
     }
     case "welcome":
       return d.typical_delay ? `The first email usually arrives ${welcomeWhen(d.typical_delay)}.` : null;
+    case "labels": {
+      const types = (d.sections || []).find((s) => s.key === "types")?.labels?.[0];
+      const top = topShare(types?.values);
+      return top ? `${top.label} is the most common kind of email a typical brand sends.` : null;
+    }
     case "tools": {
       const fam = topShare(d.families);
       return fam
@@ -110,11 +110,9 @@ function welcomeWhen(band) {
 // Watchlist rows: where the brand sits against the market band, in words.
 export const POSITION_TEXT = { below: "Below the market", within: "In line with the market", above: "Above the market" };
 
-export async function fetchEmailView(apiUrl, api, { market, window } = {}, { token, fetchImpl = globalThis.fetch } = {}) {
-  const q = new URLSearchParams();
-  if (market) q.set("market", market);
-  if (window) q.set("window", window);
-  const res = await fetchImpl(`${apiUrl}/web/email/${api}${q.toString() ? `?${q}` : ""}`,
+export async function fetchEmailView(apiUrl, api, filters = {}, { token, fetchImpl = globalThis.fetch } = {}) {
+  const q = apiQuery(filters);
+  const res = await fetchImpl(`${apiUrl}/web/email/${api}${q ? `?${q}` : ""}`,
     token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
