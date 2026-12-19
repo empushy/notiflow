@@ -12,10 +12,20 @@ export const btn = {
   primaryLg:
     "inline-flex items-center justify-center w-full sm:w-auto sm:min-w-[15rem] rounded-xl bg-pink-700 px-5 py-3.5 text-lg font-bold text-white hover:bg-pink-800 disabled:opacity-60",
   secondary: `inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-base font-semibold text-slate-900 hover:border-slate-900 ${focus}`,
+  // A link inside running text. A link that stands on its own line uses btn.cta (below), which is 44 px tall.
   link: "font-semibold text-pink-700 underline-offset-4 hover:underline hover:text-pink-800",
+  // A standalone text link ("Check a push →", "← Back"): at least 44 px tall and 16 px on phones (UX round 2, 2026-12-19).
+  cta: "inline-flex min-h-[44px] items-center font-semibold text-pink-700 underline-offset-4 hover:underline hover:text-pink-800 max-sm:text-base",
   // Header "Sign in": quiet outline, so the page's one pink button is the only pink button in view (MINIMAL.md rule 2).
-  nav: "inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:border-slate-900",
+  nav: "inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:border-slate-900",
 };
+
+// Tap targets (UX round 2, 2026-12-19): a standalone control is at least 44 px tall on phones.
+export const tap = "inline-flex min-h-[44px] items-center";
+// A <details> summary as a 44 px row.
+export const summaryTap = "min-h-[44px] cursor-pointer py-3";
+// Body copy that is 14 px from `sm` up reads at 16 px on phones; 12-14 px stays for true captions only.
+export const small = "text-sm max-sm:text-base";
 
 export const card = {
   base: "rounded-2xl border border-slate-200 bg-white/95 p-5 sm:p-6 shadow-[0_6px_24px_rgba(15,23,42,0.06)]",
@@ -47,7 +57,7 @@ export const type = {
   kicker: "text-sm font-semibold text-pink-700",
   lead: "text-[17px] leading-normal text-slate-700 sm:text-lg",
   body: "text-base text-slate-700",
-  meta: "text-sm text-slate-600",
+  meta: "text-sm text-slate-600 max-sm:text-base",
   fine: "text-[13px] text-slate-500 sm:text-xs",
   number: "text-2xl sm:text-3xl font-bold text-slate-950 tabular-nums",
 };
