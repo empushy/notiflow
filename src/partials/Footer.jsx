@@ -3,11 +3,9 @@
 // Under 640 px the pages sit in two centred columns with 44 px rows. No dot-separated strings.
 // Decision 33 (structure B): Watch, Explore and Check lead the footer, then pricing and the detail pages.
 import React from "react";
-import { CONTACT_EMAIL, CONTACT_MAILTO, DOCS_URL } from "../constants.js";
+import { CONTACT_EMAIL, CONTACT_MAILTO, DOCS_URL, PRIVACY_PATH, TERMS_PATH } from "../constants.js";
 import { METHODOLOGY } from "../flags.js";
 
-const TERMS_URL = "/terms/watchlist";
-const PRIVACY_URL = "https://www.empushy.com/privacy-policy";
 
 const NAV = [
   { label: "Watch", href: "/watch" },
@@ -21,8 +19,9 @@ const NAV = [
 ];
 
 const META = [
-  { label: "Watchlist terms", href: TERMS_URL },
-  { label: "Privacy", href: PRIVACY_URL },
+  // /terms lists the Watchlist terms of sale and the privacy and cookie policies; /privacy opens the policy.
+  { label: "Terms", href: TERMS_PATH },
+  { label: "Privacy", href: PRIVACY_PATH },
   { label: CONTACT_EMAIL, href: CONTACT_MAILTO },
 ];
 

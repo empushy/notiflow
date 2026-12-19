@@ -63,3 +63,17 @@ test("sign-in wording: Sign in, Sign up free, Sign out everywhere (never Log in 
   assert.match(src("./pages/Auth.jsx"), /New here\? Sign up free/);
   assert.match(src("./components/explore/SignUpGate.jsx"), />Sign up free<\/button>[\s\S]*>Sign in<\/button>/);
 });
+
+test("/terms and /privacy resolve to published pages, and the footer links them", async () => {
+  const routes = src("./routes.jsx");
+  assert.match(routes, /path: "\/terms", Page: page\(\(\) => import\("\.\/pages\/Legal"\), "Terms"\)/);
+  assert.match(routes, /path: "\/privacy", Page: page\(\(\) => import\("\.\/pages\/Legal"\), "Privacy"\)/);
+  const c = await import("./constants.js");
+  assert.equal(c.PRIVACY_POLICY_URL, "https://www.empushy.com/privacy-policy");
+  const footer = src("./partials/Footer.jsx");
+  assert.match(footer, /\{ label: "Terms", href: TERMS_PATH \}/);
+  assert.match(footer, /\{ label: "Privacy", href: PRIVACY_PATH \}/);
+  const legal = src("./pages/Legal.jsx");
+  assert.match(legal, /to: "\/terms\/watchlist"/);
+  assert.ok(!/DRAFT/.test(legal), "the linked texts are published, so no draft page");
+});

@@ -37,6 +37,9 @@ export const ROUTES = [
   { path: "/about", Page: page(() => import("./pages/About")) },
   { path: "/newsletter", Page: page(() => import("./pages/Newsletter")) },
   { path: "/terms/watchlist", Page: page(() => import("./pages/WatchlistTerms")) },
+  // /terms lists the published legal pages, /privacy opens the privacy policy on empushy.com (UX round 2, 2026-12-19).
+  { path: "/terms", Page: page(() => import("./pages/Legal"), "Terms") },
+  { path: "/privacy", Page: page(() => import("./pages/Legal"), "Privacy") },
   // /pricing: the paid tracker page when in-app billing is on, otherwise the page that hands off to www /tracker.
   { path: "/pricing", flag: TRACKER_BILLING, muted: true, Page: page(() => import("./pages/TrackerPricing")) },
   { path: "/pricing", flag: !TRACKER_BILLING, Page: page(() => import("./pages/Pricing")) },

@@ -49,11 +49,11 @@ const Auth = () => {
           </button>
           <p className={`${small} text-slate-600 sm:text-center`}>
             By signing in or signing up, you agree to our{" "}
-            <a href="/terms/watchlist" className={btn.link}>
+            <a href="/terms" className={btn.link}>
               Terms
             </a>{" "}
             and{" "}
-            <a href="https://www.empushy.com/privacy-policy" className={btn.link}>
+            <a href="/privacy" className={btn.link}>
               Privacy Policy
             </a>
             .

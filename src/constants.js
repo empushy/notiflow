@@ -18,6 +18,11 @@ export const WATCHLIST_BUY_URL = watchlistBuyUrl();
 // only /pricing's own button opens the Payment Link (WATCHLIST_BUY_URL). Old name kept for the existing callers.
 export const TRACKER_BUY_URL = "/pricing";
 export const WATCHLIST_TERMS_PATH = "/terms/watchlist";
+// Published legal pages (UX round 2, 2026-12-19). /terms lists them; /privacy opens the privacy policy.
+export const TERMS_PATH = "/terms";
+export const PRIVACY_PATH = "/privacy";
+export const PRIVACY_POLICY_URL = "https://www.empushy.com/privacy-policy";
+export const COOKIE_POLICY_URL = "https://www.empushy.com/cookie-policy";
 
 export const SITE_URL = "https://notiflow.empushy.com";
 export const DOCS_URL = "https://docs.notiflow.empushy.com";
