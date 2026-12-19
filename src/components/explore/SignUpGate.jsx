@@ -74,6 +74,9 @@ function useWays(returnTo) {
   };
 }
 
+// The sign-up action on its own (Explore > Email's "More markets and look-backs with a free account" chip).
+export const useSignUp = (returnTo) => useWays(returnTo).signUp;
+
 function Ways({ returnTo, autoFocus = false }) {
   const { signUp, logIn } = useWays(returnTo);
   const first = useRef(null);

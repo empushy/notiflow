@@ -36,3 +36,10 @@ test("landing: one message plus one supporting section; the detail moved, not de
   assert.match(src("./pages/Newsletter.jsx"), /<FromTheData /);
   assert.match(src("./components/ui/LandingDetail.jsx"), /Four ways in/);
 });
+
+test("Explore > Email signed out: one sign-up chip and one line, no padlock per chip or card", () => {
+  const page = src("./pages/explore/ExploreEmail.jsx");
+  assert.ok(!page.includes("LockIcon"), "no padlocks on the email page");
+  assert.match(page, /export const MORE_WITH_ACCOUNT = "More markets and look-backs with a free account";/);
+  assert.match(page, /With a free account: \{links\(more\)\}/);
+});

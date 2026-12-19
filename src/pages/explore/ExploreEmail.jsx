@@ -1,7 +1,8 @@
 // Explore > Email (VITE_FEATURE_EMAIL_INSIGHTS=1; the API's EMAIL_INSIGHTS_ENABLED decides whether there is data).
 // What brand newsletters look like in each market, brand-weighted (each brand counts once). Minimal: the summary at
 // /explore/email says one thing per view and links to that view's page (/explore/email/<view>, utils/emailDash.js).
-// Signed out: the summary's send-time headline only (all markets, last 8 weeks); every other view is free with an
+// Signed out: the summary's send-time headline only (all markets, last 8 weeks), one sign-up chip in the filters and
+// one line naming the other views (UX round 2: no padlock per chip or card); every other view is free with an
 // account. "Your brands" is Watchlist: your own and followed brands against the market's bands, never other brands.
 // Shares and bands only (decision 47): no counts, no brand lists, no e-mail text (decision 50), no open or click
 // figures. Views not ready for a market are simply absent; nothing says why.
@@ -13,7 +14,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import AppShell from "../../components/layout/AppShell";
 import { Meter, Tile, box } from "../../components/explore/parts";
-import { LockIcon, LockedSection } from "../../components/explore/SignUpGate";
+import { LockedSection, useSignUp } from "../../components/explore/SignUpGate";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { ExploreTabs } from "./Explore";
@@ -43,7 +44,7 @@ const FALLBACK_MARKETS = ["all", "FR", "ES", "IT", "BE"];
 const FOOT = "NotiFlow tracks the marketing emails brands send to their subscribers. Each brand counts once; times are local to each market.";
 
 const chip = (on) =>
-  `inline-flex min-h-[40px] shrink-0 items-center rounded-full px-4 text-sm font-semibold transition ${
+  `inline-flex min-h-[44px] sm:min-h-[40px] shrink-0 items-center rounded-full px-4 text-base sm:text-sm font-semibold transition ${
     on ? "bg-pink-700 text-white" : "border border-slate-300 bg-white text-slate-900 hover:border-slate-900"
   }`;
 
@@ -126,31 +127,41 @@ function MoreFilters({ filters, onPick, signedOut }) {
   );
 }
 
-function Filters({ markets, filters, onPick, signedOut }) {
+// Signed out (UX round 2, 2026-12-19): the open view's two chips plus one sign-up chip, instead of a padlock on every
+// other market and look-back.
+export const MORE_WITH_ACCOUNT = "More markets and look-backs with a free account";
+
+function Filters({ markets, filters, onPick, signedOut, returnTo }) {
+  const signUp = useSignUp(returnTo);
+  if (signedOut)
+    return (
+      <div className="sticky top-16 z-20 -mx-4 border-y border-slate-200 bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-sm">
+        <div role="group" aria-label="Filters" className="flex flex-wrap gap-2">
+          <span className={chip(true)}>{marketName("all")}</span>
+          <span className={chip(true)}>{EMAIL_WINDOWS["8w"]}</span>
+          <button type="button" onClick={signUp} className="inline-flex min-h-[44px] items-center rounded-2xl border border-dashed border-pink-700 px-4 py-2 text-left sm:rounded-full sm:py-0 text-base font-semibold text-pink-800 hover:bg-pink-50 sm:min-h-[40px] sm:text-sm">
+            {MORE_WITH_ACCOUNT}&nbsp;→
+          </button>
+        </div>
+        <MoreFilters filters={filters} onPick={onPick} signedOut={signedOut} />
+      </div>
+    );
   return (
     <div className="sticky top-16 z-20 -mx-4 border-y border-slate-200 bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-sm">
       <div role="group" aria-label="Filters" className="flex gap-2 overflow-x-auto sm:flex-wrap">
-        {markets.map((m) => {
-          const locked = signedOut && m !== "all";
-          return (
-            <button key={m} type="button" className={chip(filters.market === m)} aria-pressed={filters.market === m} onClick={() => onPick({ market: m }, locked)}>
-              {locked && <LockIcon className="mr-1.5 h-3 w-3" />}
-              {marketName(m)}
-            </button>
-          );
-        })}
+        {markets.map((m) => (
+          <button key={m} type="button" className={chip(filters.market === m)} aria-pressed={filters.market === m} onClick={() => onPick({ market: m }, false)}>
+            {marketName(m)}
+          </button>
+        ))}
         <span className="mx-1 hidden w-px self-stretch bg-slate-200 sm:block" aria-hidden="true" />
-        {Object.entries(EMAIL_WINDOWS).map(([k, label]) => {
-          const locked = signedOut && k !== "8w";
-          return (
-            <button key={k} type="button" className={chip(filters.window === k)} aria-pressed={filters.window === k} onClick={() => onPick({ window: k }, locked)}>
-              {locked && <LockIcon className="mr-1.5 h-3 w-3" />}
-              {label}
-            </button>
-          );
-        })}
+        {Object.entries(EMAIL_WINDOWS).map(([k, label]) => (
+          <button key={k} type="button" className={chip(filters.window === k)} aria-pressed={filters.window === k} onClick={() => onPick({ window: k }, false)}>
+            {label}
+          </button>
+        ))}
       </div>
-      <MoreFilters filters={filters} onPick={onPick} signedOut={signedOut} />
+      <MoreFilters filters={filters} onPick={onPick} signedOut={false} />
     </div>
   );
 }
@@ -199,13 +210,7 @@ function SummaryCard({ view, filters, signedOut, paid, beta, labels }) {
     );
   }
   let body;
-  if (locked)
-    body = (
-      <p className="flex items-center gap-2 text-sm text-slate-700">
-        <LockIcon className="h-3.5 w-3.5 text-pink-700" />
-        {view.need === "paid" ? "Part of Watchlist" : "Free with an account"}
-      </p>
-    );
+  if (locked) body = <p className="text-base text-slate-700 sm:text-sm">{view.need === "paid" ? "Part of Watchlist" : "Free with an account"}</p>;
   else if (view.need === "paid" && !paid) body = <p className="text-sm text-slate-700">Your own and followed brands against the market. Part of Watchlist.</p>;
   else if (view.need === "paid") body = <p className="text-sm text-slate-700">Your own and followed brands against the market.</p>;
   else if (state.loading) body = <p className="text-sm text-slate-600">Loading…</p>;
@@ -224,7 +229,34 @@ function SummaryCard({ view, filters, signedOut, paid, beta, labels }) {
   );
 }
 
+// Signed out: the open view's card, then one line naming the other views (each opens its sign-up gate), not a padlocked
+// card per view (UX round 2, 2026-12-19).
 function Summary({ filters, signedOut, paid, beta, labels }) {
+  if (signedOut) {
+    const open = EMAIL_VIEWS.filter((v) => v.need === "public");
+    const more = EMAIL_VIEWS.filter((v) => v.need === "free" && (v.slug !== "welcome" || beta));
+    const watch = EMAIL_VIEWS.filter((v) => v.need === "paid");
+    const q = writeEmailFilters(filters);
+    const links = (list) =>
+      list.map((v, i) => (
+        <React.Fragment key={v.slug}>
+          {i ? (i === list.length - 1 ? " and " : ", ") : ""}
+          <Link to={`/explore/email/${v.slug}${q}`} className="font-semibold text-pink-700 underline-offset-4 hover:underline">{v.title}</Link>
+        </React.Fragment>
+      ));
+    return (
+      <div className="space-y-4">
+        <div className="grid gap-4 md:grid-cols-2">
+          {open.map((v) => (
+            <SummaryCard key={v.slug} view={v} filters={filters} signedOut={signedOut} paid={paid} beta={beta} labels={labels} />
+          ))}
+        </div>
+        <p className="text-base text-slate-700">
+          With a free account: {links(more)}.{watch.length ? <> {links(watch)} {watch.length > 1 ? "are" : "is"} part of Watchlist.</> : null}
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {EMAIL_VIEWS.map((v) => (
@@ -571,7 +603,7 @@ export default function ExploreEmail() {
         <EmptyState title="This page moved" action={<Link to="/explore/email" className="font-semibold text-pink-700 hover:underline">All email views</Link>} />
       ) : (
         <>
-          {view?.slug !== "brands" && <Filters markets={info.markets} filters={filters} onPick={pick} signedOut={signedOut} />}
+          {view?.slug !== "brands" && <Filters markets={info.markets} filters={filters} onPick={pick} signedOut={signedOut} returnTo={`/explore/email${slug ? `/${slug}` : ""}`} />}
           {sheet && signedOut && (
             <div className="relative">
               <LockedSection section="email" returnTo={`/explore/email${slug ? `/${slug}` : ""}`} />
