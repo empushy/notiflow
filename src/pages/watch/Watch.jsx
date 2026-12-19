@@ -25,20 +25,23 @@ import { btn } from "../../components/ui/tokens";
 import { API_URL } from "../../flags.js";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
 import { brandBySlug, pushRecent, searchBrands } from "../../utils/brands";
-import { CAVEAT, fmtDay } from "../../utils/watchlist";
+import { CAVEAT, fmtDay, marketList, watchMarketName } from "../../utils/watchlist";
 import { AlertSettings, BrandPage, Card, Fold, Picker, StaleLine, Status, useWatchlist } from "../Watchlist";
 
 const PURPOSE = MAIN_NAV[0].purpose;
-const STEPS = [
-  ["Pick your market", "shopping, streaming, comics or news"],
+// One name per market on the page (UX round 2): the Explore names, as in "This week in". Signed out, the Watchlist
+// markets as named on Methodology; signed in, generated from the picker's own markets.
+const PITCH_MARKETS = ["Shopping & beauty", "Entertainment & video", "Books & comics", "News & weather"];
+const steps = (markets) => [
+  ["Pick your market", marketList(markets)],
   ["Pick up to five rivals", "type to find a brand"],
   ["Read the week", "one row per rival, alerts by email"],
 ];
 
-function Steps({ children }) {
+function Steps({ markets = PITCH_MARKETS, children }) {
   return (
     <ol className="space-y-3">
-      {STEPS.map(([t, d], i) => (
+      {steps(markets).map(([t, d], i) => (
         <li key={t} className="flex items-start gap-3">
           <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pink-700 text-sm font-bold text-white">{i + 1}</span>
           <span className="text-base text-slate-800">
@@ -108,13 +111,15 @@ function Pitch({ signedIn }) {
   );
 }
 
-// Watchlist customer, nothing picked yet: the same 3 steps, done in place.
+// Watchlist customer, nothing picked yet: the same 3 steps, done in place. The one explanation on the page (UX round
+// 2, 2026-12-19): starring is a single line here, not a second 3-step card (StarredRows shows none for Watchlist).
 function FirstVisit({ s, onSave, saving }) {
   const markets = s.markets || [];
   const [market, setMarket] = useState(null);
   return (
     <section className="max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-      <Steps>
+      <h2 className="text-lg font-semibold text-slate-900">Pick your rivals</h2>
+      <Steps markets={[]}>
         {[
           <div key="m" role="radiogroup" aria-label="Market" className="flex flex-wrap gap-2">
             {markets.map((m) => (
@@ -124,9 +129,9 @@ function FirstVisit({ s, onSave, saving }) {
                 role="radio"
                 aria-checked={market === m}
                 onClick={() => setMarket(market === m ? null : m)}
-                className={`min-h-[40px] rounded-full border px-3 text-sm font-semibold ${market === m ? "border-pink-700 bg-pink-50 text-pink-800" : "border-slate-300 bg-white text-slate-800 hover:border-slate-600"}`}
+                className={`min-h-[44px] rounded-full border px-3 text-base font-semibold sm:min-h-[40px] sm:text-sm ${market === m ? "border-pink-700 bg-pink-50 text-pink-800" : "border-slate-300 bg-white text-slate-800 hover:border-slate-600"}`}
               >
-                {m}
+                {watchMarketName(m)}
               </button>
             ))}
           </div>,
@@ -134,6 +139,10 @@ function FirstVisit({ s, onSave, saving }) {
           null,
         ]}
       </Steps>
+      <p className="text-base text-slate-600">
+        To follow any other brand&apos;s latest pushes here, tap the star on its page.{" "}
+        <Link to="/watch/brands" className={btn.link}>Open a brand</Link>
+      </p>
     </section>
   );
 }
@@ -190,7 +199,7 @@ function SignedInWatch() {
         <Status s={s} />
       ) : (
         <>
-          <StarredRows pages={pages} suffix={suffix} />
+          <StarredRows pages={pages} suffix={suffix} empty={null} />
           {!pages.length ? (
             <FirstVisit s={s} onSave={saveBrands} saving={saving} />
           ) : (

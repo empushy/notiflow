@@ -25,6 +25,7 @@ import {
   staleNotice,
   togglePick,
   usualWeekLabel,
+  watchMarketName,
   webhookKind,
   weeklyWithheld,
   withheldText,
@@ -486,7 +487,7 @@ export function Picker({ search, picked = [], picks, onSave, saving, market = nu
 }
 
 // Rows as the combobox wants them.
-const toRow = (b) => ({ name: b.name, slug: b.slug, market: b.market_label || "Other apps" });
+const toRow = (b) => ({ name: b.name, slug: b.slug, market: b.market_label ? watchMarketName(b.market_label) : "Other apps" });
 
 export function useWatchlist() {
   const { getAccessTokenSilently } = useAuth0();

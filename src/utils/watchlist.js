@@ -165,3 +165,18 @@ export async function api(getToken, path, opts = {}) {
   }
   return { ok: r.ok, status: r.status, body };
 }
+
+// One name per market on Watch (UX round 2, 2026-12-19): the Explore names ("This week in" uses them). The Watchlist
+// builder already sends them for most markets; a bare key (news, retail ...) is shown under its Explore name. The
+// value sent back to the API stays the builder's label.
+const EXPLORE_MARKET_NAMES = {
+  books: "Books & comics", games: "Games", lifestyle: "Lifestyle", news: "News & weather",
+  retail: "Shopping & beauty", streaming: "Entertainment & video", web: "Web push (browser)",
+};
+export const watchMarketName = (label) => EXPLORE_MARKET_NAMES[String(label || "").trim().toLowerCase()] || label;
+// "Shopping & beauty, News & weather or Games"
+export function marketList(labels) {
+  const names = [...new Set((labels || []).map(watchMarketName).filter(Boolean))];
+  if (names.length < 2) return names.join("");
+  return `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
+}

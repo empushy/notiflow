@@ -77,3 +77,16 @@ test("/terms and /privacy resolve to published pages, and the footer links them"
   assert.match(legal, /to: "\/terms\/watchlist"/);
   assert.ok(!/DRAFT/.test(legal), "the linked texts are published, so no draft page");
 });
+
+test("Watch: one 3-step card and one name per market", async () => {
+  const { marketList, watchMarketName } = await import("./utils/watchlist.js");
+  assert.equal(watchMarketName("Retail"), "Shopping & beauty");
+  assert.equal(watchMarketName("news"), "News & weather");
+  assert.equal(watchMarketName("Shopping & beauty"), "Shopping & beauty");
+  assert.equal(marketList(["Shopping & beauty", "streaming", "Games"]), "Shopping & beauty, Entertainment & video or Games");
+  assert.equal(marketList([]), "");
+  const watch = src("./pages/watch/Watch.jsx");
+  assert.ok(!/shopping, streaming, comics or news/.test(watch), "the old step text named markets the select does not use");
+  assert.match(watch, /<StarredRows pages=\{pages\} suffix=\{suffix\} empty=\{null\} \/>/);
+  assert.match(watch, /tap the star on its page/);
+});

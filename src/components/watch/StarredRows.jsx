@@ -140,13 +140,14 @@ export function StarSteps() {
 }
 
 // pages: the user's Watchlist pages (paid) or []; suffix: preview query. Starred names map to slugs with brandSlug,
-// the same slug the API gives (decision 47: no brand list is loaded for this).
-export default function StarredRows({ pages = [], suffix = "" }) {
+// the same slug the API gives (decision 47: no brand list is loaded for this). empty: what shows with no rows (the
+// star steps; Watch passes null for Watchlist customers, whose rival card already explains starring in one line).
+export default function StarredRows({ pages = [], suffix = "", empty = <StarSteps /> }) {
   const s = useStarred();
   const [upgrade, setUpgrade] = useState(false);
   if (s.loading && !pages.length) return <div className="h-40 animate-pulse rounded-xl bg-slate-50" />;
   const rows = watchRows(s.brands, pages, s.limit, brandSlug);
-  if (!rows.length) return <StarSteps />;
+  if (!rows.length) return empty;
   const locked = rows.filter((r) => r.locked);
   return (
     <section aria-labelledby="rivals-h" className="space-y-3">
