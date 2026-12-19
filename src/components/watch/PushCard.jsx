@@ -4,6 +4,20 @@ import React, { useEffect, useState } from "react";
 
 import { cleanJoin } from "../../utils/explore";
 import { ago } from "../../utils/starred";
+import { MASK_TITLE, maskParts } from "../../utils/masks";
+
+// Text with the API's privacy placeholders ([number], [name] ...) drawn as a quiet "…" chip, never the bracketed word.
+export function Masked({ text }) {
+  return maskParts(text).map((part, i) =>
+    part.masked ? (
+      <span key={i} title={MASK_TITLE} className="mx-px inline-block rounded bg-slate-100 px-1 text-slate-500">
+        …<span className="sr-only"> (hidden detail)</span>
+      </span>
+    ) : (
+      <React.Fragment key={i}>{part.text}</React.Fragment>
+    ),
+  );
+}
 
 export function PushIcon({ brand, icon, size = 22 }) {
   const [failed, setFailed] = useState(false);
@@ -38,8 +52,8 @@ export default function PushCard({ p, showBrand = true, now }) {
         {showBrand && <span className="truncate font-medium text-slate-700">{p.brand}</span>}
         <span className="shrink-0 text-slate-600">{showBrand ? "· " : ""}{ago(p.posted, now)}</span>
       </header>
-      {title && <p className="mt-2 text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">{title}</p>}
-      <p className={`${title ? "mt-0.5" : "mt-2"} line-clamp-4 text-sm leading-snug text-slate-700 [overflow-wrap:anywhere]`}>{body}</p>
+      {title && <p className="mt-2 text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]"><Masked text={title} /></p>}
+      <p className={`${title ? "mt-0.5" : "mt-2"} line-clamp-4 text-sm leading-snug text-slate-700 [overflow-wrap:anywhere]`}><Masked text={body} /></p>
     </article>
   );
 }

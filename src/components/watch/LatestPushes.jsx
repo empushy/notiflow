@@ -1,9 +1,10 @@
 // "Latest pushes" (decision 37): the newest pushes across brands, one per brand, free for everyone. At the top of
 // Watch (signed in) and on the landing page (signed out). Refreshes every 60 s while the tab is visible; hidden when
-// the API has nothing to show (never an empty frame).
+// the API has nothing to show (never an empty frame). Pushes with more than one masked detail are skipped (utils/masks).
 import React, { useEffect, useState } from "react";
 
 import PushCard from "./PushCard";
+import { stripAsk, stripPushes } from "../../utils/masks";
 import { fetchRecentPushes } from "../../utils/starred";
 
 const EVERY_MS = 60000;
@@ -14,10 +15,10 @@ export default function LatestPushes({ limit = 4, className = "", headingClass =
   useEffect(() => {
     let live = true;
     const load = () =>
-      fetchRecentPushes(limit).then(
+      fetchRecentPushes(stripAsk(limit)).then(
         (r) => {
           if (!live) return;
-          setRows(r);
+          setRows(stripPushes(r, limit));
           setNow(Date.now());
         },
         () => live && setRows((x) => x || []),
