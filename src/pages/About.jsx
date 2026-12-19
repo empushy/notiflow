@@ -5,10 +5,12 @@
 // only size line is his approved "650k+ in-the-wild notifications from brands across 45+ categories", and the
 // sample card is HTML text so it reads at every width. Decision 22: it is the Watchlist sample (no old digest PNG).
 // Decision 19: the product named here is Watchlist (/watchlist).
+// UX round 2 (2026-12-19): "Four ways in" moved here from the landing page (copy unchanged).
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
 import WatchlistSampleCard from "../components/ui/WatchlistSampleCard";
+import { HowTo } from "../components/ui/LandingDetail";
 import { ARCHIVE_SCALE_LINE, TRACKER_BUY_URL } from "../constants.js";
 import KieranImage from "../images/kieran_image.jpg";
 
@@ -46,6 +48,8 @@ function About() {
         </div>
         <WatchlistSampleCard />
       </section>
+
+      <HowTo />
 
       <section aria-labelledby="not-h">
         <h2 id="not-h" className={type.h2}>

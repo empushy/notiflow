@@ -1,6 +1,7 @@
 // Guards for UX round 2 (2026-12-19, Kieran: "I approve open items. Let's also do the fixes now").
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { rankPlace, shownRankRows } from "./utils/explore.js";
 
@@ -22,4 +23,16 @@ test("rankings: ties share a rank, tied brands read A-Z, no tie-break", () => {
   assert.deepEqual(shownRankRows({ rows: [{ key: "a" }, { key: "b" }] }, "free").map((r) => r.rank), [1, 2]);
   assert.equal(rankPlace({ rank: 12 }, []).label, "12th");
   assert.equal(rankPlace({ rank: 22 }, []).label, "22nd");
+});
+
+const src = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+
+test("landing: one message plus one supporting section; the detail moved, not deleted", () => {
+  const landing = src("./pages/Dashboard.jsx");
+  const body = landing.slice(landing.indexOf("<PublicShell"), landing.indexOf("</PublicShell>"));
+  assert.equal((body.match(/<[A-Z]\w+/g) || []).filter((t) => t !== "<PublicShell").length, 2, "landing renders Hero + LatestPushes only");
+  assert.ok(body.includes("<Hero />") && body.includes("<LatestPushes"));
+  assert.match(src("./pages/About.jsx"), /<HowTo \/>/);
+  assert.match(src("./pages/Newsletter.jsx"), /<FromTheData /);
+  assert.match(src("./components/ui/LandingDetail.jsx"), /Four ways in/);
 });

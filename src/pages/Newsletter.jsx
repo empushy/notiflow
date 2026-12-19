@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PublicShell from "../components/layout/PublicShell";
 import { btn, eyebrow, type } from "../components/ui/tokens";
+import { FromTheData } from "../components/ui/LandingDetail";
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL || '';
 
@@ -86,6 +87,8 @@ function Newsletter() {
           First issue in January 2027. One email a week, unsubscribe any time. We never share your address.
         </p>
       </form>
+      {/* UX round 2 (2026-12-19): "From the data" moved here from the landing page (copy unchanged). */}
+      <FromTheData className="border-t border-slate-200 pt-8" />
     </PublicShell>
   );
 }
