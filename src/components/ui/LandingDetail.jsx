@@ -56,7 +56,7 @@ export function HowTo({ className = "" }) {
   );
 }
 
-// Approved findings, newest-approved copy only. Title + headline per card; the rest lives on www /findings.
+// Approved findings, newest-approved copy only. Title + headline per card.
 export function FromTheData({ className = "" }) {
   const cards = liveFindings().slice(0, 3);
   if (!cards.length) return null;
@@ -73,9 +73,11 @@ export function FromTheData({ className = "" }) {
         ))}
       </ul>
       <p className={`mt-6 ${type.fine}`}>{FINDINGS_CAVEAT}</p>
-      <a href={FINDINGS_URL} className={`${btn.cta} mt-1`}>
-        More findings&nbsp;→
-      </a>
+      {FINDINGS_URL ? (
+        <a href={FINDINGS_URL} className={`${btn.cta} mt-1`}>
+          More findings&nbsp;→
+        </a>
+      ) : null}
     </section>
   );
 }
