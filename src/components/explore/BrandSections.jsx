@@ -10,7 +10,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import BrandCombobox from "../ui/BrandCombobox";
 import { btn } from "../ui/tokens";
 import { API_URL } from "../../flags.js";
-import { BRAND_METRICS, WINDOW_LABEL, cardScope, downloadRankingsCsv, marketLabel, pct, rankValue, shownRankRows, writeFilters } from "../../utils/explore";
+import { BRAND_METRICS, WINDOW_LABEL, cardScope, downloadRankingsCsv, marketLabel, pct, rankPlace, rankValue, shownRankRows, writeFilters } from "../../utils/explore";
 import { Caveat, Loadable, SectionHead, useExplore } from "./Sections";
 import { Meter, box } from "./parts";
 
@@ -263,7 +263,7 @@ function RankRow({ r, place, def, brands, meta, filters, mine }) {
 }
 
 function RankingCard({ def, table, brands, meta, filters, tier }) {
-  const rows = shownRankRows(table, tier);
+  const rows = shownRankRows(table, tier, (k) => brands?.[k]?.name);
   if (!table || table.withheld || !rows.length) return null;
   const own = table.mine || [];
   return (
@@ -271,11 +271,14 @@ function RankingCard({ def, table, brands, meta, filters, tier }) {
       <h3 className="font-semibold text-slate-900">{def.label}</h3>
       <p className="text-sm text-slate-600">{def.note}</p>
       <ol className="divide-y divide-slate-100">
-        {rows.map((r, i) => (
-          <RankRow key={r.key} r={r} def={def} brands={brands} meta={meta} filters={filters}
-            mine={r.mine || r.key === filters.brand}
-            place={<span className="w-6 text-right text-sm font-semibold tabular-nums text-slate-600">{r.rank || i + 1}</span>} />
-        ))}
+        {rows.map((r) => {
+          const place = rankPlace(r, rows);
+          return (
+            <RankRow key={r.key} r={r} def={def} brands={brands} meta={meta} filters={filters}
+              mine={r.mine || r.key === filters.brand}
+              place={<span className="w-7 shrink-0 text-right text-sm font-semibold tabular-nums text-slate-600" aria-label={place.label}>{place.text}</span>} />
+          );
+        })}
       </ol>
       {own.length > 0 && (
         <div className="space-y-1 pt-1">

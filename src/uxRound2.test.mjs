@@ -1,0 +1,25 @@
+// Guards for UX round 2 (2026-12-19, Kieran: "I approve open items. Let's also do the fixes now").
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { rankPlace, shownRankRows } from "./utils/explore.js";
+
+test("rankings: ties share a rank, tied brands read A-Z, no tie-break", () => {
+  const table = { rows: [{ key: "omega", value: 1, rank: 1, tied: true }, { key: "alpha", value: 1, rank: 1, tied: true },
+    { key: "gamma", value: 1, rank: 1, tied: true }, { key: "beta", value: 0.5, rank: 4 }] };
+  const names = { alpha: "Alpha", gamma: "gamma", omega: "Omega", beta: "Beta" };
+  const rows = shownRankRows(table, "paid", (k) => names[k]);
+  assert.deepEqual(rows.map((r) => r.key), ["alpha", "gamma", "omega", "beta"]);
+  assert.deepEqual(rankPlace(rows[0], rows), { text: "=1", label: "joint 1st" });
+  assert.deepEqual(rankPlace(rows[3], rows), { text: "4", label: "4th" });
+  // free sees 3 rows; a tie that runs past them still reads "=1"
+  const free = shownRankRows(table, "free", (k) => names[k]);
+  assert.equal(free.length, 3);
+  assert.equal(rankPlace(free[2], free).text, "=1");
+  // a tie with a row not shown (API flag) is still marked
+  assert.equal(rankPlace({ key: "x", rank: 3, tied: true }, [{ key: "x", rank: 3, tied: true }]).text, "=3");
+  // older API answers without ranks still number 1..n
+  assert.deepEqual(shownRankRows({ rows: [{ key: "a" }, { key: "b" }] }, "free").map((r) => r.rank), [1, 2]);
+  assert.equal(rankPlace({ rank: 12 }, []).label, "12th");
+  assert.equal(rankPlace({ rank: 22 }, []).label, "22nd");
+});

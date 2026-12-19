@@ -177,9 +177,29 @@ export const BRAND_METRICS = [
 // The agreed ranking caps (decision 47): free and signed-out top 3, Watchlist top 10 (thin markets 5 or 3, set by the
 // API's shown_top). The API already caps; the page caps again so a server slip can never show a longer ranking.
 export const RANK_CAP = Object.freeze({ free: 3, paid: 10 });
-export function shownRankRows(table, tier) {
+// Ties share a rank ("=1", UX round 2, 2026-12-19): the API sends rank 1, 1, 1, 4 with tied brands in name order; the
+// page keeps that order (sorting by name again inside a shared rank when it has the names) and never breaks a tie.
+export function shownRankRows(table, tier, nameOf = null) {
   const cap = Math.min(tier === "paid" ? RANK_CAP.paid : RANK_CAP.free, table?.shown_top || Infinity);
-  return (table?.rows || []).filter((r, i) => (r.rank || i + 1) <= cap).slice(0, cap);
+  const rows = (table?.rows || []).map((r, i) => ({ ...r, rank: r.rank || i + 1 }));
+  if (nameOf) {
+    const name = (r) => String(nameOf(r.key) || r.key).toLowerCase();
+    rows.sort((a, b) => a.rank - b.rank || (a.rank === b.rank ? name(a).localeCompare(name(b)) : 0));
+  }
+  return rows.filter((r) => r.rank <= cap).slice(0, cap);
+}
+
+const ORD = (n) => {
+  const t = n % 100;
+  if (t >= 11 && t <= 13) return `${n}th`;
+  return `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"}`;
+};
+
+// A shown row's place: "=1" when it shares the rank (with a shown row or, per the API's `tied`, one not shown), and
+// what a screen reader hears ("joint 1st").
+export function rankPlace(row, rows) {
+  const tied = !!row.tied || (rows || []).filter((r) => r.rank === row.rank).length > 1;
+  return tied ? { text: `=${row.rank}`, label: `joint ${ORD(row.rank)}` } : { text: String(row.rank), label: ORD(row.rank) };
 }
 
 // A ranking value as text, by the unit the builder gives it.
