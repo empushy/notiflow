@@ -8,7 +8,7 @@
 // Decision 37 (2026-12-10): signed in, Watch opens with "Latest pushes" (newest across brands, every 60 s) and the
 // brands you starred, one row each with a sparkbar and the latest 3 pushes (free: 3 brands; Watchlist: no limit,
 // its pages merged in, never a brand twice). A star sits on every brand page and in the picker results.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
@@ -154,6 +154,8 @@ function SignedInWatch() {
   const s = useWatchlist();
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
+  const [mkt, setMkt] = useState({ key: "", label: "" });
+  const onMarket = useCallback((key, label) => setMkt({ key, label }), []);
   const [params] = useSearchParams();
   const suffix = s.preview ? `?preview=${params.get("preview")}` : "";
   const pages = useMemo(() => {
@@ -186,8 +188,8 @@ function SignedInWatch() {
         {!free && <StaleLine data={s.data} />}
         {s.preview ? <p className="text-xs text-amber-800">Preview data (dev only).</p> : null}
       </PageHead>
-      <MarketWeek />
-      <LatestPushes />
+      <MarketWeek onMarket={onMarket} />
+      <LatestPushes market={mkt.key} marketLabel={mkt.label} />
       {free ? (
         <>
           <StarredRows suffix={suffix} />

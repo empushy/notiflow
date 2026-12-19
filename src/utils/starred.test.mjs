@@ -39,6 +39,12 @@ test("the strip fetch and the star-limit error", async () => {
   const rows = await fetchRecentPushes(4, async (u) => (seen.push(u), { ok: true, json: async () => ({ notifications: [{ id: "x" }] }) }));
   assert.match(seen[0], /\/web\/recent-notifications\?limit=4$/);
   assert.deepEqual(rows, [{ id: "x" }]);
+  const one = { id: "n" };
+  const news = await fetchRecentPushes(4, async (u) => (seen.push(u), { ok: true, json: async () => ({ notifications: [one], market: "news" }) }), "news");
+  assert.match(seen[1], /\/web\/recent-notifications\?limit=4&market=news$/);
+  assert.deepEqual(news, [one]);
+  // an API without the market filter ignores the parameter: no echo, so [] and the strip falls back to every market
+  assert.deepEqual(await fetchRecentPushes(4, async () => ({ ok: true, json: async () => ({ notifications: [one] }) }), "news"), []);
   await assert.rejects(
     saveStarred(async () => "t", ["A", "B", "C", "D"], async () => ({ ok: false, status: 403, json: async () => ({ error: "star_limit", limit: 3 }) })),
     (e) => e.code === "star_limit",

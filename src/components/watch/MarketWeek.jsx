@@ -96,7 +96,8 @@ function Body({ meta, market }) {
   );
 }
 
-export default function MarketWeek({ defaultMarket = "" }) {
+// onMarket(key, label): told the market on show and on every change (Watch passes it to Latest pushes).
+export default function MarketWeek({ defaultMarket = "", onMarket }) {
   const [meta, setMeta] = useState(null);
   const [failed, setFailed] = useState(false);
   const [market, setMarket] = useState(stored);
@@ -107,9 +108,13 @@ export default function MarketWeek({ defaultMarket = "" }) {
       live = false;
     };
   }, []);
-  if (failed) return null;
   const markets = meta ? homeMarkets(meta) : [];
   const pick = markets.some((m) => m.key === market) ? market : markets.some((m) => m.key === defaultMarket) ? defaultMarket : markets.find((m) => m.key === "retail")?.key || markets[0]?.key;
+  const pickLabel = markets.find((m) => m.key === pick)?.label || "";
+  useEffect(() => {
+    if (pick && onMarket) onMarket(pick, pickLabel);
+  }, [pick, pickLabel, onMarket]);
+  if (failed) return null;
   const choose = (k) => {
     setMarket(k);
     try {

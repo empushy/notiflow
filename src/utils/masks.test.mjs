@@ -33,5 +33,8 @@ test("push cards never print a bracketed placeholder", () => {
   assert.match(card, /<Masked text=\{title\} \/>/);
   assert.match(card, /<Masked text=\{body\} \/>/);
   const strip = readFileSync(new URL("../components/watch/LatestPushes.jsx", import.meta.url), "utf8");
-  assert.match(strip, /stripPushes\(r, limit\)/);
+  // every fetch (the picked market and the every-market fallback) goes through stripPushes
+  const calls = strip.match(/fetchRecentPushes\(stripAsk/g) || [];
+  assert.equal(calls.length, 2);
+  assert.equal((strip.match(/stripPushes\(await fetchRecentPushes\(stripAsk\(limit\)[^;]*, limit\)/g) || []).length, 2);
 });

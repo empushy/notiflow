@@ -39,11 +39,15 @@ export async function saveStarred(getToken, brands, fetchImpl = globalThis.fetch
   return brands;
 }
 
-// Live pushes. Records: {id, brand, text, posted, icon}.
-export async function fetchRecentPushes(limit = 4, fetchImpl = globalThis.fetch) {
-  const res = await fetchImpl(`${API_URL}/web/recent-notifications?limit=${limit}`);
+// Live pushes. Records: {id, brand, text, posted, icon}. `market` (an Explore sector key) keeps that market's brands;
+// an API that does not echo the market back (older than the market filter) answers [] so callers fall back.
+export async function fetchRecentPushes(limit = 4, fetchImpl = globalThis.fetch, market = "") {
+  const q = new URLSearchParams({ limit: String(limit) });
+  if (market) q.set("market", market);
+  const res = await fetchImpl(`${API_URL}/web/recent-notifications?${q}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
+  if (market && json.market !== market) return [];
   return Array.isArray(json.notifications) ? json.notifications : [];
 }
 
