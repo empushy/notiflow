@@ -90,3 +90,16 @@ test("Watch: one 3-step card and one name per market", async () => {
   assert.match(watch, /<StarredRows pages=\{pages\} suffix=\{suffix\} empty=\{null\} \/>/);
   assert.match(watch, /tap the star on its page/);
 });
+
+test("tap targets: standalone links and controls are 44 px on phones", async () => {
+  const { btn, tap } = await import("./components/ui/tokens.js");
+  assert.match(btn.cta, /min-h-\[44px\]/);
+  assert.match(btn.cta, /max-sm:text-base/);
+  assert.match(btn.nav, /min-h-\[44px\]/);
+  assert.match(tap, /min-h-\[44px\]/);
+  assert.match(src("./components/ui/PageHead.jsx"), /const cls = "inline-flex min-h-\[44px\]/);
+  assert.match(src("./components/ui/BrandLockup.jsx"), /min-h-\[44px\]/);
+  assert.ok(!/min-h-\[40px\] shrink-0/.test(src("./components/explore/FilterBar.jsx").replace(/min-h-\[44px\] sm:min-h-\[40px\]/g, "")));
+  for (const f of ["./pages/Pricing.jsx", "./components/tools/ToolParts.jsx", "./pages/check/Check.jsx"])
+    for (const m of src(f).matchAll(/<summary className="([^"]*)"/g)) assert.match(m[1], /min-h-\[44px\]/, f);
+});

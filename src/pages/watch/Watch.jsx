@@ -93,11 +93,11 @@ function Pitch({ signedIn }) {
             Start Watchlist: €99 a month
           </Link>
           {signedIn ? (
-            <Link to="/watch/brands" className={btn.link}>
+            <Link to="/watch/brands" className={btn.cta}>
               Or open any brand for free&nbsp;→
             </Link>
           ) : (
-            <Link to="/auth?next=%2Fwatch" className={btn.link}>
+            <Link to="/auth?next=%2Fwatch" className={btn.cta}>
               Already a customer? Sign in&nbsp;→
             </Link>
           )}
@@ -190,7 +190,7 @@ function SignedInWatch() {
       {free ? (
         <>
           <StarredRows suffix={suffix} />
-          <p className="max-w-2xl text-sm text-slate-700">
+          <p className="max-w-2xl text-sm max-sm:text-base text-slate-700">
             Watchlist adds each rival&apos;s week against its usual week, offers and campaign alerts, and full history.{" "}
             <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">€99 a month&nbsp;→</Link>
           </p>
@@ -204,7 +204,7 @@ function SignedInWatch() {
             <FirstVisit s={s} onSave={saveBrands} saving={saving} />
           ) : (
             <>
-              {msg ? <p className="text-sm text-red-700">{msg}</p> : null}
+              {msg ? <p className="text-sm max-sm:text-base text-red-700">{msg}</p> : null}
               <Fold id="edit" summary="Add or remove Watchlist rivals" open={typeof window !== "undefined" && window.location.hash === "#edit"}>
                 <Picker search={s.search} picked={s.picked} picks={s.me.brands || []} saving={saving} onSave={saveBrands} />
               </Fold>
@@ -300,7 +300,7 @@ export function WatchBrand() {
         </ErrorState>
       ) : !name ? (
         <Card title="We don't track this brand">
-          <p className="text-sm text-slate-700">
+          <p className="text-sm max-sm:text-base text-slate-700">
             Pick another one.{" "}
             <Link to="/watch/brands" className="font-semibold text-pink-700 hover:underline">
               Open a brand&nbsp;→
@@ -312,14 +312,14 @@ export function WatchBrand() {
           {watched ? (
             <BrandPage p={watched} />
           ) : hasWatchlist ? (
-            <p className="text-sm text-slate-700">
+            <p className="text-sm max-sm:text-base text-slate-700">
               Add this brand as a rival to see its changes and offers and get its alerts.{" "}
               <Link to={`/watch${suffix}#edit`} className="font-semibold text-pink-700 hover:underline">
                 Add or remove rivals&nbsp;→
               </Link>
             </p>
           ) : (
-            <p className="text-sm text-slate-700">
+            <p className="text-sm max-sm:text-base text-slate-700">
               Changes, offers and alerts for this brand come with Watchlist.{" "}
               <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">
                 See Watchlist&nbsp;→
@@ -354,7 +354,7 @@ export function WatchBrands() {
         action={(b) => <StarButton brand={b.name} compact />}
         className="max-w-md"
       />
-      <p className="text-sm text-slate-600">Tap the star to follow a brand on Watch.</p>
+      <p className="text-sm max-sm:text-base text-slate-600">Tap the star to follow a brand on Watch.</p>
       <NextStep to="/watch">Watch up to five rivals every week</NextStep>
     </AppShell>
   );

@@ -24,7 +24,7 @@ const dot = "mt-2 h-2 w-2 flex-none rounded-full bg-pink-500";
 function Section({ title, children }) {
   return (
     <details className="group border-b border-slate-200 py-4">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-bold text-slate-950">
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 py-2 text-xl font-bold text-slate-950">
         <h2 className="text-xl font-bold">{title}</h2>
         <svg className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
@@ -179,7 +179,7 @@ export default function Methodology() {
       <section aria-labelledby="markets-h" id="markets">
         <h2 id="markets-h" className={h2}>Markets</h2>
         <div className="overflow-x-auto">
-          <table className="nf-stack w-full text-left text-sm">
+          <table className="nf-stack w-full text-left text-sm max-sm:text-base">
             <thead>
               <tr className="text-slate-500">
                 <th className="py-2 pr-4 font-semibold">Market</th>
@@ -231,7 +231,7 @@ export default function Methodology() {
 
       <Section title="Three labelled periods">
         <div className="overflow-x-auto">
-          <table className="nf-stack w-full text-left text-sm">
+          <table className="nf-stack w-full text-left text-sm max-sm:text-base">
             <thead>
               <tr className="text-slate-500">
                 <th className="py-2 pr-4 font-semibold">Period</th>
@@ -278,7 +278,7 @@ export default function Methodology() {
           grade among the first six.
         </p>
         <div className="overflow-x-auto">
-          <table className="nf-stack w-full text-left text-sm">
+          <table className="nf-stack w-full text-left text-sm max-sm:text-base">
             <thead>
               <tr className="text-slate-500">
                 <th className="py-2 pr-4 font-semibold">Component</th>
@@ -355,7 +355,7 @@ export default function Methodology() {
           <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
             Start your watchlist
           </a>
-          <a href="/check" className={`${btn.link} text-left`}>
+          <a href="/check" className={btn.cta}>
             Check a push for free&nbsp;→
           </a>
         </div>

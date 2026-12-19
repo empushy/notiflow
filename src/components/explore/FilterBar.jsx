@@ -18,7 +18,7 @@ import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilt
 const EMAIL_MARKET = "email-newsletters";
 const isWide = () => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 640px)").matches;
 const chip = (on) =>
-  `inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition ${
+  `inline-flex min-h-[44px] sm:min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-base sm:text-sm font-semibold transition ${
     on ? "bg-pink-700 text-white" : "border border-slate-300 bg-white text-slate-900 hover:border-slate-900"
   }`;
 const Caret = () => (
@@ -142,7 +142,7 @@ function Off({ label, text, why }) {
         title={why}
         onClick={() => setTip((t) => !t)}
         onBlur={() => setTip(false)}
-        className="inline-flex min-h-[40px] cursor-not-allowed items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-slate-300 bg-slate-50 px-4 text-sm font-semibold text-slate-600"
+        className="inline-flex min-h-[44px] sm:min-h-[40px] cursor-not-allowed items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-slate-300 bg-slate-50 px-4 text-base sm:text-sm font-semibold text-slate-600"
       >
         <span className="sr-only">{label} (not used here): </span>
         {text}
@@ -258,7 +258,7 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
             type="button"
             aria-pressed={filters.compare}
             onClick={() => set({ compare: !filters.compare })}
-            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition ${
+            className={`inline-flex min-h-[44px] sm:min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-base sm:text-sm font-semibold transition ${
               filters.compare ? "border border-slate-900 bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-900 hover:border-slate-900"
             }`}
           >
@@ -270,12 +270,12 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
       <p className="mt-1.5 flex flex-wrap items-baseline gap-x-3 text-sm text-slate-700" aria-live="polite">
         <span>{summary}</span>
         {!isDefaultFilters({ ...filters, brand: brand ? filters.brand : "" }, meta) && (
-          <button type="button" onClick={() => onChange(defaultFilters(meta))} className="min-h-[32px] font-semibold text-pink-700 underline-offset-2 hover:underline">
+          <button type="button" onClick={() => onChange(defaultFilters(meta))} className="min-h-[44px] font-semibold text-pink-700 underline-offset-2 hover:underline sm:min-h-[32px]">
             Reset
           </button>
         )}
         {signedOut && (
-          <button type="button" onClick={() => onLocked?.({})} className="min-h-[32px] text-left font-semibold text-pink-700 underline-offset-2 hover:underline">
+          <button type="button" onClick={() => onLocked?.({})} className="min-h-[44px] text-left font-semibold text-pink-700 underline-offset-2 hover:underline sm:min-h-[32px]">
             <span className="inline-flex items-center gap-1">
               <LockIcon />
               <span className="sm:hidden">Sign up free for more</span>

@@ -7,7 +7,7 @@ export function PageHead({ kicker, title, purpose, back = null, children }) {
   return (
     <header className="space-y-1">
       {back ? (
-        <Link to={back.to} className="inline-block text-sm font-semibold text-pink-700 hover:underline">
+        <Link to={back.to} className="inline-flex min-h-[44px] items-center text-base font-semibold text-pink-700 hover:underline sm:text-sm">
           ← {back.label}
         </Link>
       ) : kicker ? (
@@ -21,9 +21,10 @@ export function PageHead({ kicker, title, purpose, back = null, children }) {
 }
 
 export function NextStep({ to, children, href }) {
-  const cls = "font-semibold text-pink-700 underline-offset-4 hover:underline";
+  // 44 px tall, 16 px on phones (UX round 2, 2026-12-19)
+  const cls = "inline-flex min-h-[44px] items-center font-semibold text-pink-700 underline-offset-4 hover:underline";
   return (
-    <p className="border-t border-slate-200 pt-4 text-sm text-slate-700">
+    <p className="border-t border-slate-200 pt-2 text-base text-slate-700 sm:text-sm">
       {href ? (
         <a href={href} className={cls}>
           {children}&nbsp;→

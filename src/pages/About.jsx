@@ -40,7 +40,7 @@ function About() {
             <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
               Start your watchlist
             </a>
-            <a href="/methodology" className={`${btn.link} text-left`}>
+            <a href="/methodology" className={btn.cta}>
               See how the data is built&nbsp;→
             </a>
           </div>
@@ -59,7 +59,7 @@ function About() {
           {NOT.map((n) => (
             <li key={n.title} className={ruleList.item}>
               <p className="font-semibold text-slate-900">{n.title}</p>
-              <p className="mt-1 text-sm text-slate-600">{n.body}</p>
+              <p className="mt-1 text-sm max-sm:text-base text-slate-600">{n.body}</p>
             </li>
           ))}
         </ul>

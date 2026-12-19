@@ -26,7 +26,7 @@ const META = [
 ];
 
 const link =
-  "flex min-h-[44px] items-center justify-center whitespace-nowrap hover:text-pink-700 hover:underline sm:inline sm:min-h-0";
+  "flex min-h-[44px] min-w-[44px] items-center justify-center whitespace-nowrap hover:text-pink-700 hover:underline sm:inline sm:min-h-0";
 
 function Footer() {
   return (

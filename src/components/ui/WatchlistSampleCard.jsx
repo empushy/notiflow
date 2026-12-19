@@ -45,7 +45,7 @@ export default function WatchlistSampleCard({ className = "mx-auto w-full max-w-
       <figcaption className="mt-3 text-sm text-slate-600">
         {d.caption}
         <details className="mt-1">
-          <summary className={`${btn.link} cursor-pointer text-sm`}>How this was built</summary>
+          <summary className={`${btn.link} min-h-[44px] cursor-pointer py-3 text-base sm:text-sm`}>How this was built</summary>
           <p className="mt-1 text-[13px] leading-snug text-slate-600">{d.method_note}</p>
         </details>
       </figcaption>

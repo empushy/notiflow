@@ -74,7 +74,7 @@ export function AboutData({ summary = "Pushes tracked by NotiFlow; treat as dire
   if (!children) return null;
   return (
     <details className="mt-4 text-[13px] text-slate-600">
-      <summary className="cursor-pointer">{summary}</summary>
+      <summary className="min-h-[44px] cursor-pointer py-3">{summary}</summary>
       <p className="mt-2">{children}</p>
       {extra}
     </details>
@@ -101,7 +101,7 @@ export function Msg({ msg }) {
 
 export function PrivateNote({ children }) {
   return (
-    <p className="flex gap-2.5 items-start text-sm text-slate-600 mt-4">
+    <p className="flex gap-2.5 items-start text-sm max-sm:text-base text-slate-600 mt-4">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="flex-none mt-0.5">
         <rect x="4" y="10" width="16" height="11" rx="2" stroke="#475569" strokeWidth="2" />
         <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#475569" strokeWidth="2" />

@@ -73,7 +73,7 @@ function LoadFailed({ state }) {
     return (
       <div role="status" className={`${box} space-y-3 text-center`}>
         <p className="text-base font-semibold text-slate-900">Your session has expired</p>
-        <p className="text-base text-slate-700 sm:text-sm">Sign in again to see this view.</p>
+        <p className="text-base text-slate-700 sm:text-sm max-sm:text-base">Sign in again to see this view.</p>
         <button type="button" className={btn.primary} onClick={() => loginWithRedirect({ appState: { returnTo: pathname + search } })}>
           Sign in
         </button>
@@ -101,11 +101,11 @@ function LoadFailed({ state }) {
 export const SectionHead = ({ title, note, id }) => (
   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h2 id={id} className="text-lg font-semibold text-slate-900">{title}</h2>
-    {note && <p className="text-sm text-slate-600">{note}</p>}
+    {note && <p className="text-sm max-sm:text-base text-slate-600">{note}</p>}
   </div>
 );
 
-export const Caveat = ({ children }) => <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">{children}</p>;
+export const Caveat = ({ children }) => <p className="border-t border-slate-200 pt-3 text-sm max-sm:text-base text-slate-600">{children}</p>;
 
 // ------------------------------------------------------------------ Overview
 const KIND = { offers: "Offers", wording: "Wording", when: "When" };
@@ -159,7 +159,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
               <section className="space-y-3" aria-labelledby="ex-findings">
                 <SectionHead title="What changed" note={findingsScope} id="ex-findings" />
                 {one && !mine.length && (
-                  <p className="text-sm text-slate-700">Nothing flagged for {label.toLowerCase()} in these weeks, so here is every market.</p>
+                  <p className="text-sm max-sm:text-base text-slate-700">Nothing flagged for {label.toLowerCase()} in these weeks, so here is every market.</p>
                 )}
                 <ul className="grid gap-3 md:grid-cols-3">
                   {findings.map((f) => (
@@ -217,7 +217,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
                         <div className="mt-2">
                           <Spark rows={m.weekly_index} label={sparkLabel(m.label, m.weekly_index)} />
                         </div>
-                        <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-slate-700">
+                        <p className="mt-2 flex flex-wrap gap-x-3 text-sm max-sm:text-base text-slate-700">
                           {m.peak_hour != null && <span>Peak {hh(m.peak_hour)}</span>}
                           <span>Emoji {pct(m.emoji)}</span>
                           <span>Price or % off {pct(m.offer)}</span>
@@ -316,7 +316,7 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
               <section className={`${box} space-y-3`}>
                 <SectionHead title="Share of pushes by hour and weekday" note={`${cardScope("when", "heat", ctx)} · Irish time`} />
                 <HeatMap block={L} title={`When ${marketNoun(label)} push, ${WINDOW_LABEL[filters.window].toLowerCase()}`} />
-                <p className="text-sm text-slate-700">{peak}{ago}</p>
+                <p className="text-sm max-sm:text-base text-slate-700">{peak}{ago}</p>
               </section>
               <div className="space-y-4">
                 <section className={`${box} space-y-2`}>

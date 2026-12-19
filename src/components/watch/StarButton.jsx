@@ -64,7 +64,7 @@ export default function StarButton({ brand, compact = false, className = "" }) {
     <>
       {compact ? (
         <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={click} aria-label={label} aria-pressed={on}
-          className={`inline-flex h-10 w-10 flex-none items-center justify-center rounded-full ${on ? "text-pink-700" : "text-slate-600"} hover:bg-pink-50 ${className}`}>
+          className={`inline-flex h-11 w-11 flex-none items-center justify-center rounded-full ${on ? "text-pink-700" : "text-slate-600"} hover:bg-pink-50 ${className}`}>
           <StarIcon on={on} />
         </button>
       ) : (

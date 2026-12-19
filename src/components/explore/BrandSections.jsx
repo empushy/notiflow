@@ -58,13 +58,13 @@ export function BrandStrip({ meta, filters, state, scope }) {
               <BrandIcon src={b.icon} name={b.name} />
               <div>
                 <h2 id="ex-brand" className="text-lg font-semibold text-slate-900">{b.name}</h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm max-sm:text-base text-slate-600">
                   {scope || WINDOW_LABEL[filters.window]} · tick: {mName}
                 </p>
               </div>
             </div>
             {F.withheld ? (
-              <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">{THIN}</p>
+              <p className="rounded-xl bg-slate-50 p-3 text-sm max-sm:text-base text-slate-700">{THIN}</p>
             ) : (
               <>
                 <ul className="grid gap-x-8 md:grid-cols-2">
@@ -93,13 +93,13 @@ export function BrandStrip({ meta, filters, state, scope }) {
                   </div>
                 )}
                 {d.ramp && (
-                  <p className="text-sm text-slate-700">
+                  <p className="text-sm max-sm:text-base text-slate-700">
                     First Black Friday or Christmas wording this season: <strong>{rankValue("date", { value: d.ramp.date, by: d.ramp.by })}</strong>.
                   </p>
                 )}
               </>
             )}
-            <p className="text-sm">
+            <p className="text-sm max-sm:text-base">
               <Link to={`/explore/compare?brands=${encodeURIComponent(b.key)}${filters.window !== (meta?.default_window || "8w") ? `&window=${filters.window}` : ""}`}
                 className="font-semibold text-pink-700 hover:underline">
                 Compare {b.name} with another brand&nbsp;→
@@ -232,7 +232,7 @@ function CompareTable({ meta, filters, rows, tier }) {
         </tbody>
       </table>
       {tier !== "paid" && families.length > 0 && (
-        <p className="mt-3 text-sm text-slate-600">
+        <p className="mt-3 text-sm max-sm:text-base text-slate-600">
           Tone preview: each brand's three leading tone families, to the nearest 5 points. The full mix comes with{" "}
           <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">Watchlist</Link>.
         </p>
@@ -254,7 +254,7 @@ function RankRow({ r, place, def, brands, meta, filters, mine }) {
       {place}
       <BrandIcon src={b.icon} name={b.name} size="h-7 w-7" />
       <Link to={`/explore${writeFilters({ ...filters, brand: r.key, market: filters.market }, meta)}`}
-        className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 hover:text-pink-700 hover:underline">
+        className="min-w-0 flex-1 truncate py-3 text-base font-semibold text-slate-900 hover:text-pink-700 hover:underline sm:py-0 sm:text-sm">
         {b.name || r.key}
       </Link>
       <span className="text-sm font-semibold tabular-nums text-slate-900">{rankValue(def.unit, r)}</span>
@@ -269,7 +269,7 @@ function RankingCard({ def, table, brands, meta, filters, tier }) {
   return (
     <section className={`${box} space-y-2`}>
       <h3 className="font-semibold text-slate-900">{def.label}</h3>
-      <p className="text-sm text-slate-600">{def.note}</p>
+      <p className="text-base text-slate-600 sm:text-sm max-sm:text-base">{def.note}</p>
       <ol className="divide-y divide-slate-100">
         {rows.map((r) => {
           const place = rankPlace(r, rows);
@@ -292,8 +292,8 @@ function RankingCard({ def, table, brands, meta, filters, tier }) {
         </div>
       )}
       {tier !== "paid" && table.more && (
-        <p className="text-sm text-slate-700">
-          <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">See the top ten and where your brands sit with Watchlist&nbsp;→</Link>
+        <p className="text-sm max-sm:text-base text-slate-700">
+          <Link to="/pricing" className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">See the top ten and where your brands sit with Watchlist&nbsp;→</Link>
         </p>
       )}
     </section>

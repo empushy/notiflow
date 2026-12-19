@@ -383,14 +383,14 @@ export default function Check() {
         <h2 id="ck-watch-h" className="text-lg font-extrabold">
           Now see what your rivals sent this week
         </h2>
-        <p className="mt-1 text-sm text-slate-200">Pick up to five brands. Watch shows what changed and alerts you when a sale or campaign starts.</p>
-        <Link to="/watch" className="mt-3 inline-block rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-900 hover:bg-pink-50">
+        <p className="mt-1 text-sm text-slate-200 max-sm:text-base">Pick up to five brands. Watch shows what changed and alerts you when a sale or campaign starts.</p>
+        <Link to="/watch" className="mt-3 inline-flex min-h-[44px] items-center rounded-xl bg-white px-4 py-2.5 text-base font-bold text-slate-900 hover:bg-pink-50 sm:text-sm">
           Watch your rivals →
         </Link>
       </section>
 
       <details className="group">
-        <summary className="cursor-pointer text-sm font-semibold text-slate-800">Each check on its own page</summary>
+        <summary className="min-h-[44px] cursor-pointer py-3 text-base font-semibold text-slate-800 sm:text-sm">Each check on its own page</summary>
         <div className="mt-3">
           <ToolList />
         </div>

@@ -205,17 +205,17 @@ function SummaryCard({ view, filters, signedOut, paid, beta, labels }) {
           {view.title} <span className="text-pink-700 group-hover:underline" aria-hidden="true">→</span>
         </h2>
         <Message>{message("labels", SAMPLE)}</Message>
-        <p className="text-sm text-slate-600">Sample layout, not real figures.</p>
+        <p className="text-sm max-sm:text-base text-slate-600">Sample layout, not real figures.</p>
       </Link>
     );
   }
   let body;
-  if (locked) body = <p className="text-base text-slate-700 sm:text-sm">{view.need === "paid" ? "Part of Watchlist" : "Free with an account"}</p>;
-  else if (view.need === "paid" && !paid) body = <p className="text-sm text-slate-700">Your own and followed brands against the market. Part of Watchlist.</p>;
-  else if (view.need === "paid") body = <p className="text-sm text-slate-700">Your own and followed brands against the market.</p>;
-  else if (state.loading) body = <p className="text-sm text-slate-600">Loading…</p>;
+  if (locked) body = <p className="text-base text-slate-700 sm:text-sm max-sm:text-base">{view.need === "paid" ? "Part of Watchlist" : "Free with an account"}</p>;
+  else if (view.need === "paid" && !paid) body = <p className="text-sm max-sm:text-base text-slate-700">Your own and followed brands against the market. Part of Watchlist.</p>;
+  else if (view.need === "paid") body = <p className="text-sm max-sm:text-base text-slate-700">Your own and followed brands against the market.</p>;
+  else if (state.loading) body = <p className="text-sm max-sm:text-base text-slate-600">Loading…</p>;
   else if (state.error?.code === "off") body = null;
-  else if (state.error) body = <p className="text-sm text-slate-600">Please try again in a moment.</p>;
+  else if (state.error) body = <p className="text-sm max-sm:text-base text-slate-600">Please try again in a moment.</p>;
   else body = message(view.slug, state.data) ? <Message>{message(view.slug, state.data)}</Message> : null;
   if (!body) return null;
   return (
@@ -419,7 +419,7 @@ function Tools({ d }) {
           <Stack cell={c} />
         </Section>
       ))}
-      <p className="text-sm text-slate-600">Tools load in many ways; a site can use more than we can see, so read these as at least.</p>
+      <p className="text-sm max-sm:text-base text-slate-600">Tools load in many ways; a site can use more than we can see, so read these as at least.</p>
     </>
   );
 }
@@ -456,7 +456,7 @@ function Brands({ d }) {
           {b.figures ? (
             <>
               {(b.cadence || b.market_cadence) && (
-                <p className="text-sm text-slate-700">
+                <p className="text-sm max-sm:text-base text-slate-700">
                   {b.cadence ? `Sends ${b.cadence.toLowerCase()}` : "Send rate on its way"}
                   {b.market_cadence ? `; a typical brand here sends ${b.market_cadence.toLowerCase()}.` : "."}
                 </p>
@@ -464,10 +464,10 @@ function Brands({ d }) {
               <ul>{b.figures.map((f) => <BandBar key={f.key} f={f} label={labels[f.key]} />)}</ul>
             </>
           ) : (
-            <p className="text-sm text-slate-600">Figures for this brand are on their way.</p>
+            <p className="text-sm max-sm:text-base text-slate-600">Figures for this brand are on their way.</p>
           )}
           {b.stack && (b.stack.families.length > 0 || b.stack.consent.length > 0) && (
-            <p className="border-t border-slate-100 pt-2 text-sm text-slate-700">
+            <p className="border-t border-slate-100 pt-2 text-sm max-sm:text-base text-slate-700">
               Tools seen on its website: {[...b.stack.families, ...b.stack.consent].join(", ")}.
             </p>
           )}
@@ -485,11 +485,11 @@ function Labels({ d }) {
   return (
     <>
       {d.sample && (
-        <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Sample layout with invented figures, for review only. Sign in on the live site to see the real view.</p>
+        <p className="rounded-xl bg-amber-50 p-4 text-sm max-sm:text-base text-amber-900">Sample layout with invented figures, for review only. Sign in on the live site to see the real view.</p>
       )}
       <Message>{message("labels", d) || "What a typical brand's emails carry, label by label."}</Message>
       {d.early_read && !d.sample && (
-        <p className="text-sm text-slate-700">Labels marked early read are still being checked and are shown to you only.</p>
+        <p className="text-sm max-sm:text-base text-slate-700">Labels marked early read are still being checked and are shown to you only.</p>
       )}
       <div className="grid gap-4 lg:grid-cols-2">
         {d.sections.map((sec) => (
@@ -542,7 +542,7 @@ function Detail({ view, filters, signedOut, paid, labels }) {
   return (
     <div className="space-y-4">
       <View d={d} />
-      {skipped && <p className="text-sm text-slate-600">{skipped}</p>}
+      {skipped && <p className="text-sm max-sm:text-base text-slate-600">{skipped}</p>}
       {view.slug === "when" && d.teaser && <LockedSection section="email" returnTo={returnTo} />}
     </div>
   );
@@ -614,7 +614,7 @@ export default function ExploreEmail() {
           ) : (
             <Summary filters={filters} signedOut={signedOut} paid={paid} beta={info.beta} labels={labels} />
           )}
-          <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">
+          <p className="border-t border-slate-200 pt-3 text-sm max-sm:text-base text-slate-600">
             {FOOT} {[marketName(filters.market), sectorName(filters.sector), languageName(filters.language)].join(", ")}
             {filters.brand ? `, ${filters.brand}` : ""}, {EMAIL_WINDOWS[filters.window].toLowerCase()}.
           </p>

@@ -32,8 +32,8 @@ function Body({ meta, market }) {
   const ov8 = win === dw ? ov : ov8own;
   const when = useExplore("when", { market, window: win }, { auth: true });
   const pace = useExplore("pace", { market }, { auth: true });
-  if (ov.loading || ov8.loading || pace.loading) return <p className="text-sm text-slate-600">Loading the week…</p>;
-  if (ov.error && ov8.error && pace.error) return <p className="text-sm text-slate-700">The market figures are being rebuilt. Please look again in a moment.</p>;
+  if (ov.loading || ov8.loading || pace.loading) return <p className="text-sm max-sm:text-base text-slate-600">Loading the week…</p>;
+  if (ov.error && ov8.error && pace.error) return <p className="text-sm max-sm:text-base text-slate-700">The market figures are being rebuilt. Please look again in a moment.</p>;
   const overview = ov.data || ov8.data;
   const s = overview ? weekSummary({ meta, overview, when: when.data || null, market }) : null;
   const P = pace.data && pace.data.pace ? pace.data : null;
@@ -47,7 +47,7 @@ function Body({ meta, market }) {
     : null;
   const span = meta.windows?.[win];
   const q = writeFilters({ market, window: meta.default_window || "8w", compare: true, brand: "" }, meta);
-  if (!head && !s) return <p className="text-sm text-slate-700">No figures for this market this week. Pick another market.</p>;
+  if (!head && !s) return <p className="text-sm max-sm:text-base text-slate-700">No figures for this market this week. Pick another market.</p>;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -86,10 +86,10 @@ function Body({ meta, market }) {
           {s.finding}
         </p>
       )}
-      <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        <Link to={`/explore/when${q}`} className="font-semibold text-pink-700 hover:underline">When {noun} push&nbsp;→</Link>
-        <Link to={`/explore/rankings${q}`} className="font-semibold text-pink-700 hover:underline">Top brands in {label.toLowerCase()}&nbsp;→</Link>
-        <Link to={`/explore${q}`} className="font-semibold text-pink-700 hover:underline">Every market&nbsp;→</Link>
+      <p className="flex flex-wrap gap-x-5 text-base sm:text-sm max-sm:text-base">
+        <Link to={`/explore/when${q}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">When {noun} push&nbsp;→</Link>
+        <Link to={`/explore/rankings${q}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">Top brands in {label.toLowerCase()}&nbsp;→</Link>
+        <Link to={`/explore${q}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">Every market&nbsp;→</Link>
       </p>
     </div>
   );
@@ -127,7 +127,7 @@ export default function MarketWeek({ defaultMarket = "" }) {
             <select
               value={pick || ""}
               onChange={(e) => choose(e.target.value)}
-              className="min-h-[40px] rounded-lg border-slate-300 py-1.5 pl-3 pr-9 text-base font-semibold text-pink-800 focus:border-pink-700 focus:ring-pink-700"
+              className="min-h-[44px] rounded-lg border-slate-300 py-1.5 pl-3 pr-9 text-base font-semibold text-pink-800 focus:border-pink-700 focus:ring-pink-700"
             >
               {markets.map((m) => (
                 <option key={m.key} value={m.key}>
@@ -138,7 +138,7 @@ export default function MarketWeek({ defaultMarket = "" }) {
           </label>
         ) : null}
       </div>
-      {meta && pick ? <Body meta={meta} market={pick} /> : <p className="text-sm text-slate-600">Loading the week…</p>}
+      {meta && pick ? <Body meta={meta} market={pick} /> : <p className="text-sm max-sm:text-base text-slate-600">Loading the week…</p>}
     </section>
   );
 }

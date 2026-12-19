@@ -92,7 +92,7 @@ function Pricing() {
             <span className="text-4xl font-extrabold tracking-tight sm:text-5xl">€99</span>
             <span className="text-base font-medium text-slate-600"> a month, up to five brands</span>
           </p>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm max-sm:text-base text-slate-600">
             Prices are final: nothing is added at checkout.{" "}
             <a href={WATCHLIST_TERMS_PATH} className={btn.link}>
               Watchlist terms
@@ -121,7 +121,7 @@ function Pricing() {
         {TRUST.map((t) => (
           <div key={t.title} className={ruleList.item}>
             <p className="text-sm font-semibold text-slate-900">{t.title}</p>
-            <p className="mt-1 text-sm text-slate-600">{t.body}</p>
+            <p className="mt-1 text-sm max-sm:text-base text-slate-600">{t.body}</p>
           </div>
         ))}
       </section>
@@ -132,7 +132,7 @@ function Pricing() {
         <div className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group py-3">
-              <summary className="cursor-pointer font-semibold text-slate-900">{q}</summary>
+              <summary className="min-h-[44px] cursor-pointer py-3 font-semibold text-slate-900">{q}</summary>
               <p className="mt-2 text-slate-700">{a}</p>
             </details>
           ))}

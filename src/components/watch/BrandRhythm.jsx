@@ -146,7 +146,7 @@ function Breakdown({ tabs, tier }) {
             aria-selected={t.key === current.key}
             aria-controls="bp-panel"
             onClick={() => setActive(t.key)}
-            className={`min-h-[40px] rounded-full border px-3 text-sm font-semibold transition ${
+            className={`min-h-[44px] sm:min-h-[40px] rounded-full border px-3 text-base sm:text-sm font-semibold transition ${
               t.key === current.key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-800 hover:border-slate-600"
             }`}
           >
@@ -229,7 +229,7 @@ export default function BrandRhythm({ brand }) {
                 type="button"
                 aria-pressed={days === n}
                 onClick={() => setDays(n)}
-                className={`min-h-[40px] rounded-md px-3 text-sm font-semibold ${days === n ? "bg-pink-50 text-pink-800" : "text-slate-700 hover:text-slate-950"}`}
+                className={`min-h-[44px] sm:min-h-[40px] rounded-md px-3 text-base sm:text-sm font-semibold ${days === n ? "bg-pink-50 text-pink-800" : "text-slate-700 hover:text-slate-950"}`}
               >
                 {label}
               </button>

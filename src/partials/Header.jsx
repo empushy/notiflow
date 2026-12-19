@@ -18,7 +18,7 @@ function Header({ variant = "default", extraContent = null, inApp = false }) {
   const current = sectionOf(pathname);
 
   const linkClass = (active) =>
-    `font-medium rounded-lg px-3 py-2 transition-colors ${active ? "text-pink-700 bg-pink-50" : "text-slate-800 hover:bg-pink-50 hover:text-pink-700"}`;
+    `inline-flex min-h-[44px] items-center font-medium rounded-lg px-3 py-2 transition-colors ${active ? "text-pink-700 bg-pink-50" : "text-slate-800 hover:bg-pink-50 hover:text-pink-700"}`;
 
   return (
     <>

@@ -79,7 +79,7 @@ function Row({ row, href }) {
           <Pace state={pace} />
           <span className="flex items-center gap-1">
             {row.starred && <StarButton brand={row.name} compact />}
-            <Link to={href} className="whitespace-nowrap px-1 font-semibold text-pink-700 hover:underline">Open&nbsp;→</Link>
+            <Link to={href} className="inline-flex min-h-[44px] items-center whitespace-nowrap px-1 font-semibold text-pink-700 hover:underline">Open&nbsp;→</Link>
           </span>
         </span>
       </div>
@@ -94,7 +94,7 @@ function Row({ row, href }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-slate-600">No recent pushes to show for this brand.</p>
+        <p className="text-sm max-sm:text-base text-slate-600">No recent pushes to show for this brand.</p>
       )}
     </li>
   );
@@ -107,7 +107,7 @@ function LockedRow({ row, onUpgrade }) {
         <LockIcon className="h-3.5 w-3.5 flex-none" />
         {row.name}
       </span>
-      <button type="button" onClick={onUpgrade} className="text-left text-sm font-semibold text-pink-700 hover:underline sm:ml-auto">
+      <button type="button" onClick={onUpgrade} className="min-h-[44px] text-left text-base font-semibold text-pink-700 hover:underline sm:ml-auto sm:text-sm">
         Follow it with Watchlist&nbsp;→
       </button>
     </li>
@@ -153,7 +153,7 @@ export default function StarredRows({ pages = [], suffix = "", empty = <StarStep
     <section aria-labelledby="rivals-h" className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="rivals-h" className="text-lg font-semibold text-slate-900">{pages.length ? "Your rivals" : "Starred brands"}</h2>
-        <Link to="/watch/brands" className="text-sm font-semibold text-pink-700 hover:underline">Star another brand&nbsp;→</Link>
+        <Link to="/watch/brands" className="inline-flex min-h-[44px] items-center text-base font-semibold text-pink-700 hover:underline sm:text-sm">Star another brand&nbsp;→</Link>
       </div>
       <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
         {rows.map((r) =>
@@ -161,12 +161,12 @@ export default function StarredRows({ pages = [], suffix = "", empty = <StarStep
         )}
       </ul>
       {locked.length > 0 && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm max-sm:text-base text-slate-600">
           Locked brands stay saved.{" "}
           <Link to="/settings/account" className="font-semibold text-pink-700 hover:underline">Reorder your starred brands</Link>
         </p>
       )}
-      {s.error === "save" && <p className="text-sm text-red-700">Could not save your starred brands. Please try again.</p>}
+      {s.error === "save" && <p className="text-sm max-sm:text-base text-red-700">Could not save your starred brands. Please try again.</p>}
       {upgrade && <UpgradeSheet limit={s.limit ?? 3} onClose={() => setUpgrade(false)} />}
     </section>
   );
