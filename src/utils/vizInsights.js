@@ -83,8 +83,8 @@ export function fingerprintLines({ name, figures, market }) {
 }
 
 // The send-time map: column means of the hour x weekday bins (0..4, the builder's percentile bins). Returns the most
-// crowded hour of the day and the least crowded daytime hour (08:00-21:00), or null without bins.
-export const DAYTIME = [8, 21];
+// crowded hour of the day and the least crowded daytime hour (09:00-20:00), or null without bins.
+export const DAYTIME = [9, 20];
 export function sendWindows(bins) {
   if (!Array.isArray(bins) || bins.length !== 7) return null;
   const col = Array.from({ length: 24 }, (_, h) => bins.reduce((a, row) => a + (Number(row?.[h]) || 0), 0) / 7);
