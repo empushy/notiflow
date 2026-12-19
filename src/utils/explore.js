@@ -113,7 +113,7 @@ export async function fetchExplore(apiUrl, path, params = {}, { token, fetchImpl
 }
 
 // What a failed /web/explore call shows (2026-12-15: a signed-in market switch showed "This couldn't be loaded"):
-//   "sign_in"      401: the account gate (signed out) or "log in again" (signed in, session expired); never an error
+//   "sign_in"      401: the account gate (signed out) or "sign in again" (signed in, session expired); never an error
 //   "upgrade"      402/403: a paid-tier gate: the upgrade prompt
 //   "unavailable"  400/404: no figures for this market or look-back: a note, no retry
 //   "retry"        anything else (503 rebuilding, network, 5xx): the error box with Try again

@@ -43,3 +43,23 @@ test("Explore > Email signed out: one sign-up chip and one line, no padlock per 
   assert.match(page, /export const MORE_WITH_ACCOUNT = "More markets and look-backs with a free account";/);
   assert.match(page, /With a free account: \{links\(more\)\}/);
 });
+
+test("sign-in wording: Sign in, Sign up free, Sign out everywhere (never Log in / Log out)", async () => {
+  const { readdirSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const root = new URL("./", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  const files = [];
+  const walk = (d) => {
+    for (const f of readdirSync(d)) {
+      const p = join(d, f);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(jsx|js)$/.test(f) && !/\.test\./.test(f)) files.push(p);
+    }
+  };
+  walk(root);
+  // visible copy only: JSX text or a string literal starting with the words (comments and identifiers are fine)
+  const bad = files.filter((f) => /(?:>\s*|["'`])(?:Log (?:in|out)|Log in again)\b/.test(readFileSync(f, "utf8")));
+  assert.deepEqual(bad, []);
+  assert.match(src("./pages/Auth.jsx"), /New here\? Sign up free/);
+  assert.match(src("./components/explore/SignUpGate.jsx"), />Sign up free<\/button>[\s\S]*>Sign in<\/button>/);
+});

@@ -56,7 +56,7 @@ export function useExplore(path, params, { auth = false, skip = false } = {}) {
   return { ...state, retry: () => setAttempt((a) => a + 1) };
 }
 
-// A gate is never an error (2026-12-15): 401 shows the account gate (or "log in again" when the session expired),
+// A gate is never an error (2026-12-15): 401 shows the account gate (or "sign in again" when the session expired),
 // 402/403 the upgrade prompt, 400/404 a plain note; only a real failure shows the error box with Try again.
 export function Loadable({ state, children }) {
   if (state.loading) return <LoadingState label="Loading…" />;
@@ -73,9 +73,9 @@ function LoadFailed({ state }) {
     return (
       <div role="status" className={`${box} space-y-3 text-center`}>
         <p className="text-base font-semibold text-slate-900">Your session has expired</p>
-        <p className="text-sm text-slate-700">Log in again to see this view.</p>
+        <p className="text-base text-slate-700 sm:text-sm">Sign in again to see this view.</p>
         <button type="button" className={btn.primary} onClick={() => loginWithRedirect({ appState: { returnTo: pathname + search } })}>
-          Log in
+          Sign in
         </button>
       </div>
     );

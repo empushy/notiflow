@@ -24,7 +24,7 @@ export const MAIN_NAV = [
   },
 ];
 
-// Account menu (signed in). Every row is a link except log out; the menu never grows past the viewport.
+// Account menu (signed in). Every row is a link except sign out; the menu never grows past the viewport.
 export const ACCOUNT_NAV = [
   { to: "/settings/billing", label: "Plan & billing" },
   { to: "/settings/api-keys", label: "API keys" },
@@ -74,7 +74,7 @@ export function withKeptFilters(to, search = "", filters = false) {
 
 // The signed-in sidebar. Kieran 2026-12-15 ("the menu on the left is terrible"): one line per page with an icon, three
 // quiet group labels (Watch, Explore, Tools), the hint only as a tooltip, and the account (plan, keys, settings,
-// pricing, log out) in one menu at the foot of the sidebar instead of a fourth group plus a header menu.
+// pricing, sign out) in one menu at the foot of the sidebar instead of a fourth group plus a header menu.
 // The mobile tab bar and the signed-out header keep the three sections (MAIN_NAV); Explore's in-page tabs read the
 // same EXPLORE_TABS. `match`: extra path prefixes that make the row current (a brand page lights "Brands").
 // `icon`: a key into SIDEBAR_ICONS (components/layout/navIcons.jsx); nav.js stays free of JSX for `node --test`.

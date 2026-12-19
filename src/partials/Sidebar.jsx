@@ -11,7 +11,7 @@ import { CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS } from "../flags.js";
 
 // Desktop navigation (rendered by AppShell, lg and up). Kieran 2026-12-15: "the menu on the left is terrible".
 // A plain app sidebar: fixed 240 px, flush to the edge, the product lockup at the top, one line per page with an icon
-// under three quiet group labels, one current row, and the account (plan, keys, settings, log out) at the foot.
+// under three quiet group labels, one current row, and the account (plan, keys, settings, sign out) at the foot.
 // It collapses to a 64 px icon rail (remembered per browser); in the rail every row keeps its label as a tooltip and
 // for screen readers. The row hints are tooltips, not a second line. Mobile keeps the bottom tab bar.
 const KEY = "nf.sidebar.collapsed";

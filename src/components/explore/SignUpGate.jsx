@@ -86,7 +86,7 @@ function Ways({ returnTo, autoFocus = false }) {
   return (
     <div className="flex flex-wrap gap-3">
       <button ref={first} type="button" onClick={signUp} className={btn.primary}>Sign up free</button>
-      <button type="button" onClick={logIn} className={btn.secondary}>Log in</button>
+      <button type="button" onClick={logIn} className={btn.secondary}>Sign in</button>
     </div>
   );
 }

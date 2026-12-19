@@ -11,7 +11,7 @@ import { MAIN_NAV, sectionOf } from "../nav.js";
 // - Main nav = Watch · Explore · Check. Desktop: a row in this header, unless the page has the sidebar (`inApp`):
 //   then the sidebar carries the nav, the lockup and the account menu, and this header is phones-only (2026-12-15:
 //   a desktop bar holding just "Account" read as broken). Mobile: the bottom tab bar (TabBar), no drawer.
-// - Right side: signed out, Pricing + Sign in; signed in, the Account menu (plan, keys, Pricing, free tools, log out).
+// - Right side: signed out, Pricing + Sign in; signed in, the Account menu (plan, keys, Pricing, free tools, sign out).
 function Header({ variant = "default", extraContent = null, inApp = false }) {
   const { isAuthenticated } = useAuth0();
   const { pathname } = useLocation();

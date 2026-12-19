@@ -12,7 +12,7 @@ test("account menu holds billing, keys, pricing and the free tools", () => {
   const labels = ACCOUNT_NAV.map((i) => i.label);
   for (const l of ["Plan & billing", "API keys", "Pricing", "Free tools"]) assert.ok(labels.includes(l), l);
   assert.equal(accountNav({ METHODOLOGY: false }).some((i) => i.to === "/methodology"), false);
-  // 7 rows (6 links + log out) at 44 px each fit a 390 x 844 phone below the header.
+  // 7 rows (6 links + sign out) at 44 px each fit a 390 x 844 phone below the header.
   assert.ok((ACCOUNT_NAV.length + 1) * 44 + 80 < 844);
 });
 

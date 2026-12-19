@@ -4,10 +4,11 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import logo from "../images/empushy_logo_3.png";
 import usePageMeta from "../components/layout/usePageMeta";
 import { LoadingState } from "../components/ui/States";
-import { btn } from "../components/ui/tokens";
+import { btn, small } from "../components/ui/tokens";
 import { DEFAULT_NEXT, gateCopy, safeNext } from "../utils/next.js";
 
-// /auth?next=/watchlist/acme : sign in (or sign up, same Auth0 button) and come back to `next`.
+// /auth?next=/watchlist/acme : sign in (or sign up free: Auth0's sign-up screen) and come back to `next`.
+// Wording everywhere (UX round 2, 2026-12-19): Sign in, Sign up free, Sign out (the older log-in words are gone).
 const Auth = () => {
   const { loginWithRedirect, isAuthenticated, isLoading } = useAuth0();
   const navigate = useNavigate();
@@ -39,9 +40,15 @@ const Auth = () => {
           >
             Sign in
           </button>
-          <p className="text-sm text-slate-600 sm:text-center">New here? The same button creates your account.</p>
-          <p className="text-sm text-slate-600 sm:text-center">
-            By signing in, you agree to our{" "}
+          <button
+            type="button"
+            onClick={() => loginWithRedirect({ appState: { returnTo: next || DEFAULT_NEXT }, authorizationParams: { screen_hint: "signup" } })}
+            className={`${btn.secondary} w-full`}
+          >
+            New here? Sign up free
+          </button>
+          <p className={`${small} text-slate-600 sm:text-center`}>
+            By signing in or signing up, you agree to our{" "}
             <a href="/terms/watchlist" className={btn.link}>
               Terms
             </a>{" "}
@@ -51,8 +58,8 @@ const Auth = () => {
             </a>
             .
           </p>
-          <p className="text-sm sm:text-center">
-            <Link to="/" className={btn.link}>
+          <p className="sm:text-center">
+            <Link to="/" className={btn.cta}>
               ← Back to NotiFlow
             </Link>
           </p>

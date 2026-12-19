@@ -126,7 +126,7 @@ export default function SimilarPushes({ title, body, market = null, marketLabel 
       {tier === "public" && (
         <p className="mt-3 text-sm">
           <Link to={authPath(pathname)} className="font-semibold text-pink-700 underline underline-offset-2 hover:text-pink-800">
-            Sign up to see recent pushes like this
+            Sign up free to see recent pushes like this
           </Link>
         </p>
       )}

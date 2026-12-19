@@ -1,4 +1,4 @@
-// Account menu (signed in): Plan & billing, API keys, settings, Pricing, free tools, log out (decision 33).
+// Account menu (signed in): Plan & billing, API keys, settings, Pricing, free tools, sign out (decision 33). Wording: Sign in / Sign up free / Sign out everywhere (UX round 2).
 // A disclosure button + list of links that never grows past the viewport (max-height from the dynamic viewport,
 // scrolls inside). Escape or a click outside closes it.
 // variant "header" (mobile header): an "Account" button, the list opens below, right-aligned.
@@ -111,7 +111,7 @@ export default function AccountMenu({ variant = "header", collapsed = false }) {
                 onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
               >
                 {inSidebar ? <LogOut className="mr-2.5 h-[18px] w-[18px] text-slate-500" aria-hidden="true" /> : null}
-                Log out
+                Sign out
               </button>
             </li>
           </ul>
