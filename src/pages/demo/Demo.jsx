@@ -90,7 +90,7 @@ function HourProfile({ hours, peak }) {
   const max = Math.max(...hours, 0.0001);
   return (
     <div>
-      <div className="flex items-end gap-[2px] h-24" role="img" aria-label={`Send-hour profile, busiest hour ${hour(peak)} Dublin time`}>
+      <div className="flex items-end gap-[2px] h-24" role="img" aria-label={`Send-hour profile, busiest hour ${hour(peak)} Irish time`}>
         {hours.map((s, h) => (
           <div key={h} className={`flex-1 rounded-t ${h === peak ? "bg-pink-700" : "bg-slate-300"}`} style={{ height: `${Math.max(2, (100 * s) / max)}%` }} title={`${hour(h)}: ${pct(s)}`} />
         ))}
@@ -134,7 +134,7 @@ function Pulse({ snap, market }) {
         </div>
       </Panel>
       {sh?.hours && (
-        <Panel title="When the average app sends (Dublin time)" cov={o.coverage} note={`Busiest hour: ${hour(sh.peak_hour)}. Each app counts equally.`}>
+        <Panel title="When the average app sends (Irish time)" cov={o.coverage} note={`Busiest hour: ${hour(sh.peak_hour)}. Each app counts equally.`}>
           <HourProfile hours={sh.hours} peak={sh.peak_hour} />
         </Panel>
       )}

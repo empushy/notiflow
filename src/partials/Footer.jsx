@@ -52,7 +52,7 @@ function Footer() {
             </li>
           ))}
         </ul>
-        <p className="text-[12.5px] text-slate-500">&copy; 2026 NotiFlow by EmPushy, Dublin, Ireland.</p>
+        <p className="text-[12.5px] text-slate-500">&copy; 2026 NotiFlow by EmPushy, Ireland.</p>
       </div>
     </footer>
   );

@@ -18,8 +18,8 @@ export const METRICS = [
   {
     key: "send_hour",
     unit: "hour of day (Europe/Dublin)",
-    definition: "Each app's median send hour in Dublin time; then the median app and the middle half of apps.",
-    yours: "The median send hour of your customer's pushes, converted to Dublin time, as a decimal hour (19.5 = 19:30).",
+    definition: "Each app's median send hour in Irish time; then the median app and the middle half of apps.",
+    yours: "The median send hour of your customer's pushes, converted to Irish time, as a decimal hour (19.5 = 19:30).",
   },
   {
     key: "length",
@@ -45,8 +45,8 @@ export const METRICS = [
     key: "quiet_share",
     unit: "share of an app's pushes",
     definition:
-      "Share of each app's pushes landing between 23:00 and 06:59 Dublin time; then the median app and the middle half of apps.",
-    yours: "Pushes landing 23:00-06:59 Dublin time divided by all pushes, as a share between 0 and 1.",
+      "Share of each app's pushes landing between 23:00 and 06:59 Irish time; then the median app and the middle half of apps.",
+    yours: "Pushes landing 23:00-06:59 Irish time divided by all pushes, as a share between 0 and 1.",
   },
   {
     key: "offer_depth",

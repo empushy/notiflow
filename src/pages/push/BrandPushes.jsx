@@ -68,7 +68,7 @@ function BrandPushes() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Stat value={page.pushes} label="Pushes in 30 days" />
         <Stat value={perWeek} label="Pushes per week" />
-        <Stat value={page.busiest_hours.length ? fmtHour(page.busiest_hours[0]) : "–"} label="Busiest hour (Dublin)" />
+        <Stat value={page.busiest_hours.length ? fmtHour(page.busiest_hours[0]) : "–"} label="Busiest hour (Irish time)" />
         <Stat value={maxPctOff(o) != null ? `${maxPctOff(o)}%` : "–"} label="Biggest % off named" />
       </div>
 

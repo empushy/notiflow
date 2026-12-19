@@ -69,7 +69,7 @@ function About() {
         <img src={KieranImage} alt="Kieran Fraser" width="96" height="96" loading="lazy" className="h-16 w-16 flex-none rounded-full object-cover sm:h-24 sm:w-24" />
         <div>
           <h2 id="founder-h" className={type.h3}>
-            Kieran Fraser, PhD, founder. Dublin.
+            Kieran Fraser, PhD, founder.
           </h2>
           <p className="mt-1 max-w-2xl text-slate-700">
             Kieran has worked on push notifications since his PhD at Trinity College Dublin.

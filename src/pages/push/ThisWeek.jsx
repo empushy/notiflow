@@ -60,12 +60,12 @@ function ThisWeek() {
         </ul>
       </Panel>
 
-      <Panel kicker="Dublin time" title="Pushes by hour of day">
+      <Panel kicker="Irish time" title="Pushes by hour of day">
         <Bars
           values={w.hours}
           labels={w.hours.map((_, h) => fmtHour(h))}
           tick={(h) => (h % 3 === 0 ? String(h).padStart(2, "0") : "")}
-          summary={`Pushes by hour of day, Dublin time: ${w.hours
+          summary={`Pushes by hour of day, Irish time: ${w.hours
             .map((n, h) => (n ? `${fmtHour(h)} ${n}` : null))
             .filter(Boolean)
             .join(", ")}.`}

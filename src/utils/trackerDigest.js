@@ -109,7 +109,7 @@ export function buildDigest(data, slugs, { appUrl = "https://notiflow.empushy.co
     [
       `${b.name}`,
       `${plural(b.pushes, "push", "pushes")} on ${plural(b.activeDays, "day")}, ${changeText(b)}.`,
-      b.hours.length ? `Usually sends around ${b.hours.map(hh).join(" and ")} (Dublin, last 30 days).` : "",
+      b.hours.length ? `Usually sends around ${b.hours.map(hh).join(" and ")} (Irish time, last 30 days).` : "",
       offersText(b),
       ...(b.latest.length
         ? ["Latest pushes, word for word:", ...b.latest.map((q) => `  ${q.when}: ${[q.title, q.body].filter(Boolean).join(" / ")}`)]
@@ -128,14 +128,14 @@ export function buildDigest(data, slugs, { appUrl = "https://notiflow.empushy.co
   <tr><td style="padding:20px 24px;border-top:1px solid #e2e8f0">
     <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:#0f172a">${esc(b.name)}</p>
     <p style="margin:0 0 8px;font-size:14px;color:#334155"><strong>${plural(b.pushes, "push", "pushes")}</strong> on ${plural(b.activeDays, "day")}, ${esc(changeText(b))}.</p>
-    ${b.hours.length ? `<p style="margin:0 0 8px;font-size:14px;color:#334155">Usually sends around ${b.hours.map(hh).join(" and ")} (Dublin, last 30 days).</p>` : ""}
+    ${b.hours.length ? `<p style="margin:0 0 8px;font-size:14px;color:#334155">Usually sends around ${b.hours.map(hh).join(" and ")} (Irish time, last 30 days).</p>` : ""}
     <p style="margin:0 0 12px;font-size:14px;color:#334155">${esc(offersText(b))}</p>
     ${
       b.latest.length
         ? b.latest
             .map(
               (q) => `<div style="margin:0 0 8px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#ffffff">
-      <p style="margin:0 0 2px;font-size:12px;color:#64748b">${esc(q.when)} (Dublin)</p>
+      <p style="margin:0 0 2px;font-size:12px;color:#64748b">${esc(q.when)} (Irish time)</p>
       ${q.title ? `<p style="margin:0;font-size:14px;font-weight:600;color:#0f172a">${esc(q.title)}</p>` : ""}
       ${q.body ? `<p style="margin:0;font-size:14px;color:#334155">${esc(q.body)}</p>` : ""}
     </div>`

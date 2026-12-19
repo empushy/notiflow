@@ -45,7 +45,7 @@ export function pct(v, digits = 0) {
   return `${p.toFixed(digits)}%`;
 }
 
-// 15 -> "15:00", 19.5 -> "19:30" (Dublin time)
+// 15 -> "15:00", 19.5 -> "19:30" (Irish time)
 export function hour(v) {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return "-";
   const h = Math.floor(Number(v));

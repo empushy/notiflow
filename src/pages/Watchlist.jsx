@@ -151,7 +151,7 @@ function HourBars({ hours, peak, marketPeak }) {
   const top = niceCeil(Math.max(0, ...data.map((d) => d.share)));
   const hasMarket = marketPeak !== null && marketPeak !== undefined;
   const label =
-    `Share of this brand's pushes by hour, Dublin.` +
+    `Share of this brand's pushes by hour, Irish time.` +
     (peak !== null && peak !== undefined ? ` Busiest ${hh2(peak)}:00.` : "") +
     (hasMarket ? ` The market's busiest hour is ${hh2(marketPeak)}:00.` : "");
   return (
