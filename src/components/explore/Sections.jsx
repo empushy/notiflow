@@ -18,6 +18,8 @@ import {
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
 import { LockedSection } from "./SignUpGate";
 import { sparkLabel } from "../../utils/pace";
+import MarketMap from "../viz/MarketMap";
+import { cellLabel, sendWindowText, sendWindows } from "../../utils/vizInsights";
 
 // One aggregate per (path, params); re-fetches when they change. `auth` sends the token when signed in (Tone tiers).
 // `skip` fetches nothing (state stays empty), e.g. the brand overlay with no brand picked.
@@ -199,6 +201,13 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
 
             <section className="space-y-3" aria-labelledby="ex-markets">
               <SectionHead title="Market by market" note={cardScope("overview", "markets", ctx)} id="ex-markets" />
+              <div className={box}>
+                <MarketMap
+                  markets={d.markets}
+                  picked={filters.market}
+                  hrefFor={(k) => `/explore/when${writeFilters({ ...filters, market: k }, meta)}`}
+                />
+              </div>
               <p className="text-sm text-slate-600">Each line: pushes per app, full weeks, against the market&apos;s usual week (dashed).</p>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {markets.map((m) => {
@@ -242,14 +251,18 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
 // ------------------------------------------------------------------ When
 const HOUR_TICKS = [0, 6, 12, 18, 23];
 
-function HeatMap({ block, title }) {
+// The send-time map (feat/dashboard-wow): hovering a square names it ("Tue 10:00: Quiet"); with a brand picked, a
+// marker row under the grid shows the brand's own busiest hour against the market's pattern.
+function HeatMap({ block, title, brandPeak = null, brandName = "" }) {
   const { bins, busiest } = block;
+  const [cell, setCell] = useState(null);
   const label =
     `${title}. Darkest square ${WEEKDAYS[busiest.weekday]} ${hh(busiest.hour)}.` +
-    (block.peak_hour_holds ? ` Busiest hour ${hh(block.peak_hour)}.` : " No single hour leads clearly.");
+    (block.peak_hour_holds ? ` Busiest hour ${hh(block.peak_hour)}.` : " No single hour leads clearly.") +
+    (brandPeak != null ? ` ${brandName}'s busiest hour: ${hh(brandPeak)}.` : "");
   return (
-    <figure role="img" aria-label={label} className="w-full">
-      <div className="grid grid-cols-[2.25rem_repeat(24,minmax(0,1fr))] gap-[2px] text-[11px] text-slate-600">
+    <figure className="w-full">
+      <div role="img" aria-label={label} className="grid grid-cols-[2.25rem_repeat(24,minmax(0,1fr))] gap-[2px] text-xs text-slate-600" onMouseLeave={() => setCell(null)}>
         <span />
         {Array.from({ length: 24 }, (_, h) => (
           <span key={h} className="text-center tabular-nums">{HOUR_TICKS.includes(h) ? String(h).padStart(2, "0") : ""}</span>
@@ -259,18 +272,35 @@ function HeatMap({ block, title }) {
             <span className="self-center pr-1 text-slate-700">{WEEKDAYS[d]}</span>
             {row.map((b, h) => {
               const top = d === busiest.weekday && h === busiest.hour;
+              const here = cell && cell.d === d && cell.h === h;
               return (
                 <span
                   key={h}
-                  className={`aspect-square rounded-[3px] ${top ? "ring-2 ring-slate-900 ring-offset-1" : ""}`}
+                  title={cellLabel(d, h, b)}
+                  onMouseEnter={() => setCell({ d, h, b })}
+                  onClick={() => setCell({ d, h, b })}
+                  className={`aspect-square rounded-[3px] ${top ? "ring-2 ring-slate-900 ring-offset-1" : here ? "ring-2 ring-pink-700" : ""} ${brandPeak === h ? "outline outline-1 outline-offset-0 outline-slate-500/60" : ""}`}
                   style={{ background: HEAT_RAMP[b] }}
                 />
               );
             })}
           </React.Fragment>
         ))}
+        {brandPeak != null && (
+          <>
+            <span />
+            {Array.from({ length: 24 }, (_, h) => (
+              <span key={`b${h}`} className="flex justify-center pt-0.5" aria-hidden="true">
+                {h === brandPeak ? <span className="h-2 w-full rounded-full bg-slate-900" /> : null}
+              </span>
+            ))}
+          </>
+        )}
       </div>
-      <figcaption className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
+      <p className="mt-2 min-h-[1.25rem] text-sm text-slate-700" aria-live="polite">
+        {cell ? cellLabel(cell.d, cell.h, cell.b) : brandPeak != null ? `Dark bar under the grid: ${brandName}'s busiest hour, ${hh(brandPeak)}.` : "Point at or tap a square to name it."}
+      </p>
+      <figcaption className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
         <span>quiet</span>
         {HEAT_RAMP.map((c) => (
           <span key={c} className="h-3.5 w-3.5 rounded-[3px] border border-slate-200" style={{ background: c }} aria-hidden="true" />
@@ -315,7 +345,9 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
             <div className="grid gap-4 lg:grid-cols-[3fr_2fr] lg:items-start">
               <section className={`${box} space-y-3`}>
                 <SectionHead title="Share of pushes by hour and weekday" note={`${cardScope("when", "heat", ctx)} · Irish time`} />
-                <HeatMap block={L} title={`When ${marketNoun(label)} push, ${WINDOW_LABEL[filters.window].toLowerCase()}`} />
+                <HeatMap block={L} title={`When ${marketNoun(label)} push, ${WINDOW_LABEL[filters.window].toLowerCase()}`}
+                  brandPeak={Number.isFinite(BF?.peak_hour) ? BF.peak_hour : null} brandName={brandName} />
+                <p className="text-base font-medium text-slate-900">{sendWindowText(sendWindows(L.bins), label)}</p>
                 <p className="text-sm max-sm:text-base text-slate-700">{peak}{ago}</p>
               </section>
               <div className="space-y-4">

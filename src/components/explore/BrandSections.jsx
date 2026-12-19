@@ -13,6 +13,7 @@ import { API_URL } from "../../flags.js";
 import { BRAND_METRICS, WINDOW_LABEL, cardScope, downloadRankingsCsv, marketLabel, pct, rankPlace, rankValue, shownRankRows, writeFilters } from "../../utils/explore";
 import { Caveat, Loadable, SectionHead, useExplore } from "./Sections";
 import { Meter, box } from "./parts";
+import ToneMix from "../viz/ToneMix";
 
 const THIN = "Not enough pushes in these weeks for a fair figure (brands need 20 or more).";
 
@@ -99,7 +100,10 @@ export function BrandStrip({ meta, filters, state, scope }) {
                 )}
               </>
             )}
-            <p className="text-sm max-sm:text-base">
+            <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm max-sm:text-base">
+              <Link to={`/watch/${encodeURIComponent(b.key)}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">
+                Open {b.name}&apos;s page&nbsp;→
+              </Link>
               <Link to={`/explore/compare?brands=${encodeURIComponent(b.key)}${filters.window !== (meta?.default_window || "8w") ? `&window=${filters.window}` : ""}`}
                 className="font-semibold text-pink-700 hover:underline">
                 Compare {b.name} with another brand&nbsp;→
@@ -159,7 +163,12 @@ export function ExploreCompareSection({ meta, filters, brands = [], searchBrands
       </section>
       {keys.length > 0 && !upgrade && (
         <Loadable state={state}>
-          {(d) => <CompareTable meta={meta} filters={filters} rows={d.brands || []} tier={d.tier} />}
+          {(d) => (
+            <>
+              <CompareToneMix rows={d.brands || []} tier={d.tier} />
+              <CompareTable meta={meta} filters={filters} rows={d.brands || []} tier={d.tier} />
+            </>
+          )}
         </Loadable>
       )}
       <Caveat>
@@ -168,6 +177,30 @@ export function ExploreCompareSection({ meta, filters, brands = [], searchBrands
         this as directional.
       </Caveat>
     </div>
+  );
+}
+
+// Tone mix small multiples (feat/dashboard-wow): one 100% bar per brand and one for the market, same family order and
+// colours everywhere, so "who shouts, who soothes" reads before the table.
+function CompareToneMix({ rows, tier }) {
+  const withTone = rows.filter((r) => r.figures && !r.figures.withheld && r.figures.tone && Object.keys(r.figures.tone).length);
+  if (!withTone.length) return null;
+  const market = rows[0].market;
+  const mName = market.key === "all" ? "Average brand" : `Average ${market.label.toLowerCase()} brand`;
+  const data = [
+    ...withTone.map((r) => ({ label: r.brand.name, short: r.brand.name, tone: r.figures.tone, strong: true })),
+    ...(market.figures?.tone ? [{ label: mName, short: "Market", tone: market.figures.tone }] : []),
+  ];
+  return (
+    <section className={`${box} space-y-3`} aria-labelledby="cmp-tone">
+      <div>
+        <h3 id="cmp-tone" className="text-lg font-semibold text-slate-900">Tone mix</h3>
+        <p className="text-sm text-slate-600">
+          Share of each brand&apos;s pushes by leading tone{tier === "paid" ? "" : "; free shows three leading tones, nearest 5 points"}.
+        </p>
+      </div>
+      <ToneMix rows={data} caption="Tone mix by brand" />
+    </section>
   );
 }
 
@@ -193,7 +226,11 @@ function CompareTable({ meta, filters, rows, tier }) {
               <th key={c.key} scope="col" className="py-2 pr-3 align-bottom font-semibold text-slate-900">
                 <span className="flex items-center gap-2">
                   {!c.avg && <BrandIcon src={c.icon} name={c.name} size="h-6 w-6" />}
-                  <span className={c.avg ? "text-slate-600" : ""}>{c.name}</span>
+                  {c.avg ? (
+                    <span className="text-slate-600">{c.name}</span>
+                  ) : (
+                    <Link to={`/watch/${encodeURIComponent(c.key)}`} className="hover:text-pink-700 hover:underline">{c.name}</Link>
+                  )}
                 </span>
               </th>
             ))}

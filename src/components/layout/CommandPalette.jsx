@@ -1,0 +1,212 @@
+// Command palette (feat/dashboard-wow, 2026-12-19): one box to jump anywhere. Ctrl+K / Cmd+K, or "/" when not typing,
+// or the "Search" buttons in the sidebar and header (they dispatch OPEN_EVENT). Three groups:
+//   Questions  the intents ("When should I send?" ...) -> the Explore view that answers them
+//   Brands     server typeahead (/web/explore/brands?q=, at most 8 matches, never a list or a total) -> brand page
+//   Pages      every sidebar page plus pricing, methodology and settings
+// Keyboard: arrows move, Enter opens, Escape closes and returns focus to where it was. ARIA combobox + listbox.
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Search } from "lucide-react";
+
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS } from "../../flags.js";
+import { navGroups } from "../../nav.js";
+import { loadMeta, searchExploreBrands } from "../../utils/explore";
+import { matchPages } from "../../utils/vizInsights";
+import { MARKET_KEY } from "../../utils/marketWeek";
+
+export const OPEN_EVENT = "nf:open-palette";
+export const openPalette = () => window.dispatchEvent(new Event(OPEN_EVENT));
+
+const QUESTIONS = [
+  { label: "When should I send?", hint: "Busiest and quietest hours in a market", to: "/explore/when", keywords: "time hour day schedule send best" },
+  { label: "How do my rivals push?", hint: "Brands side by side with their market", to: "/explore/compare", keywords: "competitors compare rivals" },
+  { label: "What offers do rivals run?", hint: "Who names a price, % off or code most", to: "/explore/rankings", keywords: "discount sale offer deal price code" },
+  { label: "What tone works in my market?", hint: "The tone families pushes use", to: "/explore/tone", keywords: "tone urgency excitement emotion" },
+];
+const EXTRA = [
+  { label: "Pricing", hint: "Watchlist plans", to: "/pricing", group: "Account" },
+  { label: "How the data is built", hint: "Methodology", to: "/methodology", group: "Account", keywords: "methodology method" },
+  { label: "Plan & billing", hint: "Your plan", to: "/settings/billing", group: "Account" },
+  { label: "API keys", hint: "Keys for the NotiFlow API", to: "/settings/api-keys", group: "Account" },
+];
+
+export default function CommandPalette() {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [active, setActive] = useState(0);
+  const [brands, setBrands] = useState([]);
+  const nav = useNavigate();
+  const input = useRef(null);
+  const back = useRef(null);
+  const pages = useMemo(
+    () => [
+      ...navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS }).flatMap((g) => g.items.map((i) => ({ label: i.label, hint: i.hint, to: i.to, group: g.label }))),
+      ...EXTRA,
+    ],
+    [],
+  );
+
+  useEffect(() => {
+    const show = () => {
+      back.current = document.activeElement;
+      setQ("");
+      setActive(0);
+      setOpen(true);
+    };
+    const onKey = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "") || e.target?.isContentEditable;
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        show();
+      } else if (e.key === "/" && !typing) {
+        e.preventDefault();
+        show();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener(OPEN_EVENT, show);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_EVENT, show);
+    };
+  }, []);
+
+  // Brand typeahead, debounced; a reply for older text is dropped.
+  useEffect(() => {
+    const text = q.trim();
+    if (!open || text.length < 2) {
+      setBrands([]);
+      return undefined;
+    }
+    let live = true;
+    const t = setTimeout(() => {
+      loadMeta(API_URL)
+        .catch(() => null)
+        .then((meta) => searchExploreBrands(API_URL, meta, text))
+        .then((rows) => live && setBrands((rows || []).slice(0, 6)), () => live && setBrands([]));
+    }, 180);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [q, open]);
+
+  const groups = useMemo(() => {
+    const out = [];
+    const qs = matchPages(QUESTIONS, q, 4);
+    if (qs.length) out.push({ label: "Questions", items: qs.map((x) => ({ ...x, id: `q-${x.to}`, question: true })) });
+    if (brands.length) out.push({ label: "Brands", items: brands.map((b) => ({ label: b.name, hint: b.market, to: `/watch/${b.slug}`, id: `b-${b.slug}`, brand: true })) });
+    const ps = matchPages(pages, q, q.trim() ? 6 : 5);
+    if (ps.length) out.push({ label: "Pages", items: ps.map((x) => ({ ...x, id: `p-${x.to}` })) });
+    return out;
+  }, [q, brands, pages]);
+  const flat = groups.flatMap((g) => g.items);
+  const cur = flat[Math.min(active, flat.length - 1)] || null;
+
+  const close = () => {
+    setOpen(false);
+    setTimeout(() => back.current?.focus?.(), 0);
+  };
+  const go = (item) => {
+    if (!item) return;
+    setOpen(false);
+    // a question opens on the market picked on Watch (remembered locally), so the answer is about your market
+    let market = "";
+    try {
+      market = item.question ? localStorage.getItem(MARKET_KEY) || "" : "";
+    } catch {
+      market = "";
+    }
+    nav(market && /^[a-z0-9-]{1,40}$/.test(market) && item.to !== "/explore/compare" ? `${item.to}?sector=${market}` : item.to);
+  };
+
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/40 px-4 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      <div role="dialog" aria-modal="true" aria-label="Search NotiFlow" className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div className="flex items-center gap-3 border-b border-slate-200 px-4">
+          <Search className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+          <input
+            ref={input}
+            autoFocus
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cp-list"
+            aria-activedescendant={cur ? `cp-${cur.id}` : undefined}
+            aria-label="Search brands, questions and pages"
+            placeholder="Search brands, questions and pages"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setActive(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setActive((a) => Math.min(a + 1, flat.length - 1));
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setActive((a) => Math.max(a - 1, 0));
+              } else if (e.key === "Enter") {
+                e.preventDefault();
+                go(cur);
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                close();
+              } else if (e.key === "Tab") {
+                e.preventDefault(); // focus stays in the dialog: the list is driven from the box
+              }
+            }}
+            className="h-14 w-full border-0 bg-transparent text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0"
+          />
+          <kbd className="hidden rounded border border-slate-300 px-1.5 text-xs text-slate-600 sm:inline">Esc</kbd>
+        </div>
+        <ul id="cp-list" role="listbox" aria-label="Results" className="max-h-[min(60dvh,26rem)] overflow-y-auto py-2">
+          {groups.map((g) => (
+            <li key={g.label} role="presentation">
+              <p className="px-4 pb-1 pt-2 text-xs font-medium text-slate-600" aria-hidden="true">{g.label}</p>
+              <ul role="group" aria-label={g.label}>
+                {g.items.map((it) => {
+                  const on = cur && cur.id === it.id;
+                  return (
+                    <li
+                      key={it.id}
+                      id={`cp-${it.id}`}
+                      role="option"
+                      aria-selected={on}
+                      onMouseEnter={() => setActive(flat.indexOf(it))}
+                      onClick={() => go(it)}
+                      className={`mx-2 flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-lg px-3 text-sm ${on ? "bg-pink-50 text-pink-900" : "text-slate-800"}`}
+                    >
+                      <span className="min-w-0 truncate font-semibold">{it.label}</span>
+                      <span className={`shrink-0 truncate text-xs ${on ? "text-pink-900" : "text-slate-600"}`}>{it.hint}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+          {!flat.length && <li className="px-4 py-6 text-sm text-slate-700">No match. Try a brand name or a word like &quot;offers&quot;.</li>}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// The trigger used in the sidebar and header.
+export function PaletteButton({ compact = false, className = "" }) {
+  const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || "");
+  return (
+    <button
+      type="button"
+      onClick={openPalette}
+      aria-haspopup="dialog"
+      title={compact ? "Search brands and pages" : undefined}
+      className={`flex h-9 items-center gap-2 rounded-md border border-slate-300 bg-white text-sm text-slate-700 hover:border-slate-500 hover:text-slate-950 ${compact ? "w-full justify-center" : "w-full px-2.5"} ${className}`}
+    >
+      <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <span className={compact ? "sr-only" : "flex-1 truncate text-left"}>Search brands, pages</span>
+      {!compact && <kbd className="rounded border border-slate-300 px-1 text-xs text-slate-600">{mac ? "⌘K" : "Ctrl K"}</kbd>}
+    </button>
+  );
+}

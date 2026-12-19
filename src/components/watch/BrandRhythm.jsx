@@ -12,6 +12,7 @@ import { API_URL } from "../../flags.js";
 import { fmtDublinDate, fmtDublinDayShort } from "../../utils/dublinTime";
 import { ErrorState } from "../ui/States";
 import { dayShort, dayTick, dayVsAverage } from "../../utils/pace";
+import { busiestDays } from "../../utils/vizInsights";
 
 const BAR = "#F98EB7"; // pink-300: the days
 const BAR_STRONG = "#D10B57"; // pink-700: the busiest day (emphasis)
@@ -37,8 +38,15 @@ async function fetchBreakdown(brand, days, token) {
 // Each day against the brand's own average day. One series: bars in one hue, the busiest day emphasised, a solid
 // reference line at the average day, y ticks "avg", "2×"..., a date tick each week. No index numbers on screen
 // (decision 47: a bare "100" read like a count).
+// Today is still running, so it is left off the chart until it ends (real-data UX test 2026-12-19: today showed as
+// an empty bar at the end of every brand's chart, read as "stopped pushing"). Tied busiest days all stand out.
+const todayIrish = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Dublin" });
 export function DailyIndexChart({ days, busiest }) {
-  const data = (days || []).map((d) => ({ ...d, label: fmtDublinDayShort(d.date) }));
+  const today = todayIrish();
+  const topDays = new Set(busiestDays(days).map((d) => d.date));
+  if (busiest && !topDays.size) topDays.add(busiest.date);
+  const data = (days || []).filter((d) => d.date !== today).map((d) => ({ ...d, label: fmtDublinDayShort(d.date) }));
+  const cut = data.length < (days || []).length;
   const top = Math.max(200, ...data.map((d) => d.index || 0));
   const ticks = [];
   for (let t = 0; t <= Math.ceil(top / 100) * 100; t += 100) ticks.push(t);
@@ -62,7 +70,7 @@ export function DailyIndexChart({ days, busiest }) {
           <Tooltip cursor={{ fill: "rgba(15,23,42,0.05)" }} formatter={(v) => [dayVsAverage(v), "This day"]} labelFormatter={(l, p) => (p && p[0] ? fmtDublinDate(p[0].payload.date) : l)} />
           <Bar dataKey="index" radius={[4, 4, 0, 0]} minPointSize={0} isAnimationActive={false}>
             {data.map((d) => (
-              <Cell key={d.date} fill={busiest && d.date === busiest.date ? BAR_STRONG : BAR} />
+              <Cell key={d.date} fill={topDays.has(d.date) ? BAR_STRONG : BAR} />
             ))}
           </Bar>
         </BarChart>
@@ -70,7 +78,7 @@ export function DailyIndexChart({ days, busiest }) {
       </div>
       <figcaption className="mt-1 flex items-center gap-2 text-xs text-slate-600">
         <span className="inline-block h-px w-5 bg-slate-700" aria-hidden="true" />
-        The line is this brand's average day.
+        The line is this brand's average day.{cut ? " Today joins the chart once it ends." : ""}
       </figcaption>
     </figure>
   );
@@ -127,8 +135,21 @@ export function WeeklyFloors({ weeks }) {
   );
 }
 
+// "8 Dec", or "8 Dec and 2 more days" when the top value is shared (ties are common on short windows).
+function tiedDays(days, busiest) {
+  const tied = busiestDays(days);
+  const first = tied[0] || busiest;
+  const more = tied.length - 1;
+  const tail = more > 0 ? ` and ${more} more day${more > 1 ? "s" : ""}` : "";
+  return `${fmtDublinDayShort(first.date)}${tail}`;
+}
+
+// Long label lists (Watchlist sees every label: 20 or more on a busy brand) show the leading eight, the rest on request.
+const SHOW = 8;
+
 function Breakdown({ tabs, tier }) {
   const [active, setActive] = useState(tabs[0]?.key);
+  const [all, setAll] = useState(false);
   const current = tabs.find((t) => t.key === active) || tabs[0];
   if (!current) return null;
   return (
@@ -145,7 +166,10 @@ function Breakdown({ tabs, tier }) {
             role="tab"
             aria-selected={t.key === current.key}
             aria-controls="bp-panel"
-            onClick={() => setActive(t.key)}
+            onClick={() => {
+              setActive(t.key);
+              setAll(false);
+            }}
             className={`min-h-[44px] sm:min-h-[40px] rounded-full border px-3 text-base sm:text-sm font-semibold transition ${
               t.key === current.key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-800 hover:border-slate-600"
             }`}
@@ -163,7 +187,13 @@ function Breakdown({ tabs, tier }) {
         ) : (
           <p className="text-sm text-slate-600">Share of this brand&apos;s pushes{tier === "paid" ? "" : ", top labels"}.</p>
         )}
-        <ShareBars items={current.items} atLeast={!!current.at_least} />
+        <ShareBars items={all ? current.items : current.items.slice(0, SHOW)} atLeast={!!current.at_least} />
+        {current.items.length > SHOW && (
+          <button type="button" onClick={() => setAll((x) => !x)} aria-expanded={all}
+            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-pink-700 hover:underline">
+            {all ? "Show the leading eight" : `Show all ${current.items.length} labels`}
+          </button>
+        )}
         {current.weekly && current.weekly.length > 1 ? <WeeklyFloors weeks={current.weekly} /> : null}
         {current.limited ? (
           <p className="text-sm text-slate-700">
@@ -256,7 +286,7 @@ export default function BrandRhythm({ brand }) {
                 <dt className="text-sm text-slate-600">Busiest day (vs its average day)</dt>
                 <dd className="text-2xl font-bold tabular-nums text-slate-950">
                   {d.busiest_day ? dayShort(d.busiest_day.index) : "–"}
-                  <span className="ml-1.5 text-sm font-medium text-slate-600">{d.busiest_day ? fmtDublinDayShort(d.busiest_day.date) : ""}</span>
+                  <span className="ml-1.5 text-sm font-medium text-slate-600">{d.busiest_day ? tiedDays(d.days, d.busiest_day) : ""}</span>
                 </dd>
               </div>
               <div>

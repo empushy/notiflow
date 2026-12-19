@@ -15,6 +15,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import AppShell from "../../components/layout/AppShell";
 import BrandCombobox from "../../components/ui/BrandCombobox";
 import BrandRhythm from "../../components/watch/BrandRhythm";
+import BrandFingerprint from "../../components/viz/BrandFingerprint";
 import LatestPushes from "../../components/watch/LatestPushes";
 import MarketWeek from "../../components/watch/MarketWeek";
 import StarButton from "../../components/watch/StarButton";
@@ -288,7 +289,9 @@ export function WatchBrand() {
 
   return (
     <AppShell title={name || "Brand"} path={`/watch/${slug}`} width="max-w-5xl" className="space-y-8">
-      <PageHead back={{ to: `/watch${suffix}`, label: "Watch" }} title={name || (loading ? "Loading…" : lookupFailed ? "Brand" : "Brand not found")} purpose={sub}>
+      <PageHead
+        crumbs={[{ to: `/watch${suffix}`, label: "Watch" }, { to: "/watch/brands", label: "Brands" }, { label: name || "Brand" }]}
+        title={name || (loading ? "Loading…" : lookupFailed ? "Brand" : "Brand not found")} purpose={sub}>
         {watched ? <StaleLine data={s.data} /> : null}
         {name ? <StarButton brand={known?.name || name} className="mt-2" /> : null}
       </PageHead>
@@ -326,6 +329,7 @@ export function WatchBrand() {
               </Link>
             </p>
           )}
+          <BrandFingerprint brandKey={known?.slug || slug} />
           {known || !watched ? <BrandRhythm brand={known?.name || name} /> : null}
           <p className="text-xs text-slate-600">
             Pushes tracked by NotiFlow, Irish time. Brands segment and personalise sends, so read every figure as directional.

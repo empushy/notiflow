@@ -93,18 +93,26 @@ const HEADINGS = {
   "/explore/search": ["Search pushes, word for word", "Find any push by a word or phrase."],
 };
 
-function ExploreShell({ path, title, heading, children, next = { to: "/watch", label: "See your rivals against this" }, bar = null }) {
+// Figures' end date ("Figures to 14 Dec"), so Explore never reads as live next to Watch's daily pace (real-data UX test
+// 2026-12-19: Explore served figures to 14 Dec while Watch counted to 18 Dec, with no date on Explore).
+const dayMonth = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+function ExploreShell({ path, title, heading, children, next = { to: "/watch", label: "See your rivals against this" }, bar = null, asOf = null }) {
   const { isAuthenticated } = useAuth0();
+  const { search } = useLocation();
   const here = EXPLORE_TABS.find((t) => t.to === path);
   const [h1, line] = HEADINGS[path] || [];
   heading = heading || h1 || "What is normal in your market";
   return (
     <AppShell title={title} description={MAIN_NAV[1].purpose} path={path} width="max-w-6xl" className="space-y-6" index={!isAuthenticated}>
       <PageHead
-        kicker={here && here.to !== "/explore" ? `Explore · ${here.label}` : "Explore"}
+        kicker="Explore"
+        crumbs={here && here.to !== "/explore" ? [{ to: withKeptFilters("/explore", search, true), label: "Explore" }, { label: here.label }] : null}
         title={heading}
         purpose={line || (here?.hint ? `${here.hint}.` : MAIN_NAV[1].purpose)}
-      />
+      >
+        {asOf ? <p className="text-sm text-slate-600">Figures to {dayMonth(asOf)}, Irish time.</p> : null}
+      </PageHead>
       <ExploreTabs />
       {bar}
       <Suspense fallback={<LoadingState label="Loading…" />}>{children}</Suspense>
@@ -197,7 +205,7 @@ function FilteredExplore({ path, title, heading, Section, tab, strip = true, acc
     />
   ) : null;
   return (
-    <ExploreShell path={path} title={title} heading={heading} bar={bar}>
+    <ExploreShell path={path} title={title} heading={heading} bar={bar} asOf={meta?.data_to || null}>
       {error ? (
         <ErrorState onRetry={retry}>{retryText(error)}</ErrorState>
       ) : !meta || (account && isLoading) ? (

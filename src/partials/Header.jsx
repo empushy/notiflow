@@ -4,6 +4,8 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import BrandLockup from "../components/ui/BrandLockup";
 import AccountMenu from "../components/layout/AccountMenu";
 import TabBar from "../components/layout/TabBar";
+import { openPalette } from "../components/layout/CommandPalette";
+import { Search } from "lucide-react";
 import { btn } from "../components/ui/tokens";
 import { MAIN_NAV, sectionOf } from "../nav.js";
 
@@ -45,6 +47,16 @@ function Header({ variant = "default", extraContent = null, inApp = false }) {
                   ))}
                 </nav>
               )}
+              <button
+                type="button"
+                onClick={openPalette}
+                aria-haspopup="dialog"
+                title="Search brands and pages (Ctrl K)"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-pink-50 hover:text-pink-700"
+              >
+                <Search className="h-5 w-5" aria-hidden="true" />
+                <span className="sr-only">Search brands and pages</span>
+              </button>
               {isAuthenticated ? (
                 <div className="lg:pl-2">
                   <AccountMenu />

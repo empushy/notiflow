@@ -9,9 +9,10 @@ import { Link } from "react-router-dom";
 
 import { Spark, Tile } from "../explore/parts";
 import { useExplore } from "../explore/Sections";
+import Intents from "./Intents";
 import PaceBars from "./PaceBars";
 import { API_URL } from "../../flags.js";
-import { WEEKDAYS, hh, loadMeta, marketNoun, pct, writeFilters } from "../../utils/explore";
+import { WEEKDAYS, hh, loadMeta, pct, writeFilters } from "../../utils/explore";
 import { MARKET_KEY, headline, homeMarkets, pickWindow, weekSummary } from "../../utils/marketWeek";
 import { cutOff, dateSpan, paceSentence, sparkLabel } from "../../utils/pace";
 
@@ -41,7 +42,6 @@ function Body({ meta, market }) {
   // the pace when there is one; else the last FULL week from Explore, with its dates
   const head = P ? paceSentence(P.pace, label) : headline(s);
   const line = (ov8.data?.markets || []).find((m) => m.key === market)?.weekly_index || s?.weekly;
-  const noun = marketNoun(label);
   const peak = s?.peak
     ? { value: hh(s.peak.hour), foot: s.peak.clear ? "Irish time" : `no hour leads clearly; busiest square ${WEEKDAYS[s.peak.weekday] || ""}` }
     : null;
@@ -86,10 +86,11 @@ function Body({ meta, market }) {
           {s.finding}
         </p>
       )}
-      <p className="flex flex-wrap gap-x-5 text-base sm:text-sm max-sm:text-base">
-        <Link to={`/explore/when${q}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">When {noun} push&nbsp;→</Link>
-        <Link to={`/explore/rankings${q}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">Top brands in {label.toLowerCase()}&nbsp;→</Link>
-        <Link to={`/explore${q}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">Every market&nbsp;→</Link>
+      <Intents meta={meta} market={market} label={label} when={when.data || null} />
+      <p className="text-base sm:text-sm">
+        <Link to={`/explore${q}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">
+          {label} against every market&nbsp;→
+        </Link>
       </p>
     </div>
   );

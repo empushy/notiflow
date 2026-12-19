@@ -728,16 +728,14 @@ function Search({ embedded = false }) {
                     </div>
                   </motion.div>
 
-                  {/* Results count */}
+                  {/* Results line: never a count of pushes (outward rule: no absolute push counts; real-data UX
+                      test 2026-12-19 found "Found 64 pushes" here). */}
                   <div ref={resultsTop} className="mb-6 scroll-mt-20 text-center">
-                    <p className="text-slate-600 text-sm">
-                      Found{" "}
-                      <span className="font-semibold text-slate-900">
-                        {filteredNotifications.length}
-                      </span>{" "}
-                      push{filteredNotifications.length !== 1 ? "es" : ""}
-                      {hasActiveFilters && " (filtered)"}
-                    </p>
+                    {filteredNotifications.length > 0 && (
+                      <p className="text-slate-600 text-sm">
+                        {sortBy === "date" ? "Newest first" : "Closest matches first"}{selectedBrands.length || selectedGenres.length || selectedType ? ", filters applied" : ""}.
+                      </p>
+                    )}
                   </div>
 
                   {/* Notifications Grid */}

@@ -6,6 +6,7 @@ import "./css/style.css";
 
 import PageViews from "./analytics/PageViews";
 import ProtectedRoute from "./components/ProtectedRoute";
+import CommandPalette from "./components/layout/CommandPalette";
 import { RouteFallback } from "./components/ui/States";
 import { IS_DEV } from "./flags.js";
 import { MOVED_ROUTES, REDIRECTS, ROUTES, SETTINGS_ROUTES } from "./routes.jsx";
@@ -39,6 +40,7 @@ function App() {
       {/* The animated background lives in the landing hero only (MINIMAL.md rule 7); every other page is plain. */}
       <div className="empushy-content">
         <PageViews />
+        <CommandPalette />
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             {ROUTES.map((r) => (

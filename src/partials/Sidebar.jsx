@@ -6,6 +6,7 @@ import logo from "../images/empushy_logo_3.png";
 import { activeNavItem, navGroups, withKeptFilters } from "../nav.js";
 import { SIDEBAR_ICONS } from "../components/layout/navIcons.jsx";
 import AccountMenu from "../components/layout/AccountMenu";
+import { PaletteButton } from "../components/layout/CommandPalette";
 import { LockIcon } from "../components/explore/SignUpGate";
 import { CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS } from "../flags.js";
 
@@ -83,6 +84,7 @@ function Sidebar() {
               <span className="sr-only">Expand sidebar</span>
             </button>
           )}
+          <PaletteButton compact={collapsed} className="mb-3" />
           {groups.map((g, gi) => (
             <div key={g.label} className={gi ? "mt-5" : "mt-1"}>
               {collapsed ? (
