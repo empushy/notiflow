@@ -135,12 +135,12 @@ export function WeeklyFloors({ weeks }) {
   );
 }
 
-// "8 Dec", or "8 Dec and 2 more days" when the top value is shared (ties are common on short windows).
+// "8 Dec", or "8 Dec, +2 tied" when the top value is shared (ties are common on short windows).
 function tiedDays(days, busiest) {
   const tied = busiestDays(days);
   const first = tied[0] || busiest;
   const more = tied.length - 1;
-  const tail = more > 0 ? ` and ${more} more day${more > 1 ? "s" : ""}` : "";
+  const tail = more > 0 ? `, +${more} tied` : "";
   return `${fmtDublinDayShort(first.date)}${tail}`;
 }
 
