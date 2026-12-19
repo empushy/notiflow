@@ -7,6 +7,7 @@ import {
   pct,
   runCopyCheck,
 } from "../../utils/trackerTools";
+import { btn, small } from "../ui/tokens";
 
 // Copy check (VITE_FEATURE_COPY_CHECK): paste a draft push, pick a market, see how it compares.
 // The draft stays in this component's state only: it is sent once to the API and never stored or logged there.
@@ -31,7 +32,7 @@ const previewResult = (title, body) => {
     emoji: { count: 1, has_emoji: true, market: { median_share: 0.45, p25_share: 0.3, p75_share: 0.6 },
       band: "some", market_text: "used in some pushes (typical app: 45%)", verdict: "within this market's usual range" },
     windows: { length: "sample", emoji: "sample", send_times: "sample" }, windows_mixed: false,
-    send_times: { hours: PREVIEW_HOURS, peak_hour: 19, top_hours: [17, 18, 19], tz: "Europe/Dublin" },
+    send_times: { hours: PREVIEW_HOURS, peak_hour: 19, top_hours: [17, 18, 19], tz: "Irish time" },
     caveat: "Pushes tracked by NotiFlow. Brands segment and personalise sends, so treat every figure as directional.",
     checked_at: "2026-12-06",
   };
@@ -119,13 +120,11 @@ export function CopyCheckResult({ r }) {
             ))}
           </p>
         )}
-        {O.market_visible ? (
+        {O.market_visible && (
           <p className="mt-2 text-xs text-slate-600">
             In {r.market.label}, the median app shows its offer within 40 characters in {pct(O.market_visible["40"])} of
             its offer pushes ({pct(O.market_visible["60"])} within 60, {pct(O.market_visible["90"])} within 90).
           </p>
-        ) : (
-          <p className="mt-2 text-xs text-slate-600">No market figure for offer position in {r.market.label} yet.</p>
         )}
       </Card>
 
@@ -200,7 +199,7 @@ export default function CopyCheck({ getToken }) {
     fetchCopyCheckMarkets(getToken)
       .then((r) => {
         if (!alive) return;
-        if (r.status !== 200) setError(r.status === 403 ? "Copy check is part of the tracker plan." : "Copy check is unavailable right now.");
+        if (r.status !== 200) setError(r.status === 403 ? "Copy check comes with the paid plan." : "Copy check is unavailable right now.");
         setMarkets(r.markets);
         if (r.markets.length && !r.markets.some((m) => m.key === "retail")) setMarket(r.markets[0].key);
       })
@@ -223,7 +222,7 @@ export default function CopyCheck({ getToken }) {
     }
   };
 
-  const input = "w-full rounded-xl border-slate-300 text-sm focus:border-pink-500 focus:ring-pink-500";
+  const input = `w-full rounded-xl border-slate-300 ${small} focus:border-pink-500 focus:ring-pink-500`;
   return (
     <div className="space-y-6">
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm space-y-3" autoComplete="off">
@@ -246,8 +245,7 @@ export default function CopyCheck({ getToken }) {
               ))}
             </select>
           </label>
-          <button type="submit" disabled={busy || !(title.trim() || body.trim()) || !markets.length}
-            className="rounded-xl bg-pink-600 px-4 py-2 text-sm font-semibold text-white hover:bg-pink-700 disabled:opacity-50">
+          <button type="submit" disabled={busy || !(title.trim() || body.trim()) || !markets.length} className={btn.primary}>
             {busy ? "Checking..." : "Check copy"}
           </button>
           <span className="text-xs text-slate-500">Rules only. Your draft is never stored.</span>

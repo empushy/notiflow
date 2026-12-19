@@ -149,3 +149,11 @@ test("no withheld-data notes in the app copy (outward rule)", async () => {
     assert.ok(!/not enough (?:weeks|data)/i.test(src), f);
   }
 });
+
+test("tracker tools light the Tracker row (2026-12-19: copy check and export on with the tracker)", async () => {
+  const { navGroups, activeNavItem, MAIN_NAV } = await import("./nav.js");
+  const g = navGroups({ TRACKER: true });
+  for (const p of ["/tracker", "/tracker/copy-check", "/tracker/copy-check?preview=1"]) assert.equal(activeNavItem(g, p), "/tracker", p);
+  assert.ok(MAIN_NAV[0].match.includes("/tracker"), "Watch tab stays current on tracker pages");
+  assert.equal(navGroups({}).flatMap((x) => x.items).some((i) => i.to.startsWith("/tracker")), false);
+});

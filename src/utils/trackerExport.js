@@ -2,9 +2,9 @@
 // Pure ESM, no React, so Node can import it (scripts/tracker_tools/check_export.mjs).
 //
 // An export document is {view, title, subtitle?, period?, sections: [{heading, note?, columns: [{key, label, unit}],
-// rows: [[...]]}]}. Units: label, date, hour, share (0-1), index (100 = the series' own average), rate (per day /
-// per week), pct_off (the % off a push names), chars. Exports carry rates, indices and shares only: counts become
-// per-day rates, shares of pushes or an index here, and the API's outward guard drops anything else it is sent.
+// rows: [[...]]}]}. Units: label, date, hour, share (0-1), index (100 = the series' own average), pct_off (the % off
+// a push names), chars. Built from the served tracker pages (app/services/tracker_outward.py on the API), which carry
+// indices and shares only: no push counts or per-day push rates, and the API's outward guard drops anything else.
 // Not exported: push text (the live timeline), offer end dates, promo codes.
 
 function shortDate(iso) {
@@ -18,44 +18,36 @@ export function periodText(days) {
 }
 
 const share = (part, whole) => (whole ? Math.round((part / whole) * 10000) / 10000 : null);
-const round = (v, dp = 2) => (v == null || Number.isNaN(v) ? null : Math.round(v * 10 ** dp) / 10 ** dp);
 
-// One brand section (tracker data brand_pages[slug]).
+// One brand section (a served /web/tracker/data brand page: indices and shares only, never push counts).
 export function brandSections(page, { prefix = "" } = {}) {
   const days = page.days || [];
-  const perDay = page.per_day || [];
-  const total = perDay.reduce((a, b) => a + (b || 0), 0) || page.pushes || 0;
-  const nDays = days.length || 1;
-  const active = page.active_days ?? perDay.filter((v) => v).length;
-  const mean = total / nDays;
+  const idx = page.per_day_index || [];
   const h = (s) => (prefix ? `${prefix}: ${s}` : s);
   const sections = [
     {
       heading: h("Cadence"),
+      note: "Week index: the last 7 days against the 7 days before (100 = the same).",
       columns: [
         { key: "measure", label: "Brand", unit: "label" },
-        { key: "per_day", label: "Pushes per day (average)", unit: "rate" },
-        { key: "per_week", label: "Pushes per week (average)", unit: "rate" },
         { key: "active_share", label: "Days with a push", unit: "share" },
+        { key: "week_index", label: "Week index", unit: "index" },
       ],
-      rows: [[page.name, round(mean, 2), round((total / nDays) * 7, 1), share(active, nDays)]],
+      rows: [[page.name, page.active_share ?? null, page.week_change == null ? null : Math.round(page.week_change * 100)]],
     },
   ];
-  if (page.hours?.length === 24) {
-    const sum = page.hours.reduce((a, b) => a + (b || 0), 0);
-    if (sum) {
-      sections.push({
-        heading: h("Send hours (Irish time)"),
-        note: "Share of the brand's pushes in each hour of the day.",
-        columns: [
-          { key: "hour", label: "Hour", unit: "hour" },
-          { key: "share", label: "Share of pushes", unit: "share" },
-        ],
-        rows: page.hours.map((v, i) => [i, share(v || 0, sum)]),
-      });
-    }
+  if (page.hour_shares?.length === 24) {
+    sections.push({
+      heading: h("Send hours (Irish time)"),
+      note: "Share of the brand's pushes in each hour of the day.",
+      columns: [
+        { key: "hour", label: "Hour", unit: "hour" },
+        { key: "share", label: "Share of pushes", unit: "share" },
+      ],
+      rows: page.hour_shares.map((v, i) => [i, v ?? 0]),
+    });
   }
-  if (days.length && mean > 0) {
+  if (days.length && idx.length === days.length) {
     sections.push({
       heading: h("Daily activity"),
       note: "Index: 100 = this brand's average day in the period.",
@@ -63,11 +55,11 @@ export function brandSections(page, { prefix = "" } = {}) {
         { key: "day", label: "Day", unit: "date" },
         { key: "index", label: "Activity index", unit: "index" },
       ],
-      rows: days.map((d, i) => [d, Math.round(((perDay[i] || 0) / mean) * 100)]),
+      rows: days.map((d, i) => [d, idx[i] ?? null]),
     });
   }
   const o = page.offers;
-  if (o && total) {
+  if (o) {
     sections.push({
       heading: h("Offers"),
       columns: [
@@ -75,19 +67,23 @@ export function brandSections(page, { prefix = "" } = {}) {
         { key: "share", label: "Share of pushes", unit: "share" },
       ],
       rows: [
-        ["named a % off", share(o.with_pct_off || 0, total)],
-        ["mentioned free delivery or returns", share(o.free_delivery || 0, total)],
-        ["asked for a promo code", share(o.promo_code || 0, total)],
+        ["named a % off", o.pct_off_share ?? null],
+        ["mentioned free delivery or returns", o.free_delivery_share ?? null],
+        ["asked for a promo code", o.promo_code_share ?? null],
       ],
     });
-    if (o.top_pct_off?.length && o.with_pct_off) {
+    const common = (o.common_pct_off || []).filter((v) => v != null);
+    if (common.length || o.max_pct_off != null) {
       sections.push({
-        heading: h("Most used % off"),
+        heading: h("% off named"),
         columns: [
-          { key: "pct", label: "% off named", unit: "pct_off" },
-          { key: "share", label: "Share of % off pushes", unit: "share" },
+          { key: "measure", label: "Measure", unit: "label" },
+          { key: "pct", label: "% off", unit: "pct_off" },
         ],
-        rows: o.top_pct_off.map((x) => [x.pct, share(x.pushes, o.with_pct_off)]),
+        rows: [
+          ...(o.max_pct_off != null ? [["Biggest % off named", o.max_pct_off]] : []),
+          ...common.map((v) => ["Often named", v]),
+        ],
       });
     }
   }

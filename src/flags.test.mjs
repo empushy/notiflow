@@ -8,18 +8,20 @@ import * as flags from "./flags.js";
 test("outside a Vite build (env unset) only the launched flags are on", () => {
   assert.deepEqual(
     [...flags.DEFAULT_ON].sort(),
-    ["EMAIL_INSIGHTS", "METHODOLOGY", "TRACKER", "WATCHLIST"],
+    ["COPY_CHECK", "EMAIL_INSIGHTS", "METHODOLOGY", "TRACKER", "TRACKER_COPY_CHECK", "TRACKER_EXPORT", "WATCHLIST"],
   );
-  // 2026-12-19 (Kieran): the brand tracker is live in code; its tools and the digest preview stay off unless "1".
-  assert.equal(flags.FLAGS.TRACKER, true);
-  for (const name of ["TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK", "TRACKER_DIGEST"]) {
-    assert.equal(flags.FLAGS[name], false, name);
+  // 2026-12-19 (Kieran): the brand tracker is live in code; export and copy check passed the real-data check and are
+  // on with it. Alerts (failed the quality check), the digest preview, billing and the market tracker stay off.
+  for (const name of ["TRACKER", "TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK"]) {
+    assert.equal(flags.FLAGS[name], true, name);
   }
+  assert.equal(flags.FLAGS.TRACKER_DIGEST, false);
   for (const [name, value] of Object.entries(flags.FLAGS)) {
     assert.equal(value, flags.DEFAULT_ON.includes(name), name);
   }
   for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "DEMO", "PARTNER_KIT", "PII_STORAGE_LIVE"]) {
     assert.equal(flags.FLAGS[name], false, name);
+    assert.ok(!flags.DEFAULT_ON.includes(name), name);
   }
   assert.equal(flags.IS_DEV, false);
   assert.equal(flags.API_URL, "");

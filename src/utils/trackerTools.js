@@ -1,11 +1,11 @@
-// Tracker tools: report export and copy check. Both are off unless their build flag is "1":
+// Tracker tools: report export and copy check. On with the tracker since 2026-12-19 ("0" turns one off at build time):
 //   VITE_FEATURE_TRACKER_EXPORT  -> export buttons on tracker views (POST /web/tracker/export)
 //   VITE_FEATURE_COPY_CHECK      -> /tracker/copy-check (POST /web/tracker/copy-check)
-// The API has its own flags too (off by default) and answers 404 until they are set.
+// The API has its own flags too (TRACKER_EXPORT_ENABLED, TRACKER_COPYCHECK_ENABLED; on by default, "0" = 404).
 // Copy check privacy: the draft is sent once, in the request body, and is never kept in this app (no storage,
 // no URL, no analytics event carries it).
 
-import { API_URL, IS_DEV, TRACKER_EXPORT as FEATURE_TRACKER_EXPORT, COPY_CHECK as FEATURE_COPY_CHECK } from "../flags.js";
+import { API_URL, IS_DEV, TRACKER_EXPORT as FEATURE_TRACKER_EXPORT, TRACKER_COPY_CHECK as FEATURE_COPY_CHECK } from "../flags.js";
 
 export { FEATURE_TRACKER_EXPORT, FEATURE_COPY_CHECK };
 
@@ -37,7 +37,7 @@ export async function downloadExport(getToken, doc, format) {
     if (res.status === 429) {
       throw new Error(`You have used today's ${body.limit ?? ""} exports on your plan. The count resets at midnight UTC.`);
     }
-    if (res.status === 403) throw new Error("Exports are part of the tracker plan.");
+    if (res.status === 403) throw new Error("Exports come with the paid plan.");
     throw new Error("The export did not work. Please try again.");
   }
   const blob = await res.blob();
@@ -69,7 +69,7 @@ export async function runCopyCheck(getToken, { title, body, market }) {
   const out = await jsonOf(res);
   if (!res.ok) {
     if (res.status === 429) throw new Error("Too many checks in the last hour. Please try again later.");
-    if (res.status === 403) throw new Error("Copy check is part of the tracker plan.");
+    if (res.status === 403) throw new Error("Copy check comes with the paid plan.");
     throw new Error(out.error && res.status === 400 ? out.error : "The check did not work. Please try again.");
   }
   return out;

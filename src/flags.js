@@ -3,8 +3,10 @@
 //   build time (kill switch: set to 0 in Vercel, then Redeploy).
 // - Decision 19 (2026-12-08): the watchlist is the EUR 99 product. TRACKER, TRACKER_EXPORT and COPY_CHECK (the old
 //   /tracker pages and their tools) are default OFF again; /tracker and /tracker/digest redirect to /watchlist.
-// - 2026-12-19 (Kieran: the brand tracker "should be live in code"): TRACKER is default ON again ("0" = off). Its
-//   tools, digest preview, alerts, market picker and billing stay default OFF.
+// - 2026-12-19 (Kieran: the brand tracker "should be live in code"): TRACKER is default ON again ("0" = off).
+// - 2026-12-19 (Kieran approved: real-data check, switch on what passes): TRACKER_EXPORT and COPY_CHECK passed and are
+//   default ON under the tracker ("0" = off). TRACKER_ALERTS failed the alert quality check and stays off; the digest
+//   preview, market picker and billing stay default OFF.
 // - Every other flag (TRACKER_BILLING, TRACKER_ALERTS, MARKET_TRACKER, DEMO, ...) is on only when its var is exactly "1".
 //
 // Rules for this file:
@@ -59,8 +61,8 @@ export const TRACKER_ALERTS = TRACKER && on(() => import.meta.env.VITE_FEATURE_T
 export const MARKET_TRACKER = TRACKER && on(() => import.meta.env.VITE_FEATURE_MARKET_TRACKER);
 // /tracker/digest (the weekly email preview): its copy still quotes push counts, so it stays off unless "1".
 export const TRACKER_DIGEST = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_DIGEST);
-export const TRACKER_EXPORT = on(() => import.meta.env.VITE_FEATURE_TRACKER_EXPORT);
-export const COPY_CHECK = on(() => import.meta.env.VITE_FEATURE_COPY_CHECK);
+export const TRACKER_EXPORT = TRACKER && onByDefault(() => import.meta.env.VITE_FEATURE_TRACKER_EXPORT);
+export const COPY_CHECK = onByDefault(() => import.meta.env.VITE_FEATURE_COPY_CHECK);
 export const WATCHLIST = onByDefault(() => import.meta.env.VITE_FEATURE_WATCHLIST);
 export const METHODOLOGY = onByDefault(() => import.meta.env.VITE_FEATURE_METHODOLOGY);
 export const PUSH_PAGES = on(() => import.meta.env.VITE_FEATURE_PUSH_PAGES);
@@ -86,7 +88,7 @@ export const EMAIL_INSIGHTS = onByDefault(() => import.meta.env.VITE_FEATURE_EMA
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
 // The launched set (default on); tests check every other flag stays default off.
-export const DEFAULT_ON = ["WATCHLIST", "METHODOLOGY", "EMAIL_INSIGHTS", "TRACKER"];
+export const DEFAULT_ON = ["WATCHLIST", "METHODOLOGY", "EMAIL_INSIGHTS", "TRACKER", "TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK"];
 
 export const FLAGS = {
   TRACKER,

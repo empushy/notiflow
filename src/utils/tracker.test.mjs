@@ -60,5 +60,16 @@ test("the tracker page shows no counts, rule, withheld notes or capture words", 
     /\b(phones?|devices?|emulators?|Pi|panels?|monitored|collectors?|observed|collection|Dublin)\b|not shown|too few|one app|never quoted|enough recent data/i,
   );
   const parts = readFileSync(new URL("../components/push/PushParts.jsx", import.meta.url), "utf8");
-  assert.doesNotMatch(parts.match(/export function PushQuote[\s\S]*?\n}\n/)[0], /Dublin/);
+  assert.doesNotMatch(parts.match(/export function PushQuote[\s\S]*?\r?\n}\r?\n/)[0], /Dublin/); // CRLF checkouts too
+});
+
+test("tracker tools (on since 2026-12-19): no withheld notes, 44 px controls, the tracker's own gate", () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  const cc = read("../components/tracker/CopyCheck.jsx");
+  assert.doesNotMatch(cc, /No market figure|not shown|too few|Dublin/);
+  assert.match(cc, /className=\{btn\.primary\}/);
+  assert.match(read("../components/tracker/ExportButton.jsx"), /\$\{tap\}/);
+  const page = read("../pages/tracker/CopyCheckPage.jsx");
+  assert.match(page, /<TrackerGate/);
+  assert.match(page, /btn\.cta/);
 });

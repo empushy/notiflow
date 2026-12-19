@@ -711,18 +711,18 @@ function Tracker() {
           {DEV_PREVIEW && <span className="ml-2 font-semibold text-amber-700">Local preview: no sign-in, picks kept in this browser.</span>}
         </p>
         {picks.length > 0 && !choosing && (
-          <div className="flex flex-wrap gap-4 pt-1 text-sm">
-            <button type="button" onClick={() => setEditing(true)} className="font-semibold text-pink-700 hover:underline">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-sm">
+            <button type="button" onClick={() => setEditing(true)} className={btn.cta}>
               Change brands
             </button>
             {TRACKER_DIGEST && (
-              <Link to={`/tracker/digest${DEV_PREVIEW ? "?preview=1" : ""}`} className="font-semibold text-pink-700 hover:underline">
+              <Link to={`/tracker/digest${DEV_PREVIEW ? "?preview=1" : ""}`} className={btn.cta}>
                 Preview the weekly email
               </Link>
             )}
             {FEATURE_COPY_CHECK && (
-              <Link to={`/tracker/copy-check${DEV_PREVIEW ? "?preview=1" : ""}`} className="font-semibold text-pink-700 hover:underline">
-                Copy check
+              <Link to={`/tracker/copy-check${DEV_PREVIEW ? "?preview=1" : ""}`} className={btn.cta}>
+                Check a draft
               </Link>
             )}
             <ExportButton

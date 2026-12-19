@@ -6,9 +6,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { brandExportDoc, trackerExportDoc } from "../../src/utils/trackerExport.js";
 
-const UNITS = new Set(["label", "date", "hour", "share", "index", "rate", "pct_off", "chars"]);
+const UNITS = new Set(["label", "date", "hour", "share", "index", "pct_off", "chars"]); // no "rate": no per-day push rates
 const BAD_KEY =
-  /count|(^|_)n($|_)|(^|_)pushes($|_)|(^|_)apps?($|_)|users?|click|open|ctr|(^|_)code($|_)|rank|total/i;   // persuasion / offer-end keys allowed (decision 9)
+  /count|(^|_)n($|_)|(^|_)pushes($|_)|(^|_)apps?($|_)|users?|click|open|ctr|(^|_)code($|_)|rank|total|per_day|per_week/i;   // persuasion / offer-end keys allowed (decision 9)
 
 let failures = 0;
 const check = (ok, msg) => {
@@ -39,17 +39,22 @@ function validate(doc, label) {
 }
 
 const days = Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`);
+// A served brand page (GET /web/tracker/data, app/services/tracker_outward.py): indices and shares only.
+const hourRaw = Array.from({ length: 24 }, (_, h) => (h === 19 ? 8 : h >= 8 && h <= 21 ? 4 : 0));
+const hourSum = hourRaw.reduce((a, b) => a + b, 0);
+const perDay = days.map((_, i) => (i % 3) + 1);
+const mean = perDay.reduce((a, b) => a + b, 0) / perDay.length;
 const page = {
   slug: "demo",
   name: "Demo Brand",
   category: "Shopping",
   days,
-  per_day: days.map((_, i) => (i % 3) + 1),
-  pushes: 60,
-  active_days: 30,
-  hours: Array.from({ length: 24 }, (_, h) => (h >= 8 && h <= 21 ? 4 : 0)).map((v, h) => (h === 19 ? 8 : v)),
+  per_day_index: perDay.map((v) => Math.round((100 * v) / mean)),
+  active_share: 1,
+  week_change: 1.12,
+  hour_shares: hourRaw.map((v) => Math.round((v / hourSum) * 1000) / 1000),
   busiest_hours: [19],
-  offers: { with_pct_off: 20, free_delivery: 6, promo_code: 3, top_pct_off: [{ pct: 30, pushes: 12 }, { pct: 50, pushes: 8 }] },
+  offers: { pct_off_share: 0.333, free_delivery_share: 0.1, promo_code_share: 0.05, max_pct_off: 50, common_pct_off: [30, 50] },
   offers_week: {
     offer_share: 0.4,
     days_with_offer: 5,
