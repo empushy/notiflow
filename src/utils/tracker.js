@@ -1,11 +1,13 @@
-// Self-serve competitor tracker (/tracker, /tracker/digest). On by default; VITE_FEATURE_TRACKER=0 at build time turns it off.
-// Everything comes from the API, which serves it only to signed-in users whose verified email is allowlisted:
-//   GET /web/tracker/me      access + saved picks
-//   PUT /web/tracker/brands  save picks (max 4)
-//   GET /web/tracker/data    brand list (A to Z) + per-brand data for the user's own picks
-// All 404 unless the API has TRACKER_ENABLED=1. No tracker data is in any public file. See docs/tracker.md.
+// Brand tracker (/tracker). On by default since 2026-12-19; VITE_FEATURE_TRACKER=0 at build time turns it off.
+// Everything comes from the API, which serves it only to paying users (Watchlist customers, a tracker subscription or
+// the tracker allowlist; free accounts get 403):
+//   GET /web/tracker/me            access + saved picks
+//   PUT /web/tracker/brands        save picks (max 4)
+//   GET /web/tracker/catalogue?q=  typeahead: at most 8 brands that can be picked (never the whole list)
+//   GET /web/tracker/data          the user's own picks, as indices and shares (no push counts)
+// All 404 if the API has TRACKER_ENABLED=0. No tracker data is in any public file. See docs/tracker.md.
 import { useEffect, useState } from "react";
-import { trackerView } from "./trackerDigest";
+import { trackerView } from "./trackerDigest.js";
 
 import { API_URL, IS_DEV, TRACKER as FEATURE_TRACKER, TRACKER_ALERTS as FEATURE_TRACKER_ALERTS } from "../flags.js";
 import { PaidPlanError, paywallFrom } from "./paywall.js";
@@ -29,6 +31,57 @@ export function trackerBrands(data) {
 
 export function maxBrands(snap) {
   return snap?.tracker?.max_brands || 4;
+}
+
+// Picker typeahead (decision 47): the API answers at most 8 names for the typed text, never a total.
+export async function searchTrackerBrands(text, fetchImpl = fetch) {
+  if (DEV_PREVIEW) {
+    const res = await fetchImpl(DEMO_DATA_URL, { cache: "no-cache" });
+    const doc = res.ok ? await res.json() : {};
+    const q = String(text || "").toLowerCase();
+    return Object.values(doc.brands || {})
+      .filter((p) => p.name.toLowerCase().includes(q))
+      .slice(0, 8)
+      .map((p) => ({ slug: p.slug, name: p.name, market: p.category }));
+  }
+  const res = await fetchImpl(`${API_URL}/web/tracker/catalogue?q=${encodeURIComponent(text)}`);
+  if (!res.ok) return [];
+  const body = await res.json();
+  return (body.brands || []).map((b) => ({ slug: b.slug, name: b.name, market: b.category }));
+}
+
+// The served page shape (API app/services/tracker_outward.py), rebuilt from a raw page for the dev preview only:
+// indices and shares, never push counts.
+export function outwardPage(p = {}) {
+  const perDay = (p.per_day || []).map((v) => (typeof v === "number" ? v : 0));
+  const total = perDay.reduce((a, v) => a + v, 0);
+  const mean = perDay.length ? total / perDay.length : 0;
+  const hours = p.hours || [];
+  const hTotal = hours.reduce((a, v) => a + v, 0);
+  const week = perDay.slice(-7).reduce((a, v) => a + v, 0);
+  const prev = perDay.length >= 14 ? perDay.slice(-14, -7).reduce((a, v) => a + v, 0) : 0;
+  const o = p.offers || {};
+  const share = (n) => (total ? Math.round((n / total) * 1000) / 1000 : 0);
+  return {
+    name: p.name,
+    slug: p.slug,
+    category: p.category,
+    days: p.days || [],
+    busiest_hours: p.busiest_hours || [],
+    last_push: p.last_push,
+    per_day_index: perDay.map((v) => (mean ? Math.round((100 * v) / mean) : 0)),
+    active_share: perDay.length ? Math.round((perDay.filter((v) => v > 0).length / perDay.length) * 100) / 100 : 0,
+    week_change: prev ? Math.round((week / prev) * 100) / 100 : null,
+    hour_shares: hours.length === 24 ? hours.map((v) => (hTotal ? Math.round((v / hTotal) * 1000) / 1000 : 0)) : undefined,
+    offers: {
+      pct_off_share: share(o.with_pct_off || 0),
+      free_delivery_share: share(o.free_delivery || 0),
+      promo_code_share: share(o.promo_code || 0),
+      max_pct_off: o.max_pct_off ?? null,
+      common_pct_off: (o.top_pct_off || []).map((x) => x.pct),
+    },
+    recent: (p.recent || []).map(({ when, at, title, body }) => ({ when, at, title, body })),
+  };
 }
 
 export function ruleText(rule = DEFAULT_RULE) {
@@ -81,12 +134,14 @@ export async function fetchTrackerMe(getToken) {
   throw new Error(`HTTP ${status}`);
 }
 
-// -> GET /web/tracker/data body: { data_to, caveat, demo, tracker: {brands, categories, rule, max_brands}, brand_pages }
+// -> GET /web/tracker/data body: { data_to, caveat, demo, tracker: {brands (own picks), categories, max_brands}, brand_pages }
 export async function fetchTrackerData(getToken, picks) {
   if (DEV_PREVIEW) {
     const res = await fetch(DEMO_DATA_URL, { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return trackerView(await res.json(), picks);
+    const view = trackerView(await res.json(), picks);
+    const pages = Object.fromEntries(Object.entries(view.brand_pages).map(([s, p]) => [s, outwardPage(p)]));
+    return { ...view, brand_pages: pages };
   }
   const { status, body } = await call(getToken, "/data");
   if (status !== 200) throw new Error(body.error || `HTTP ${status}`);

@@ -101,7 +101,7 @@ export function PushQuote({ q, showBrand = true }) {
     <li className="rounded-xl border border-slate-200 bg-white p-4">
       <p className="text-xs text-slate-500 mb-1">
         {showBrand && q.brand ? <span className="font-semibold text-slate-700">{q.brand} · </span> : null}
-        {q.when} (Dublin)
+        {q.when} (Irish time)
       </p>
       {q.title && <p className="font-semibold text-slate-900">{q.title}</p>}
       {q.body && <p className="text-slate-700 text-sm">{q.body}</p>}

@@ -1,12 +1,14 @@
-// /tracker: self-serve competitor tracker. Sign in, pick up to 4 brands, see their pushes per day, send hours,
-// offers and latest pushes word for word. Behind VITE_FEATURE_TRACKER; access = a paid subscription (with
-// VITE_FEATURE_TRACKER_BILLING) or the API allowlist for free testers (docs/tracker.md).
-// Each brand is shown on its own timeline; brands are never ranked against each other.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+// /tracker: the brand tracker. Sign in, pick up to 4 brands, see each one's days against its own average day, send
+// hours, offers and latest pushes word for word. On by default since 2026-12-19 (VITE_FEATURE_TRACKER=0 = off);
+// access = the paid plan (the API decides: Watchlist customers, a tracker subscription or the allowlist).
+// The API serves indices and shares only (api app/services/tracker_outward.py): no push counts on this page.
+import React, { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
-import { maxPctOff } from "../../utils/trackerDigest";
-import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
+import { Bars, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
+import BrandCombobox from "../../components/ui/BrandCombobox";
+import { STANDARD_LINE } from "../../utils/siteNumbers.js";
+import { TRACKER_DIGEST } from "../../flags.js";
 import { ErrorState } from "../../components/ui/States";
 import PaywallNotice from "../../components/ui/PaywallNotice";
 import { btn } from "../../components/ui/tokens";
@@ -33,28 +35,20 @@ import {
   categoryText,
   fetchTrackerMe,
   maxBrands,
-  ruleText,
   saveTrackerBrands,
+  searchTrackerBrands,
   trackerBrands,
   useTrackerAlerts,
   useTrackerData,
 } from "../../utils/tracker";
 
 const CONTACT = CONTACT_EMAIL;
-const accessMailto = `mailto:${CONTACT}?subject=${encodeURIComponent("NotiFlow in-app tracker early access")}`;
+const accessMailto = `mailto:${CONTACT}?subject=${encodeURIComponent("NotiFlow brand tracker")}`;
 
 // ux.md change 4: every tracker state ends in a next action (one pink button, at most one quiet link).
 function Actions({ children }) {
   return <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">{children}</div>;
 }
-function BuyerNote() {
-  return (
-    <p className="mt-3 text-sm text-slate-600">
-      Bought the market tracker on empushy.com? Your digest arrives by email every Monday; there is nothing to do here.
-    </p>
-  );
-}
-
 // Shared by /tracker and /tracker/digest: sign-in, allowlist check, saved picks.
 export function useTrackerAccess() {
   const { isAuthenticated, isLoading, loginWithRedirect, getAccessTokenSilently } = useAuth0();
@@ -148,15 +142,16 @@ export function TrackerGate({ access, returnTo }) {
   }
   if (!signedIn) {
     return (
-      <Panel kicker="Tracker" title="Sign in to open your tracker">
-        <p className="text-slate-700">The in-app tracker is in early access, by invitation.</p>
-        <BuyerNote />
+      <Panel kicker="Brand tracker" title="Sign in to open your tracker">
+        <p className="text-slate-700">
+          Pick up to 4 brands and see how each one sends, day by day, against its own usual pattern. Part of the paid plan.
+        </p>
         <Actions>
           <button type="button" onClick={() => login(returnTo)} className={btn.primary}>
             Sign in
           </button>
           <a href={TRACKER_BUY_URL} className={btn.link}>
-            See the €99 market tracker →
+            See plans →
           </a>
         </Actions>
       </Panel>
@@ -239,24 +234,20 @@ export function TrackerGate({ access, returnTo }) {
       </Panel>
     );
   }
-  // not_on_allowlist, disabled or anything else: the in-app tracker isn't open to this account yet.
+  // not_on_allowlist, disabled or anything else: this account is not on the paid plan.
   return (
-    <Panel kicker="Tracker" title="The in-app tracker opens soon">
+    <Panel kicker="Brand tracker" title="The tracker comes with the paid plan">
       <p className="text-slate-700">
-        {me.email ? <>{me.email} isn't</> : <>This account isn't</>} on the early-access list yet. Want in? Email us and
-        we'll add you.
+        {me.email ? <>{me.email} is</> : <>This account is</>} on the free plan. The paid plan adds the tracker: up to 4
+        brands, day by day, with their offers and latest pushes.
       </p>
-      <BuyerNote />
       <Actions>
         <a href={TRACKER_BUY_URL} className={btn.primary}>
-          See the €99 market tracker
+          See plans
         </a>
         <a href={accessMailto} className={btn.link}>
           Email {CONTACT}
         </a>
-        <Link to="/tools" className={btn.link}>
-          Try the free tools
-        </Link>
       </Actions>
     </Panel>
   );
@@ -272,22 +263,17 @@ function Stat({ value, label }) {
 }
 
 function Picker({ snap, initial, onSave, onCancel }) {
-  const brands = trackerBrands(snap);
   const max = maxBrands(snap);
-  const [picked, setPicked] = useState(() => initial.filter((s) => brands.some((b) => b.slug === s)));
+  const known = Object.fromEntries(trackerBrands(snap).map((b) => [b.slug, b]));
+  const [picked, setPicked] = useState(() => initial.filter((s) => known[s]).map((s) => known[s]));
   const [state, setState] = useState({ saving: false, error: null });
-  const byCat = useMemo(() => {
-    const m = new Map();
-    brands.forEach((b) => m.set(b.category || "Other retail", [...(m.get(b.category || "Other retail") || []), b]));
-    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  }, [brands]);
-  const toggle = (slug) =>
-    setPicked((p) => (p.includes(slug) ? p.filter((s) => s !== slug) : p.length < max ? [...p, slug] : p));
+  const add = (b) => setPicked((p) => (p.some((x) => x.slug === b.slug) || p.length >= max ? p : [...p, b]));
+  const remove = (slug) => setPicked((p) => p.filter((x) => x.slug !== slug));
 
   const submit = async () => {
     setState({ saving: true, error: null });
     try {
-      await onSave(picked);
+      await onSave(picked.map((b) => b.slug));
     } catch (e) {
       setState({ saving: false, error: e });
     }
@@ -295,50 +281,34 @@ function Picker({ snap, initial, onSave, onCancel }) {
 
   return (
     <Panel kicker="Step 1" title={`Pick up to ${max} brands to track`}>
-      <p className="text-sm text-slate-700">
-        The tracker covers {categoryText(snap)}. A brand is listed once we have enough of its pushes to show a
-        pattern: {ruleText(snap.tracker?.rule)}.
-      </p>
-      {!brands.length && (
-        <p className="mt-4 text-slate-700">
-          No brand has enough data right now. Tell us the brand you need:{" "}
-          <a className={btn.link} href={accessMailto}>
-            {CONTACT}
-          </a>
-          .
-        </p>
-      )}
-      <div className="mt-4 space-y-4">
-        {byCat.map(([cat, list]) => (
-          <fieldset key={cat}>
-            <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">{cat}</legend>
-            <div className="flex flex-wrap gap-2">
-              {list.map((b) => {
-                const on = picked.includes(b.slug);
-                const full = !on && picked.length >= max;
-                return (
-                  <button
-                    key={b.slug}
-                    type="button"
-                    aria-pressed={on}
-                    disabled={full}
-                    onClick={() => toggle(b.slug)}
-                    className={`px-3 py-2 rounded-full text-sm font-medium border transition ${
-                      on
-                        ? "bg-pink-500 border-pink-500 text-white"
-                        : full
-                        ? "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed"
-                        : "bg-white border-slate-300 text-slate-800 hover:border-pink-400"
-                    }`}
-                  >
-                    {b.name}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))}
+      <p className="text-sm text-slate-700">The tracker covers {categoryText(snap)}. Type a brand name to find it.</p>
+      <div className="mt-4">
+        <BrandCombobox
+          id="tracker-brand"
+          label="Add a brand"
+          search={searchTrackerBrands}
+          onPick={add}
+          exclude={picked.map((b) => b.slug)}
+          disabled={picked.length >= max}
+          showRecent={false}
+        />
       </div>
+      {picked.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Brands you picked">
+          {picked.map((b) => (
+            <li key={b.slug}>
+              <button
+                type="button"
+                onClick={() => remove(b.slug)}
+                aria-label={`Remove ${b.name}`}
+                className="min-h-[44px] px-3 py-2 rounded-full text-sm font-medium border bg-pink-500 border-pink-500 text-white hover:bg-pink-600"
+              >
+                {b.name} ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -431,45 +401,47 @@ function AlertsPanel({ state }) {
   );
 }
 
-function BrandTimeline({ page, getToken, dayMax }) {
-  const o = page.offers;
-  const weeks = page.days.length / 7;
-  const top = maxPctOff(o);
-  const span = `${fmtDay(page.days[0], { day: "numeric", month: "short" })} to ${fmtDay(page.days[page.days.length - 1], {
-    day: "numeric",
-    month: "short",
-  })}`;
+// "1.4x" / "0.6x" against the week before; "About the same" within 10%.
+function changeText(r) {
+  if (r == null) return "–";
+  if (Math.abs(r - 1) < 0.1) return "About the same";
+  return `${r.toFixed(1)}x`;
+}
+
+function BrandTimeline({ page, getToken }) {
+  const o = page.offers || {};
+  const days = page.days || [];
+  const span = days.length
+    ? `${fmtDay(days[0], { day: "numeric", month: "short" })} to ${fmtDay(days[days.length - 1], { day: "numeric", month: "short" })}`
+    : "the last 30 days";
   return (
     <Panel kicker={page.category} title={page.name}>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat value={page.pushes} label={`Pushes, last ${page.days.length} days`} />
-        <Stat value={(page.pushes / weeks).toFixed(1)} label="Pushes per week" />
-        <Stat value={`${page.active_days ?? page.per_day.filter((v) => v).length} of ${page.days.length}`} label="Days with a push" />
-        <Stat value={top ? `${top}%` : "–"} label="Biggest % off named" />
+        <Stat value={pct(page.active_share)} label={`Days with a push, last ${days.length || 30} days`} />
+        <Stat value={changeText(page.week_change)} label="Last 7 days vs the 7 before" />
+        <Stat value={pct(o.pct_off_share)} label="Pushes naming a % off" />
+        <Stat value={o.max_pct_off ? `${o.max_pct_off}%` : "–"} label="Biggest % off named" />
       </div>
 
-      <h3 className="mt-6 text-sm font-semibold text-slate-800">Pushes per day, {span}</h3>
-      <p className="mb-2 text-xs text-slate-600">Same scale for every brand you track (top of the chart = {dayMax} a day).</p>
+      <h3 className="mt-6 text-sm font-semibold text-slate-800">Each day against {page.name}'s average day, {span}</h3>
+      <p className="mb-2 text-xs text-slate-600">100 = an average day for this brand; 200 = twice as busy.</p>
       <Bars
-        values={page.per_day}
-        labels={page.days.map((d) => fmtDay(d))}
-        tick={(i) => (i % 7 === 0 ? fmtDay(page.days[i], { day: "numeric", month: "short" }) : "")}
+        values={page.per_day_index || []}
+        labels={days.map((d) => fmtDay(d))}
+        tick={(i) => (i % 7 === 0 && days[i] ? fmtDay(days[i], { day: "numeric", month: "short" }) : "")}
         height={110}
-        max={dayMax}
-        format={(v) => `${v} ${v === 1 ? "push" : "pushes"}`}
-        summary={`${page.name} pushes per day, ${span}, on the same scale as the other brands you track.`}
+        format={(v) => `${v} (100 = average day)`}
+        summary={`${page.name}: each day against its own average day, ${span}.`}
       />
 
-      {page.hours && <HourShares page={page} />}
+      {page.hour_shares && <HourShares page={page} />}
 
-      <h3 className="mt-6 mb-2 text-sm font-semibold text-slate-800">Offers</h3>
+      <h3 className="mt-6 mb-2 text-sm font-semibold text-slate-800">Offers, last 30 days</h3>
       <p className="text-sm text-slate-700">
-        <span className="font-semibold tabular-nums">{o.with_pct_off}</span> named a % off,{" "}
-        <span className="font-semibold tabular-nums">{o.free_delivery}</span> mentioned free delivery or returns,{" "}
-        <span className="font-semibold tabular-nums">{o.promo_code}</span> carried a promo code
-        {o.top_pct_off.length > 0 &&
-          `. Most used: ${o.top_pct_off.map((x) => `${x.pct}% off (${x.pushes})`).join(", ")}`}
-        .
+        <span className="font-semibold tabular-nums">{pct(o.pct_off_share)}</span> of pushes named a % off,{" "}
+        <span className="font-semibold tabular-nums">{pct(o.free_delivery_share)}</span> mentioned free delivery or returns,{" "}
+        <span className="font-semibold tabular-nums">{pct(o.promo_code_share)}</span> carried a promo code
+        {(o.common_pct_off || []).length > 0 && `. Most used: ${o.common_pct_off.map((x) => `${x}% off`).join(", ")}`}.
       </p>
       {page.offers_week && <OffersWeek o={page.offers_week} />}
       <ExportButton getToken={getToken} doc={() => brandExportDoc(page)} label={`Export ${page.name}`} className="mt-4" />
@@ -484,10 +456,9 @@ function BrandTimeline({ page, getToken, dayMax }) {
   );
 }
 
-// Send hours as shares of the brand's pushes (data-viz.md change 4): no raw hour counts, top 3 hours highlighted.
+// Send hours as shares of the brand's pushes (data-viz.md change 4): top 3 hours highlighted.
 function HourShares({ page }) {
-  const total = page.hours.reduce((a, v) => a + v, 0) || 1;
-  const shares = page.hours.map((v) => v / total);
+  const shares = page.hour_shares;
   const top3 = shares
     .map((v, h) => [v, h])
     .filter(([v]) => v > 0)
@@ -498,18 +469,32 @@ function HourShares({ page }) {
   return (
     <>
       <h3 className="mt-6 mb-2 text-sm font-semibold text-slate-800">
-        Share of pushes by hour (Dublin){busiest ? `: busiest ${busiest}` : ""}
+        Share of pushes by hour (Irish time){busiest ? `: busiest ${busiest}` : ""}
       </h3>
       <Bars
         values={shares}
-        labels={page.hours.map((_, h) => fmtHour(h))}
+        labels={shares.map((_, h) => fmtHour(h))}
         tick={(h) => (h % 3 === 0 ? String(h).padStart(2, "0") : "")}
         height={80}
         format={(v) => `${Math.round(v * 100)}% of pushes`}
         highlight={top3}
-        summary={`Share of ${page.name}'s pushes by hour of day (Dublin) over ${page.days.length} days. Busiest: ${busiest || "none"}.`}
+        summary={`Share of ${page.name}'s pushes by hour of day (Irish time) over ${(page.days || []).length} days. Busiest: ${busiest || "none"}.`}
       />
     </>
+  );
+}
+
+// Footer: what the numbers are and how fresh. No counts, no notes about what is left out.
+function TrackerNote({ snap }) {
+  return (
+    <div className="text-xs text-slate-500 space-y-1">
+      <p>{STANDARD_LINE}</p>
+      <p>{snap.caveat}</p>
+      <p>Data to {snap.data_to}. Updated every morning.</p>
+      {snap.demo && (
+        <p className="font-semibold text-amber-700">Demo data: the brands and pushes on this page are invented for layout review.</p>
+      )}
+    </div>
   );
 }
 
@@ -633,7 +618,7 @@ function Tracker() {
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    document.title = "Competitor tracker | NotiFlow";
+    document.title = "Brand tracker | NotiFlow";
   }, []);
 
   const gate = <TrackerGate access={access} returnTo="/tracker" />;
@@ -703,11 +688,8 @@ function Tracker() {
   const pages = snap.brand_pages || {};
   const nameOf = Object.fromEntries(eligible.map((b) => [b.slug, b.name]));
   const picks = (access.me.brands || []).filter((s) => nameOf[s]);
-  const dropped = (access.me.brands || []).filter((s) => !picks.includes(s));
   const choosing = editing || !picks.length;
   const pending = picks.some((s) => !pages[s]); // just saved new picks; their data is on its way
-  // One per-day scale for every tracked brand, so equal heights mean equal sends (data-viz.md change 4).
-  const dayMax = Math.max(1, ...picks.flatMap((s) => pages[s]?.per_day || []));
 
   const feed = picks
     .filter((s) => pages[s])
@@ -719,10 +701,10 @@ function Tracker() {
     <PushPageShell app title="Your tracker" path="/tracker">
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-700">
-          {access.me.billing?.source === "stripe" ? "Competitor tracker" : "Competitor tracker · early access"}
+          Brand tracker
         </p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">
-          {picks.length ? `Your tracker: ${picks.map((s) => nameOf[s]).join(", ")}` : "Your competitor tracker"}
+          {picks.length ? `Your tracker: ${picks.map((s) => nameOf[s]).join(", ")}` : "Your brand tracker"}
         </h1>
         <p className="text-slate-700">
           What each brand pushed, when, and with which offers, updated every morning.
@@ -733,9 +715,11 @@ function Tracker() {
             <button type="button" onClick={() => setEditing(true)} className="font-semibold text-pink-700 hover:underline">
               Change brands
             </button>
-            <Link to={`/tracker/digest${DEV_PREVIEW ? "?preview=1" : ""}`} className="font-semibold text-pink-700 hover:underline">
-              Preview the weekly email
-            </Link>
+            {TRACKER_DIGEST && (
+              <Link to={`/tracker/digest${DEV_PREVIEW ? "?preview=1" : ""}`} className="font-semibold text-pink-700 hover:underline">
+                Preview the weekly email
+              </Link>
+            )}
             {FEATURE_COPY_CHECK && (
               <Link to={`/tracker/copy-check${DEV_PREVIEW ? "?preview=1" : ""}`} className="font-semibold text-pink-700 hover:underline">
                 Copy check
@@ -764,13 +748,6 @@ function Tracker() {
 
       {FEATURE_MARKET_TRACKER && <MarketPanel me={access.me} onSave={access.saveMarket} />}
 
-      {dropped.length > 0 && !choosing && (
-        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
-          {dropped.length === 1 ? "One brand you picked doesn't" : `${dropped.length} brands you picked don't`} have enough
-          recent data to show right now. They'll come back when they do.
-        </p>
-      )}
-
       {choosing ? (
         <Picker
           snap={snap}
@@ -798,11 +775,11 @@ function Tracker() {
             )}
           </Panel>
           {picks.map((s) => (
-            <BrandTimeline key={s} page={pages[s]} getToken={access.getToken} dayMax={dayMax} />
+            <BrandTimeline key={s} page={pages[s]} getToken={access.getToken} />
           ))}
         </>
       )}
-      <DataNote snap={snap} />
+      <TrackerNote snap={snap} />
     </PushPageShell>
   );
 }

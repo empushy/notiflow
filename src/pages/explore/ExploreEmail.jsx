@@ -7,7 +7,7 @@
 // Shares and bands only (decision 47): no counts, no brand lists, no e-mail text (decision 50), no open or click
 // figures. Views not ready for a market are simply absent; nothing says why.
 // Filters: the shared push + email set (utils/channelFilters.js): sector, market, language, period, brand.
-// "What they send" (/explore/email/labels) shows only when the API grants it (allowlist until the labels launch).
+// "What they send" (/explore/email/labels) shows only when the API grants it (signed-in accounts since 2026-12-19).
 import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -548,7 +548,7 @@ function Detail({ view, filters, signedOut, paid, labels }) {
   );
 }
 
-// Whether this account sees "What they send" (the API's allowlist until the labels launch), or the preview sample.
+// Whether this account sees "What they send" (the API grants signed-in accounts since 2026-12-19), or the preview sample.
 function useLabelsAccess() {
   const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
   const sample = sampleAllowed();

@@ -1,5 +1,5 @@
 // Explore > Email, labelled views (/explore/email/labels). The API decides who sees them (GET /web/email/labels/access:
-// an allowlist until the labels launch, then signed-in accounts, validated labels only); this file only asks.
+// signed-in accounts, validated labels only, since 2026-12-19; the allowlist also sees early reads); this file only asks.
 // Preview builds (any host but the live site) can show a sample layout with ?sample=1, so a design review works without
 // an account. The sample is invented: round shares, no brand, no e-mail text, and the page says so.
 

@@ -8,7 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 
-import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS, TRACKER } from "../../flags.js";
 import { navGroups } from "../../nav.js";
 import { loadMeta, searchExploreBrands } from "../../utils/explore";
 import { matchPages } from "../../utils/vizInsights";
@@ -40,7 +40,7 @@ export default function CommandPalette() {
   const back = useRef(null);
   const pages = useMemo(
     () => [
-      ...navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS }).flatMap((g) => g.items.map((i) => ({ label: i.label, hint: i.hint, to: i.to, group: g.label }))),
+      ...navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS, TRACKER }).flatMap((g) => g.items.map((i) => ({ label: i.label, hint: i.hint, to: i.to, group: g.label }))),
       ...EXTRA,
     ],
     [],

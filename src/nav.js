@@ -7,7 +7,7 @@ export const MAIN_NAV = [
   {
     to: "/watch",
     label: "Watch",
-    match: ["/watch"],
+    match: ["/watch", "/tracker"],
     purpose: "What your rivals sent this week, each against its own usual week.",
   },
   {
@@ -96,6 +96,9 @@ export function navGroups(flags = {}) {
       items: [
         { to: "/watch", label: "This week", hint: "Your market and starred brands", end: true, icon: "week" },
         { to: "/watch/brands", label: "Brands", hint: "Any brand's rhythm and pushes", match: ["/watch/"], icon: "brands" },
+        ...(flags.TRACKER === true
+          ? [{ to: "/tracker", label: "Tracker", hint: "Up to 4 brands, day by day", match: ["/tracker/"], icon: "tracker" }]
+          : []),
       ],
     },
     {

@@ -8,7 +8,7 @@ import { SIDEBAR_ICONS } from "../components/layout/navIcons.jsx";
 import AccountMenu from "../components/layout/AccountMenu";
 import { PaletteButton } from "../components/layout/CommandPalette";
 import { LockIcon } from "../components/explore/SignUpGate";
-import { CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS } from "../flags.js";
+import { CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS, TRACKER } from "../flags.js";
 
 // Desktop navigation (rendered by AppShell, lg and up). Kieran 2026-12-15: "the menu on the left is terrible".
 // A plain app sidebar: fixed 240 px, flush to the edge, the product lockup at the top, one line per page with an icon
@@ -39,7 +39,7 @@ function Sidebar() {
   const { pathname, search } = useLocation();
   const { isAuthenticated, isLoading } = useAuth0();
   const [collapsed, setCollapsed] = useCollapsed();
-  const groups = navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS });
+  const groups = navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS, TRACKER });
   const current = activeNavItem(groups, pathname);
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
 

@@ -20,6 +20,7 @@ import {
   TRACKER,
   TRACKER_BILLING,
   TRACKER_COPY_CHECK,
+  TRACKER_DIGEST,
   WATCHLIST,
   CAMPAIGN_INSIGHTS,
   EMAIL_SENDERS,
@@ -62,10 +63,10 @@ export const ROUTES = [
   { path: "/partner/benchmark-api", flag: PARTNER_KIT, muted: true, Page: page(() => import("./pages/partner/BenchmarkDocs")) },
   { path: "/demo", flag: DEMO, muted: true, Page: page(() => import("./pages/demo/Demo")) },
 
-  // Old tracker (off since decision 19, 2026-12-08: the watchlist is the product; on only with VITE_FEATURE_TRACKER=1).
-  // The pages handle sign-in themselves: signed-out visitors see a gate that keeps their place.
+  // Brand tracker (on since 2026-12-19, Kieran; VITE_FEATURE_TRACKER=0 turns it off). Paying users; the page handles
+  // sign-in itself: signed-out visitors see a gate that keeps their place. The digest preview stays off (its own flag).
   { path: "/tracker", flag: TRACKER, muted: true, Page: page(() => import("./pages/push/Tracker")) },
-  { path: "/tracker/digest", flag: TRACKER, muted: true, Page: page(() => import("./pages/push/TrackerDigest")) },
+  { path: "/tracker/digest", flag: TRACKER_DIGEST, muted: true, Page: page(() => import("./pages/push/TrackerDigest")) },
   { path: "/tracker/copy-check", flag: TRACKER_COPY_CHECK, muted: true, Page: page(() => import("./pages/tracker/CopyCheckPage")) },
 
   // Structure B, Watch · Explore · Check (decision 33, 2026-12-10). Watch, Explore and Check are public (signed-out
@@ -107,7 +108,10 @@ export const REDIRECTS = [
   ...(CAMPAIGN_INSIGHTS ? [] : [{ from: "/campaign-insights", to: "/explore" }]),
   // Decision 19 (2026-12-08): with the tracker off, its URLs (nav, emails, bookmarks) land on Watch.
   ...(TRACKER
-    ? []
+    ? [
+        ...(TRACKER_DIGEST ? [] : [{ from: "/tracker/digest", to: "/tracker" }]),
+        ...(TRACKER_COPY_CHECK ? [] : [{ from: "/tracker/copy-check", to: "/tracker" }]),
+      ]
     : ["/tracker", "/tracker/digest", "/tracker/copy-check"].map((from) => ({ from, to: WATCHLIST ? "/watch" : "/pricing" }))),
 ];
 

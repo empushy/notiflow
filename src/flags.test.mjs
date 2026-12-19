@@ -8,10 +8,11 @@ import * as flags from "./flags.js";
 test("outside a Vite build (env unset) only the launched flags are on", () => {
   assert.deepEqual(
     [...flags.DEFAULT_ON].sort(),
-    ["EMAIL_INSIGHTS", "METHODOLOGY", "WATCHLIST"],
+    ["EMAIL_INSIGHTS", "METHODOLOGY", "TRACKER", "WATCHLIST"],
   );
-  // Decision 19 (2026-12-08): the watchlist is the product; the tracker and its tools are off unless set to "1".
-  for (const name of ["TRACKER", "TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK"]) {
+  // 2026-12-19 (Kieran): the brand tracker is live in code; its tools and the digest preview stay off unless "1".
+  assert.equal(flags.FLAGS.TRACKER, true);
+  for (const name of ["TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK", "TRACKER_DIGEST"]) {
     assert.equal(flags.FLAGS[name], false, name);
   }
   for (const [name, value] of Object.entries(flags.FLAGS)) {
