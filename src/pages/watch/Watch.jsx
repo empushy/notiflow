@@ -16,6 +16,7 @@ import AppShell from "../../components/layout/AppShell";
 import BrandCombobox from "../../components/ui/BrandCombobox";
 import BrandRhythm from "../../components/watch/BrandRhythm";
 import BrandFingerprint from "../../components/viz/BrandFingerprint";
+import ComingUp from "../../components/watch/ComingUp";
 import LatestPushes from "../../components/watch/LatestPushes";
 import MarketWeek from "../../components/watch/MarketWeek";
 import StarButton from "../../components/watch/StarButton";
@@ -23,7 +24,7 @@ import StarredRows from "../../components/watch/StarredRows";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
-import { API_URL } from "../../flags.js";
+import { API_URL, COMING_UP, WEEKLY_BRIEF } from "../../flags.js";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
 import { brandBySlug, pushRecent, searchBrands } from "../../utils/brands";
 import { CAVEAT, fmtDay, marketList, watchMarketName } from "../../utils/watchlist";
@@ -107,6 +108,7 @@ function Pitch({ signedIn }) {
       <div className="max-w-2xl">
         <SampleRows />
       </div>
+      {COMING_UP ? <ComingUp /> : null}
       <NextStep to="/check">Not ready? Check a push for free</NextStep>
     </>
   );
@@ -189,6 +191,13 @@ function SignedInWatch() {
         {s.preview ? <p className="text-xs text-amber-800">Preview data (dev only).</p> : null}
       </PageHead>
       <MarketWeek onMarket={onMarket} />
+      {COMING_UP && !s.preview && (free || pages.length) ? <ComingUp /> : null}
+      {WEEKLY_BRIEF && !free && !s.error && pages.length ? (
+        <p className="text-sm max-sm:text-base text-slate-700">
+          Your weekly brief: new offers from your rivals and what is coming up.{" "}
+          <Link to="/watch/brief" className={btn.link}>Read the brief&nbsp;→</Link>
+        </p>
+      ) : null}
       <LatestPushes market={mkt.key} marketLabel={mkt.label} />
       {free ? (
         <>
@@ -314,6 +323,7 @@ export function WatchBrand() {
         </Card>
       ) : (
         <>
+          {watched && COMING_UP && !s.preview ? <ComingUp brand={slug} /> : null}
           {watched ? (
             <BrandPage p={watched} />
           ) : hasWatchlist ? (

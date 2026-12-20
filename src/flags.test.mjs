@@ -19,7 +19,7 @@ test("outside a Vite build (env unset) only the launched flags are on", () => {
   for (const [name, value] of Object.entries(flags.FLAGS)) {
     assert.equal(value, flags.DEFAULT_ON.includes(name), name);
   }
-  for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "DEMO", "PARTNER_KIT", "PII_STORAGE_LIVE"]) {
+  for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "DEMO", "PARTNER_KIT", "PII_STORAGE_LIVE", "COMING_UP", "WEEKLY_BRIEF"]) {
     assert.equal(flags.FLAGS[name], false, name);
     assert.ok(!flags.DEFAULT_ON.includes(name), name);
   }
