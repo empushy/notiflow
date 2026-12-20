@@ -15,7 +15,7 @@ const customMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Noti
 const TRUST = [
   {
     title: "What you get on day one",
-    body: <>Each brand's last 12 weeks: busy days, offer mix and campaigns, then alerts as they change.</>,
+    body: <>Each brand's last 12 weeks: busy days, offer mix and campaigns, then alerts when a sale or seasonal campaign starts.</>,
   },
   {
     title: "How far to trust each figure",
@@ -50,7 +50,7 @@ const FAQ = [
     "What does each brand page show?",
     "The brand against its own usual week, its offer mix and a timeline of its campaigns. Shares and indices, never raw totals.",
   ],
-  ["When do I get alerts?", "By email, when we see a clear start of a new campaign, a sale or a seasonal push from one of your brands."],
+  ["When do I get alerts?", "On the brand page, when we see a clear start of a sale or a seasonal campaign from one of your shopping brands. Alerts for other markets, and by email, are on the way."],
   [
     "How do I cancel?",
     `Email ${CONTACT_EMAIL}, or use the billing link in your receipt. There is no contract: your plan stops renewing and you keep access to the end of the month you paid for.`,

@@ -36,7 +36,7 @@ const PITCH_MARKETS = ["Shopping & beauty", "Entertainment & video", "Books & co
 const steps = (markets) => [
   ["Pick your market", marketList(markets)],
   ["Pick up to five rivals", "type to find a brand"],
-  ["Read the week", "one row per rival, alerts by email"],
+  ["Read the week", "one row per rival, alerts on the page"],
 ];
 
 function Steps({ markets = PITCH_MARKETS, children }) {
