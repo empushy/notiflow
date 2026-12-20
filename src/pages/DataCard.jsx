@@ -58,7 +58,7 @@ export default function DataCard() {
   const markets = coverage.markets.filter((m) => coverage.rows.some((r) => r.cells[m]));
   return (
     <ToolShell
-      title="Data card: what is in NotiFlow data"
+      title="Data card: what we cover and how far to trust it"
       description="Coverage by sector and market, how far back each channel goes, how often it updates, and how accurate each label is."
       path="/data-card"
       skipLabel="Skip to the data card"
@@ -70,10 +70,10 @@ export default function DataCard() {
         </span>
         {/* COPY (growth): headline + one-line lead */}
         <h1 className="font-extrabold text-[2rem] leading-[1.15] sm:text-5xl sm:leading-tight tracking-tight text-slate-950 mt-3 mb-3">
-          What is in NotiFlow data
+          What we cover, and how far to trust it
         </h1>
         <p className="text-[17px] leading-normal text-slate-700 sm:text-lg">
-          Where our coverage is strong, how far back it goes, and how often our labels are right.
+          Where our data is strong, how far back it goes, and how often each label is right.
         </p>
         <p className="text-[13px] text-slate-500 mt-2 sm:text-sm">Figures as of {fmtDay(fig.as_of)}.</p>
       </header>
@@ -84,9 +84,8 @@ export default function DataCard() {
         </h2>
         {/* COPY (growth): one sentence on what strong / partial / thin mean for a buyer */}
         <p className="text-slate-700 mb-3">
-          <StrongChip /> enough brands and history for sector benchmarks. <CoverageChip label="partial" /> useful for the
-          brands we track, read sector figures with care. <CoverageChip label="thin" /> a few brands only. M mobile push,
-          W web push, E email.
+          <StrongChip /> a sector figure holds on its own. <CoverageChip label="partial" /> good for direction; compare
+          with the wider market. <CoverageChip label="thin" /> a pointer only. M mobile push, W web push, E email.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -114,7 +113,14 @@ export default function DataCard() {
             </tbody>
           </table>
         </div>
-        {/* COPY (growth): "Missing a brand? Ask us" link to the coverage check (item 3) once it ships */}
+        {/* COPY (growth) 2026-12-20: mailto until the coverage check (item 3) ships, then link /check/coverage */}
+        <p className="text-slate-700 mt-3">
+          Missing a brand?{" "}
+          <a className="font-semibold text-pink-800 underline" href="mailto:hello@empushy.com?subject=Add%20a%20brand">
+            Ask us to add it
+          </a>
+          .
+        </p>
       </section>
 
       <section aria-labelledby="span-h" id="spans" className="mt-10">
@@ -129,7 +135,7 @@ export default function DataCard() {
           ))}
         </ul>
         {/* COPY (growth): breaks are shown as gaps in every chart, never as zero */}
-        <p className="text-[13px] text-slate-500 mt-2">Breaks are shown as gaps in every chart, never as zero.</p>
+        <p className="text-[13px] text-slate-500 mt-2">Where a channel has a break, charts show a gap, never a zero.</p>
       </section>
 
       <section aria-labelledby="upd-h" id="updates" className="mt-10">
@@ -151,8 +157,8 @@ export default function DataCard() {
         </h2>
         {/* COPY (growth): one line on precision ("when we say it, how often we are right") and recall ("how many we find") */}
         <p className="text-slate-700 mb-3">
-          Every label was checked by hand on messages it had not seen before. Right means: when we show the label, how often
-          it is correct. Found means: of all the messages that should carry it, how many we catch.
+          Every label was checked by hand on messages it had not seen. &ldquo;Right&rdquo;: when we show the label, how
+          often it is correct. &ldquo;Finds&rdquo;: of the messages that should carry it, how many we catch.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -179,8 +185,9 @@ export default function DataCard() {
       <Section title="What the labels do not tell you">
         {/* COPY (growth) */}
         <p className="text-slate-700">
-          Labels describe what a message says: its offer, its moment, its wording. They do not measure opens, clicks or
-          sales.
+          Labels describe what a message says: its offer, its moment, its wording. NotiFlow shows what brands send, not
+          how people respond, so there are no taps, opens or sales, and no personal data. Brands segment and personalise
+          their sends: read every figure as directional.
         </p>
       </Section>
     </ToolShell>
