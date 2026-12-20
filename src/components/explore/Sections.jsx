@@ -20,6 +20,8 @@ import { LockedSection } from "./SignUpGate";
 import { sparkLabel } from "../../utils/pace";
 import MarketMap from "../viz/MarketMap";
 import { cellLabel, sendWindowText, sendWindows } from "../../utils/vizInsights";
+import CsvExport from "../ui/CsvExport";
+import { overviewMarkets, overviewTiles, toneFamilies, toneWeekly, whenHeat, whenTiles, whenWeekday } from "../../utils/exportViews.js";
 
 // One aggregate per (path, params); re-fetches when they change. `auth` sends the token when signed in (Tone tiers).
 // `skip` fetches nothing (state stays empty), e.g. the brand overlay with no brand picked.
@@ -182,6 +184,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
 
             <section className="space-y-3" aria-labelledby="ex-all">
               <SectionHead title="The average app" note={cardScope("overview", "tiles", ctx)} id="ex-all" />
+              <CsvExport table={overviewTiles(d, { yago, marketName: label, mk, brandName, BF })} scope={cardScope("overview", "tiles", ctx)} />
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Tile
                   label="Busiest hour"
@@ -201,6 +204,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
 
             <section className="space-y-3" aria-labelledby="ex-markets">
               <SectionHead title="Market by market" note={cardScope("overview", "markets", ctx)} id="ex-markets" />
+              <CsvExport table={overviewMarkets(d)} scope={cardScope("overview", "markets", ctx)} />
               <div className={box}>
                 <MarketMap
                   markets={d.markets}
@@ -349,6 +353,7 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
                   brandPeak={Number.isFinite(BF?.peak_hour) ? BF.peak_hour : null} brandName={brandName} />
                 <p className="text-base font-medium text-slate-900">{sendWindowText(sendWindows(L.bins), label)}</p>
                 <p className="text-sm max-sm:text-base text-slate-700">{peak}{ago}</p>
+                <CsvExport table={whenHeat(L)} scope={`${cardScope("when", "heat", ctx)} · Irish time`} />
               </section>
               <div className="space-y-4">
                 <section className={`${box} space-y-2`}>
@@ -359,8 +364,10 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
                       <Meter key={i} label={WEEKDAYS[i]} value={v} tick={tick?.[i]} max={max} valueText={pct(v)} />
                     ))}
                   </ul>
+                  <CsvExport table={whenWeekday(L, { tick, tickLabel: Y ? "Same weeks last year" : "All markets" })} scope={cardScope("when", "weekday", ctx)} />
                 </section>
                 <p className="text-sm text-slate-600">{cardScope("when", "tiles", ctx)}</p>
+                <CsvExport table={whenTiles(L, { Y, BF, brandName })} scope={cardScope("when", "tiles", ctx)} />
                 <div className="grid grid-cols-2 gap-3">
                   <Tile label="Pushes per app per day" value={rate(L.cadence)}
                     foot={<Foot base={Y?.cadence != null ? `median app · a year ago ${rate(Y.cadence)}` : "median app"} extra={mine("per_day", rate)} />} />
@@ -447,6 +454,7 @@ export function ExploreToneSection({ meta, filters, brand, brandName = "" }) {
             <section className={`${box} space-y-3`}>
               <SectionHead title="Leading tone, share of pushes" note={cardScope("tone", "families", ctx)} />
               <p className="text-sm text-slate-600">{legend}</p>
+              <CsvExport table={toneFamilies(L, { Y, BT, brandName })} scope={cardScope("tone", "families", ctx)} />
               <ul>
                 {L.families.map((f) => (
                   <Meter key={f.key} label={f.label} value={f.share} tick={Y?.[f.key]} mark={BT?.[f.key]}
@@ -480,6 +488,7 @@ export function ExploreToneSection({ meta, filters, brand, brandName = "" }) {
                       ))}
                     </div>
                     <ToneTrend weekly={L.weekly} family={fam} />
+                    <CsvExport table={toneWeekly(L)} scope={cardScope("tone", "trend", ctx)} />
                     {L.weekly.some((r) => r.withheld) && (
                       <p className="text-sm text-slate-600">Grey weeks have no figure.</p>
                     )}
