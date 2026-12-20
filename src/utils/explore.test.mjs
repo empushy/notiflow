@@ -11,8 +11,8 @@ const META = {
 };
 
 test("filters round-trip through the URL and fall back to safe defaults", () => {
-  assert.deepEqual(readFilters("", META), { market: "all", window: "8w", compare: true, brand: "" });
-  assert.deepEqual(readFilters("?market=games&window=8w&compare=off", META), { market: "games", window: "8w", compare: false, brand: "" });
+  assert.deepEqual(readFilters("", META), { channel: "all", market: "all", window: "8w", compare: true, brand: "" });
+  assert.deepEqual(readFilters("?market=games&window=8w&compare=off", META), { channel: "all", market: "games", window: "8w", compare: false, brand: "" });
   assert.equal(readFilters("?brand=Sports-Direct", META).brand, "sports-direct");
   assert.equal(readFilters("?brand=%3Cscript%3E", META).brand, "");
   assert.equal(writeFilters({ market: "all", window: "8w", compare: true, brand: "temu" }, META), "?brand=temu");

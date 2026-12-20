@@ -8,13 +8,18 @@
 // figures. Views not ready for a market are simply absent; nothing says why.
 // Filters: the shared push + email set (utils/channelFilters.js): sector, market, language, period, brand.
 // "What they send" (/explore/email/labels) shows only when the API grants it (signed-in accounts since 2026-12-19).
+// Channel (channels, 2026-12-20): the channel switch above the filters (Email picked) leads back to push. The
+// brand filter is a picker: on focus the top 8 brands of the market, sector and kind of sender by public site
+// popularity (never mail volume), typing searches from the first letter (signed in; signed out it opens sign-up).
 import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import AppShell from "../../components/layout/AppShell";
 import { Meter, Tile, box } from "../../components/explore/parts";
+import ChannelSwitch from "../../components/explore/ChannelSwitch";
 import { LockedSection, useSignUp } from "../../components/explore/SignUpGate";
+import BrandCombobox from "../../components/ui/BrandCombobox";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { ExploreTabs } from "./Explore";
@@ -28,6 +33,7 @@ import {
   EMAIL_WINDOWS,
   POSITION_TEXT,
   dayName,
+  fetchEmailBrands,
   fetchEmailView,
   heatBin,
   hourText,
@@ -86,8 +92,19 @@ function useEmailView(api, filters, { skip = false, needToken = false } = {}) {
 const select = "min-h-[44px] sm:min-h-[40px] shrink-0 rounded-full border border-slate-300 bg-white pl-3 pr-8 text-base sm:text-sm font-semibold text-slate-900 hover:border-slate-900";
 
 function MoreFilters({ filters, onPick, signedOut }) {
-  const [brand, setBrand] = useState(filters.brand || "");
-  useEffect(() => setBrand(filters.brand || ""), [filters.brand]);
+  const { getAccessTokenSilently } = useAuth0();
+  const [brandName, setBrandName] = useState("");
+  useEffect(() => {
+    if (!filters.brand) setBrandName("");
+  }, [filters.brand]);
+  const token = async () => {
+    try {
+      return await getAccessTokenSilently();
+    } catch {
+      return undefined;
+    }
+  };
+  const scope = `${filters.market}|${filters.sector}|${filters.segment || DEFAULT_SEGMENT}`;
   const pickSelect = (name) => (e) => onPick({ [name]: e.target.value }, signedOut && e.target.value !== "all");
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -107,22 +124,37 @@ function MoreFilters({ filters, onPick, signedOut }) {
         <option value="all">All languages</option>
         {Object.entries(LANGUAGE_NAMES).filter(([k]) => k !== "no").map(([k, label]) => <option key={k} value={k}>{label}</option>)}
       </select>
-      <form
-        className="flex items-center gap-1"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const b = brand.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-          onPick({ brand: b }, signedOut && !!b);
-        }}
-      >
-        <label className="sr-only" htmlFor="email-brand">Brand</label>
-        <input id="email-brand" className={`${select} w-36 font-normal`} placeholder="Brand" value={brand} onChange={(e) => setBrand(e.target.value)} />
-        {filters.brand && (
-          <button type="button" className="text-sm font-semibold text-pink-700 hover:underline" onClick={() => onPick({ brand: "" }, false)}>
-            Clear
+      {filters.brand ? (
+        <span className={`${chip(true)} pr-1`}>
+          {brandName || filters.brand}
+          <button type="button" onClick={() => onPick({ brand: "" }, false)} aria-label={`Remove ${brandName || filters.brand}`}
+            className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-pink-800">
+            ×
           </button>
-        )}
-      </form>
+        </span>
+      ) : signedOut ? (
+        <button type="button" className={`${select} inline-flex items-center gap-1.5`} onClick={() => onPick({ brand: "pick" }, true)} aria-label="Brand (free account)">
+          Any brand
+        </button>
+      ) : (
+        <BrandCombobox
+          id="email-brand"
+          label="Brand"
+          hideLabel
+          className="w-56"
+          placeholder="Brand"
+          minChars={1}
+          search={async (q) => fetchEmailBrands(API_URL, filters, { q, token: await token() })}
+          searchKey={scope}
+          suggest={async () => fetchEmailBrands(API_URL, filters, { token: await token() })}
+          suggestKey={scope}
+          suggestLabel={filters.market === "all" ? "Top brands" : `Top brands in ${marketName(filters.market)}`}
+          onPick={(b) => {
+            setBrandName(b.name);
+            onPick({ brand: b.slug }, false);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -599,6 +631,8 @@ export default function ExploreEmail() {
         back={view ? { to: `/explore/email${writeEmailFilters(filters)}`, label: "All email views" } : null}
       />
       <ExploreTabs />
+      {/* no padlock on this page (UX round 2): Web push opens the push page, which shows its own sign-up sheet */}
+      <ChannelSwitch current="email" />
       {slug && !view ? (
         <EmptyState title="This page moved" action={<Link to="/explore/email" className="font-semibold text-pink-700 hover:underline">All email views</Link>} />
       ) : (

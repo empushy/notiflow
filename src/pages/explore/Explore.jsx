@@ -8,6 +8,8 @@
 //   Campaigns joins as a tab only with VITE_FEATURE_CAMPAIGN_INSIGHTS=1 (labels refreshed); /campaign-insights.
 //   /explore/email    Brand newsletters by market (VITE_FEATURE_EMAIL_INSIGHTS=1; pages/explore/ExploreEmail.jsx)
 // Every filtered tab shares the sticky filter bar (market, brand, window, same weeks last year), kept in the URL.
+// Above it, the channel switch (All push / Mobile push / Web push / Email; channels, 2026-12-20) on Overview,
+// When, Tone and Rankings: ?channel= travels with the filters and the API cuts each view to it.
 // Filters a tab cannot use show disabled with the reason; each card says its scope (utils/explore CARDS).
 // Figures come pre-built from /web/explore/* (hub/pipelines/explore/build_explore.py); nothing is computed here.
 // Decision 36 (sign-up gate): signed out, only Overview and When open. Tone, Rankings, Compare brands, Search pushes
@@ -17,6 +19,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import AppShell from "../../components/layout/AppShell";
+import ChannelSwitch from "../../components/explore/ChannelSwitch";
 import FilterBar from "../../components/explore/FilterBar";
 import { LockIcon, LockedSection, SignUpSheet } from "../../components/explore/SignUpGate";
 import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../../components/explore/BrandSections";
@@ -25,7 +28,7 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS } from "../../flags.js";
 import { EXPLORE_TABS, MAIN_NAV, exploreTabs, withKeptFilters } from "../../nav.js";
-import { TAB_FILTERS, cardScope, exploreBrandByKey, loadMeta, needsAccount, openFilters, readFilters, retryText, searchExploreBrands, writeFilters } from "../../utils/explore";
+import { TAB_FILTERS, cardScope, exploreBrandByKey, loadMeta, needsAccount, openFilters, readFilters, retryText, searchExploreBrands, topExploreBrands, writeFilters } from "../../utils/explore";
 
 const Search = lazy(() => import("../Search"));
 
@@ -123,6 +126,7 @@ function ExploreShell({ path, title, heading, children, next = { to: "/watch", l
 
 // Meta (which markets pass in which window) + filters from the URL; the bar writes back to the URL.
 function useExploreFilters() {
+  const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -159,7 +163,18 @@ function useExploreFilters() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta, wanted]);
-  const searchBrands = (q) => searchExploreBrands(API_URL, meta, q);
+  // Signed in, the picker sends the token: one letter is enough and the top 8 show on focus (channels, 2026-12-20).
+  const token = async () => {
+    if (!isAuthenticated) return undefined;
+    try {
+      return await getAccessTokenSilently();
+    } catch {
+      return undefined;
+    }
+  };
+  const channel = filters?.channel || "all";
+  const searchBrands = async (q) => searchExploreBrands(API_URL, meta, q, { channel, token: await token() });
+  const topBrands = async (market = filters?.market || "all") => topExploreBrands(API_URL, meta, { channel, market }, { token: await token() });
   const setFilters = (f, to = pathname) => {
     let q = writeFilters(f, meta);
     // Compare keeps its own ?brands= list when the window changes
@@ -167,14 +182,14 @@ function useExploreFilters() {
     if (keep) q = `${q ? `${q}&` : "?"}brands=${encodeURIComponent(keep)}`;
     navigate(`${to}${q}`, { replace: to === pathname });
   };
-  return { meta, filters, setFilters, brands, searchBrands, error, retry: () => setAttempt((a) => a + 1) };
+  return { meta, filters, setFilters, brands, searchBrands, topBrands, error, retry: () => setAttempt((a) => a + 1) };
 }
 
 // One tab under the filter bar. `tab` keys utils/explore TAB_FILTERS + CARDS: which filters apply here and what each
 // card responds to. Signed out, a URL asking for another market, window or a brand shows the open view (all markets,
 // default window) with the sign-up sheet over it; the API answers 401 for those anyway.
 function FilteredExplore({ path, title, heading, Section, tab, strip = true, account = null }) {
-  const { meta, filters: asked, setFilters, brands, searchBrands, error, retry } = useExploreFilters();
+  const { meta, filters: asked, setFilters, brands, searchBrands, topBrands, error, retry } = useExploreFilters();
   const { isAuthenticated, isLoading } = useAuth0();
   const { pathname, search } = useLocation();
   const [sheet, setSheet] = useState(null);            // {section, returnTo}
@@ -191,11 +206,14 @@ function FilteredExplore({ path, title, heading, Section, tab, strip = true, acc
   const brand = filters?.brand && brandState.data && !brandState.data.figures?.withheld ? brandState.data : null;
   const brandName = brands.find((b) => b.slug === filters?.brand)?.name || brandState.data?.brand?.name || "";
   const bar = meta ? (
+    <div className="space-y-3">
+    {tab !== "compare" && <ChannelSwitch current={filters.channel || "all"} signedOut={signedOut} />}
     <FilterBar
       meta={meta}
       filters={filters}
       brands={brands}
       searchBrands={searchBrands}
+      topBrands={signedOut ? null : topBrands}
       tab={tab}
       signedOut={signedOut}
       onLocked={(patch) =>
@@ -203,6 +221,7 @@ function FilteredExplore({ path, title, heading, Section, tab, strip = true, acc
       }
       onChange={(f) => setFilters(f, path)}
     />
+    </div>
   ) : null;
   return (
     <ExploreShell path={path} title={title} heading={heading} bar={bar} asOf={meta?.data_to || null}>

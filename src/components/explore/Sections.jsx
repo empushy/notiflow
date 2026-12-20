@@ -18,6 +18,7 @@ import {
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
 import { LockedSection } from "./SignUpGate";
 import { sparkLabel } from "../../utils/pace";
+import { channelNote } from "../../utils/channels.js";
 import MarketMap from "../viz/MarketMap";
 import { cellLabel, sendWindowText, sendWindows } from "../../utils/vizInsights";
 
@@ -60,11 +61,23 @@ export function useExplore(path, params, { auth = false, skip = false } = {}) {
 
 // A gate is never an error (2026-12-15): 401 shows the account gate (or "sign in again" when the session expired),
 // 402/403 the upgrade prompt, 400/404 a plain note; only a real failure shows the error box with Try again.
+// When the view is wider than the channel picked (e.g. mobile push over all markets before that cut is built), the
+// API says so in its filters block: one line above the figures, never an empty view (channels, 2026-12-20).
 export function Loadable({ state, children }) {
   if (state.loading) return <LoadingState label="Loading…" />;
   if (state.error) return <LoadFailed state={state} />;
-  return children(state.data);
+  const note = channelNote(state.data?.filters);
+  if (!note) return children(state.data);
+  return (
+    <>
+      <p className="text-sm max-sm:text-base text-slate-700" data-channel-note>{note}</p>
+      {children(state.data)}
+    </>
+  );
 }
+
+// The push channel as an API parameter (absent = all push, the API's default).
+export const channelParam = (filters) => (filters?.channel && filters.channel !== "all" ? filters.channel : null);
 
 function LoadFailed({ state }) {
   const { isAuthenticated, loginWithRedirect } = useAuth0();
@@ -125,7 +138,7 @@ function Foot({ base, extra }) {
 // Overview responds to every filter: findings narrow to the picked market, the tiles add the market and the brand
 // under each all-markets figure, and the market grid puts the picked market first and highlights it.
 export function ExploreOverviewSection({ meta, filters, brand, brandName = "" }) {
-  const state = useExplore("overview", { window: filters.window }, { auth: true });
+  const state = useExplore("overview", { window: filters.window, channel: channelParam(filters) }, { auth: true });
   const ctx = { filters, meta, brandName };
   const label = marketLabel(meta, filters.window, filters.market);
   const one = filters.market !== "all";
@@ -316,7 +329,7 @@ function HeatMap({ block, title, brandPeak = null, brandName = "" }) {
 }
 
 export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
-  const state = useExplore("when", { market: filters.market, window: filters.window }, { auth: true });
+  const state = useExplore("when", { market: filters.market, window: filters.window, channel: channelParam(filters) }, { auth: true });
   const label = marketLabel(meta, filters.window, filters.market);
   const ctx = { filters, meta, brandName };
   const BF = brand?.figures || null;
@@ -421,7 +434,7 @@ function ToneTrend({ weekly, family }) {
 }
 
 export function ExploreToneSection({ meta, filters, brand, brandName = "" }) {
-  const state = useExplore("tone", { market: filters.market, window: filters.window }, { auth: true });
+  const state = useExplore("tone", { market: filters.market, window: filters.window, channel: channelParam(filters) }, { auth: true });
   const [picked, setPicked] = useState(null);
   const label = marketLabel(meta, filters.window, filters.market);
   const others = useMemo(() => meta?.families || [], [meta]);

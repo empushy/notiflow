@@ -2,6 +2,9 @@
 // - Nothing is listed until you type (recent picks only), so the covered-brand list is never shown at a glance.
 // - Type to search: `search(text)` asks the server, which answers at most 8 matches and never a total (decision 47,
 //   2026-12-14). Names that start with the text come first. A small local list can still be passed as `brands`.
+// - suggest (signed in, channels, 2026-12-20): on focus with nothing typed, the top 8 brands of the market and
+//   channel by public brand size (never send volume), under `suggestLabel`; no browse-all list, no count. With
+//   minChars=1 typing searches from the first letter.
 // - Keyboard: arrows move, Enter picks, Escape closes. Rows are 44 px tall for touch. The list never grows past
 //   the viewport (max-height from the dynamic viewport, scrolls inside).
 //   <BrandCombobox id="x" label="Brand" search={(q) => Promise<[{name, slug, market}]>} onPick={(b) => ...} exclude={[slug]} />
@@ -23,6 +26,11 @@ export default function BrandCombobox({
   showRecent = true,
   className = "",
   action = null,              // (brand) => node at the end of each result row, e.g. the star (decision 37)
+  suggest = null,             // () => Promise<[{name, slug, market}]>: shown on focus with nothing typed (top 8)
+  suggestKey = "",            // change it to load the suggestions again (market or channel changed)
+  suggestLabel = "Top brands",
+  minChars = 2,               // the server answers from this many letters (1 signed in)
+  autoFocus = false,
 }) {
   const auto = useId().replace(/:/g, "");
   const inputId = id || `bc-${auto}`;
@@ -63,13 +71,37 @@ export default function BrandCombobox({
     };
   }, [q, hasSearch, searchKey]);
 
+  // Top brands on focus: loaded once per suggestKey, only when the list opens with nothing typed.
+  const suggestRef = useRef(suggest);
+  suggestRef.current = suggest;
+  const hasSuggest = Boolean(suggest);
+  const [tops, setTops] = useState({ key: null, items: [], loading: false });
+  useEffect(() => {
+    const load = suggestRef.current;
+    if (!load || !open || q.trim() || tops.key === suggestKey) return undefined;
+    let live = true;
+    setTops({ key: suggestKey, items: [], loading: true });
+    Promise.resolve(load())
+      .then((items) => live && setTops({ key: suggestKey, items: (items || []).slice(0, 8), loading: false }))
+      .catch(() => live && setTops({ key: suggestKey, items: [], loading: false }));
+    return () => {
+      live = false;
+      setTops((t) => (t.loading ? { key: null, items: [], loading: false } : t));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, q, hasSuggest, suggestKey]);
+
   const groups = useMemo(() => {
     if (q.trim()) return filterBrands(hasSearch ? hits.items : brands, q, { exclude });
+    if (hasSuggest) {
+      const items = tops.key === suggestKey ? tops.items.filter((b) => !exclude.includes(b.slug)) : [];
+      return items.length ? [{ market: suggestLabel, items }] : [];
+    }
     if (!showRecent) return [];
     const known = new Set(brands.map((b) => b.slug));
     const rec = recentBrands().filter((b) => !exclude.includes(b.slug) && (hasSearch || !brands.length || known.has(b.slug)));
     return rec.length ? [{ market: "Recent", items: rec }] : [];
-  }, [q, brands, exclude, showRecent, hasSearch, hits]);
+  }, [q, brands, exclude, showRecent, hasSearch, hits, hasSuggest, tops, suggestKey, suggestLabel]);
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
   useEffect(() => setActive(0), [q]);
@@ -113,7 +145,9 @@ export default function BrandCombobox({
   if (loading) hint = "Loading brands…";
   else if (text && flat.length) hint = null;
   else if (text && pending) hint = "Searching…";
-  else if (text && hasSearch && text.length < 2) hint = "Keep typing…";
+  else if (!text && hasSuggest && flat.length) hint = null;
+  else if (!text && hasSuggest && (tops.loading || tops.key !== suggestKey)) hint = "Loading brands…";
+  else if (text && hasSearch && text.length < minChars) hint = "Keep typing…";
   else if (text) hint = "No brand matches. Try other letters.";
 
   return (
@@ -131,6 +165,8 @@ export default function BrandCombobox({
         aria-autocomplete="list"
         aria-activedescendant={showList && flat[active] ? `${listId}-${active}` : undefined}
         autoComplete="off"
+        // eslint-disable-next-line jsx-a11y/no-autofocus
+        autoFocus={autoFocus}
         disabled={disabled}
         value={q}
         placeholder={placeholder}

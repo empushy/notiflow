@@ -6,16 +6,18 @@
 // (utils/explore TAB_FILTERS), never live and ignored; one "Showing: ..." line sums up the view, with Reset. Signed
 // out, only all markets and the default window are open: the other options show with a lock and open the sign-up
 // sheet (onLocked gets the filters the visitor tried, so sign-up returns them there).
+// Channel (channels, 2026-12-20) is the switch above this bar (ChannelSwitch): the market list follows it (Web push
+// is one market, so its Market chip is off with the reason), and push has no country or language split yet, so that
+// chip is off too, with one line of why. Email is a channel now, no longer a value in the market list. The brand
+// picker shows the top 8 brands of the market and channel on focus (public brand size, never send volume) and searches
+// the channel's whole list as you type.
 import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
 
 import BrandCombobox from "../ui/BrandCombobox";
 import { LockIcon } from "./SignUpGate";
-import { EMAIL_INSIGHTS } from "../../flags.js";
-import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption } from "../../utils/explore";
-
-const EMAIL_MARKET = "email-newsletters";
+import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption, marketLabel } from "../../utils/explore";
+import { CHANNEL_WHY, channelMarkets } from "../../utils/channels.js";
 const isWide = () => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 640px)").matches;
 const chip = (on) =>
   `inline-flex min-h-[44px] sm:min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-base sm:text-sm font-semibold transition ${
@@ -160,26 +162,25 @@ function Off({ label, text, why }) {
 
 const Label = ({ children, first = false }) => <span className={`${first ? "" : "ml-1 "}hidden text-sm text-slate-600 sm:inline`}>{children}</span>;
 
-export default function FilterBar({ meta, filters, onChange, brands = [], searchBrands, tab = "overview", signedOut = false, onLocked }) {
+export default function FilterBar({ meta, filters, onChange, brands = [], searchBrands, topBrands = null, tab = "overview", signedOut = false, onLocked }) {
   const applies = TAB_FILTERS[tab] || TAB_FILTERS.overview;
+  const channel = filters.channel || "all";
   const windows = Object.keys(meta?.windows || {}).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
-  const markets = meta?.windows?.[filters.window]?.markets || [];
+  const markets = channelMarkets(meta?.windows?.[filters.window]?.markets || [], channel);
   const marketOpts = [{ value: "all", label: "All markets" }, ...markets.map((m) => ({ value: m.key, label: m.label }))].map((o) => ({
     ...o,
     locked: lockedOption("market", o.value, meta, signedOut),
   }));
-  // Email newsletters sit next to the push markets (flag VITE_FEATURE_EMAIL_INSIGHTS); picking it opens Explore > Email.
-  if (EMAIL_INSIGHTS) marketOpts.push({ value: EMAIL_MARKET, label: "Email newsletters", locked: false });
-  const navigate = useNavigate();
   const windowOpts = windows.map((w) => ({ value: w, label: WINDOW_LABEL[w] || w, locked: lockedOption("window", w, meta, signedOut) }));
   const set = (patch) => onChange({ ...filters, ...patch });
   const brandLocked = lockedOption("brand", null, meta, signedOut);
   const brand = brandLocked || applies.brand !== true ? null : brands.find((b) => b.slug === filters.brand);
   const pickBrand = (b) => {
-    // the brand's market becomes the market, when that market passes in this window
+    // the brand's market becomes the market, when that market passes in this window (Web push: always the web market)
     const ok = markets.some((m) => m.key === b.marketKey);
-    set({ brand: b.slug, market: ok ? b.marketKey : "all" });
+    set({ brand: b.slug, market: channel === "web" ? filters.market : ok ? b.marketKey : "all" });
   };
+  const topLabel = channel === "web" ? "Top web push brands" : filters.market === "all" ? "Top brands" : `Top brands in ${marketLabel(meta, filters.window, filters.market)}`;
   const summary = filterSummary(tab, filters, meta, brand?.name || "");
   return (
     <div className="sticky top-16 z-20 -mx-4 border-y border-slate-200 bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-sm">
@@ -187,6 +188,8 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
         <Label first>Market</Label>
         {applies.market !== true ? (
           <Off label="Market" text="Each brand's market" why={applies.market} />
+        ) : channel === "web" ? (
+          <Off label="Market" text="All sites" why={CHANNEL_WHY.webMarket} />
         ) : (
           <ChoiceMenu
             label="Market"
@@ -194,9 +197,7 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
             options={marketOpts}
             on={filters.market !== "all"}
             onLocked={(v) => onLocked?.({ market: v })}
-            onPick={(v) =>
-              v === EMAIL_MARKET ? navigate("/explore/email") : set({ market: v, brand: brand && brand.marketKey !== v ? "" : filters.brand })
-            }
+            onPick={(v) => set({ market: v, brand: brand && brand.marketKey !== v ? "" : filters.brand })}
           />
         )}
         <Label>Brand</Label>
@@ -230,6 +231,12 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
                 label="Brand"
                 hideLabel
                 search={searchBrands}
+                searchKey={channel}
+                suggest={topBrands ? () => topBrands(filters.market) : null}
+                suggestKey={`${channel}|${filters.market}|${filters.window}`}
+                suggestLabel={topLabel}
+                minChars={topBrands ? 1 : 2}
+                autoFocus
                 placeholder="Type a brand name"
                 onPick={(b) => {
                   pickBrand(b);
@@ -239,6 +246,8 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
             )}
           />
         )}
+        <Label>Country</Label>
+        <Off label="Country and language" text="All countries" why={CHANNEL_WHY.pushCountry} />
         <Label>When</Label>
         <ChoiceMenu
           label="When"
@@ -270,7 +279,7 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
       <p className="mt-1.5 flex flex-wrap items-baseline gap-x-3 text-sm text-slate-700" aria-live="polite">
         <span>{summary}</span>
         {!isDefaultFilters({ ...filters, brand: brand ? filters.brand : "" }, meta) && (
-          <button type="button" onClick={() => onChange(defaultFilters(meta))} className="min-h-[44px] font-semibold text-pink-700 underline-offset-2 hover:underline sm:min-h-[32px]">
+          <button type="button" onClick={() => onChange(defaultFilters(meta, channel))} className="min-h-[44px] font-semibold text-pink-700 underline-offset-2 hover:underline sm:min-h-[32px]">
             Reset
           </button>
         )}

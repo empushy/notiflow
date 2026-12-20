@@ -133,6 +133,19 @@ export async function fetchEmailView(apiUrl, api, filters = {}, { token, fetchIm
   return body;
 }
 
+// The email brand filter's hints (channels, 2026-12-20): no text -> the top 8 brands of the market (country),
+// sector and kind of sender by their site's public popularity rank, never by how much mail they send; text -> at most
+// 8 brands whose name matches. Signed in only (token); rows are {name, slug} for BrandCombobox, no counts.
+export async function fetchEmailBrands(apiUrl, filters = {}, { q = "", token, fetchImpl = globalThis.fetch } = {}) {
+  if (!token) return [];
+  const params = new URLSearchParams(apiQuery({ market: filters.market, sector: filters.sector, segment: filters.segment }));
+  if (String(q || "").trim()) params.set("q", String(q).trim());
+  const res = await fetchImpl(`${apiUrl}/web/email/brands?${params}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) return [];
+  const body = await res.json().catch(() => ({}));
+  return (body.brands || []).slice(0, 8).map((b) => ({ name: b.name, slug: b.key, market: "Brands" }));
+}
+
 // Words this page must never use (capture method; decision 50 / spec section 0). Tested over the page sources.
 export const BANNED_WORDS = [/\bphones?\b/i, /\bdevices?\b/i, /emulator/i, /\bPi\b/, /\bpanel\b/i, /monitored/i, /collector/i,
   /\bobserved\b/i, /\bcollection\b/i, /captur/i, /scrap/i, /open rate/i, /click rate/i, /not enough data/i];

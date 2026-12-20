@@ -1,6 +1,7 @@
 // Explore v2 (decision 33 follow-up; insights spec 2026-12-10): filters in the URL, the /web/explore/* calls and
 // small formatters. Pure except the fetch helpers, so `node --test` can import it.
 import { getCache } from "./getCache.js";
+import { PUSH_CHANNELS, WEB_MARKET, channelLabel, marketFor } from "./channels.js";
 
 // Labels for every look-back the builder may publish; the bar lists only the windows meta has.
 export const WINDOW_LABEL = {
@@ -10,22 +11,27 @@ export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 // Filters <-> URL (?sector=&window=&compare=&brand=): links and shared views reproduce the same view. The push "market"
 // is the sector: it is written as ?sector= (the shared push + email name, utils/channelFilters.js) and the old ?market=
-// still reads, so older links keep working.
+// still reads, so older links keep working. ?channel=mobile|web is the top-level channel (utils/channels.js; absent =
+// all push): Web push pins the market to the web market, Mobile push leaves it out.
 export function readFilters(search, meta) {
   const q = new URLSearchParams(search || "");
   const windows = meta?.windows || {};
   const def = meta?.default_window || "8w";
   const window = windows[q.get("window")] ? q.get("window") : def;
   const markets = (windows[window]?.markets || []).map((m) => m.key);
-  const m = (q.get("sector") || q.get("market") || "all").toLowerCase();
+  const c = (q.get("channel") || "all").toLowerCase();
+  const channel = PUSH_CHANNELS.includes(c) && (c !== "web" || markets.includes(WEB_MARKET)) ? c : "all";
+  const m = marketFor(channel, (q.get("sector") || q.get("market") || "all").toLowerCase());
   // brand: a slug (the API checks it is a listed brand); one brand overlays its figures on its market
   const b = (q.get("brand") || "").toLowerCase();
-  return { market: markets.includes(m) ? m : "all", window, compare: q.get("compare") !== "off", brand: /^[a-z0-9-]{1,80}$/.test(b) ? b : "" };
+  return { channel, market: markets.includes(m) ? m : "all", window, compare: q.get("compare") !== "off", brand: /^[a-z0-9-]{1,80}$/.test(b) ? b : "" };
 }
 
 export function writeFilters(f, meta) {
   const q = new URLSearchParams();
-  if (f.market && f.market !== "all") q.set("sector", f.market);
+  const channel = PUSH_CHANNELS.includes(f.channel) ? f.channel : "all";
+  if (channel !== "all") q.set("channel", channel);
+  if (f.market && f.market !== "all" && channel !== "web") q.set("sector", f.market);
   if (f.window && f.window !== (meta?.default_window || "8w")) q.set("window", f.window);
   if (f.compare === false) q.set("compare", "off");
   if (f.brand) q.set("brand", f.brand);
@@ -147,10 +153,20 @@ export function _resetExploreCache() {
 // ---------------------------------------------------------------- step 3: brands, compare, rankings
 // The picker typeahead (decision 47, 2026-12-14): /web/explore/brands?q= answers at most 8 matches, never the list or
 // a total; ?key= resolves one brand already in the URL. Rows come back as BrandCombobox wants them.
-export function searchExploreBrands(apiUrl, meta, q, opts) {
+// opts.channel narrows to one push channel; with opts.token (signed in) one letter is enough.
+export function searchExploreBrands(apiUrl, meta, q, opts = {}) {
   const text = String(q || "").trim();
   if (!text) return Promise.resolve([]);
-  return fetchExplore(apiUrl, "brands", { q: text }, opts).then((r) => toPicker(r.brands, meta));
+  const { channel, ...rest } = opts || {};
+  return fetchExplore(apiUrl, "brands", { q: text, channel: channel && channel !== "all" ? channel : null }, rest).then((r) => toPicker(r.brands, meta));
+}
+// The brand filter's hints on focus (channels, 2026-12-20): the top 8 brands of the market and channel by public
+// brand size (store installs for apps, site popularity rank for web push), never by how much they send. Signed in
+// only (opts.token). No counts and no total come back.
+export function topExploreBrands(apiUrl, meta, { channel = "all", market = "all" } = {}, opts = {}) {
+  if (!opts?.token) return Promise.resolve([]);
+  const params = { top: 1, channel: channel !== "all" ? channel : null, market: market !== "all" ? market : null };
+  return fetchExplore(apiUrl, "brands", params, opts).then((r) => toPicker(r.brands, meta));
 }
 export function exploreBrandByKey(apiUrl, meta, key, opts) {
   if (!key) return Promise.resolve(null);
@@ -311,7 +327,10 @@ export function cardScope(tab, card, { filters, meta, brandName = "" }) {
 export function filterSummary(tab, filters, meta, brandName = "") {
   const applies = TAB_FILTERS[tab] || TAB_FILTERS.overview;
   const parts = [];
-  if (applies.market === true) parts.push(marketLabel(meta, filters.window, filters.market));
+  if (filters.channel && filters.channel !== "all") parts.push(channelLabel(filters.channel));
+  if (filters.channel === "web") {
+    /* one market: the channel names it */
+  } else if (applies.market === true) parts.push(marketLabel(meta, filters.window, filters.market));
   else parts.push("the brands you pick, each against its own market");
   if (applies.brand === true && filters.brand && brandName) parts.push(brandName + " vs its market");
   const win = (WINDOW_LABEL[filters.window] || filters.window || "").toLowerCase();
@@ -319,21 +338,25 @@ export function filterSummary(tab, filters, meta, brandName = "") {
   return "Showing: " + parts.join(" · ");
 }
 
-export const defaultFilters = (meta) => ({ market: "all", window: meta?.default_window || "8w", compare: true, brand: "" });
+// Reset keeps the channel (it is the switch above the bar, not one of the bar's filters).
+export const defaultFilters = (meta, channel = "all") => ({
+  channel, market: marketFor(channel, "all"), window: meta?.default_window || "8w", compare: true, brand: "",
+});
 
 export function isDefaultFilters(f, meta) {
-  const d = defaultFilters(meta);
+  const d = defaultFilters(meta, f?.channel || "all");
   return !!f && f.market === d.market && f.window === d.window && f.compare === d.compare && !f.brand;
 }
 
-// Signed out: only all markets, the default window and no brand. needsAccount says a URL asks for more.
+// Signed out: only all markets, the default window and no brand (web push is a market, so the Web push channel needs
+// an account too, as before). needsAccount says a URL asks for more.
 export function needsAccount(f, meta) {
   const d = defaultFilters(meta);
-  return !!f && (f.market !== "all" || f.window !== d.window || !!f.brand);
+  return !!f && (f.market !== "all" || f.window !== d.window || !!f.brand || f.channel === "web");
 }
 export function openFilters(f, meta) {
   const d = defaultFilters(meta);
-  return { ...f, market: "all", window: d.window, brand: "" };
+  return { ...f, channel: f?.channel === "web" ? "all" : f?.channel || "all", market: "all", window: d.window, brand: "" };
 }
 
 // Is this option locked for the visitor? ("all" markets and the default window never are.)

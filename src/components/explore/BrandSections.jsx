@@ -11,7 +11,7 @@ import BrandCombobox from "../ui/BrandCombobox";
 import { btn } from "../ui/tokens";
 import { API_URL } from "../../flags.js";
 import { BRAND_METRICS, WINDOW_LABEL, cardScope, downloadRankingsCsv, marketLabel, pct, rankPlace, rankValue, shownRankRows, writeFilters } from "../../utils/explore";
-import { Caveat, Loadable, SectionHead, useExplore } from "./Sections";
+import { Caveat, Loadable, SectionHead, channelParam, useExplore } from "./Sections";
 import { Meter, box } from "./parts";
 import ToneMix from "../viz/ToneMix";
 
@@ -338,7 +338,7 @@ function RankingCard({ def, table, brands, meta, filters, tier }) {
 }
 
 export function ExploreRankingsSection({ meta, filters }) {
-  const state = useExplore("rankings", { market: filters.market, window: filters.window }, { auth: true });
+  const state = useExplore("rankings", { market: filters.market, window: filters.window, channel: channelParam(filters) }, { auth: true });
   const { getAccessTokenSilently } = useAuth0();
   const [csv, setCsv] = useState("");
   const label = marketLabel(meta, filters.window, filters.market);
@@ -353,7 +353,7 @@ export function ExploreRankingsSection({ meta, filters }) {
           setCsv("Preparing…");
           try {
             const token = await getAccessTokenSilently();
-            await downloadRankingsCsv(API_URL, { market: filters.market, window: filters.window }, token);
+            await downloadRankingsCsv(API_URL, { market: filters.market, window: filters.window, ...(channelParam(filters) ? { channel: channelParam(filters) } : {}) }, token);
             setCsv("");
           } catch {
             setCsv("The export could not be prepared. Please try again.");
