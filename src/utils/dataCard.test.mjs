@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bannedHits, coverageHasCounts, fmtMonth, spanLine, LABELS } from "./dataCard.js";
+import { bannedHits, coverageHasCounts, europeSummary, fmtMonth, spanLine, LABELS, MAIN_MARKETS } from "./dataCard.js";
 
 const fig = JSON.parse(readFileSync(new URL("../data/dataCard.json", import.meta.url), "utf8"));
 const page = readFileSync(new URL("../pages/DataCard.jsx", import.meta.url), "utf8");
@@ -28,12 +28,31 @@ test("no 'N apps' or 'N brands' phrasing anywhere", () => {
   assert.equal(/\b\d+\s+(apps|brands|senders|pushes)\b/i.test(all), false);
 });
 
-test("span lines read as months and breaks", () => {
+test("span lines read as a span plus a plain gaps note, no break list", () => {
   assert.equal(fmtMonth("2020-10"), "Oct 2020");
-  assert.equal(
-    spanLine({ from: "2020-10", to: "2026-12-19", breaks: [["2024-11", "2024-12"], ["2026-05", "2026-05"]] }),
-    "Oct 2020 to 19 Dec 2026, with breaks in Nov 2024 to Dec 2024, May 2026",
-  );
+  assert.equal(spanLine({ from: "2020-10", to: "2026-12-19", gaps: true }), "Oct 2020 to 19 Dec 2026, with some gaps");
+  assert.equal(spanLine({ from: "2026-12", to: "2026-12-19", gaps: false }), "Dec 2026 to 19 Dec 2026");
+  for (const s of Object.values(fig.archive_spans)) assert.equal(s.breaks, undefined);
+});
+
+test("mobile push starts in 2020, matching 'since 2020' elsewhere", () => {
+  assert.ok(fig.archive_spans["mobile push"].from.startsWith("2020"));
+});
+
+test("every covered row shows in the visible columns (games is not hidden off-screen)", () => {
+  for (const r of fig.coverage.rows) {
+    const visible = MAIN_MARKETS.some((m) => r.cells[m]) || europeSummary(r, fig.coverage.markets);
+    assert.ok(visible, r.sector);
+  }
+  const games = fig.coverage.rows.find((r) => r.sector === "Games");
+  assert.equal(games.cells["Global apps (English)"].label, "strong");
+});
+
+test("europe summary takes the most common label, ties to the lower one", () => {
+  const ms = ["Ireland", "Germany", "France", "Spain"];
+  const row = { cells: { Germany: { label: "partial", channels: ["email"] }, France: { label: "thin", channels: ["email"] } } };
+  assert.equal(europeSummary(row, ms).label, "thin");
+  assert.equal(europeSummary({ cells: {} }, ms), null);
 });
 
 test("every label row has plain words and no raw decimals", () => {

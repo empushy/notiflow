@@ -7,7 +7,7 @@ import React from "react";
 import { ToolShell } from "../components/tools/ToolParts";
 import CoverageChip from "../components/ui/CoverageChip";
 import fig from "../data/dataCard.json";
-import { CHANNELS, LABELS, fmtDay, spanLine } from "../utils/dataCard.js";
+import { CHANNELS, LABELS, MAIN_LABELS, MAIN_MARKETS, europeSummary, fmtDay, spanLine } from "../utils/dataCard.js";
 
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
 const CH_SHORT = { "mobile push": "M", "web push": "W", email: "E" };
@@ -56,6 +56,7 @@ function Section({ title, children }) {
 export default function DataCard() {
   const { coverage, archive_spans: spans, updates, labels } = fig;
   const markets = coverage.markets.filter((m) => coverage.rows.some((r) => r.cells[m]));
+  const euMarkets = markets.filter((m) => !MAIN_MARKETS.includes(m));
   return (
     <ToolShell
       title="Data card: what we cover and how far to trust it"
@@ -87,32 +88,63 @@ export default function DataCard() {
           <StrongChip /> a sector figure holds on its own. <CoverageChip label="partial" /> good for direction; compare
           with the wider market. <CoverageChip label="thin" /> a pointer only. M mobile push, W web push, E email.
         </p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="text-slate-500">
-                <th className="py-2 pr-3 font-semibold">Sector</th>
-                {markets.map((m) => (
-                  <th key={m} className="py-2 pr-3 font-semibold whitespace-nowrap">
-                    {m}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {coverage.rows.map((r) => (
+        {/* Fits at 1280 px (and stacks on phones, nf-stack): three markets plus one Rest of Europe summary column. */}
+        <table className="nf-stack w-full text-left text-sm max-sm:text-base">
+          <thead>
+            <tr className="text-slate-500">
+              <th className="py-2 pr-3 font-semibold">Sector</th>
+              {MAIN_MARKETS.map((m) => (
+                <th key={m} className="py-2 pr-3 font-semibold">
+                  {MAIN_LABELS[m] || m}
+                </th>
+              ))}
+              <th className="py-2 pr-3 font-semibold">Rest of Europe</th>
+            </tr>
+          </thead>
+          <tbody>
+            {coverage.rows.map((r) => {
+              const eu = europeSummary(r, markets);
+              return (
                 <tr key={r.sector} className="border-t border-slate-200 align-top">
-                  <td className="py-2 pr-3 font-semibold text-slate-900 whitespace-nowrap">{r.sector}</td>
-                  {markets.map((m) => (
-                    <td key={m} className="py-2 pr-3">
+                  <td className="py-2 pr-3 font-semibold text-slate-900">{r.sector}</td>
+                  {MAIN_MARKETS.map((m) => (
+                    <td key={m} className="py-2 pr-3" data-label={MAIN_LABELS[m] || m}>
                       <Cell cell={r.cells[m]} />
                     </td>
                   ))}
+                  <td className="py-2 pr-3" data-label="Rest of Europe">
+                    {eu ? (
+                      <span className="inline-flex flex-col items-start gap-1">
+                        <Cell cell={eu} />
+                        {/* COPY (growth) */}
+                        {eu.mostly && <span className="text-[11px] text-slate-500">most markets</span>}
+                      </span>
+                    ) : (
+                      <Cell cell={null} />
+                    )}
+                  </td>
                 </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <details className="mt-3 text-sm">
+          {/* COPY (growth) */}
+          <summary className="cursor-pointer font-semibold text-slate-900">By European market</summary>
+          <ul className="mt-2 space-y-2 text-slate-700">
+            {coverage.rows
+              .filter((r) => euMarkets.some((m) => r.cells[m]))
+              .map((r) => (
+                <li key={r.sector}>
+                  <span className="font-semibold text-slate-900">{r.sector}:</span>{" "}
+                  {euMarkets
+                    .filter((m) => r.cells[m])
+                    .map((m) => `${m} ${r.cells[m].label}`)
+                    .join(", ")}
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
+          </ul>
+        </details>
         {/* COPY (growth) 2026-12-20: mailto until the coverage check (item 3) ships, then link /check/coverage */}
         <p className="text-slate-700 mt-3">
           Missing a brand?{" "}
@@ -135,7 +167,13 @@ export default function DataCard() {
           ))}
         </ul>
         {/* COPY (growth): breaks are shown as gaps in every chart, never as zero */}
-        <p className="text-[13px] text-slate-500 mt-2">Where a channel has a break, charts show a gap, never a zero.</p>
+        <p className="text-[13px] text-slate-500 mt-2">
+          Some channels have gaps. Charts show a gap as a gap, never as a zero; the{" "}
+          <a className="underline" href="/methodology">
+            methodology page
+          </a>{" "}
+          explains how gaps are handled.
+        </p>
       </section>
 
       <section aria-labelledby="upd-h" id="updates" className="mt-10">

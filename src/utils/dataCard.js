@@ -42,13 +42,31 @@ export function fmtDay(ymd) {
   return `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`;
 }
 
-// One line per channel: "Oct 2020 to 19 Dec 2026, with breaks in Nov 2024 - Jan 2025 and May - Sep 2026".
+// One line per channel: "Oct 2020 to 19 Dec 2026, with some gaps". The month-by-month break list stays internal
+// (hub datacard figures file); the methodology page explains how gaps are handled.
 export function spanLine(span) {
   if (!span) return "";
   const base = `${fmtMonth(span.from)} to ${fmtDay(span.to)}`;
-  const br = (span.breaks || []).map(([a, b]) => (a === b ? fmtMonth(a) : `${fmtMonth(a)} to ${fmtMonth(b)}`));
-  if (!br.length) return base;
-  return `${base}, with breaks in ${br.join(", ")}`;
+  return span.gaps ? `${base}, with some gaps` : base;
+}
+
+// Table columns that fit at 1280 px: Ireland, United Kingdom, Global apps, then one "Rest of Europe" column that
+// summarises the European markets; the per-market detail sits in a closed <details> below the table.
+export const MAIN_MARKETS = ["Ireland", "United Kingdom", "Global apps (English)"];
+export const MAIN_LABELS = { "Global apps (English)": "Global apps" };
+const RANK = { strong: 3, partial: 2, thin: 1 };
+
+// The label most covered European markets in a row share (ties go to the lower label); channels are the union.
+// null when no European market is covered.
+export function europeSummary(row, markets) {
+  const eu = markets.filter((m) => !MAIN_MARKETS.includes(m));
+  const cells = eu.map((m) => row.cells[m]).filter(Boolean);
+  if (!cells.length) return null;
+  const tally = {};
+  for (const c of cells) tally[c.label] = (tally[c.label] || 0) + 1;
+  const label = Object.keys(tally).sort((x, y) => tally[y] - tally[x] || RANK[x] - RANK[y])[0];
+  const channels = CHANNELS.filter((ch) => cells.some((c) => c.channels.includes(ch)));
+  return { label, channels, mostly: cells.length < eu.length || Object.keys(tally).length > 1 };
 }
 
 // Integers in the coverage part of the figures file (other than inside dates) would be counts: reject them.
