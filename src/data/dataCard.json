@@ -1,0 +1,931 @@
+{
+ "as_of": "2026-12-20",
+ "coverage": {
+  "markets": [
+   "Ireland",
+   "United Kingdom",
+   "Germany",
+   "France",
+   "Netherlands",
+   "Poland",
+   "Spain",
+   "Italy",
+   "Belgium",
+   "Austria",
+   "Switzerland",
+   "Nordics",
+   "Portugal",
+   "Global apps (English)"
+  ],
+  "rows": [
+   {
+    "sector": "Retail and shopping",
+    "cells": {
+     "Ireland": {
+      "label": "strong",
+      "channels": [
+       "mobile push",
+       "email"
+      ]
+     },
+     "United Kingdom": {
+      "label": "strong",
+      "channels": [
+       "mobile push",
+       "email"
+      ]
+     },
+     "Germany": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "France": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Netherlands": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Poland": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Spain": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Italy": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Belgium": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Austria": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Switzerland": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Nordics": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Portugal": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Food and delivery",
+    "cells": {
+     "Ireland": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     },
+     "United Kingdom": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     },
+     "France": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Spain": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Italy": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Switzerland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Travel",
+    "cells": {
+     "Ireland": {
+      "label": "thin",
+      "channels": [
+       "mobile push",
+       "email"
+      ]
+     },
+     "United Kingdom": {
+      "label": "partial",
+      "channels": [
+       "mobile push",
+       "email"
+      ]
+     },
+     "Germany": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "France": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Netherlands": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Poland": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Spain": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Italy": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Belgium": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Austria": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Switzerland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Nordics": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Portugal": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Games",
+    "cells": {
+     "Global apps (English)": {
+      "label": "strong",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Streaming and video",
+    "cells": {
+     "Ireland": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     },
+     "United Kingdom": {
+      "label": "thin",
+      "channels": [
+       "mobile push",
+       "email"
+      ]
+     },
+     "Germany": {
+      "label": "thin",
+      "channels": [
+       "mobile push",
+       "email"
+      ]
+     },
+     "France": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Netherlands": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Poland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Spain": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Italy": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Belgium": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Austria": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Nordics": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Portugal": {
+      "label": "thin",
+      "channels": [
+       "mobile push",
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "partial",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "News",
+    "cells": {
+     "Ireland": {
+      "label": "partial",
+      "channels": [
+       "mobile push",
+       "web push",
+       "email"
+      ]
+     },
+     "United Kingdom": {
+      "label": "partial",
+      "channels": [
+       "mobile push",
+       "email"
+      ]
+     },
+     "Germany": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "France": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Netherlands": {
+      "label": "partial",
+      "channels": [
+       "mobile push",
+       "email"
+      ]
+     },
+     "Poland": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Spain": {
+      "label": "thin",
+      "channels": [
+       "web push",
+       "email"
+      ]
+     },
+     "Italy": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Belgium": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Austria": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Switzerland": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "Nordics": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Portugal": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "partial",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Sport",
+    "cells": {
+     "United Kingdom": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "France": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Poland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Belgium": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Austria": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Finance",
+    "cells": {
+     "Ireland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "United Kingdom": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Germany": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "France": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Netherlands": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Poland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Spain": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Italy": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Switzerland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Nordics": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Portugal": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Health and fitness",
+    "cells": {
+     "Germany": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Austria": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "partial",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Books and comics",
+    "cells": {
+     "Germany": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "France": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Netherlands": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Poland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "partial",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Lifestyle",
+    "cells": {
+     "Ireland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "United Kingdom": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "France": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Poland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Belgium": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Education",
+    "cells": {
+     "Germany": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "France": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Spain": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Switzerland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Nordics": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "thin",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   },
+   {
+    "sector": "Tools and utilities",
+    "cells": {
+     "Ireland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "United Kingdom": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Germany": {
+      "label": "partial",
+      "channels": [
+       "email"
+      ]
+     },
+     "France": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Netherlands": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Spain": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Belgium": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Austria": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Switzerland": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Nordics": {
+      "label": "thin",
+      "channels": [
+       "email"
+      ]
+     },
+     "Global apps (English)": {
+      "label": "partial",
+      "channels": [
+       "mobile push"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "archive_spans": {
+  "mobile push": {
+   "from": "2021-01",
+   "to": "2026-12-20",
+   "breaks": [
+    [
+     "2022-12",
+     "2023-02"
+    ],
+    [
+     "2024-05",
+     "2024-05"
+    ],
+    [
+     "2024-07",
+     "2025-01"
+    ],
+    [
+     "2026-05",
+     "2026-06"
+    ],
+    [
+     "2026-08",
+     "2026-09"
+    ]
+   ]
+  },
+  "web push": {
+   "from": "2025-02",
+   "to": "2026-12-20",
+   "breaks": [
+    [
+     "2025-04",
+     "2025-04"
+    ],
+    [
+     "2026-05",
+     "2026-06"
+    ],
+    [
+     "2026-08",
+     "2026-09"
+    ],
+    [
+     "2026-11",
+     "2026-11"
+    ]
+   ]
+  },
+  "email": {
+   "from": "2026-12",
+   "to": "2026-12-20",
+   "breaks": []
+  }
+ },
+ "updates": [
+  {
+   "what": "Mobile and web push",
+   "how": "New messages are added every day overnight; charts run to the previous day."
+  },
+  {
+   "what": "Email",
+   "how": "New emails are added through the day; their labels are refreshed overnight."
+  },
+  {
+   "what": "Labels",
+   "how": "Re-checked by hand whenever a label changes; this page shows the latest check."
+  },
+  {
+   "what": "This page",
+   "how": "Rebuilt with each data refresh of the coverage labels (at least weekly)."
+  }
+ ],
+ "labels": [
+  {
+   "label": "Carries an offer",
+   "channel": "mobile and web push",
+   "plain": "Right about 98 times in 100; finds about 96 in 100 offers."
+  },
+  {
+   "label": "Offer type (percent off, money off, price, multi-buy, free delivery)",
+   "channel": "mobile and web push",
+   "plain": "Names the right main offer type about 97 times in 100."
+  },
+  {
+   "label": "Discount depth (largest percent off)",
+   "channel": "mobile and web push",
+   "plain": "Reads the right top percentage about 98 times in 100."
+  },
+  {
+   "label": "Promo code mentioned",
+   "channel": "mobile and web push",
+   "plain": "Right every time in the check; finds about 93 in 100. The code itself is never stored."
+  },
+  {
+   "label": "Reused wording (templates)",
+   "channel": "mobile and web push",
+   "plain": "Right about 98 times in 100; finds about 94 in 100."
+  },
+  {
+   "label": "Multi-day campaign",
+   "channel": "mobile and web push",
+   "plain": "Right about 91 times in 100; finds about 63 in 100, so campaign shares are 'at least' figures."
+  },
+  {
+   "label": "Moment named (Black Friday, Christmas, Diwali and more)",
+   "channel": "mobile and web push",
+   "plain": "Right 80 to 100 times in 100 across two checks; misses almost none."
+  },
+  {
+   "label": "Promotional message",
+   "channel": "mobile and web push",
+   "plain": "Right about 93 times in 100; finds about 3 in 4. Shares are floors."
+  },
+  {
+   "label": "Discount (campaign type)",
+   "channel": "mobile and web push",
+   "plain": "Right about 98 times in 100; finds about 7 in 10."
+  },
+  {
+   "label": "Seasonal (campaign type)",
+   "channel": "mobile and web push",
+   "plain": "Right about 82 times in 100; finds about 82 in 100."
+  },
+  {
+   "label": "Limited time (campaign type)",
+   "channel": "mobile and web push",
+   "plain": "Right about 83 times in 100 when shown; finds about 83 in 100."
+  },
+  {
+   "label": "New content (campaign type)",
+   "channel": "mobile and web push",
+   "plain": "Right about 93 times in 100; finds about 88 in 100."
+  },
+  {
+   "label": "News or editorial (campaign type)",
+   "channel": "mobile and web push",
+   "plain": "Right about 96 times in 100; finds about 96 in 100."
+  },
+  {
+   "label": "Deadline or urgency wording",
+   "channel": "mobile and web push",
+   "plain": "Right about 95 times in 100; finds about 6 in 10, so shares are floors."
+  },
+  {
+   "label": "Language",
+   "channel": "all channels",
+   "plain": "Names the right language about 98 to 99 times in 100."
+  },
+  {
+   "label": "Same brand across channels",
+   "channel": "all channels",
+   "plain": "Right about 97 times in 100 when we link a brand's app, site and emails."
+  },
+  {
+   "label": "Email carries an offer",
+   "channel": "email",
+   "plain": "Right 86 to 90 times in 100; finds 86 to 93 in 100 across two checks."
+  },
+  {
+   "label": "Christmas theme",
+   "channel": "email",
+   "plain": "Right about 86 times in 100."
+  }
+ ]
+}

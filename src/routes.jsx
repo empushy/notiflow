@@ -10,6 +10,7 @@
 // Note: flagged-off pages still emit a chunk in dist/ (not loaded, but fetchable). The repo is public anyway.
 import { lazy } from "react";
 import {
+  DATA_CARD,
   DEMO,
   GLANCE,
   METHODOLOGY,
@@ -45,6 +46,7 @@ export const ROUTES = [
   { path: "/pricing", flag: TRACKER_BILLING, muted: true, Page: page(() => import("./pages/TrackerPricing")) },
   { path: "/pricing", flag: !TRACKER_BILLING, Page: page(() => import("./pages/Pricing")) },
   { path: "/methodology", flag: METHODOLOGY, muted: true, Page: page(() => import("./pages/Methodology")) },
+  { path: "/data-card", flag: DATA_CARD, muted: true, Page: page(() => import("./pages/DataCard")) },
 
   // Free tools (public, no sign-in)
   { path: "/tools/decoder", muted: true, Page: page(() => import("./pages/tools/Decoder")) },

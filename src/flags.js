@@ -71,6 +71,8 @@ export const STATE_OF_PUSH = on(() => import.meta.env.VITE_FEATURE_STATE_OF_PUSH
 export const GLANCE = on(() => import.meta.env.VITE_FEATURE_GLANCE);
 export const PARTNER_KIT = on(() => import.meta.env.VITE_FEATURE_PARTNER_KIT);
 export const DEMO = on(() => import.meta.env.VITE_FEATURE_DEMO);
+// Data card (2026-12-20, REQUEST build-missing-features item 5): /data-card draft. Off unless "1"; website push needs Kieran.
+export const DATA_CARD = on(() => import.meta.env.VITE_FEATURE_DATA_CARD);
 export const PII_STORAGE_LIVE = on(() => import.meta.env.VITE_PII_STORAGE_LIVE);
 // Watchlist brand page: hide the weekly bars while a brand has under 3 baseline weeks (2026-12-10; Kieran decides).
 export const WATCHLIST_HIDE_SHORT_BASELINE = on(() => import.meta.env.VITE_FEATURE_WATCHLIST_HIDE_SHORT_BASELINE);
