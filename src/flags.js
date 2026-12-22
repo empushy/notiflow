@@ -94,6 +94,13 @@ export const EMAIL_INSIGHTS = onByDefault(() => import.meta.env.VITE_FEATURE_EMA
 export const COVERAGE_CHECK = on(() => import.meta.env.VITE_FEATURE_COVERAGE_CHECK);
 export const CSV_EXPORT = on(() => import.meta.env.VITE_FEATURE_CSV_EXPORT);
 export const MESSAGE_EXPORT = on(() => import.meta.env.VITE_FEATURE_MESSAGE_EXPORT);
+// Coming up (2026-12-20): a card on Watch home and watched brand pages with what brands did at this point last year,
+// on this year's calendar (next 4 weeks). Watchlist: the watched brands; free and signed out: a sector view without
+// brand names. Off unless "1"; the API's WATCH_COMING_UP_ENABLED decides whether there is data.
+export const COMING_UP = WATCHLIST && on(() => import.meta.env.VITE_FEATURE_COMING_UP);
+// Weekly competitor brief (2026-12-20): /watch/brief for Watchlist customers (validated line types only). Off unless
+// "1"; the API's WATCH_BRIEF_ENABLED decides whether there is data. No email is sent from here.
+export const WEEKLY_BRIEF = WATCHLIST && on(() => import.meta.env.VITE_FEATURE_WEEKLY_BRIEF);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -126,4 +133,6 @@ export const FLAGS = {
   COVERAGE_CHECK,
   CSV_EXPORT,
   MESSAGE_EXPORT,
+  COMING_UP,
+  WEEKLY_BRIEF,
 };

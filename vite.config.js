@@ -45,6 +45,8 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_COVERAGE_CHECK',
   'VITE_FEATURE_CSV_EXPORT',
   'VITE_FEATURE_MESSAGE_EXPORT',
+  'VITE_FEATURE_COMING_UP',
+  'VITE_FEATURE_WEEKLY_BRIEF',
 ]
 
 export default defineConfig(({ mode }) => {

@@ -27,6 +27,7 @@ import {
   EMAIL_SENDERS,
   EMAIL_INSIGHTS,
   COVERAGE_CHECK,
+  WEEKLY_BRIEF,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -76,6 +77,8 @@ export const ROUTES = [
   // visitors see what each does); the brand pages and Search need a free account.
   { path: "/watch", preview: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchHome") },
   { path: "/watch/brands", auth: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrands") },
+  // Weekly competitor brief (off unless VITE_FEATURE_WEEKLY_BRIEF=1): Watchlist customers; before /watch/:slug.
+  { path: "/watch/brief", flag: WEEKLY_BRIEF, auth: true, muted: true, Page: page(() => import("./pages/watch/Brief")) },
   { path: "/watch/:slug", auth: true, preview: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrand") },
   { path: "/explore", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreOverview") },
   { path: "/explore/when", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreWhen") },
