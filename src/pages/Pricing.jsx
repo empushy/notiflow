@@ -15,7 +15,7 @@ const customMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Noti
 const TRUST = [
   {
     title: "What you get on day one",
-    body: <>Each brand's last 12 weeks: busy days, offer mix and campaigns, then alerts when a sale or seasonal campaign starts.</>,
+    body: <>Each brand's last 12 weeks: busy days, offer mix and campaigns, against its market.</>,
   },
   {
     title: "How far to trust each figure",
@@ -50,7 +50,9 @@ const FAQ = [
     "What does each brand page show?",
     "The brand against its own usual week, its offer mix and a timeline of its campaigns. Shares and indices, never raw totals.",
   ],
-  ["When do I get alerts?", "On the brand page, when we see a clear start of a sale or a seasonal campaign from one of your shopping brands. Alerts for other markets, and by email, are on the way."],
+  // Decisions row 1 (2026-12-22): sale notices are switched off, so this page promises none. Growth's answer
+  // (PRICING-PAGE-COPY.md, 20 Dec), reworded; a web test guards the whole file.
+  ["Will you tell me when a rival starts a sale?", "Not yet. We switch that on only when it's right more than 8 times in 10."],
   [
     "How do I cancel?",
     `Email ${CONTACT_EMAIL}, or use the billing link in your receipt. There is no contract: your plan stops renewing and you keep access to the end of the month you paid for.`,
@@ -71,7 +73,7 @@ function Pricing() {
   return (
     <PublicShell
       title="Pricing: Watchlist €99 a month"
-      description="NotiFlow Watchlist: follow the push notifications of up to five brands you compete with, with alerts when they change. €99 a month."
+      description="NotiFlow Watchlist: follow the push notifications of up to five brands you compete with, each against its own usual week. €99 a month."
       path="/pricing"
       width="max-w-4xl"
       innerClassName="px-6 lg:px-8 pt-10 pb-16 space-y-10"
@@ -79,7 +81,7 @@ function Pricing() {
       <header className="space-y-3">
         <p className={eyebrow}>Pricing</p>
         <h1 className={type.pageH1}>See what your competitors push, every week.</h1>
-        <p className={type.lead}>Pick up to five brands. See each one against its own usual week, with alerts when a campaign or sale starts.</p>
+        <p className={type.lead}>Pick up to five brands. See each one against its own usual week.</p>
       </header>
 
       {/* The Watchlist block comes first at every width (mobile included). */}
