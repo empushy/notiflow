@@ -27,6 +27,8 @@ import { API_URL } from "../../flags.js";
 import { DEFAULT_SEGMENT, LANGUAGE_NAMES, SECTOR_NAMES, SEGMENT_NAMES, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
 import { SAMPLE, fetchLabelsAccess, labelRows, sampleAllowed } from "../../utils/emailLabels.js";
 import { HEAT_RAMP } from "../../utils/explore";
+import CsvExport from "../../components/ui/CsvExport";
+import { emailView } from "../../utils/exportViews.js";
 import {
   DAYS,
   EMAIL_VIEWS,
@@ -574,6 +576,7 @@ function Detail({ view, filters, signedOut, paid, labels }) {
   return (
     <div className="space-y-4">
       <View d={d} />
+      <CsvExport table={emailView(view.slug, d, { title: `Email: ${view.title || view.slug}`, share })} scope={`${marketName(filters.market)}, ${filters.window}`} />
       {skipped && <p className="text-sm max-sm:text-base text-slate-600">{skipped}</p>}
       {view.slug === "when" && d.teaser && <LockedSection section="email" returnTo={returnTo} />}
     </div>

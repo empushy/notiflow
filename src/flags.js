@@ -84,6 +84,15 @@ export const EMAIL_SENDERS = on(() => import.meta.env.VITE_FEATURE_EMAIL_SENDERS
 // On since 2026-12-16 (Kieran); "0" switches it off. The API's EMAIL_INSIGHTS_ENABLED decides whether there is data. Signed out sees one headline.
 export const EMAIL_INSIGHTS = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_INSIGHTS);
 
+// REQUEST-2026-12-20 (built, default OFF; each needs its API flag too):
+// - COVERAGE_CHECK: the public "Do you track my rivals?" page /coverage (API COVERAGE_CHECK_ENABLED).
+// - CSV_EXPORT: "Download CSV" + column guide on Explore, Explore > Email and Watchlist brand views (client-side,
+//   cells exactly as shown; signed out never gets per-brand tables).
+// - MESSAGE_EXPORT: the paid message-level CSV link on a Watchlist brand page (API MESSAGE_EXPORT_ENABLED; Kieran decides).
+export const COVERAGE_CHECK = on(() => import.meta.env.VITE_FEATURE_COVERAGE_CHECK);
+export const CSV_EXPORT = on(() => import.meta.env.VITE_FEATURE_CSV_EXPORT);
+export const MESSAGE_EXPORT = on(() => import.meta.env.VITE_FEATURE_MESSAGE_EXPORT);
+
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
@@ -112,4 +121,7 @@ export const FLAGS = {
   CAMPAIGN_INSIGHTS,
   EMAIL_SENDERS,
   EMAIL_INSIGHTS,
+  COVERAGE_CHECK,
+  CSV_EXPORT,
+  MESSAGE_EXPORT,
 };

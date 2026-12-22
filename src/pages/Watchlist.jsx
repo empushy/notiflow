@@ -7,6 +7,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
 
 import BrandCombobox from "../components/ui/BrandCombobox";
+import CsvExport from "../components/ui/CsvExport";
+import { API_URL, CSV_EXPORT, MESSAGE_EXPORT } from "../flags.js";
+import { watchBrand } from "../utils/exportViews.js";
+import { download } from "../utils/csvExport.js";
 import { indexVsUsual, signedPct } from "../utils/pace";
 import { filterBrands } from "../utils/brands";
 import {
@@ -188,6 +192,35 @@ function HourBars({ hours, peak, marketPeak }) {
   );
 }
 
+// Paid message-level CSV (VITE_FEATURE_MESSAGE_EXPORT + API MESSAGE_EXPORT_ENABLED, both default off; Kieran decides).
+function MessageExport({ slug, name }) {
+  const { getAccessTokenSilently } = useAuth0();
+  const [msg, setMsg] = useState("");
+  if (!MESSAGE_EXPORT || !slug) return null;
+  const get = async () => {
+    setMsg("Preparing…");
+    try {
+      const token = await getAccessTokenSilently();
+      const r = await fetch(`${API_URL || ""}/web/export/messages.csv?brand=${encodeURIComponent(slug)}&days=30`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      download(await r.text(), `notiflow-${slug}-messages.csv`);
+      setMsg("");
+    } catch (e) {
+      setMsg(e.message === "429" ? "Daily export limit reached." : "The export could not be prepared. Please try again.");
+    }
+  };
+  return (
+    <span className="inline-flex items-center gap-3 text-sm">
+      <button type="button" onClick={get} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 underline-offset-4 hover:underline">
+        Download {name}&apos;s messages (last 30 days)
+      </button>
+      {msg && <span role="status" className="text-slate-600">{msg}</span>}
+    </span>
+  );
+}
+
 function CompareRow({ label, brand, market, note }) {
   return (
     <tr className="border-t border-gray-100">
@@ -208,6 +241,12 @@ export function BrandPage({ p }) {
   const cs = p.campaign_share || {};
   return (
     <div className="space-y-6">
+      {(CSV_EXPORT || MESSAGE_EXPORT) && (
+        <div className="flex flex-wrap items-center gap-x-5">
+          <CsvExport table={watchBrand(p, { hourLabel })} scope={`${p.name}, Watchlist page`} />
+          <MessageExport slug={p.slug} name={p.name} />
+        </div>
+      )}
       <section id="events" className="min-w-0">
         <h2 className="text-base font-semibold text-slate-900">Changes in the last 30 days</h2>
         <p className="text-xs text-slate-600 mt-0.5 mb-2">The same events go out as alerts.</p>

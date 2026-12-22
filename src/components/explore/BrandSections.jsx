@@ -14,6 +14,8 @@ import { BRAND_METRICS, WINDOW_LABEL, cardScope, downloadRankingsCsv, marketLabe
 import { Caveat, Loadable, SectionHead, channelParam, useExplore } from "./Sections";
 import { Meter, box } from "./parts";
 import ToneMix from "../viz/ToneMix";
+import CsvExport from "../ui/CsvExport";
+import { brandStrip, compareTable, rankingsTable } from "../../utils/exportViews.js";
 
 const THIN = "Not enough pushes in these weeks for a fair figure (brands need 20 or more).";
 
@@ -100,6 +102,7 @@ export function BrandStrip({ meta, filters, state, scope }) {
                 )}
               </>
             )}
+            <CsvExport table={brandStrip(d, (k) => familyLabel(meta, k))} scope={scope || WINDOW_LABEL[filters.window]} />
             <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm max-sm:text-base">
               <Link to={`/watch/${encodeURIComponent(b.key)}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">
                 Open {b.name}&apos;s page&nbsp;→
@@ -268,6 +271,7 @@ function CompareTable({ meta, filters, rows, tier }) {
           ))}
         </tbody>
       </table>
+      <CsvExport className="mt-2" table={compareTable(rows, (k) => familyLabel(meta, k), families)} scope={WINDOW_LABEL[filters.window]} />
       {tier !== "paid" && families.length > 0 && (
         <p className="mt-3 text-sm max-sm:text-base text-slate-600">
           Tone preview: each brand's three leading tone families, to the nearest 5 points. The full mix comes with{" "}
@@ -379,6 +383,8 @@ export function ExploreRankingsSection({ meta, filters }) {
                 </div>
               )}
             </div>
+            <CsvExport table={rankingsTable(shown, d.tables, d.brands || {}, (t) => shownRankRows(t, d.tier, (k) => d.brands?.[k]?.name), BAND_TEXT)}
+              scope={cardScope("rankings", "tables", { filters, meta })} />
             {d.limited && <Upgrade>You see each ranking's top 3. Watchlist shows the top 10, where your own brands sit, and a CSV export.</Upgrade>}
             <div className="grid gap-4 lg:grid-cols-2">{general.map(card)}</div>
             {tone.length > 0 && (

@@ -25,6 +25,7 @@ import {
   CAMPAIGN_INSIGHTS,
   EMAIL_SENDERS,
   EMAIL_INSIGHTS,
+  COVERAGE_CHECK,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -85,6 +86,8 @@ export const ROUTES = [
   { path: "/explore/email", flag: EMAIL_INSIGHTS, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
   { path: "/explore/email/:view", flag: EMAIL_INSIGHTS, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
   { path: "/check", muted: true, Page: page(() => import("./pages/check/Check")) },
+  // "Do you track my rivals?" (REQUEST-2026-12-20 item 3); off unless VITE_FEATURE_COVERAGE_CHECK=1
+  { path: "/coverage", flag: COVERAGE_CHECK, muted: true, Page: page(() => import("./pages/Coverage")) },
   // Campaign Insights: hidden until its labels are refreshed (decision 33). Kept behind VITE_FEATURE_CAMPAIGN_INSIGHTS;
   // with the flag off the URL lands on Explore (REDIRECTS).
   { path: "/campaign-insights", flag: CAMPAIGN_INSIGHTS, auth: true, muted: true, Page: page(() => import("./pages/CampaignInsights")) },
