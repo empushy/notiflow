@@ -3,11 +3,12 @@
 // Figures: src/data/dataCard.json, written by hub team/insights/datacard/build_card_json.py (labels only).
 // Copy: plain draft by insights; growth polishes every string marked COPY. Rules for this page: never state how data
 // is captured; no counts of pushes, apps or brands; never how many brands we track; labels are strong / partial / thin only.
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ToolShell } from "../components/tools/ToolParts";
 import CoverageChip from "../components/ui/CoverageChip";
 import fig from "../data/dataCard.json";
-import { CHANNELS, LABELS, MAIN_LABELS, MAIN_MARKETS, europeSummary, fmtDay, spanLine } from "../utils/dataCard.js";
+import { API_URL } from "../flags.js";
+import { CHANNELS, LABELS, MAIN_LABELS, MAIN_MARKETS, europeSummary, fetchLabelStatus, fmtDay, spanLine, visibleLabels } from "../utils/dataCard.js";
 
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
 const CH_SHORT = { "mobile push": "M", "web push": "W", email: "E" };
@@ -54,7 +55,16 @@ function Section({ title, children }) {
 }
 
 export default function DataCard() {
-  const { coverage, archive_spans: spans, updates, labels } = fig;
+  const { coverage, archive_spans: spans, updates } = fig;
+  const [validated, setValidated] = useState(null);        // email label status from the API; null = hide email rows
+  useEffect(() => {
+    let live = true;
+    fetchLabelStatus(API_URL).then((v) => live && setValidated(v));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const labels = visibleLabels(fig.labels, validated);
   const markets = coverage.markets.filter((m) => coverage.rows.some((r) => r.cells[m]));
   const euMarkets = markets.filter((m) => !MAIN_MARKETS.includes(m));
   return (

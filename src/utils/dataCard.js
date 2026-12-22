@@ -74,3 +74,32 @@ export function coverageHasCounts(fig) {
   const txt = JSON.stringify({ coverage: fig.coverage, archive_spans: fig.archive_spans });
   return /\d/.test(txt.replace(/\d{4}-\d{2}(-\d{2})?/g, ""));
 }
+
+// Email label rows on the accuracy table follow the API's validated status (GET /web/email/labels/status, read from
+// api app/data/email_label_status.json), never a value baked into this page: a held label (email has_offer since
+// 22 Dec 2026, fresh check P .74) drops off without a web release. Fail closed: an email row shows only when its key
+// is known and the API says validated true; while loading, on any error, or for an unmapped email row, it is hidden.
+export const EMAIL_LABEL_KEY = Object.freeze({ "Email carries an offer": "has_offer", "Christmas theme": "christmas" });
+
+export function emailLabelKey(row) {
+  return row?.status_key || EMAIL_LABEL_KEY[row?.label] || null;
+}
+
+export function visibleLabels(labels, validated) {
+  return (labels || []).filter((l) => {
+    if (l.channel !== "email") return true;
+    const key = emailLabelKey(l);
+    return Boolean(key && validated && validated[key] === true);
+  });
+}
+
+export async function fetchLabelStatus(apiUrl, fetchImpl = globalThis.fetch) {
+  try {
+    const r = await fetchImpl(`${apiUrl}/web/email/labels/status`);
+    if (!r.ok) return null;
+    const body = await r.json();
+    return body && typeof body.validated === "object" && body.validated ? body.validated : null;
+  } catch {
+    return null;
+  }
+}

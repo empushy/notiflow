@@ -61,3 +61,24 @@ test("every label row has plain words and no raw decimals", () => {
     assert.equal(/0\.\d/.test(l.plain), false, l.plain);
   }
 });
+
+
+// 2026-12-22: email has_offer is held (api 01af7b3), so its data card row must follow the API's validated status.
+test("email label rows follow the API's validated status and fail closed", async () => {
+  const { visibleLabels, fetchLabelStatus, emailLabelKey } = await import("./dataCard.js");
+  const email = fig.labels.filter((l) => l.channel === "email");
+  assert.ok(email.length > 0);
+  for (const l of email) assert.ok(emailLabelKey(l), `email row without a status key: ${l.label}`);
+  const shown = (v) => visibleLabels(fig.labels, v).map((l) => l.label);
+  const held = shown({ has_offer: false, christmas: true });
+  assert.ok(!held.includes("Email carries an offer") && held.includes("Christmas theme"));
+  assert.ok(held.includes("Carries an offer"));                              // push rows never depend on it
+  for (const v of [null, undefined, {}]) assert.ok(!shown(v).some((x) => email.some((e) => e.label === x)));
+  assert.ok(shown({ has_offer: true, christmas: true }).includes("Email carries an offer"));
+  assert.ok(!visibleLabels([{ label: "New email thing", channel: "email" }], { x: true }).length);   // unmapped: hidden
+  const ok = async () => ({ ok: true, json: async () => ({ validated: { has_offer: false } }) });
+  assert.deepEqual(await fetchLabelStatus("https://api", ok), { has_offer: false });
+  assert.equal(await fetchLabelStatus("https://api", async () => ({ ok: false })), null);
+  assert.equal(await fetchLabelStatus("https://api", async () => { throw new TypeError("offline"); }), null);
+  assert.ok(page.includes("const labels = visibleLabels(fig.labels, validated);"));
+});
