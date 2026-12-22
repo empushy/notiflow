@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import * as flags from "./flags.js";
-import { CONSENT_TEXT, MARKETS, archiveLines, askToAdd, channelLines, checkBrand, headline, requestErrorText, suggestBrands } from "./utils/coverage.js";
+import { ARCHIVE_NOTE, CONSENT_TEXT, MARKETS, archiveLines, archiveNote, askToAdd, channelLines, checkBrand, headline, requestErrorText, suggestBrands } from "./utils/coverage.js";
 import { checkTable, dictionaryCsv, exportable, fileName, textOk, toCsv } from "./utils/csvExport.js";
 import {
   brandStrip, compareTable, emailView, overviewMarkets, overviewTiles, rankingsTable, toneFamilies, toneWeekly, watchBrand,
@@ -55,6 +55,18 @@ test("coverage archive answer: history but nothing recent, only when the API sen
   const page = readFileSync(new URL("./pages/Coverage.jsx", import.meta.url), "utf8");
   assert.match(page, /archiveLines\(a\)/);
   assert.ok(!BANNED.test(headline(OLD) + archiveLines(OLD).join(" ")));
+});
+
+test("coverage archive footnote: under a yes, only when the API sends archive_note (its archive flag)", () => {
+  assert.equal(archiveNote(YES), "");                                   // flag off: the API sends no archive_note
+  assert.equal(archiveNote({ ...YES, archive_note: true }), ARCHIVE_NOTE);
+  assert.equal(ARCHIVE_NOTE, "Months are the first in our archive; some brands have gaps.");
+  assert.equal(archiveNote({ ...OLD, archive_note: true }), "");        // a "no" shows last months, not first
+  assert.equal(archiveNote({ ...YES, archive_note: "1" }), "");
+  assert.equal(archiveNote(undefined), "");
+  const page = readFileSync(new URL("./pages/Coverage.jsx", import.meta.url), "utf8");
+  assert.match(page, /archiveNote\(a\) && <p/);
+  assert.ok(!BANNED.test(ARCHIVE_NOTE) && !COUNTISH.test(ARCHIVE_NOTE));
 });
 
 // The coverage check's "since" months may never be earlier than the data card's first month per channel. The API

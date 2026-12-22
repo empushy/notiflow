@@ -9,7 +9,7 @@ import AppShell from "../components/layout/AppShell";
 import { PageHead } from "../components/ui/PageHead";
 import { btn } from "../components/ui/tokens";
 import { API_URL } from "../flags.js";
-import { CONSENT_TEXT, MARKETS, archiveLines, askToAdd, channelLines, checkBrand, headline, requestErrorText, suggestBrands } from "../utils/coverage.js";
+import { CONSENT_TEXT, MARKETS, archiveLines, archiveNote, askToAdd, channelLines, checkBrand, headline, requestErrorText, suggestBrands } from "../utils/coverage.js";
 
 const input =
   "w-full text-base px-3.5 py-2.5 border border-slate-400 rounded-xl bg-white text-slate-900 placeholder:text-slate-500 focus:border-slate-900 focus:ring-0";
@@ -203,6 +203,7 @@ export default function Coverage() {
                 </li>
               ))}
             </ul>
+            {archiveNote(a) && <p className="text-sm text-slate-600">{archiveNote(a)}</p>}
             <Link to="/pricing" className={btn.cta}>Watch {a.brand.name} with Watchlist&nbsp;→</Link>
           </section>
         )}

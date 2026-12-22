@@ -23,6 +23,14 @@ export function archiveLines(answer) {
   return (answer.archive || []).map((c) => `${c.label}, in our archive to ${c.until_label}`);
 }
 
+// Footnote under a "yes": a "since" month is the first in our archive and the run may have gaps (2026-12-22). The API
+// sends `archive_note` only with the same COVERAGE_ARCHIVE_ENABLED flag on (default off); no new flag.
+export const ARCHIVE_NOTE = "Months are the first in our archive; some brands have gaps.";
+
+export function archiveNote(answer) {
+  return answer?.found && answer.archive_note === true ? ARCHIVE_NOTE : "";
+}
+
 export function headline(answer) {
   if (!answer) return "";
   if (answer.found) return `Yes, we track ${answer.brand.name}.`;
