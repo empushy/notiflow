@@ -16,9 +16,17 @@ export function channelLines(brand) {
   return (brand?.channels || []).map((c) => `${c.label}, since ${c.since_label}`);
 }
 
+// A "no" for a brand we hold history for but have nothing recent from. The API sends `archive` only with its
+// COVERAGE_ARCHIVE_ENABLED flag on (default off): "Mobile push, in our archive to July 2024".
+export function archiveLines(answer) {
+  if (!answer || answer.found) return [];
+  return (answer.archive || []).map((c) => `${c.label}, in our archive to ${c.until_label}`);
+}
+
 export function headline(answer) {
   if (!answer) return "";
   if (answer.found) return `Yes, we track ${answer.brand.name}.`;
+  if (archiveLines(answer).length && answer.brand?.name) return `We have ${answer.brand.name} in our archive, but nothing recent.`;
   return `We don't track ${answer.query} yet.`;
 }
 

@@ -9,7 +9,7 @@ import AppShell from "../components/layout/AppShell";
 import { PageHead } from "../components/ui/PageHead";
 import { btn } from "../components/ui/tokens";
 import { API_URL } from "../flags.js";
-import { CONSENT_TEXT, MARKETS, askToAdd, channelLines, checkBrand, headline, requestErrorText, suggestBrands } from "../utils/coverage.js";
+import { CONSENT_TEXT, MARKETS, archiveLines, askToAdd, channelLines, checkBrand, headline, requestErrorText, suggestBrands } from "../utils/coverage.js";
 
 const input =
   "w-full text-base px-3.5 py-2.5 border border-slate-400 rounded-xl bg-white text-slate-900 placeholder:text-slate-500 focus:border-slate-900 focus:ring-0";
@@ -210,6 +210,11 @@ export default function Coverage() {
           <>
             <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
               <h2 className="text-xl font-semibold text-slate-900">{headline(a)}</h2>
+              {archiveLines(a).length > 0 && (
+                <ul className="space-y-1 text-base text-slate-900">
+                  {archiveLines(a).map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              )}
               {a.did_you_mean?.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 text-base text-slate-800">
                   <span>Did you mean</span>

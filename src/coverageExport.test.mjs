@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import * as flags from "./flags.js";
-import { CONSENT_TEXT, MARKETS, askToAdd, channelLines, checkBrand, headline, requestErrorText, suggestBrands } from "./utils/coverage.js";
+import { CONSENT_TEXT, MARKETS, archiveLines, askToAdd, channelLines, checkBrand, headline, requestErrorText, suggestBrands } from "./utils/coverage.js";
 import { checkTable, dictionaryCsv, exportable, fileName, textOk, toCsv } from "./utils/csvExport.js";
 import {
   brandStrip, compareTable, emailView, overviewMarkets, overviewTiles, rankingsTable, toneFamilies, toneWeekly, watchBrand,
@@ -31,14 +31,42 @@ const YES = {
   query: "zara", found: true,
   brand: { name: "Zara", slug: "zara", channels: [
     { channel: "mobile_push", label: "Mobile push", since: "2025-02", since_label: "February 2025" },
-    { channel: "email", label: "Email", since: "2026-11", since_label: "November 2026" }] },
+    { channel: "email", label: "Email", since: "2026-12", since_label: "December 2026" }] },
 };
 const NO = { query: "Qwerty", found: false, did_you_mean: [{ name: "Zara", slug: "zara" }] };
 
 test("coverage answers read as yes / no, channels and since when", () => {
   assert.equal(headline(YES), "Yes, we track Zara.");
-  assert.deepEqual(channelLines(YES.brand), ["Mobile push, since February 2025", "Email, since November 2026"]);
+  assert.deepEqual(channelLines(YES.brand), ["Mobile push, since February 2025", "Email, since December 2026"]);
   assert.equal(headline(NO), "We don't track Qwerty yet.");
+});
+
+// API COVERAGE_ARCHIVE_ENABLED (default off): a "no" for a brand with history but nothing recent.
+const OLD = {
+  query: "asos", found: false, did_you_mean: [], brand: { name: "ASOS", slug: "asos", channels: [] },
+  archive: [{ channel: "mobile_push", label: "Mobile push", until: "2024-07", until_label: "July 2024" }],
+};
+
+test("coverage archive answer: history but nothing recent, only when the API sends it", () => {
+  assert.equal(headline(OLD), "We have ASOS in our archive, but nothing recent.");
+  assert.deepEqual(archiveLines(OLD), ["Mobile push, in our archive to July 2024"]);
+  assert.deepEqual(archiveLines(NO), []);
+  assert.deepEqual(archiveLines(YES), []);
+  const page = readFileSync(new URL("./pages/Coverage.jsx", import.meta.url), "utf8");
+  assert.match(page, /archiveLines\(a\)/);
+  assert.ok(!BANNED.test(headline(OLD) + archiveLines(OLD).join(" ")));
+});
+
+// The coverage check's "since" months may never be earlier than the data card's first month per channel. The API
+// builder clamps to the same months (api app/jobs/build_coverage.DATA_CARD_START, tested there); change both together.
+test("data card start months match the coverage builder's floor", () => {
+  const card = JSON.parse(readFileSync(new URL("./data/dataCard.json", import.meta.url), "utf8"));
+  const from = Object.fromEntries(Object.entries(card.archive_spans).map(([k, v]) => [k, v.from]));
+  assert.deepEqual(from, { "mobile push": "2020-10", "web push": "2025-01", email: "2026-12" });
+  for (const c of YES.brand.channels) {
+    const start = from[c.label.toLowerCase()];
+    assert.ok(c.since >= start, `${c.label} since ${c.since} is before the data card start ${start}`);
+  }
 });
 
 test("coverage fetches: check, at most 8 hints, and the add request body", async () => {
