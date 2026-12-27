@@ -102,6 +102,10 @@ export const COMING_UP = WATCHLIST && on(() => import.meta.env.VITE_FEATURE_COMI
 // "1"; the API's WATCH_BRIEF_ENABLED decides whether there is data. No email is sent from here.
 export const WEEKLY_BRIEF = WATCHLIST && on(() => import.meta.env.VITE_FEATURE_WEEKLY_BRIEF);
 
+// Sale in the next 7 days (2026-12-27): one line per Watchlist brand (band + plain-word reasons). Off unless "1";
+// the API's WATCHLIST_SALE7D_ENABLED decides whether pages carry it.
+export const WATCHLIST_SALE7D = WATCHLIST && on(() => import.meta.env.VITE_FEATURE_WATCHLIST_SALE7D);
+
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
@@ -135,4 +139,5 @@ export const FLAGS = {
   MESSAGE_EXPORT,
   COMING_UP,
   WEEKLY_BRIEF,
+  WATCHLIST_SALE7D,
 };

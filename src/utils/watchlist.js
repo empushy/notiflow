@@ -3,9 +3,9 @@
 // Flag here: VITE_FEATURE_WATCHLIST=1 (default off: the routes are not registered).
 // Shares, indices and rates only: no counts, no click or open rates, no persuasion fields.
 
-import { API_URL, WATCHLIST as FEATURE_WATCHLIST, WATCHLIST_HIDE_SHORT_BASELINE } from "../flags.js";
+import { API_URL, WATCHLIST as FEATURE_WATCHLIST, WATCHLIST_HIDE_SHORT_BASELINE, WATCHLIST_SALE7D } from "../flags.js";
 
-export { FEATURE_WATCHLIST, WATCHLIST_HIDE_SHORT_BASELINE };
+export { FEATURE_WATCHLIST, WATCHLIST_HIDE_SHORT_BASELINE, WATCHLIST_SALE7D };
 export const MAX_BRANDS = 5;
 export const EVENT_TYPES = ["new_campaign", "sale", "seasonal", "burst"];
 export const EVENT_LABEL = {
@@ -179,4 +179,13 @@ export function marketList(labels) {
   const names = [...new Set((labels || []).map(watchMarketName).filter(Boolean))];
   if (names.length < 2) return names.join("");
   return `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
+}
+
+// Sale in the next 7 days (hub sale7d.py via the API, VITE_FEATURE_WATCHLIST_SALE7D): band word + up to 3 reasons.
+// null when the flag is off or the page has no (or a malformed) sale7d block. The band, never a raw count.
+export const SALE7D_LABEL = { high: "Likely", medium: "Possible", low: "Unlikely" };
+export function sale7dLine(s, enabled = WATCHLIST_SALE7D) {
+  if (!enabled || !s || !SALE7D_LABEL[s.band]) return null;
+  const reasons = (Array.isArray(s.reasons) ? s.reasons : []).filter((r) => typeof r === "string" && r.trim()).slice(0, 3);
+  return { band: s.band, label: SALE7D_LABEL[s.band], reasons: reasons.join("; ") };
 }

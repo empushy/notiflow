@@ -47,6 +47,7 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_MESSAGE_EXPORT',
   'VITE_FEATURE_COMING_UP',
   'VITE_FEATURE_WEEKLY_BRIEF',
+  'VITE_FEATURE_WATCHLIST_SALE7D',
 ]
 
 export default defineConfig(({ mode }) => {

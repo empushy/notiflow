@@ -25,6 +25,7 @@ import {
   hourLabel,
   indexLabel,
   pct,
+  sale7dLine,
   showWeeklyBars,
   staleNotice,
   togglePick,
@@ -234,6 +235,20 @@ function CompareRow({ label, brand, market, note }) {
   );
 }
 
+// One line: "Sale in the next 7 days: Likely · sale pattern every ~4 weeks; last sale 26 days ago" (flag off: nothing).
+const SALE7D_TONE = { high: "text-pink-700", medium: "text-amber-700", low: "text-slate-600" };
+export function SaleLine({ s, className = "" }) {
+  const line = sale7dLine(s);
+  if (!line) return null;
+  return (
+    <p className={"text-sm text-slate-700 " + className} data-testid="sale7d">
+      <span className="font-semibold text-slate-900">Sale in the next 7 days:</span>{" "}
+      <span className={"font-semibold " + SALE7D_TONE[line.band]}>{line.label}</span>
+      {line.reasons ? <span className="text-slate-600"> · {line.reasons}</span> : null}
+    </p>
+  );
+}
+
 export function BrandPage({ p }) {
   const c = p.cadence || {};
   const o = p.offers || {};
@@ -247,6 +262,7 @@ export function BrandPage({ p }) {
           <MessageExport slug={p.slug} name={p.name} />
         </div>
       )}
+      <SaleLine s={p.sale7d} />
       <section id="events" className="min-w-0">
         <h2 className="text-base font-semibold text-slate-900">Changes in the last 30 days</h2>
         <p className="text-xs text-slate-600 mt-0.5 mb-2">The same events go out as alerts.</p>
@@ -411,6 +427,7 @@ export function WatchRow({ p, href }) {
           {withheld ? <span className="text-sm text-slate-600">{withheld}</span> : <MiniWeeks weeks={(c.weekly_index || []).slice(-3)} />}
           <span className="whitespace-nowrap font-semibold text-pink-700">Open&nbsp;→</span>
         </span>
+        <SaleLine s={p.sale7d} className="w-full text-xs" />
       </Link>
     </li>
   );

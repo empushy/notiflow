@@ -114,3 +114,17 @@ test("baseline reset shows one neutral line (decision 33)", async () => {
   assert.equal(weeklyWithheld(undefined), null);
   assert.equal(BANNED_WORDS.test(BASELINE_RESET_LINE), false);
 });
+
+test("sale in 7 days: off by default; on = band word + up to 3 reasons, nothing for bad blocks", async () => {
+  const { sale7dLine, WATCHLIST_SALE7D } = await import("./watchlist.js");
+  const s = { probability: 0.72, band: "high", reasons: ["sale pattern every ~4 weeks", "last sale 26 days ago", "sales picking up across its market", "a fourth"] };
+  assert.equal(WATCHLIST_SALE7D, false);
+  assert.equal(sale7dLine(s), null);
+  assert.deepEqual(sale7dLine(s, true), {
+    band: "high", label: "Likely", reasons: "sale pattern every ~4 weeks; last sale 26 days ago; sales picking up across its market",
+  });
+  assert.equal(sale7dLine({ band: "low", reasons: [] }, true).label, "Unlikely");
+  assert.equal(sale7dLine({ band: "certain", reasons: [] }, true), null);
+  assert.equal(sale7dLine(null, true), null);
+  assert.equal(bannedStrings(JSON.stringify(sale7dLine(s, true))).length, 0);
+});
