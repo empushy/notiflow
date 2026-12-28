@@ -17,10 +17,10 @@ import {
 const BANNED = /\b(?:phones?|devices?|emulators?|panels?|monitored|collectors?|observed|collection|dublin)\b|\bPi\b|\bclicks?\b|open rate/i;
 const COUNTISH = /\b(?:count|totals?|number of|how many|volumes?)\b|\bN brands\b|\bbrands tracked\b/i;
 
-test("coverage, CSV export and message export are default off", () => {
+test("coverage, CSV export and message export are default on since 2026-12-28 (\"0\" = off)", () => {
   for (const name of ["COVERAGE_CHECK", "CSV_EXPORT", "MESSAGE_EXPORT"]) {
-    assert.equal(flags.FLAGS[name], false, name);
-    assert.ok(!flags.DEFAULT_ON.includes(name), name);
+    assert.equal(flags.FLAGS[name], true, name);
+    assert.ok(flags.DEFAULT_ON.includes(name), name);
   }
   const routes = readFileSync(new URL("./routes.jsx", import.meta.url), "utf8");
   assert.match(routes, /path: "\/coverage", flag: COVERAGE_CHECK/);

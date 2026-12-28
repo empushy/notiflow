@@ -8,7 +8,9 @@ import * as flags from "./flags.js";
 test("outside a Vite build (env unset) only the launched flags are on", () => {
   assert.deepEqual(
     [...flags.DEFAULT_ON].sort(),
-    ["COPY_CHECK", "EMAIL_INSIGHTS", "METHODOLOGY", "TRACKER", "TRACKER_COPY_CHECK", "TRACKER_EXPORT", "WATCHLIST"],
+    ["COMING_UP", "COPY_CHECK", "COVERAGE_CHECK", "CSV_EXPORT", "DATA_CARD", "EMAIL_INSIGHTS", "EMAIL_SENDERS", "GLANCE",
+      "MESSAGE_EXPORT", "METHODOLOGY", "TRACKER", "TRACKER_COPY_CHECK", "TRACKER_EXPORT", "WATCHLIST",
+      "WATCHLIST_HIDE_SHORT_BASELINE", "WATCHLIST_SALE7D"],
   );
   // 2026-12-19 (Kieran): the brand tracker is live in code; export and copy check passed the real-data check and are
   // on with it. Alerts (failed the quality check), the digest preview, billing and the market tracker stay off.
@@ -19,7 +21,9 @@ test("outside a Vite build (env unset) only the launched flags are on", () => {
   for (const [name, value] of Object.entries(flags.FLAGS)) {
     assert.equal(value, flags.DEFAULT_ON.includes(name), name);
   }
-  for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "DEMO", "PARTNER_KIT", "PII_STORAGE_LIVE", "COMING_UP", "WEEKLY_BRIEF", "WATCHLIST_SALE7D"]) {
+  // 2026-12-28: held (billing, PII copy) or failed / no production data (the rest).
+  for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "TRACKER_DIGEST", "DEMO", "PARTNER_KIT",
+    "PII_STORAGE_LIVE", "WEEKLY_BRIEF", "CAMPAIGN_INSIGHTS", "PUSH_PAGES", "PUSH_ALERTS", "STATE_OF_PUSH"]) {
     assert.equal(flags.FLAGS[name], false, name);
     assert.ok(!flags.DEFAULT_ON.includes(name), name);
   }

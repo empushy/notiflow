@@ -9,8 +9,8 @@ import * as flags from "../flags.js";
 
 const token = async () => "t0k";
 
-test("the flag is off by default and the nav row only shows with it", () => {
-  assert.equal(flags.EMAIL_SENDERS, false);
+test("the page is on by default (2026-12-28) and the nav row only shows when a caller passes the flag", () => {
+  assert.equal(flags.EMAIL_SENDERS, true);
   const has = (f) => navGroups(f).flatMap((g) => g.items).some((i) => i.to === "/email-senders");
   assert.equal(has({}), false);
   assert.equal(has({ EMAIL_SENDERS: true }), true);

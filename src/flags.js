@@ -7,6 +7,8 @@
 // - 2026-12-19 (Kieran approved: real-data check, switch on what passes): TRACKER_EXPORT and COPY_CHECK passed and are
 //   default ON under the tracker ("0" = off). TRACKER_ALERTS failed the alert quality check and stays off; the digest
 //   preview, market picker and billing stay default OFF.
+// - 2026-12-28: GLANCE, DATA_CARD, WATCHLIST_HIDE_SHORT_BASELINE, EMAIL_SENDERS, COVERAGE_CHECK, CSV_EXPORT, MESSAGE_EXPORT,
+//   COMING_UP and WATCHLIST_SALE7D are default ON ("0" = off) after a real-data outward check.
 // - Every other flag (TRACKER_BILLING, TRACKER_ALERTS, MARKET_TRACKER, DEMO, ...) is on only when its var is exactly "1".
 //
 // Rules for this file:
@@ -68,20 +70,20 @@ export const METHODOLOGY = onByDefault(() => import.meta.env.VITE_FEATURE_METHOD
 export const PUSH_PAGES = on(() => import.meta.env.VITE_FEATURE_PUSH_PAGES);
 export const PUSH_ALERTS = on(() => import.meta.env.VITE_FEATURE_PUSH_ALERTS);
 export const STATE_OF_PUSH = on(() => import.meta.env.VITE_FEATURE_STATE_OF_PUSH);
-export const GLANCE = on(() => import.meta.env.VITE_FEATURE_GLANCE);
+export const GLANCE = onByDefault(() => import.meta.env.VITE_FEATURE_GLANCE);
 export const PARTNER_KIT = on(() => import.meta.env.VITE_FEATURE_PARTNER_KIT);
 export const DEMO = on(() => import.meta.env.VITE_FEATURE_DEMO);
 // Data card (2026-12-20, REQUEST build-missing-features item 5): /data-card draft. Off unless "1"; website push needs Kieran.
-export const DATA_CARD = on(() => import.meta.env.VITE_FEATURE_DATA_CARD);
+export const DATA_CARD = onByDefault(() => import.meta.env.VITE_FEATURE_DATA_CARD);
 export const PII_STORAGE_LIVE = on(() => import.meta.env.VITE_PII_STORAGE_LIVE);
 // Watchlist brand page: hide the weekly bars while a brand has under 3 baseline weeks (2026-12-10; Kieran decides).
-export const WATCHLIST_HIDE_SHORT_BASELINE = on(() => import.meta.env.VITE_FEATURE_WATCHLIST_HIDE_SHORT_BASELINE);
+export const WATCHLIST_HIDE_SHORT_BASELINE = onByDefault(() => import.meta.env.VITE_FEATURE_WATCHLIST_HIDE_SHORT_BASELINE);
 // Campaign Insights (decision 33, 2026-12-10): hidden until its campaign labels are refreshed on 2026 data. Off: the
 // route redirects to /explore and no nav or tab links to it. "1": /campaign-insights works and Explore shows the tab.
 export const CAMPAIGN_INSIGHTS = on(() => import.meta.env.VITE_FEATURE_CAMPAIGN_INSIGHTS);
 // Email senders (2026-12-15): the brand newsletters we follow per market (/email-senders). Off unless "1"; the API
 // (its own flag + allowlist) decides who sees data.
-export const EMAIL_SENDERS = on(() => import.meta.env.VITE_FEATURE_EMAIL_SENDERS);
+export const EMAIL_SENDERS = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_SENDERS);
 // Explore > Email for customers (2026-12-16): send times, offers, subject lines, email tools, Watchlist brand view.
 // On since 2026-12-16 (Kieran); "0" switches it off. The API's EMAIL_INSIGHTS_ENABLED decides whether there is data. Signed out sees one headline.
 export const EMAIL_INSIGHTS = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_INSIGHTS);
@@ -91,26 +93,33 @@ export const EMAIL_INSIGHTS = onByDefault(() => import.meta.env.VITE_FEATURE_EMA
 // - CSV_EXPORT: "Download CSV" + column guide on Explore, Explore > Email and Watchlist brand views (client-side,
 //   cells exactly as shown; signed out never gets per-brand tables).
 // - MESSAGE_EXPORT: the paid message-level CSV link on a Watchlist brand page (API MESSAGE_EXPORT_ENABLED; Kieran decides).
-export const COVERAGE_CHECK = on(() => import.meta.env.VITE_FEATURE_COVERAGE_CHECK);
-export const CSV_EXPORT = on(() => import.meta.env.VITE_FEATURE_CSV_EXPORT);
-export const MESSAGE_EXPORT = on(() => import.meta.env.VITE_FEATURE_MESSAGE_EXPORT);
+export const COVERAGE_CHECK = onByDefault(() => import.meta.env.VITE_FEATURE_COVERAGE_CHECK);
+export const CSV_EXPORT = onByDefault(() => import.meta.env.VITE_FEATURE_CSV_EXPORT);
+export const MESSAGE_EXPORT = onByDefault(() => import.meta.env.VITE_FEATURE_MESSAGE_EXPORT);
 // Coming up (2026-12-20): a card on Watch home and watched brand pages with what brands did at this point last year,
 // on this year's calendar (next 4 weeks). Watchlist: the watched brands; free and signed out: a sector view without
 // brand names. Off unless "1"; the API's WATCH_COMING_UP_ENABLED decides whether there is data.
-export const COMING_UP = WATCHLIST && on(() => import.meta.env.VITE_FEATURE_COMING_UP);
+export const COMING_UP = WATCHLIST && onByDefault(() => import.meta.env.VITE_FEATURE_COMING_UP);
 // Weekly competitor brief (2026-12-20): /watch/brief for Watchlist customers (validated line types only). Off unless
 // "1"; the API's WATCH_BRIEF_ENABLED decides whether there is data. No email is sent from here.
 export const WEEKLY_BRIEF = WATCHLIST && on(() => import.meta.env.VITE_FEATURE_WEEKLY_BRIEF);
 
 // Sale in the next 7 days (2026-12-27): one line per Watchlist brand (band + plain-word reasons). Off unless "1";
 // the API's WATCHLIST_SALE7D_ENABLED decides whether pages carry it.
-export const WATCHLIST_SALE7D = WATCHLIST && on(() => import.meta.env.VITE_FEATURE_WATCHLIST_SALE7D);
+export const WATCHLIST_SALE7D = WATCHLIST && onByDefault(() => import.meta.env.VITE_FEATURE_WATCHLIST_SALE7D);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
 // The launched set (default on); tests check every other flag stays default off.
-export const DEFAULT_ON = ["WATCHLIST", "METHODOLOGY", "EMAIL_INSIGHTS", "TRACKER", "TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK"];
+// 2026-12-28 (Kieran: "for anything switched off, switch it on"): the flags below passed a real-data outward check and are
+// default ON ("0" = off). Still off: billing, tracker alerts / digest / market tracker, push pages and alerts, State of
+// Push, partner kit, demo, PII_STORAGE_LIVE, Campaign Insights and the weekly brief (see each comment).
+export const DEFAULT_ON = [
+  "WATCHLIST", "METHODOLOGY", "EMAIL_INSIGHTS", "TRACKER", "TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK",
+  "GLANCE", "DATA_CARD", "WATCHLIST_HIDE_SHORT_BASELINE", "EMAIL_SENDERS", "COVERAGE_CHECK", "CSV_EXPORT",
+  "MESSAGE_EXPORT", "COMING_UP", "WATCHLIST_SALE7D",
+];
 
 export const FLAGS = {
   TRACKER,

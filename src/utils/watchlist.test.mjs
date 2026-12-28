@@ -101,8 +101,9 @@ test("stale notice: fresh, 49 h old and missing data", () => {
   assert.deepEqual(bannedStrings([msg, staleNotice(null)]), []);
 });
 
-test("short baselines: bars shown by default, hidden under 3 weeks with the flag", () => {
-  for (const n of [undefined, 0, 1, 2, 3, 7]) assert.equal(showWeeklyBars(n), true, `default ${n}`);
+test("short baselines: bars hidden under 3 weeks (flag default on since 2026-12-28), always shown with it off", () => {
+  for (const n of [undefined, 0, 1, 2, 3, 7]) assert.equal(showWeeklyBars(n, false), true, `off ${n}`);
+  assert.equal(showWeeklyBars(1), false);
   for (const n of [undefined, null, 0, 1, 2]) assert.equal(showWeeklyBars(n, true), false, `flag ${n}`);
   for (const n of [3, 4, 12]) assert.equal(showWeeklyBars(n, true), true, `flag ${n}`);
 });
@@ -115,11 +116,12 @@ test("baseline reset shows one neutral line (decision 33)", async () => {
   assert.equal(BANNED_WORDS.test(BASELINE_RESET_LINE), false);
 });
 
-test("sale in 7 days: off by default; on = band word + up to 3 reasons, nothing for bad blocks", async () => {
+test("sale in 7 days: on by default (2026-12-28); on = band word + up to 3 reasons, nothing for bad blocks", async () => {
   const { sale7dLine, WATCHLIST_SALE7D } = await import("./watchlist.js");
   const s = { probability: 0.72, band: "high", reasons: ["sale pattern every ~4 weeks", "last sale 26 days ago", "sales picking up across its market", "a fourth"] };
-  assert.equal(WATCHLIST_SALE7D, false);
-  assert.equal(sale7dLine(s), null);
+  assert.equal(WATCHLIST_SALE7D, true);
+  assert.equal(sale7dLine(s, false), null);
+  assert.notEqual(sale7dLine(s), null);
   assert.deepEqual(sale7dLine(s, true), {
     band: "high", label: "Likely", reasons: "sale pattern every ~4 weeks; last sale 26 days ago; sales picking up across its market",
   });
