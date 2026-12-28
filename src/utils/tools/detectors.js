@@ -8,8 +8,8 @@
 //     spans: [{ field: "title"|"body", start, end, label, text, kind? }]   // offsets into that field
 //   }
 // Span labels: discount, offer (free delivery), promo_code, personalised, seasonal.
-// The rules (pushSignals.js) are the baseline and the fallback: runDetector() falls back to them if the active
-// detector throws, so the tools keep working client-side. A language model plugs in with setDetector().
+// The pages read only the push tagger's Result (pushTagger.js, the model on our API); there is no rule-based fallback.
+// rulesDetector (pushSignals.js) stays as a scoring baseline for the gold set and as a fixed stand-in detector in tests.
 // scoreDetector() scores any detector against detector-gold.jsonl (labels and spans).
 import { pushSignals } from "./pushSignals.js";
 
@@ -39,25 +39,6 @@ export const rulesDetector = {
     };
   },
 };
-
-let active = rulesDetector;
-export const getDetector = () => active;
-export function setDetector(d) {
-  active = d && typeof d.detect === "function" ? d : rulesDetector;
-}
-
-// Runs the active detector; on any error (or a malformed result) the rules answer instead.
-export async function runDetector(title, body, ctx = {}) {
-  if (active !== rulesDetector) {
-    try {
-      const r = await active.detect(title, body, ctx);
-      if (r && r.labels && Array.isArray(r.spans)) return { ...r, detector: active.id };
-    } catch {
-      /* fall back to the rules */
-    }
-  }
-  return { ...rulesDetector.detect(title, body, ctx), detector: rulesDetector.id };
-}
 
 // ---- Scoring against a gold set ---------------------------------------------------------------------------
 // gold rows: { id, title, body, labels: {...}, spans: [{field, start, end, label, text}] }

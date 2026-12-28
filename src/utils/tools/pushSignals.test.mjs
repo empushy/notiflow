@@ -5,15 +5,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { decodePush, detectPromoCode, eventsIn, pushSignals } from "./pushSignals.js";
-import { parseJsonl, rulesDetector, runDetector, scoreDetector, setDetector, spanSegments } from "./detectors.js";
+import { detectPromoCode, eventsIn, pushSignals } from "./pushSignals.js";
+import { parseJsonl, rulesDetector, scoreDetector, spanSegments } from "./detectors.js";
 import { bench } from "./toolsCore.js";
-import { predict } from "./decoderCore.js";
 import { grade } from "./gradeCore.js";
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), "utf8"));
 const B = bench.normalise(read("../../../public/tools/data/benchmarks.json"));
-const M = read("../../../public/tools/data/decoder-model.json");
 const GOLD = parseJsonl(fs.readFileSync(new URL("./detector-gold.jsonl", import.meta.url), "utf8"));
 const name = (g) => `${g.id} ${g.title} | ${g.body}`;
 
@@ -34,16 +32,14 @@ test("rules detector scores 1.0 on the gold set (labels and exact spans)", () =>
   assert.equal(sc.spans_exact.recall, 1);
 });
 
-test("runDetector falls back to the rules when a plugged-in detector fails", async () => {
-  setDetector({ id: "broken", detect: () => { throw new Error("offline"); } });
-  const r = await runDetector("Merry Christmas", "Enjoy a 50% sale");
-  assert.equal(r.detector, "rules-1");
-  assert.equal(r.labels.discount, true);
-  setDetector({ id: "stub", detect: async () => ({ labels: { discount: false, personalised: true }, spans: [] }) });
-  const s = await runDetector("x", "y");
-  assert.equal(s.detector, "stub");
+test("features read labels only from the detector Result passed in; none = no labels (no rule fallback)", () => {
+  const s = { labels: { discount: false, personalised: true }, spans: [] };
   assert.equal(bench.features(B, "x", "y", s).personalised, true);
-  setDetector(null);
+  const none = bench.features(B, "Hi Aoife, welcome back", "Use code XMAS for Christmas");
+  assert.equal(none.personalised, false);
+  assert.equal(none.promoCode, false);
+  assert.deepEqual(none.events, []);
+  assert.deepEqual(none.spans, []);
 });
 
 for (const g of GOLD) {
@@ -58,16 +54,14 @@ for (const g of GOLD) {
     assert.deepEqual(s.events, L.seasonal, "events");
   });
 
-  // What the two pages actually read: bench.features (Grade + Decoder) and the decoder's final offer reading.
+  // What the two pages read from a detector Result: bench.features (Grade + Decoder). The rules stand in for the model.
   test(`tools agree: ${name(g)}`, () => {
-    const f = bench.features(B, g.title, g.body);
+    const f = bench.features(B, g.title, g.body, rulesDetector.detect(g.title, g.body));
     assert.equal(f.personalised, L.personalised, "personalised");
     assert.equal(f.discountNamed, L.discount, "discount named");
     assert.equal(f.headlinePct, L.headline_pct, "headline %");
     assert.equal(f.promoCode, L.promo_code, "promo code");
-    const d = decodePush(M, predict(M, bench.joined(g.title, g.body)), f);
-    assert.equal(d.offerType, L.offer_type, "decoder offer type");
-    assert.equal(d.discount, L.discount, "decoder discount");
+    assert.equal(f.discountInfo.offerType, L.offer_type, "offer type");
   });
 }
 
@@ -81,15 +75,16 @@ test("Reported case: greeting, welcome back, 50% sale, Christmas", () => {
 
 test("Grade your push reads the reported cases like the decoder", () => {
   const b = "Hi Aoife, welcome back. Enjoy a 50% sale in store today.";
-  const r = grade(B, "Merry Christmas", b, "");
+  const det = (t, x) => rulesDetector.detect(t, x); // a fixed stand-in for the model's Result
+  const r = grade(B, "Merry Christmas", b, "", det("Merry Christmas", b));
   const heads = r.rows.map((x) => x.head).join(" | ");
   assert.match(heads, /Names a % discount \(50%\)/);
   assert.match(heads, /Personalised, like/);
   assert.match(heads, /seasonal moment \(Christmas\)/);
   assert.doesNotMatch(r.tip, /Name the offer/);
-  const r2 = grade(B, "Merry Christmas", b + " Use 'xmas'", "");
+  const r2 = grade(B, "Merry Christmas", b + " Use 'xmas'", "", det("Merry Christmas", b + " Use 'xmas'"));
   assert.match(r2.rows.map((x) => x.head).join(" | "), /a promo code \(xmas\)/);
-  const r3 = grade(B, "Weekend sale", "BOGOF on all snacks", "");
+  const r3 = grade(B, "Weekend sale", "BOGOF on all snacks", "", det("Weekend sale", "BOGOF on all snacks"));
   assert.match(r3.rows.map((x) => x.head).join(" | "), /Names an offer: buy one, get one/);
 });
 

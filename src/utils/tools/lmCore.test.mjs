@@ -2,9 +2,8 @@
 // Tokenizer, model and span guards are tested in the api repo (tests/test_push_tagger.py).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { HIDDEN_LABELS, signalList, toResult, withRuleLabels } from "./lmCore.js";
+import { HIDDEN_LABELS, signalList, toResult } from "./lmCore.js";
 import { tagWithModel, MODEL_DETECTOR_ID } from "./pushTagger.js";
-import { rulesDetector } from "./detectors.js";
 
 const T = "Merry Christmas", B = "Hi Aoife, welcome back. Enjoy a 50% sale in store today. Use 'xmas'";
 const span = (field, src, text, label, kind) => {
@@ -21,16 +20,16 @@ const API_SPANS = [
   span("body", B, "xmas", "promo_code"),
 ];
 
-test("toResult: API field spans + rule spans -> the detector Result", () => {
-  const rules = rulesDetector.detect(T, B);
-  const r = withRuleLabels(toResult(T, B, API_SPANS, rules.spans), rules);
+test("toResult: API field spans -> the detector Result (model spans only)", () => {
+  const r = toResult(T, B, API_SPANS);
   assert.ok(r.labels.personalised && r.labels.discount && r.labels.promo_code && r.labels.urgency);
   assert.equal(r.labels.code, "xmas");
   assert.equal(r.labels.headline_pct, 50);
   assert.deepEqual(r.labels.seasonal, ["Christmas"]);
   assert.deepEqual(r.labels.personal_reasons, ["first-name greeting", "welcome back"]);
-  // the model's code span "xmas" wins over a rule span on the same words; spans are in title-then-body order
-  assert.equal(r.spans.filter((s) => s.label === "promo_code").length, 1);
+  // only the model's spans, in title-then-body order; no rule span is added
+  assert.equal(r.spans.length, API_SPANS.length);
+  assert.ok(r.spans.every((s) => !s.rule));
   assert.equal(r.spans[0].field, "title");
 });
 
@@ -46,7 +45,7 @@ test("signalList lists only the extra wording signals", () => {
 
 const reply = (status, body) => async () => ({ ok: status === 200, status, json: async () => body });
 
-test("tagWithModel: a good answer is merged with the rules", async () => {
+test("tagWithModel: a good answer gives the model's Result", async () => {
   let sent;
   const fetchImpl = async (url, init) => {
     sent = { url, init };
@@ -60,7 +59,7 @@ test("tagWithModel: a good answer is merged with the rules", async () => {
   assert.deepEqual(JSON.parse(sent.init.body), { title: T, body: B }); // trimmed, nothing else sent
 });
 
-test("tagWithModel: 503, 429, error, bad JSON, no API or empty push -> null (rules stay)", async () => {
+test("tagWithModel: 503, 429, error, bad JSON, no API or empty push -> null (model unavailable)", async () => {
   const o = (fetchImpl) => ({ base: "https://api.example", fetchImpl });
   assert.equal(await tagWithModel(T, B, {}, o(reply(503, { error: "warming" }))), null);
   assert.equal(await tagWithModel(T, B, {}, o(reply(429, { error: "slow down" }))), null);
@@ -84,17 +83,25 @@ test("tagWithModel: gives up after the timeout and aborts the request", async ()
   assert.ok(aborted);
 });
 
-test("code token: a rule span is the whole phrase, so the rules' own token is used ('code: BIG50' -> BIG50)", async () => {
-  for (const [t, b, want] of [
-    ["Weekend deal", "Shop now with code: BIG50 for 50% off", "BIG50"],
-    ["", "Use code TOMORROW at checkout", "TOMORROW"],
+test("no rule labels: where the model finds nothing, nothing is shown (no code, %, offer type or spans)", async () => {
+  for (const [t, b] of [
+    ["Weekend deal", "Shop now with code: BIG50 for 50% off"],
+    ["", "Use code TOMORROW at checkout"],
   ]) {
-    // the model found no code (as on the held-out set); the shipped result must still give the token only
     const r = await tagWithModel(t, b, {}, { base: "https://api.example", fetchImpl: reply(200, { spans: [] }) });
-    assert.equal(r.labels.code, want);
-    assert.ok(r.spans.some((s) => s.label === "promo_code" && s.rule)); // the rule's highlight stays
+    assert.equal(r.labels.code, null);
+    assert.equal(r.labels.promo_code, false);
+    assert.equal(r.labels.headline_pct, null);
+    assert.equal(r.labels.offer_type, "none");
+    assert.deepEqual(r.spans, []);
   }
-  // a model span that carries the lead-in is cut to the token too
+  // the model's own %: the headline reads from its span, not from a rule over the whole text
+  const b2 = "Up to 70% off, plus 10% extra";
+  const r2 = toResult("", b2, [span("body", b2, "10% extra", "discount")]);
+  assert.equal(r2.labels.headline_pct, 10);
+});
+
+test("code token: a model span that carries the lead-in is cut to the token", () => {
   const b = "Enter code: SAVE10 today";
   const r = toResult("", b, [span("body", b, "code: SAVE10", "promo_code")]);
   assert.equal(r.labels.code, "SAVE10");

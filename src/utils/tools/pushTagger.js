@@ -1,12 +1,12 @@
-// The push tagger for the free tools (decision 28): our language model runs on the API (POST /web/tools/tag). The
-// rules (detectors.js) answer on the page straight away; tagWithModel() then asks the API and, if it answers within
-// TAG_TIMEOUT_MS, returns the refined Result (model spans + the rules' spans and readings). On an error, a 503 (model
-// warming up or busy), a 429 or a timeout it returns null and the rules' result stays. The API does not store the text.
+// The push tagger for the free tools (decision 28): our language model runs on the API (POST /web/tools/tag).
+// tagWithModel() asks the API and, if it answers within TAG_TIMEOUT_MS, returns the Result built from the model's spans
+// only. On an error, a 503 (model warming up or busy), a 429 or a timeout it returns null and the page says the model is
+// unavailable (no rule-based fallback). The API does not store the text.
 import { API_URL } from "../../flags.js";
-import { rulesDetector } from "./detectors.js";
-import { toResult, withRuleLabels } from "./lmCore.js";
+import { toResult } from "./lmCore.js";
 
-export const TAG_TIMEOUT_MS = 2000;
+// the page waits for this answer (no rules shown meanwhile), so allow for a slow first check after the API wakes
+export const TAG_TIMEOUT_MS = 6000;
 export const MODEL_DETECTOR_ID = "push-tagger-1";
 
 export async function tagWithModel(title, body, ctx = {}, { base = API_URL, fetchImpl = globalThis.fetch, timeoutMs = TAG_TIMEOUT_MS } = {}) {
@@ -31,8 +31,7 @@ export async function tagWithModel(title, body, ctx = {}, { base = API_URL, fetc
     if (!r.ok) return null;
     const d = await r.json();
     if (!d || !Array.isArray(d.spans)) return null;
-    const rules = rulesDetector.detect(t, b, ctx);
-    return { ...withRuleLabels(toResult(t, b, d.spans, rules.spans), rules), detector: MODEL_DETECTOR_ID };
+    return { ...toResult(t, b, d.spans), detector: MODEL_DETECTOR_ID };
   })().catch(() => null);
   try {
     return await Promise.race([ask, timeout]);

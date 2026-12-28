@@ -1,6 +1,6 @@
-// The push tagger's state on the tool pages (decision 28: the model runs on our API). A check shows the rules' result
-// at once; useTagger().refine() then asks the model and hands back the refined Result if it answers in time.
-// state: "idle" (no check yet) | "checking" | "ready" (model result shown) | "failed" (rules only for this check).
+// The push tagger's state on the tool pages (decision 28: the model runs on our API). useTagger().refine() asks the
+// model and hands back its Result if it answers in time. No rule-based labels are shown while waiting or on a failure.
+// state: "idle" (no check yet) | "checking" (waiting for the model) | "ready" (model result shown) | "failed" (model unavailable).
 import React, { useCallback, useRef, useState } from "react";
 import { tagWithModel } from "../../utils/tools/pushTagger.js";
 
@@ -21,9 +21,9 @@ export function useTagger() {
 }
 
 const TEXT = {
-  checking: "Checking the wording with our language model. Results so far use simple rules.",
+  checking: "Our language model is reading the wording...",
   ready: "Checked by our language model.",
-  failed: "Our language model didn't answer in time, so these results use simple rules.",
+  failed: "Model unavailable right now, so there is no reading of the offer and wording. Please try again in a moment.",
 };
 
 // Measured 2026-12-09 for push-tagger-v2.int8.r128.l3 on the API code (onnxruntime CPU, one thread per check) on a
@@ -32,7 +32,7 @@ export const TAGGER_PERF = {
   rows: [
     ["Where it runs", "On our server; your text is not stored"],
     ["Model time per check", "About 8 ms (95%: under 16 ms)"],
-    ["If it takes over 2 s", "You get the simple rules' result"],
+    ["If it takes over 6 s", "We say the model is unavailable; try again"],
   ],
 };
 
@@ -55,9 +55,10 @@ export function TaggerPerf() {
 export default function TaggerStatus({ state }) {
   // the live region is always in the page, so screen readers announce the change from "checking" to the outcome
   return (
-    <p className="text-[13px] text-slate-600 mt-2" role="status" aria-live="polite">
+    <p className={`text-[13px] mt-2 ${state === "failed" ? "text-slate-900 font-semibold" : "text-slate-600"}`} role="status" aria-live="polite">
       {state === "checking" && <span className="inline-block w-2 h-2 mr-1.5 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />}
       {state === "ready" && <span className="inline-block w-2 h-2 mr-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
+      {state === "failed" && <span className="inline-block w-2 h-2 mr-1.5 rounded-full bg-rose-500" aria-hidden="true" />}
       {TEXT[state] || ""}
     </p>
   );

@@ -7,7 +7,6 @@ import {
 } from "../../components/tools/ToolParts";
 import { bench, count, directional, isDemo, reveal, useToolData } from "../../utils/tools/toolsCore";
 import { grade } from "../../utils/tools/gradeCore";
-import { runDetector } from "../../utils/tools/detectors";
 import HighlightedPush from "../../components/tools/SpanHighlight";
 import TaggerStatus, { useTagger } from "../../components/tools/TaggerStatus";
 import { signalList } from "../../utils/tools/lmCore";
@@ -23,12 +22,12 @@ function Grade() {
   const bodyRef = useRef(null);
   const resultsRef = useRef(null);
   const demoRan = useRef(false);
-  // The rules answer at once; the push tagger (on our API) refines the result if it answers within 2 s.
+  // The push tagger (on our API) reads the push; the grade shows once it answers. No answer = "model unavailable".
   const lm = useTagger();
 
   const n = Array.from(bench.joined(title.trim(), body.trim())).length;
 
-  const run = async (t, b, tm, refined = null) => {
+  const run = (t, b, tm, refined = null) => {
     setMsg(null);
     if (!B) return;
     t = t.trim();
@@ -38,10 +37,16 @@ function Grade() {
       bodyRef.current && bodyRef.current.focus();
       return;
     }
-    // Same detector as the Push Decoder (detectors.js; the rules by default), with highlighted spans.
+    // Same model reading as the Push Decoder (pushTagger.js), with highlighted spans; no rule-based labels.
     const ctx = { personalisedRe: B.re.personalised };
-    const det = refined || (await runDetector(t, b, ctx));
-    const g = grade(B, t, b, tm, det);
+    if (!refined) {
+      setRes(null);
+      count("grade"); // anonymous, event name only, never the text
+      lm.refine(t, b, ctx, (d) => run(t, b, tm, d));
+      return;
+    }
+    const g = grade(B, t, b, tm, refined);
+    const det = refined;
     const sig = signalList(det);
     if (sig.length) {
       const row = { key: "signals", head: `Wording: ${sig.map((x) => `${x.name.toLowerCase()} (${x.texts.map((q) => `"${q}"`).join(", ")})`).join("; ")}.` };
@@ -49,10 +54,6 @@ function Grade() {
       g.rows.splice(at < 0 ? g.rows.length : at, 0, row);
     }
     setRes({ ...g, title: t, body: b, time: tm });
-    if (!refined) {
-      count("grade"); // anonymous, event name only, never the text
-      lm.refine(t, b, ctx, (d) => run(t, b, tm, d));
-    }
   };
 
   useEffect(() => {
@@ -111,8 +112,8 @@ function Grade() {
         <input id="gr-time" type="time" step={900} className={`${inputClass} !w-auto min-w-[150px]`} value={time}
           onChange={(e) => setTime(e.target.value)} />
         <div>
-          <button type="submit" className={`${btnPrimary} mt-5`} disabled={!B}>
-            {!B && !error ? "Loading benchmarks..." : "Grade my push"}
+          <button type="submit" className={`${btnPrimary} mt-5`} disabled={!B || lm.state === "checking"}>
+            {!B && !error ? "Loading benchmarks..." : lm.state === "checking" ? "Reading your push..." : "Grade my push"}
           </button>
         </div>
         <TaggerStatus state={lm.state} />

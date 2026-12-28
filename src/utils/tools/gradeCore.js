@@ -1,5 +1,5 @@
 // Grade your push: the grading itself (no React), so node --test can check it. Signals (personalised, discount,
-// promo code, seasonal event) come from bench.features -> pushSignals.js, the same reading the decoder shows.
+// promo code, seasonal event) come from the push tagger's Result via bench.features, the same reading the decoder shows.
 // Check (2026-12-10) passes a market's benchmark (checkMarket.marketBench): B.what names who it compares with
 // ("pushes from apps in News & weather"), B.share.offer / question add those rows, and B.busiestHolds says whether
 // the busiest hour stands out. The Grade page passes the retail file, so its wording stays "retail pushes".
@@ -18,7 +18,7 @@ function shareRow(key, has, share, yesText, noText, sub, what = "retail pushes")
   return { key, head, sub, fill: p, legend: ["0%", `${ps}% of ${what}`] };
 }
 
-// det: optional detector Result (detectors.js); without one the rules run.
+// det: the push tagger's Result (pushTagger.js); the pages grade only once the model has answered.
 export function grade(B, title, body, time, det) {
   const f = features(B, title, body, det);
   const rows = [];

@@ -6,7 +6,6 @@
 //     The API keeps no text: no log, no store; it counts checks and timings only.
 import { useEffect, useState } from "react";
 import { EVENTS_RE, eventsIn } from "./pushSignals.js";
-import { rulesDetector } from "./detectors.js";
 
 export const TOOLS = [
   { key: "decoder", href: "/tools/decoder", name: "Push Decoder", blurb: "Paste a push. Our model reads the offer type and discount." },
@@ -149,8 +148,9 @@ function normalise(raw) {
 
 const MONEY_RE = /[€£$]\s?\d|\d\s?(?:€|eur\b|euro)/i;
 const OFFER_WORD_RE = /\b(sale|off|discount|deal|deals|offer|offers|promo|code|voucher|save|savings|reduced)\b/i;
-// Personalisation, discounts, promo codes and seasonal events come from the active detector (detectors.js; the
-// rules in pushSignals.js by default), shared with the decoder.
+// Personalisation, discounts, promo codes and seasonal events come from the push tagger's Result (pushTagger.js),
+// shared with the decoder. The % / "up to" / money / emoji counts here are the benchmark's own counting (regex_js), so
+// a push is compared like for like with benchmarks.json.
 
 function pctMatches(re, text) {
   const out = [];
@@ -179,14 +179,14 @@ export const bench = {
   },
   pctile: (C, k) => (C && C.percentiles ? C.percentiles[k] : null),
   joined,
-  // det: a detector Result (detectors.js); without one the rules run here. Both tools read these fields.
+  // det: the model's detector Result (pushTagger.js). Without one, no model labels are read (no rule fallback).
   features(B, title, body, det) {
     const text = joined(title, body);
     const clean = text.replace(/[\uFE0F\u200D]/g, "");
     B.re.upTo.lastIndex = 0;
     const upTo = B.re.upTo.test(text);
     const pcts = pctMatches(B.re.pct, text);
-    const r = det || rulesDetector.detect(title, body, { personalisedRe: B.re.personalised });
+    const r = det || { labels: {}, spans: [] };
     const L = r.labels;
     const headline = Math.max(pcts.length ? Math.max(...pcts) : 0, L.headline_pct || 0);
     return {

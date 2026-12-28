@@ -22,7 +22,6 @@ import MarketPicker from "../../components/tools/MarketPicker";
 import { MAIN_NAV } from "../../nav.js";
 import { bench, count, directional, loadData, pctText, reveal, useToolData } from "../../utils/tools/toolsCore";
 import { grade } from "../../utils/tools/gradeCore";
-import { runDetector } from "../../utils/tools/detectors";
 import { signalList } from "../../utils/tools/lmCore";
 import { ALL, fetchBaselines, guessMarket, labelOf, marketBench, pickMarket, readStored, validKey, writeStored } from "../../utils/tools/checkMarket";
 import { evidenceSpans, fetchType } from "../../utils/tools/checkType";
@@ -132,7 +131,7 @@ export default function Check() {
   const [body, setBody] = useState("");
   const [time, setTime] = useState("");
   const [msg, setMsg] = useState(null);
-  const [res, setRes] = useState(null); // the checked push: {title, body, time, det, found}
+  const [res, setRes] = useState(null); // the checked push: {title, body, time, det, found}; det = the model's Result or null
   const [guess, setGuess] = useState(null);
   const [market, setMarket] = useState({ key: ALL, why: "unsure" });
   const [busy, setBusy] = useState(false);
@@ -164,7 +163,8 @@ export default function Check() {
       return;
     }
     setBusy(true);
-    const [det, g] = await Promise.all([runDetector(t, b, ctx), S.data ? guessMarket(t, b) : Promise.resolve(null)]);
+    // the offer and wording come only from the push tagger (lm.refine below); the other checks don't need it
+    const g = S.data ? await guessMarket(t, b) : null;
     setBusy(false);
     if (S.data) {
       setGuess(g);
@@ -177,7 +177,7 @@ export default function Check() {
       seen.add(bare(x));
       found.push(x);
     });
-    setRes({ title: t, body: b, time: tm, det, found });
+    setRes({ title: t, body: b, time: tm, det: null, found });
     count("check"); // anonymous, event name only, never the text
     lm.refine(t, b, ctx, (d) => run(t, b, tm, d));
   };
@@ -192,7 +192,7 @@ export default function Check() {
   }, [B, S.data, market.key, markets]);
 
   const out = useMemo(() => {
-    if (!res || !mb) return null;
+    if (!res || !res.det || !mb) return null;
     const g = grade(mb.B, res.title, res.body, res.time, res.det);
     const sig = signalList(res.det);
     if (sig.length) {
@@ -304,7 +304,7 @@ export default function Check() {
         </PrivateNote>
       </form>
 
-      {res && out && (
+      {res && mb && (
         <div ref={resultsRef} tabIndex={-1} aria-label="Results" className="space-y-8 rounded-2xl border border-slate-200 bg-white p-5 focus:outline-none sm:p-6">
           <section aria-labelledby="ck-grade-h">
             {mb.retail ? (
@@ -348,25 +348,35 @@ export default function Check() {
               <div className="h-9 w-9 flex-none rounded-lg bg-gradient-to-br from-pink-500 to-amber-400" aria-hidden="true" />
               <div className="min-w-0">
                 <div className="text-xs text-slate-600" aria-hidden="true">{res.time || "now"}</div>
-                <HighlightedPush title={res.title} body={res.body} spans={chipLabel ? evidenceSpans([chipLabel]) : out.spans || []}
+                <HighlightedPush title={res.title} body={res.body} spans={chipLabel ? evidenceSpans([chipLabel]) : (out && out.spans) || []}
                   titleClass="font-bold text-[15px] text-slate-950 [overflow-wrap:anywhere]"
                   bodyClass="text-[15px] text-slate-900 [overflow-wrap:anywhere]" />
               </div>
             </div>
             <TypeChips labels={typeLabels} selected={chip} onSelect={setChip} />
-            <ul>
-              {out.rows.map((r) => (
-                <li key={r.key} className="border-b border-slate-200 py-3 last:border-b-0">
-                  <div className="font-semibold text-slate-950">{r.head}</div>
-                  {(r.fill != null || r.mark != null) && <Bar fill={r.fill} mark={r.mark} legend={r.legend} />}
-                  {r.sub && <div className="text-sm text-slate-600">{r.sub}</div>}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3 rounded-xl bg-pink-100 p-4">
-              <div className="text-[13px] font-bold uppercase tracking-wider text-pink-800">One suggestion</div>
-              <p className="mt-1 text-slate-900">{out.tip}</p>
-            </div>
+            {out ? (
+              <>
+                <ul>
+                  {out.rows.map((r) => (
+                    <li key={r.key} className="border-b border-slate-200 py-3 last:border-b-0">
+                      <div className="font-semibold text-slate-950">{r.head}</div>
+                      {(r.fill != null || r.mark != null) && <Bar fill={r.fill} mark={r.mark} legend={r.legend} />}
+                      {r.sub && <div className="text-sm text-slate-600">{r.sub}</div>}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3 rounded-xl bg-pink-100 p-4">
+                  <div className="text-[13px] font-bold uppercase tracking-wider text-pink-800">One suggestion</div>
+                  <p className="mt-1 text-slate-900">{out.tip}</p>
+                </div>
+              </>
+            ) : (
+              <p className="mt-3 text-sm text-slate-700">
+                {lm.state === "failed"
+                  ? "Model unavailable right now, so the offer and wording comparison isn't shown. The other checks below still apply. Please try again in a moment."
+                  : "Our language model is reading the offer and wording..."}
+              </p>
+            )}
             <Link to="/tools/decoder" className={`${more} mt-3 inline-block`}>
               Read the offer and wording in detail →
             </Link>

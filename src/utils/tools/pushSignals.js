@@ -397,18 +397,3 @@ export function pushSignals(title, body, { personalisedRe } = {}) {
     spans,
   };
 }
-
-// The decoder's final offer reading: a discount or offer found in the text wins over the model's guess
-// (the model only knows words, so "50% sale" or "half price" can slip past it). Model output is kept otherwise.
-export function decodePush(model, pred, f) {
-  const d = f.discountInfo;
-  const ruleType = d && d.offerType !== "none" ? d.offerType : null;
-  const modelType = pred.offer_type ? pred.offer_type.label : "none";
-  const modelDisc = pred.discount ? String(pred.discount.label) === "yes" : false;
-  return {
-    offerType: ruleType || modelType,
-    offerFromText: !!ruleType && ruleType !== modelType,
-    discount: (d && d.named) || modelDisc,
-    discountFromText: !!(d && d.named) && !modelDisc,
-  };
-}
