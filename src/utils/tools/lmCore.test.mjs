@@ -60,13 +60,21 @@ test("tagWithModel: a good answer gives the model's Result", async () => {
 });
 
 test("tagWithModel: 503, 429, error, bad JSON, no API or empty push -> null (model unavailable)", async () => {
-  const o = (fetchImpl) => ({ base: "https://api.example", fetchImpl });
+  const o = (fetchImpl) => ({ base: "https://api.example", fetchImpl, retryMs: 10 });
   assert.equal(await tagWithModel(T, B, {}, o(reply(503, { error: "warming" }))), null);
   assert.equal(await tagWithModel(T, B, {}, o(reply(429, { error: "slow down" }))), null);
   assert.equal(await tagWithModel(T, B, {}, o(async () => { throw new Error("offline"); })), null);
   assert.equal(await tagWithModel(T, B, {}, o(reply(200, { nope: 1 }))), null);
   assert.equal(await tagWithModel(T, B, {}, { base: "", fetchImpl: reply(200, { spans: API_SPANS }) }), null);
   assert.equal(await tagWithModel(" ", "", {}, o(reply(200, { spans: API_SPANS }))), null);
+});
+
+test("tagWithModel: a 503 while the model loads is asked once more, then answers", async () => {
+  let calls = 0;
+  const fetchImpl = async () => (++calls === 1 ? reply(503, { error: "warming" })() : reply(200, { spans: API_SPANS })());
+  const r = await tagWithModel(T, B, {}, { base: "https://api.example", fetchImpl, retryMs: 10 });
+  assert.equal(calls, 2);
+  assert.equal(r.detector, MODEL_DETECTOR_ID);
 });
 
 test("tagWithModel: gives up after the timeout and aborts the request", async () => {

@@ -9,7 +9,8 @@ import { toResult } from "./lmCore.js";
 export const TAG_TIMEOUT_MS = 6000;
 export const MODEL_DETECTOR_ID = "push-tagger-1";
 
-export async function tagWithModel(title, body, ctx = {}, { base = API_URL, fetchImpl = globalThis.fetch, timeoutMs = TAG_TIMEOUT_MS } = {}) {
+// A 503 (model still loading after the API woke, or busy) is asked once more after retryMs, inside the same timeout.
+export async function tagWithModel(title, body, ctx = {}, { base = API_URL, fetchImpl = globalThis.fetch, timeoutMs = TAG_TIMEOUT_MS, retryMs = 1500 } = {}) {
   const t = String(title || "").trim(), b = String(body || "").trim();
   if (!base || !fetchImpl || (!t && !b)) return null;
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -22,12 +23,18 @@ export async function tagWithModel(title, body, ctx = {}, { base = API_URL, fetc
   });
   const ask = (async () => {
     // text/plain keeps this a simple request (no CORS preflight round trip); the API reads the JSON body either way
-    const r = await fetchImpl(`${base}/web/tools/tag`, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ title: t, body: b }),
-      signal: ctl ? ctl.signal : undefined,
-    });
+    const post = () =>
+      fetchImpl(`${base}/web/tools/tag`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ title: t, body: b }),
+        signal: ctl ? ctl.signal : undefined,
+      });
+    let r = await post();
+    if (r.status === 503) {
+      await new Promise((resolve) => setTimeout(resolve, retryMs));
+      r = await post();
+    }
     if (!r.ok) return null;
     const d = await r.json();
     if (!d || !Array.isArray(d.spans)) return null;
