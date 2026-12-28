@@ -21,6 +21,7 @@ export const OFFER_LABEL = {
   free_delivery: "Free delivery",
   gift: "Gift with purchase",
   price_named: "Price named",
+  other: "Other offer",
 };
 export const CAVEAT =
   "Shares, indices and rates from pushes tracked by NotiFlow. Brands segment and personalise sends, so read them as directional.";
