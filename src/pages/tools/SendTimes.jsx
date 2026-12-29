@@ -6,6 +6,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Banner, Section, AboutData, ToolFooter, ToolHero, ToolShell } from "../../components/tools/ToolParts";
 import { count, directional, hh, loadData, publicNote, useToolData } from "../../utils/tools/toolsCore";
+import { busiestSlotHeadline } from "../../utils/metricHeadline.js";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -150,7 +151,13 @@ export function SendTimes({ embedded = false }) {
         </>
       );
     } else {
-      readout = `The busiest hour of the week is ${days[busiest[0]]} ${hh(busiest[1])} (${pctW(max)} of pushes${vsAvg(max)}). Tap a square to compare.`;
+      // one cell of the week (weekday + hour), named "busiest slot of the week" so it never reads as the busiest
+      // hour of the day on Explore (utils/metricHeadline)
+      const head = busiestSlotHeadline({
+        weekday: busiest[0], hour: busiest[1], dayNames: days.map((x) => x.slice(0, 3)), scope: "retail",
+        window: { label: String(D.period || "").replace(/\s*\(.*\)\s*$/, "") }, tz: D.tz === "Europe/Dublin" || !D.tz ? "Irish time" : D.tz,
+      }).replace(/\.$/, "");
+      readout = `${head}, ${pctW(max)} of pushes${vsAvg(max)}. Tap a square to compare.`;
     }
     caveat = directional({
       what: "retail pushes",

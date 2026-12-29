@@ -69,6 +69,8 @@ export function FromTheData({ className = "" }) {
           <li key={c.id} className={ruleList.item}>
             <p className="text-sm font-semibold text-pink-700">{c.title}</p>
             <p className="mt-1 text-lg font-semibold text-slate-900">{c.headline}</p>
+            {/* the window, as written in the file, so a full-year figure never reads against an 8-week one */}
+            {c.window && <p className="mt-1 text-sm text-slate-600">{c.window}</p>}
           </li>
         ))}
       </ul>

@@ -98,9 +98,17 @@ export function sendWindows(bins) {
   return { busy, quiet, col };
 }
 
-export function sendWindowText(w, market = "") {
+// `peak` = the aggregate's own busiest hour {hour, holds} (live.peak_hour / peak_hour_holds). When given it wins over
+// the binned estimate, so this line never names a different busiest hour than the headline beside it (audit
+// 2026-12-29: "clusters around 19:00" sat next to "no single hour leads; busiest slot Sun 20:00").
+export function sendWindowText(w, market = "", peak = null) {
   if (!w) return "";
   const who = market && market !== "All markets" ? `${market} pushes` : "Pushes";
+  if (peak && peak.holds === false) {
+    const quiet = w.quiet != null ? `; ${hh(w.quiet)} is one of the least crowded daytime hours` : "";
+    return `${who} have no single busiest hour${quiet}.`;
+  }
+  if (peak && peak.holds && Number.isFinite(peak.hour)) w = { ...w, busy: peak.hour };
   if (w.quiet == null || Math.abs(w.quiet - w.busy) < 2) return `${who} cluster around ${hh(w.busy)}.`;
   return `${who} cluster around ${hh(w.busy)}; ${hh(w.quiet)} is one of the least crowded daytime hours.`;
 }
@@ -109,6 +117,15 @@ export function sendWindowText(w, market = "") {
 export const HEAT_WORDS = ["Quiet", "Some pushes", "Busy", "Very busy", "Busiest"];
 export function cellLabel(d, h, bin) {
   return `${WEEKDAYS[d]} ${hh(h)}: ${HEAT_WORDS[bin] || HEAT_WORDS[0]}`;
+}
+
+// Rows for a heat map's hidden data table (components/ui/SrHeatTable): one per weekday, each cell the share to one
+// decimal when the aggregate publishes shares (`heat`), else the cell's heat word from its bin.
+export function heatTableRows(bins = [], heat = null, dayNames = WEEKDAYS) {
+  return (bins || []).map((row, d) => ({
+    label: dayNames[d] || String(d),
+    cells: (row || []).map((b, h) => (Number.isFinite(heat?.[d]?.[h]) ? pct(heat[d][h], 1) : HEAT_WORDS[b] || HEAT_WORDS[0])),
+  }));
 }
 
 // The market map (Explore Overview): each market placed by offer share (x) and emoji share (y). The caption names

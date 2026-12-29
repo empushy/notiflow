@@ -23,7 +23,8 @@ import BrandCombobox from "../../components/ui/BrandCombobox";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { ExploreTabs } from "./Explore";
-import { API_URL } from "../../flags.js";
+import { API_URL, EMAIL_PUBLIC_CHART } from "../../flags.js";
+import SrHeatTable from "../../components/ui/SrHeatTable";
 import { DEFAULT_SEGMENT, LANGUAGE_NAMES, SECTOR_NAMES, SEGMENT_NAMES, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
 import { SAMPLE, fetchLabelsAccess, labelRows, sampleAllowed } from "../../utils/emailLabels.js";
 import { HEAT_RAMP } from "../../utils/explore";
@@ -42,6 +43,7 @@ import {
   isOpenView,
   marketName,
   message,
+  publicDayparts,
   readEmailFilters,
   share,
   viewBySlug,
@@ -263,9 +265,25 @@ function SummaryCard({ view, filters, signedOut, paid, beta, labels }) {
   );
 }
 
+// Signed out, one real chart (audit 2026-12-29, C8; flag EMAIL_PUBLIC_CHART): a typical brand's emails by time of day,
+// all markets, the default look-back, from the public overview the page already loads. Shares only; absent when the
+// API does not send day parts.
+function PublicChart({ d }) {
+  const c = EMAIL_PUBLIC_CHART ? publicDayparts(d) : null;
+  if (!c) return null;
+  return (
+    <Section title="When a typical brand's emails land" aside={<span className="text-sm text-slate-600">{["All markets", c.window, "local time"].filter(Boolean).join(" · ")}</span>}>
+      <ul aria-label="Share of a typical brand's emails by time of day">
+        {c.rows.map((r) => <Meter key={r.label} label={r.label} value={r.share} valueText={r.text} />)}
+      </ul>
+      <p className="text-sm max-sm:text-base text-slate-600">Each brand counts once.</p>
+    </Section>
+  );
+}
+
 // Signed out: the open view's card, then one line naming the other views (each opens its sign-up gate), not a padlocked
 // card per view (UX round 2, 2026-12-19).
-function Summary({ filters, signedOut, paid, beta, labels }) {
+function Summary({ filters, signedOut, paid, beta, labels, teaser = null }) {
   if (signedOut) {
     const open = EMAIL_VIEWS.filter((v) => v.need === "public");
     const more = EMAIL_VIEWS.filter((v) => v.need === "free" && (v.slug !== "welcome" || beta));
@@ -285,6 +303,7 @@ function Summary({ filters, signedOut, paid, beta, labels }) {
             <SummaryCard key={v.slug} view={v} filters={filters} signedOut={signedOut} paid={paid} beta={beta} labels={labels} />
           ))}
         </div>
+        {isOpenView(filters) && <PublicChart d={teaser} />}
         <p className="text-base text-slate-700">
           With a free account: {links(more)}.{watch.length ? <> {links(watch)} {watch.length > 1 ? "are" : "is"} part of Watchlist.</> : null}
         </p>
@@ -315,6 +334,8 @@ function Heatmap({ rows }) {
           </React.Fragment>
         ))}
       </div>
+      <SrHeatTable caption="Share of a typical brand's emails by weekday and hour, local time"
+        rows={rows.map((r, i) => ({ label: dayName(DAYS[i]), cells: r.map((v) => share(v)) }))} />
       <div className="mt-1 grid grid-cols-[2.25rem_1fr] text-xs text-slate-600">
         <span />
         <span className="flex justify-between">
@@ -649,7 +670,7 @@ export default function ExploreEmail() {
           {view ? (
             <Detail view={view} filters={filters} signedOut={signedOut} paid={paid} labels={labels} />
           ) : (
-            <Summary filters={filters} signedOut={signedOut} paid={paid} beta={info.beta} labels={labels} />
+            <Summary filters={filters} signedOut={signedOut} paid={paid} beta={info.beta} labels={labels} teaser={probe.data} />
           )}
           <p className="border-t border-slate-200 pt-3 text-sm max-sm:text-base text-slate-600">
             {FOOT} {[marketName(filters.market), sectorName(filters.sector), languageName(filters.language)].join(", ")}

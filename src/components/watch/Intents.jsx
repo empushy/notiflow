@@ -35,7 +35,7 @@ export default function Intents({ meta, market, label, when }) {
   const lead = R ? leadingBrands(R) : [];
   const offer = R?.tables?.offer?.rows?.[0];
   const deep = R?.tables?.deepest_off?.rows?.[0];
-  const sendLine = sendWindowText(sendWindows(when?.live?.bins), label) || `See the busiest hours and days in ${label.toLowerCase()}.`;
+  const sendLine = sendWindowText(sendWindows(when?.live?.bins), label, when?.live ? { hour: when.live.peak_hour, holds: !!when.live.peak_hour_holds } : null) || `See the busiest hours and days in ${label.toLowerCase()}.`;
   const rivalsLine = lead.length >= 2 ? `Start with ${name(lead[0])} and ${name(lead[1])}, side by side with their market.` : "Put any brands side by side with their market.";
   const offerLine = offer
     ? `${name(offer.key)} names a price, % off or code in ${pct(offer.value)} of its pushes.${deep ? ` Deepest named: ${rankValue("pct_off", deep)} (${name(deep.key)}).` : ""}`

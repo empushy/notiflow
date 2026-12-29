@@ -92,3 +92,23 @@ test("page search matches label words first", () => {
   assert.equal(matchPages(pages, "").length, 3);
   assert.deepEqual(matchPages(pages, "she"), []); // word starts only: "pushes" does not match "she"
 });
+
+test("heat map hidden table: shares to one decimal, else the heat word", async () => {
+  const { heatTableRows } = await import("./vizInsights.js");
+  const rows = heatTableRows([[0, 4], [2, 1]], [[0.0012, 0.0121], [null, 0.005]]);
+  assert.deepEqual(rows, [
+    { label: "Mon", cells: ["0.1%", "1.2%"] },
+    { label: "Tue", cells: ["Busy", "0.5%"] },
+  ]);
+  assert.deepEqual(heatTableRows([[3]], null, ["Sunday"]), [{ label: "Sunday", cells: ["Very busy"] }]);
+  assert.deepEqual(heatTableRows(undefined), []);
+});
+
+test("send window line follows the aggregate's own busiest hour", async () => {
+  const { sendWindows, sendWindowText } = await import("./vizInsights.js");
+  const row = Array.from({ length: 24 }, (_, h) => (h === 19 ? 4 : h === 10 ? 0 : 2));
+  const w = sendWindows(Array(7).fill(row));
+  assert.equal(sendWindowText(w, "All markets", { hour: null, holds: false }), "Pushes have no single busiest hour; 10:00 is one of the least crowded daytime hours.");
+  assert.equal(sendWindowText(w, "All markets", { hour: 20, holds: true }).slice(0, 28), "Pushes cluster around 20:00;");
+  assert.equal(sendWindowText(w, "All markets", null).slice(0, 28), "Pushes cluster around 19:00;");
+});

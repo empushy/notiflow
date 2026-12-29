@@ -15,6 +15,7 @@ import { API_URL } from "../../flags.js";
 import { WEEKDAYS, hh, loadMeta, pct, writeFilters } from "../../utils/explore";
 import { MARKET_KEY, headline, homeMarkets, pickWindow, weekSummary } from "../../utils/marketWeek";
 import { cutOff, dateSpan, paceSentence, sparkLabel } from "../../utils/pace";
+import { BUSIEST_HOUR_LABEL, BUSIEST_SLOT_LABEL, windowFoot } from "../../utils/metricHeadline.js";
 
 const stored = () => {
   try {
@@ -42,10 +43,13 @@ function Body({ meta, market }) {
   // the pace when there is one; else the last FULL week from Explore, with its dates
   const head = P ? paceSentence(P.pace, label) : headline(s);
   const line = (ov8.data?.markets || []).find((m) => m.key === market)?.weekly_index || s?.weekly;
-  const peak = s?.peak
-    ? { value: hh(s.peak.hour), foot: s.peak.clear ? "Irish time" : `no hour leads clearly; busiest square ${WEEKDAYS[s.peak.weekday] || ""}` }
-    : null;
   const span = meta.windows?.[win];
+  // same words as Explore (utils/metricHeadline): no clear hour -> the busiest weekday + hour slot, named as such
+  const peak = s?.peak
+    ? s.peak.clear
+      ? { value: hh(s.peak.hour), foot: windowFoot(span) }
+      : { value: "No single hour leads", foot: `${BUSIEST_SLOT_LABEL.toLowerCase()} ${WEEKDAYS[s.peak.weekday] || ""} ${hh(s.peak.hour)} · ${windowFoot(span)}` }
+    : null;
   const q = writeFilters({ market, window: meta.default_window || "8w", compare: true, brand: "" }, meta);
   if (!head && !s) return <p className="text-sm max-sm:text-base text-slate-700">No figures for this market this week. Pick another market.</p>;
   return (
@@ -75,7 +79,7 @@ function Body({ meta, market }) {
               <Tile label="Pushes naming a price, % off or code" value={pct(s.offer.value)} foot={s.offer.all != null ? `All markets ${pct(s.offer.all)}` : null} />
             )}
             {s.emoji && <Tile label="Pushes with an emoji" value={pct(s.emoji.value)} foot={s.emoji.all != null ? `All markets ${pct(s.emoji.all)}` : null} />}
-            {peak && <Tile label="Busiest hour to push" value={peak.value} foot={peak.foot} />}
+            {peak && <Tile label={BUSIEST_HOUR_LABEL} value={peak.value} foot={peak.foot} />}
           </div>
           {span?.from && span?.to && <p className="text-xs text-slate-600">These three: {dateSpan(span.from, span.to)}.</p>}
         </div>

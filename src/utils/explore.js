@@ -186,7 +186,7 @@ export const BRAND_METRICS = [
   ["offer_depth", "Typical % off named", (v) => (v == null ? "–" : `${Math.round(v)}%`), "rate"],
   ["peak_hour", "Busiest hour", (v) => hh(v), "hour"],
   ["hour_consistency", "Within an hour of it", (v) => pct(v), "share"],
-  ["quiet_share", "Sent 23:00 to 07:00", (v) => pct(v), "share"],
+  ["quiet_share", "Late-night share (23:00 to 06:59)", (v) => pct(v), "share"],
   ["chars", "Typical length", (v) => (v == null ? "–" : `${v} chars`), "rate"],
 ];
 

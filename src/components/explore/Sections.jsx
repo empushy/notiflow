@@ -20,7 +20,9 @@ import { LockedSection } from "./SignUpGate";
 import { sparkLabel } from "../../utils/pace";
 import { channelNote } from "../../utils/channels.js";
 import MarketMap from "../viz/MarketMap";
-import { cellLabel, sendWindowText, sendWindows } from "../../utils/vizInsights";
+import { cellLabel, heatTableRows, sendWindowText, sendWindows } from "../../utils/vizInsights";
+import SrHeatTable from "../ui/SrHeatTable";
+import { BUSIEST_HOUR_LABEL, NIGHT_LABEL, busiestHourHeadline, shareTexts, windowFoot, windowText } from "../../utils/metricHeadline.js";
 import CsvExport from "../ui/CsvExport";
 import { overviewMarkets, overviewTiles, toneFamilies, toneWeekly, whenHeat, whenTiles, whenWeekday } from "../../utils/exportViews.js";
 
@@ -165,6 +167,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
           />
         );
         const ph = t.peak_hour || {};
+        const span = meta?.windows?.[filters.window] || {};
         const allFindings = d.findings || [];
         const mine = one ? allFindings.filter((f) => f.market === filters.market) : allFindings;
         const findings = mine.length ? mine : allFindings;
@@ -200,11 +203,11 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
               <CsvExport table={overviewTiles(d, { yago, marketName: label, mk, brandName, BF })} scope={cardScope("overview", "tiles", ctx)} />
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Tile
-                  label="Busiest hour"
-                  value={ph.holds ? hh(ph.value) : "No clear peak"}
+                  label={BUSIEST_HOUR_LABEL}
+                  value={ph.holds ? hh(ph.value) : "No single hour leads"}
                   foot={
                     <Foot
-                      base={ph.holds ? (yago && ph.year_ago_holds ? `a year ago ${hh(ph.year_ago)}` : "Irish time") : "no hour leads clearly"}
+                      base={`${windowFoot(span)}${ph.holds && yago && ph.year_ago_holds ? ` · a year ago ${hh(ph.year_ago)}` : ""}`}
                       extra={extra("peak_hour", hh)}
                     />
                   }
@@ -274,7 +277,7 @@ function HeatMap({ block, title, brandPeak = null, brandName = "" }) {
   const { bins, busiest } = block;
   const [cell, setCell] = useState(null);
   const label =
-    `${title}. Darkest square ${WEEKDAYS[busiest.weekday]} ${hh(busiest.hour)}.` +
+    `${title}. Busiest slot of the week ${WEEKDAYS[busiest.weekday]} ${hh(busiest.hour)}.` +
     (block.peak_hour_holds ? ` Busiest hour ${hh(block.peak_hour)}.` : " No single hour leads clearly.") +
     (brandPeak != null ? ` ${brandName}'s busiest hour: ${hh(brandPeak)}.` : "");
   return (
@@ -314,6 +317,7 @@ function HeatMap({ block, title, brandPeak = null, brandName = "" }) {
           </>
         )}
       </div>
+      <HeatTable block={block} title={title} />
       <p className="mt-2 min-h-[1.25rem] text-sm text-slate-700" aria-live="polite">
         {cell ? cellLabel(cell.d, cell.h, cell.b) : brandPeak != null ? `Dark bar under the grid: ${brandName}'s busiest hour, ${hh(brandPeak)}.` : "Point at or tap a square to name it."}
       </p>
@@ -329,6 +333,14 @@ function HeatMap({ block, title, brandPeak = null, brandName = "" }) {
         </span>
       </figcaption>
     </figure>
+  );
+}
+
+// The heat map's numbers for screen readers (audit 2026-12-29): a visually hidden table, one row per weekday, one
+// column per hour, each cell the share of the week's pushes (or its heat word when the share is not published).
+function HeatTable({ block, title }) {
+  return (
+    <SrHeatTable caption={`${title}: share of the week's pushes by weekday and hour, Irish time`} rows={heatTableRows(block?.bins, block?.heat)} />
   );
 }
 
@@ -348,11 +360,9 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
         const tick = Y ? Y.weekday : one ? L.weekday_all : null;
         const tickNote = Y ? "bar: now · tick: same weeks last year" : one ? "bar: this market · tick: all markets" : null;
         const max = Math.max(...L.weekday, ...(tick || [0])) * 1.15;
-        const peak = L.peak_hour_holds ? (
-          <>Busiest hour <strong className="text-slate-900">{hh(L.peak_hour)}</strong>.</>
-        ) : (
-          <>No single hour leads clearly; the darkest square is {WEEKDAYS[L.busiest.weekday]} {hh(L.busiest.hour)}.</>
-        );
+        const span = meta?.windows?.[filters.window] || {};
+        const peak = busiestHourHeadline({ hour: L.peak_hour, holds: !!L.peak_hour_holds, slot: L.busiest, window: span });
+        const dayTexts = shareTexts(L.weekday);
         const ago = Y ? (Y.peak_hour_holds ? ` A year ago it was ${hh(Y.peak_hour)}.` : " A year ago no hour led clearly either.") : "";
         const rate = (v) => (v == null ? "–" : v.toFixed(2));
         const mine = (k, fmt) => (BF && BF[k] != null ? `${brandName} ${fmt(BF[k])}` : null);
@@ -364,7 +374,7 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
                 <SectionHead title="Share of pushes by hour and weekday" note={`${cardScope("when", "heat", ctx)} · Irish time`} />
                 <HeatMap block={L} title={`When ${marketNoun(label)} push, ${WINDOW_LABEL[filters.window].toLowerCase()}`}
                   brandPeak={Number.isFinite(BF?.peak_hour) ? BF.peak_hour : null} brandName={brandName} />
-                <p className="text-base font-medium text-slate-900">{sendWindowText(sendWindows(L.bins), label)}</p>
+                <p className="text-base font-medium text-slate-900">{sendWindowText(sendWindows(L.bins), label, { hour: L.peak_hour, holds: !!L.peak_hour_holds })}</p>
                 <p className="text-sm max-sm:text-base text-slate-700">{peak}{ago}</p>
                 <CsvExport table={whenHeat(L)} scope={`${cardScope("when", "heat", ctx)} · Irish time`} />
               </section>
@@ -374,7 +384,7 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
                   {tickNote && <p className="text-sm text-slate-600">{tickNote}</p>}
                   <ul>
                     {L.weekday.map((v, i) => (
-                      <Meter key={i} label={WEEKDAYS[i]} value={v} tick={tick?.[i]} max={max} valueText={pct(v)} />
+                      <Meter key={i} label={WEEKDAYS[i]} value={v} tick={tick?.[i]} max={max} valueText={dayTexts[i]} />
                     ))}
                   </ul>
                   <CsvExport table={whenWeekday(L, { tick, tickLabel: Y ? "Same weeks last year" : "All markets" })} scope={cardScope("when", "weekday", ctx)} />
@@ -388,10 +398,10 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
                     foot={<Foot base={Y?.chars != null ? `a year ago ${Y.chars}` : "median app"} extra={mine("chars", (v) => `${v} chars`)} />} />
                   <Tile
                     wide
-                    label="Sent 23:00 to 07:00"
+                    label={NIGHT_LABEL}
                     value={pct(L.quiet_share)}
                     delta={Y ? deltaPts(L.quiet_share, Y.quiet_share) : null}
-                    foot={<Foot base="the average app" extra={mine("quiet_share", (v) => pct(v))} />}
+                    foot={<Foot base={`the average app · ${windowText(span)}`} extra={mine("quiet_share", (v) => pct(v))} />}
                   />
                 </div>
               </div>

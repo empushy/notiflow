@@ -21,7 +21,7 @@ export const METRIC_LABELS = {
   length: { title: "Push length", fmt: (v) => `${num(v, 0)} characters` },
   emoji_share: { title: "Pushes with an emoji", fmt: (v) => pct(v) },
   templated_share: { title: "Pushes from a template", fmt: (v) => pct(v) },
-  quiet_share: { title: "Pushes landing 23:00-06:59", fmt: (v) => pct(v) },
+  quiet_share: { title: "Late-night share (23:00 to 06:59)", fmt: (v) => pct(v) },
 };
 
 export const OFFER_TYPES = {

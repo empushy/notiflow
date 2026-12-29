@@ -28,7 +28,7 @@ import { evidenceSpans, fetchType } from "../../utils/tools/checkType";
 import TypeChips from "../../components/tools/TypeChips";
 import { SURF, fit } from "../tools/Preview";
 import { EMOJI_RE, bare, bucketOf, graphemes, isPlainArrow } from "../tools/EmojiCheck";
-import { ToolList } from "../tools/ToolsHub";
+import { ToolGrid } from "../tools/ToolsHub";
 
 const h2 = "text-lg font-extrabold text-slate-950";
 const more = "text-sm font-semibold text-pink-700 hover:text-pink-800 hover:underline";
@@ -299,8 +299,11 @@ export default function Check() {
         <TaggerStatus state={lm.state} />
         <Msg msg={error ? { text: "Sorry, the benchmarks didn't load. Please refresh the page.", err: true } : msg} />
         <PrivateNote>
-          <strong>Your push is not stored.</strong> The checks run on this page; our language model reads the wording on
-          our server and keeps nothing.
+          {/* audit 2026-12-29: say exactly what leaves the page. The API's /web/tools/{tag,similar,check/market,check/type}
+              routes read the text in memory and never log or store it (each route's docstring, notiflow-api). */}
+          <strong>Your push is not stored.</strong> The length, cut-off and emoji checks run in your browser. To read the
+          offer, wording and market and to find similar pushes, the title and message you paste are sent to our server,
+          where our own model reads them; they are not logged or kept.
         </PrivateNote>
       </form>
 
@@ -399,12 +402,10 @@ export default function Check() {
         </Link>
       </section>
 
-      <details className="group">
-        <summary className="min-h-[44px] cursor-pointer py-3 text-base font-semibold text-slate-800 sm:text-sm">Each check on its own page</summary>
-        <div className="mt-3">
-          <ToolList />
-        </div>
-      </details>
+      <section aria-labelledby="ck-tools-h" className="space-y-3">
+        <h2 id="ck-tools-h" className="text-base font-semibold text-slate-800">Each check on its own page</h2>
+        <ToolGrid labelledBy="ck-tools-h" />
+      </section>
       <NextStep to="/explore">See what is normal in your market</NextStep>
     </AppShell>
   );

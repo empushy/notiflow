@@ -43,7 +43,7 @@ const MIX = [
   ["offer", "Name a price, % off or code"],
   ["emoji", "Use an emoji"],
   ["question", "Ask a question"],
-  ["quiet_share", "Sent 23:00 to 07:00"],
+  ["quiet_share", "Late-night share (23:00 to 06:59)"],
 ];
 
 export default function BrandFingerprint({ brandKey }) {
