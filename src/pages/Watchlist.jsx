@@ -9,7 +9,7 @@ import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, Refere
 import BrandCombobox from "../components/ui/BrandCombobox";
 import CsvExport from "../components/ui/CsvExport";
 import SampleLink from "../components/ui/SampleLink";
-import { API_URL, CSV_EXPORT, MESSAGE_EXPORT, TRACKER_ALERTS } from "../flags.js";
+import { API_URL, CSV_EXPORT, MARKET_FALLBACK, MESSAGE_EXPORT, TRACKER_ALERTS } from "../flags.js";
 import { watchBrand } from "../utils/exportViews.js";
 import { download } from "../utils/csvExport.js";
 import { indexVsUsual, signedPct } from "../utils/pace";
@@ -36,6 +36,7 @@ import {
   weeklyWithheld,
   withheldText,
 } from "../utils/watchlist";
+import { possessive } from "../utils/marketView.js";
 
 const PREVIEW = import.meta.env.DEV;
 
@@ -216,7 +217,7 @@ function MessageExport({ slug, name }) {
   return (
     <span className="inline-flex items-center gap-3 text-sm">
       <button type="button" onClick={get} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 underline-offset-4 hover:underline">
-        Download {name}&apos;s messages (last 30 days)
+        Download {possessive(name)} messages (last 30 days)
       </button>
       {msg && <span role="status" className="text-slate-600">{msg}</span>}
     </span>
@@ -264,6 +265,10 @@ export function BrandPage({ p }) {
         </div>
       )}
       <SaleLine s={p.sale7d} />
+      {/* every-persona A: a thin Watchlist slot says its charts read against the market (API market_view.line) */}
+      {MARKET_FALLBACK && p.market_view?.line && (
+        <p className="rounded-xl bg-pink-50 px-3 py-2 text-sm font-semibold text-pink-800" data-market-view>{p.market_view.line}</p>
+      )}
       <section id="events" className="min-w-0">
         <h2 className="text-base font-semibold text-slate-900">Changes in the last 30 days</h2>
         {TRACKER_ALERTS && <p className="text-xs text-slate-600 mt-0.5 mb-2">The same events go out as alerts.</p>}

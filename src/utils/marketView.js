@@ -1,0 +1,132 @@
+// Thin history -> market view (every-persona A, 2026-12-29; flag MARKET_FALLBACK) and possessive brand names (persona
+// re-run item 12). Pure (node --test src/utils/marketView.test.mjs).
+//
+// A brand with under 12 weeks of history (or too sparse a window, utils/pace.js isSparseWindow) shows its own short
+// window AND its market's figures, labelled
+//   "Market view: News & weather · The Irish Times joins as history builds (since Dec 2026)"
+// never an empty or "not enough data" state where a market view exists. Coverage and search say
+//   "Tracked · thin history (since Dec 2026) · market view used until 23 Mar 2027".
+// The API may send `thin`, `since` (YYYY-MM or YYYY-MM-DD) and `market_view_until` (YYYY-MM-DD); when it does not, the
+// "since" month of the brand's earliest channel decides, against the date the figures run to.
+
+export const THIN_WEEKS = 12;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY = 86400000;
+
+// "The Irish Times" -> "The Irish Times'", "Etsy" -> "Etsy's". Names ending in s (or an s sound we cannot hear, kept
+// simple: the letter) take the apostrophe alone.
+export function possessive(name) {
+  const n = String(name || "").trim();
+  if (!n) return "";
+  return /s$/i.test(n) ? `${n}'` : `${n}'s`;
+}
+
+// "2026-12" or "2026-12-14" -> epoch ms of that day (the 1st when only a month), or NaN.
+function parseDay(s) {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(s || ""));
+  if (!m) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3] || 1));
+}
+
+// "2026-12" -> "Dec 2026"
+export function monthText(s) {
+  const t = parseDay(s);
+  if (!Number.isFinite(t)) return "";
+  const d = new Date(t);
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+// epoch ms or ISO -> "23 Mar 2027"
+export function dayText(t) {
+  const ms = typeof t === "number" ? t : parseDay(t);
+  if (!Number.isFinite(ms)) return "";
+  const d = new Date(ms);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+// The earliest "since" (YYYY-MM) over a coverage answer's channels, or "".
+export function earliestSince(channels = []) {
+  const all = (channels || []).map((c) => c?.since).filter((s) => Number.isFinite(parseDay(s)));
+  return all.sort()[0] || "";
+}
+
+// {thin, since, until}: whether a brand's history is thin on `asOf` (YYYY-MM-DD; default today, UTC) and the day its
+// own figures take over (since + 12 weeks). API fields win when present.
+export function historyState({ thin, since, market_view_until: apiUntil } = {}, asOf = null) {
+  const start = parseDay(since);
+  const now = asOf ? parseDay(asOf) : Date.now();
+  const until = apiUntil && Number.isFinite(parseDay(apiUntil)) ? parseDay(apiUntil) : Number.isFinite(start) ? start + THIN_WEEKS * 7 * DAY : NaN;
+  const isThin = typeof thin === "boolean" ? thin : Number.isFinite(until) && now < until;
+  return { thin: isThin, since: since || "", until: Number.isFinite(until) ? until : null };
+}
+
+// The label over a thin brand's charts. market: the market's name ("News & weather"); brand: the brand's name.
+export function marketViewLabel({ market, brand, since } = {}) {
+  const m = String(market || "").trim() || "its market";
+  const b = String(brand || "").trim() || "This brand";
+  const when = monthText(since);
+  return `Market view: ${m} \u00b7 ${b} joins as history builds${when ? ` (since ${when})` : ""}`;
+}
+
+// The coverage / search line for a thin brand, or "" when its history is long enough.
+export function thinCoverageLine(state) {
+  if (!state?.thin) return "";
+  const parts = ["Tracked", `thin history${monthText(state.since) ? ` (since ${monthText(state.since)})` : ""}`];
+  if (state.until) parts.push(`market view used until ${dayText(state.until)}`);
+  return parts.join(" \u00b7 ");
+}
+
+// The /coverage line for a tracked brand: the API's history.line when it sends one (REPLY-2026-12-29-persona-api
+// field contract), else the thin line worked out from its channels' months; "" for a brand with enough history.
+export function coverageHistoryLine(brand, asOf = null) {
+  const h = brand?.history;
+  if (h && typeof h.line === "string") return h.thin_history ? h.line : "";
+  const since = brand?.since || earliestSince(brand?.channels);
+  return since ? thinCoverageLine(historyState({ since }, asOf)) : "";
+}
+
+// The label over a brand view that uses market figures (/web/explore/brand, a Compare row, a Watchlist page): the
+// API's market_view.line when it sends one; else, when the brand's own figures are withheld or its history is thin,
+// our own wording. "" for a brand on its own figures.
+export function brandMarketLine(d) {
+  if (!d) return "";
+  if (d.market_view && typeof d.market_view.line === "string") return d.market_view.line;
+  const own = d.figures_source ? d.figures_source === "brand" : !(d.figures?.withheld || d.history?.thin_history);
+  if (own) return "";
+  const m = d.market?.key === "all" ? "All markets" : d.market?.label || "";
+  return marketViewLabel({ market: m, brand: d.brand?.name, since: d.history?.since });
+}
+
+// ------------------------------------------------------------------ market teasers (MARKET_TEASERS)
+// The public overview's per-market card ({key, label, weekly_index, emoji, offer, peak_hour}) for a market key or a
+// market name ("News & weather", the brand lookup's label). `names(key)` gives the list's name for a key.
+export function findMarketCard(overview, market, names = (k) => k) {
+  const want = String(market || "").trim().toLowerCase();
+  if (!want || want === "all") return null;
+  const rows = Array.isArray(overview?.markets) ? overview.markets : [];
+  return (
+    rows.find((m) => String(m?.key || "").toLowerCase() === want) ||
+    rows.find((m) => String(m?.label || "").toLowerCase() === want || String(names(m?.key) || "").toLowerCase() === want) ||
+    null
+  );
+}
+
+// "What changed" for one market from its weekly index (100 = the market's usual week, per app, full weeks): the
+// latest full week against the usual week, in words. "" when the change is small (under 10%) or there is no line.
+export function weekChangeLine(card, label) {
+  const rows = (card?.weekly_index || []).filter((r) => Number.isFinite(r?.index));
+  if (!rows.length) return "";
+  const last = rows[rows.length - 1];
+  const d = Math.round(last.index - 100);
+  if (Math.abs(d) < 10) return "";
+  const noun = String(label || "").toLowerCase();
+  const wk = dayText(last.week).replace(/ \d{4}$/, "");
+  return `The average ${noun} app sent ${Math.abs(d)}% ${d > 0 ? "more" : "fewer"} pushes in the week of ${wk} than in its usual week.`;
+}
+
+// The 12-month teaser's line: rows [{week | month, index}] from the API (`trend_52w` on a market card, or the
+// overview's `trend`), at least 26 points; null otherwise (the teaser is then left out, nothing said).
+export function longTrend(rows) {
+  const ok = (rows || []).filter((r) => Number.isFinite(r?.index) && (r.week || r.month));
+  return ok.length >= 26 ? ok.map((r) => ({ week: r.week || r.month, index: r.index })) : null;
+}

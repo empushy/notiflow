@@ -16,13 +16,14 @@ import { API_URL } from "../../flags.js";
 import { WEEKDAYS, WINDOW_LABEL, loadMeta, pct, writeFilters } from "../../utils/explore";
 import { dateSpan } from "../../utils/pace";
 import { fingerprintLines } from "../../utils/vizInsights";
+import { possessive } from "../../utils/marketView.js";
 
 function WeekShape({ brand, market, name, marketName }) {
   const top = Math.max(...brand, ...market) * 1.1;
   const summary = WEEKDAYS.map((d, i) => `${d} ${pct(brand[i])} (market ${pct(market[i])})`).join(", ");
   return (
     <figure>
-      <div className="flex h-28 items-end gap-1.5" role="img" aria-label={`Share of ${name}'s week by day: ${summary}.`}>
+      <div className="flex h-28 items-end gap-1.5" role="img" aria-label={`Share of ${possessive(name)} week by day: ${summary}.`}>
         {WEEKDAYS.map((d, i) => (
           <div key={d} className="relative flex h-full flex-1 flex-col justify-end" title={`${d}: ${name} ${pct(brand[i])}, ${marketName} ${pct(market[i])}`}>
             <span className="block rounded-t-[4px] bg-pink-700" style={{ height: `${(brand[i] / top) * 100}%` }} />

@@ -20,6 +20,8 @@ import { PLAN_LIMITS, numberWord } from "../../constants.js";
 import { useStarred } from "../watch/useStarred";
 import { LoadingState } from "../ui/States";
 import { CSV_TIERS } from "../../utils/pricingPlans.js";
+import { brandMarketLine, possessive } from "../../utils/marketView.js";
+import { MARKET_FALLBACK } from "../../flags.js";
 
 // One neutral line for a brand with no figure in the window: no threshold, no withheld wording.
 export const QUIET_BRAND = "Pick a brand with more activity in this window.";
@@ -61,6 +63,11 @@ export function BrandStrip({ meta, filters, state, scope }) {
         const F = d.figures || {};
         const M = d.market?.figures || {};
         const mName = d.market?.key === "all" ? "the average brand" : `the average ${d.market.label.toLowerCase()} brand`;
+        // every-persona A (MARKET_FALLBACK): a thin brand shows its market's figures under a clear label, never the
+        // quiet-brand line where a market view exists
+        const mvLine = MARKET_FALLBACK ? brandMarketLine(d) : "";
+        const useMarket = !!mvLine && F.withheld && !M.withheld;
+        const G = useMarket ? M : F;
         return (
           <section className={`${box} space-y-3 border-pink-200`} aria-labelledby="ex-brand">
             <div className="flex items-center gap-3">
@@ -72,19 +79,20 @@ export function BrandStrip({ meta, filters, state, scope }) {
                 </p>
               </div>
             </div>
-            {F.withheld ? (
+            {mvLine && <p className="rounded-xl bg-pink-50 px-3 py-2 text-sm font-semibold text-pink-800" data-market-view>{mvLine}</p>}
+            {F.withheld && !useMarket ? (
               <p className="rounded-xl bg-slate-50 p-3 text-sm max-sm:text-base text-slate-700">{QUIET_BRAND}</p>
             ) : (
               <>
                 <ul className="grid gap-x-8 md:grid-cols-2">
                   {BRAND_METRICS.map(([k, label, fmt, kind]) =>
                     kind === "share" ? (
-                      <Meter key={k} label={label} value={F[k] || 0} tick={M.withheld ? null : M[k]} max={1} valueText={fmt(F[k])} />
+                      <Meter key={k} label={label} value={G[k] || 0} tick={M.withheld || useMarket ? null : M[k]} max={1} valueText={fmt(G[k])} />
                     ) : (
                       <li key={k} className="grid grid-cols-[minmax(4.5rem,9rem)_1fr_auto] items-center gap-3 py-1.5 text-sm">
                         <span className="text-slate-800">{label}</span>
-                        <span className="text-slate-600">{M.withheld || M[k] == null ? "" : `average ${fmt(M[k])}`}</span>
-                        <span className="text-right font-semibold tabular-nums text-slate-900">{fmt(F[k])}</span>
+                        <span className="text-slate-600">{M.withheld || M[k] == null || useMarket ? "" : `average ${fmt(M[k])}`}</span>
+                        <span className="text-right font-semibold tabular-nums text-slate-900">{fmt(G[k])}</span>
                       </li>
                     ),
                   )}
@@ -111,7 +119,7 @@ export function BrandStrip({ meta, filters, state, scope }) {
             <CsvExport table={brandStrip(d, (k) => familyLabel(meta, k))} scope={scope || WINDOW_LABEL[filters.window]} />
             <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm max-sm:text-base">
               <Link to={`/watch/${encodeURIComponent(b.key)}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">
-                Open {b.name}&apos;s page&nbsp;→
+                Open {possessive(b.name)} page&nbsp;→
               </Link>
               <Link to={`/explore/compare?brands=${encodeURIComponent(b.key)}${filters.window !== (meta?.default_window || "8w") ? `&window=${filters.window}` : ""}`}
                 className="font-semibold text-pink-700 hover:underline">
@@ -184,6 +192,11 @@ export function ExploreCompareSection({ meta, filters, brands = [], searchBrands
             <>
               <CompareToneMix rows={d.brands || []} tier={d.tier} />
               <CompareTable meta={meta} filters={filters} rows={d.brands || []} tier={d.tier} />
+              {/* every-persona A: a thin brand's column reads against its market, said under the table */}
+              {MARKET_FALLBACK &&
+                (d.brands || []).map((r) => brandMarketLine(r)).filter(Boolean).map((line) => (
+                  <p key={line} className="text-sm font-semibold text-pink-800" data-market-view>{line}</p>
+                ))}
             </>
           )}
         </Loadable>

@@ -16,9 +16,9 @@ import { createPortal } from "react-dom";
 
 import BrandCombobox from "../ui/BrandCombobox";
 import { LockIcon } from "./SignUpGate";
-import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption, marketLabel } from "../../utils/explore";
+import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption, marketLabel, pushCountries } from "../../utils/explore";
 import { CHANNEL_WHY, channelMarkets } from "../../utils/channels.js";
-import { MARKET_PICKERS } from "../../flags.js";
+import { MARKET_PICKERS, MARKET_TEASERS } from "../../flags.js";
 import { COMING_SOON, pickerMarkets } from "../../utils/marketList.js";
 
 // Market pickers (audit 2026-12-29, C5): signed out, the market list is open on these tabs (Overview and When); the
@@ -190,6 +190,10 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
     locked: !openMarkets && lockedOption("market", o.value, meta, signedOut),
   }));
   const windowOpts = windows.map((w) => ({ value: w, label: WINDOW_LABEL[w] || w, locked: lockedOption("window", w, meta, signedOut) }));
+  // Country (MARKET_TEASERS): only once the API lists push countries (utils/explore pushCountries); signed out it is
+  // open where the market list is open, the API gates the rest.
+  const countries = MARKET_TEASERS && applies.market === true && channel !== "web" ? pushCountries(meta) : [];
+  const countryOpts = [{ value: "all", label: "All countries" }, ...countries.map((c) => ({ value: c.key, label: c.label, locked: signedOut && !openMarkets }))];
   const set = (patch) => onChange({ ...filters, ...patch });
   const brandLocked = lockedOption("brand", null, meta, signedOut);
   const brand = brandLocked || applies.brand !== true ? null : brands.find((b) => b.slug === filters.brand);
@@ -217,6 +221,19 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
             onLocked={(v) => onLocked?.({ market: v })}
             onPick={(v) => set({ market: v, brand: brand && brand.marketKey !== v ? "" : filters.brand })}
           />
+        )}
+        {countries.length > 0 && (
+          <>
+            <Label>Country</Label>
+            <ChoiceMenu
+              label="Country"
+              value={filters.country || "all"}
+              options={countryOpts}
+              on={(filters.country || "all") !== "all"}
+              onLocked={(v) => onLocked?.({ country: v })}
+              onPick={(v) => set({ country: v })}
+            />
+          </>
         )}
         <Label>Brand</Label>
         {applies.brand !== true ? (

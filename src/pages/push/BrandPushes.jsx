@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
 import { FEATURE_PUSH_ALERTS, fmtDay, fmtHour, useBrandPage } from "../../utils/pushSnapshot";
+import { possessive } from "../../utils/marketView.js";
 
 const LEVEL_WORDS = ["no push", "a quiet day", "a moderate day", "a busy day", "one of its busiest days"];
 
@@ -83,9 +84,9 @@ function BrandPushes() {
           max={4}
           tick={(i) => (i % 7 === 0 ? fmtDay(page.days[i], { day: "numeric", month: "short" }) : "")}
           format={(v) => LEVEL_WORDS[v] || ""}
-          summary={`${page.name}'s activity by day over 30 days, from no push to one of its busiest days.`}
+          summary={`${possessive(page.name)} activity by day over 30 days, from no push to one of its busiest days.`}
         />
-        <p className="text-xs text-slate-500 mt-2">Bar height shows how busy each day was compared with {page.name}'s busiest days.</p>
+        <p className="text-xs text-slate-500 mt-2">Bar height shows how busy each day was compared with {possessive(page.name)} busiest days.</p>
       </Panel>
 
       <Panel kicker="Offers" title="What the pushes led with">
@@ -106,7 +107,7 @@ function BrandPushes() {
       </Panel>
 
       {(page.recent || []).length > 0 && (
-        <Panel kicker="Word for word" title={`${page.name}'s latest pushes`}>
+        <Panel kicker="Word for word" title={`${possessive(page.name)} latest pushes`}>
           <ul className="grid gap-3">
             {page.recent.map((q, i) => (
               <PushQuote key={i} q={q} showBrand={false} />

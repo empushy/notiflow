@@ -26,7 +26,21 @@ export function readFilters(search, meta) {
   const m = marketFor(channel, (q.get("sector") || q.get("market") || "all").toLowerCase());
   // brand: a slug (the API checks it is a listed brand); one brand overlays its figures on its market
   const b = (q.get("brand") || "").toLowerCase();
-  return { channel, market: markets.includes(m) ? m : "all", window, compare: q.get("compare") !== "off", brand: /^[a-z0-9-]{1,80}$/.test(b) ? b : "" };
+  const country = (q.get("country") || "").toUpperCase();
+  const f = { channel, market: markets.includes(m) ? m : "all", window, compare: q.get("compare") !== "off", brand: /^[a-z0-9-]{1,80}$/.test(b) ? b : "" };
+  // a country only when the API lists it (absent = every country)
+  return pushCountries(meta).some((c) => c.key === country) ? { ...f, country } : f;
+}
+
+// Country markets for push (Claire, every-persona D, 2026-12-29: FR / ES / IT / BE). Push Explore is built per sector
+// today (the API echoes a country as not applied), so the chip shows only when the API's /web/explore/meta lists
+// `countries: [{key: "FR", label: "France"}]`; the page then sends ?country=FR. [] until then (nothing is shown).
+export function pushCountries(meta) {
+  const rows = Array.isArray(meta?.countries) ? meta.countries : [];
+  return rows
+    .map((c) => (typeof c === "string" ? { key: c } : c))
+    .filter((c) => c && /^[A-Z]{2}$/.test(String(c.key || "")))
+    .map((c) => ({ key: c.key, label: c.label || c.key }));
 }
 
 // The sector a link named, even when readFilters dropped it because this window has no figures for it (R9, audit
@@ -49,6 +63,7 @@ export function writeFilters(f, meta) {
   if (f.window && f.window !== (meta?.default_window || "8w")) q.set("window", f.window);
   if (f.compare === false) q.set("compare", "off");
   if (f.brand) q.set("brand", f.brand);
+  if (f.country && f.country !== "all") q.set("country", f.country);
   const s = q.toString();
   return s ? `?${s}` : "";
 }

@@ -13,15 +13,17 @@ export const COMING_SOON = "Coming soon";
 export const WEB_MARKET_KEY = "web";
 export const WEB_MARKET_LABEL = "Web push";
 
-// status: "live" (figures in the product) or "soon" (named, shown disabled). tag: a sub-segment shown under the name.
-// aliases: other keys the API uses for the same market (Coming up sends "health" next to "lifestyle").
+// status: "live" (figures in the product), "api" (live wherever the API lists it, shown "coming soon" where it does
+// not: persona re-run 2026-12-29, Games and Health & fitness are built for push) or "soon" (named, shown disabled).
+// tag: a sub-segment shown under the name. aliases: other keys the API uses for the same market (Coming up sends
+// "health" next to "lifestyle"; the API folds health apps into lifestyle until health alone passes its minimum).
 export const MARKETS = [
   { key: "retail", label: "Shopping & beauty", status: "live" },
   { key: "streaming", label: "Entertainment & video", status: "live", tag: "Short drama" },
   { key: "news", label: "News & weather", status: "live" },
   { key: "books", label: "Books & comics", status: "live" },
-  { key: "games", label: "Games", status: "soon" },
-  { key: "lifestyle", label: "Lifestyle & health", status: "soon", aliases: ["health"] },
+  { key: "games", label: "Games", status: "api" },
+  { key: "lifestyle", label: "Lifestyle & health", status: "api", aliases: ["health", "fitness"] },
 ];
 
 const norm = (k) => String(k || "").trim().toLowerCase();
@@ -40,7 +42,11 @@ export function marketName(key, fallback = "") {
   return marketEntry(k)?.label || fallback || key;
 }
 
+// "Coming soon" with no API answer to hand: only markets the list itself holds back. An "api" market is live as soon
+// as the API answers for it (an answer that names it has figures for it).
 export const isComingSoon = (key) => marketEntry(key)?.status === "soon";
+// Is this market offered by a picker, given the API's markets ({key} rows or keys; null = not known yet)?
+const offeredBy = (m, have) => m.status === "live" || (m.status === "api" && !!have && [m.key, ...(m.aliases || [])].some((k) => have.has(k)));
 
 // The options a picker shows, in the list's order: [{key, label, tag, soon}].
 //   available  the keys (or {key, label} rows) the API has figures for; null = every live market in the list
@@ -56,7 +62,7 @@ export function pickerMarkets(available = null, { soon = true } = {}) {
     const keys = [m.key, ...(m.aliases || [])];
     keys.forEach((k) => known.add(k));
     const hit = have ? keys.find((k) => have.has(k)) : m.key;
-    if (m.status === "soon" && soon) continue;
+    if (soon && !offeredBy(m, have)) continue;
     if (!hit) continue;
     out.push({ key: hit, label: m.label, tag: m.tag || "", soon: false });
   }
@@ -67,7 +73,7 @@ export function pickerMarkets(available = null, { soon = true } = {}) {
       out.push({ key: k, label: r.label || k, tag: "", soon: false });
     }
   }
-  if (soon) for (const m of MARKETS.filter((x) => x.status === "soon")) out.push({ key: m.key, label: m.label, tag: m.tag || "", soon: true });
+  if (soon) for (const m of MARKETS.filter((x) => !offeredBy(x, have))) out.push({ key: m.key, label: m.label, tag: m.tag || "", soon: true });
   if (have && have.has(WEB_MARKET_KEY)) out.push({ key: WEB_MARKET_KEY, label: WEB_MARKET_LABEL, tag: "", soon: false });
   return out;
 }
@@ -82,5 +88,23 @@ export function listedMarketsView(d) {
   const out = { ...d };
   if (Array.isArray(d.markets)) out.markets = d.markets.filter((m) => !isComingSoon(m?.key)).map((m) => ({ ...m, label: marketName(m.key, m.label) }));
   if (Array.isArray(d.findings)) out.findings = d.findings.filter((f) => !isComingSoon(f?.market));
+  return out;
+}
+
+// Explore > Email's sector list in the same order and names (persona re-run 2026-12-29, item 10): the list's markets
+// first, then the email-only sectors under their own names. A market the push list folds (Lifestyle & health) keeps
+// email's finer split (Lifestyle, Health & fitness) next to each other. `names` is the email page's {key: label} map
+// (utils/channelFilters SECTOR_NAMES); keys it lacks are skipped.
+export function emailSectorOptions(names = {}) {
+  const out = [];
+  const used = new Set();
+  for (const m of MARKETS) {
+    for (const k of [m.key, ...(m.aliases || [])]) {
+      if (!(k in names) || used.has(k)) continue;
+      used.add(k);
+      out.push({ key: k, label: m.aliases ? names[k] : m.label });
+    }
+  }
+  for (const [k, label] of Object.entries(names)) if (!used.has(k)) out.push({ key: k, label });
   return out;
 }

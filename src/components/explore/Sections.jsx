@@ -11,7 +11,8 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 
 import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
-import { API_URL, MARKET_PICKERS } from "../../flags.js";
+import { API_URL, MARKET_PICKERS, MARKET_TEASERS } from "../../flags.js";
+import { MarketTeaser, TrendTeaser } from "./MarketTeaser";
 import { listedMarketsView } from "../../utils/marketList.js";
 import {
   HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, sectorServed, writeFilters,
@@ -26,6 +27,7 @@ import SrHeatTable from "../ui/SrHeatTable";
 import { BUSIEST_HOUR_LABEL, NIGHT_LABEL, busiestHourHeadline, shareTexts, windowFoot, windowText } from "../../utils/metricHeadline.js";
 import CsvExport from "../ui/CsvExport";
 import { overviewMarkets, overviewTiles, toneFamilies, toneWeekly, whenHeat, whenTiles, whenWeekday } from "../../utils/exportViews.js";
+import { possessive, weekChangeLine } from "../../utils/marketView.js";
 
 // One aggregate per (path, params); re-fetches when they change. `auth` sends the token when signed in (Tone tiers).
 // `skip` fetches nothing (state stays empty), e.g. the brand overlay with no brand picked.
@@ -89,12 +91,14 @@ const askedSectorOf = (filters, label) => (filters?.market && filters.market !==
 
 // The push channel as an API parameter (absent = all push, the API's default).
 export const channelParam = (filters) => (filters?.channel && filters.channel !== "all" ? filters.channel : null);
+// The push country (MARKET_TEASERS; absent = every country, the API's default and only cut today).
+export const countryParam = (filters) => (filters?.country && filters.country !== "all" ? filters.country : null);
 
 // The API answered without cutting to the sector asked for: signed out that is the account gate, signed in a note.
 function SectorNotServed({ sector }) {
   const { isAuthenticated, isLoading } = useAuth0();
   const { pathname, search } = useLocation();
-  if (!isAuthenticated && !isLoading) return <SectorGate label={sector.label} returnTo={pathname + search} />;
+  if (!isAuthenticated && !isLoading) return <GatedPreview sector={sector} returnTo={pathname + search} />;
   return (
     <p role="status" className={`${box} text-sm text-slate-700`}>
       There are no figures for {sector.label.toLowerCase()} over this look-back. Pick another market or a longer look-back.
@@ -102,11 +106,23 @@ function SectorNotServed({ sector }) {
   );
 }
 
+// Signed out on a market the API keeps for accounts (persona re-run items 7 and 9): that market's one chart from the
+// public overview, then the free-account gate, never straight to the wall and never all markets under its name.
+function GatedPreview({ sector, returnTo }) {
+  if (!MARKET_TEASERS) return <SectorGate label={sector.label} returnTo={returnTo} />;
+  return (
+    <div className="space-y-4">
+      <MarketTeaser market={sector.key} label={sector.label} />
+      <SectorGate label={sector.label} returnTo={returnTo} />
+    </div>
+  );
+}
+
 function LoadFailed({ state, sector = null }) {
   const { isAuthenticated, loginWithRedirect } = useAuth0();
   const { pathname, search } = useLocation();
   const kind = errorKind(state.error);
-  if (kind === "sign_in" && !isAuthenticated && sector) return <SectorGate label={sector.label} returnTo={pathname + search} />;
+  if (kind === "sign_in" && !isAuthenticated && sector) return <GatedPreview sector={sector} returnTo={pathname + search} />;
   if (kind === "sign_in" && !isAuthenticated) return <LockedSection section="filters" returnTo={pathname + search} />;
   if (kind === "sign_in") {
     return (
@@ -162,10 +178,18 @@ function Foot({ base, extra }) {
 // Overview responds to every filter: findings narrow to the picked market, the tiles add the market and the brand
 // under each all-markets figure, and the market grid puts the picked market first and highlights it.
 export function ExploreOverviewSection({ meta, filters, brand, brandName = "" }) {
-  const state = useExplore("overview", { window: filters.window, channel: channelParam(filters) }, { auth: true });
+  const state = useExplore("overview", { window: filters.window, channel: channelParam(filters), country: countryParam(filters) }, { auth: true });
   const ctx = { filters, meta, brandName };
   const label = marketLabel(meta, filters.window, filters.market);
   const one = filters.market !== "all";
+  // persona re-run item 9: with one market picked, its busiest hour comes from /when for that market (an account
+  // view signed out unless the API opens sectors): the tile names the market's hour or says it needs an account.
+  const whenOne = useExplore("when", { market: filters.market, window: filters.window, channel: channelParam(filters) }, { auth: true, skip: !MARKET_TEASERS || !one || filters.market === "web" });
+  // The API's sector overview (REPLY-2026-12-29-persona-api: EXPLORE_SECTOR_OVERVIEW_ENABLED, public at the default
+  // window): `scope: "sector"` carries that sector's own findings and busiest hour. Until it is live the answer is the
+  // all-market one and is not used for the sector.
+  const sectorOv = useExplore("overview", { window: filters.window, channel: channelParam(filters), country: countryParam(filters), sector: filters.market }, { auth: true, skip: !MARKET_TEASERS || !one || filters.market === "web" });
+  const SO = sectorOv.data?.scope === "sector" && String(sectorOv.data.market || "").toLowerCase() === filters.market ? sectorOv.data : null;
   const BF = brand?.figures || null;
   return (
     <Loadable state={state}>
@@ -179,6 +203,15 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
           [mk && mk[k] != null ? `${label} ${fmt(mk[k])}` : null, BF && BF[k] != null ? `${brandName} ${fmt(BF[k])}` : null]
             .filter(Boolean)
             .join(" · ");
+        const WL = whenOne.data && sectorServed(filters.market, whenOne.data) ? whenOne.data.live || null : null;
+        const hourExtra = () => {
+          if (!MARKET_TEASERS || !one || (mk && mk.peak_hour != null)) return extra("peak_hour", hh);
+          const sp = SO?.tiles?.peak_hour;
+          if (sp && (sp.holds || sp.value != null || sp.busiest))
+            return [`${label} ${sp.holds && sp.value != null ? hh(sp.value) : "no single hour leads"}`, BF && BF.peak_hour != null ? `${brandName} ${hh(BF.peak_hour)}` : null].filter(Boolean).join(" · ");
+          const own = WL && !WL.withheld ? `${label} ${WL.peak_hour_holds ? hh(WL.peak_hour) : "no single hour leads"}` : errorKind(whenOne.error) === "sign_in" ? `${label}: free with an account` : null;
+          return [own, BF && BF.peak_hour != null ? `${brandName} ${hh(BF.peak_hour)}` : null].filter(Boolean).join(" · ");
+        };
         const share = (k, lbl) => (
           <Tile
             key={k}
@@ -191,7 +224,10 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
         const ph = t.peak_hour || {};
         const span = meta?.windows?.[filters.window] || {};
         const allFindings = d.findings || [];
-        const mine = one ? allFindings.filter((f) => f.market === filters.market) : allFindings;
+        const own = !one ? allFindings : SO && Array.isArray(SO.findings) ? SO.findings.filter((f) => !f.market || f.market === filters.market).map((f) => ({ ...f, market: filters.market })) : allFindings.filter((f) => f.market === filters.market);
+        // persona re-run item 9: a picked market with nothing flagged leads with its own week against its usual week
+        const change = MARKET_TEASERS && one && !own.length ? weekChangeLine(mk, label) : "";
+        const mine = change ? [{ kind: "when", market: filters.market, text: change }] : own;
         const findings = mine.length ? mine : allFindings;
         const findingsScope = cardScope("overview", "findings", mine.length ? ctx : { ...ctx, filters: { ...filters, market: "all" } });
         const markets = [...(d.markets || [])].sort((a, b) => (b.key === filters.market) - (a.key === filters.market));
@@ -230,7 +266,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
                   foot={
                     <Foot
                       base={`${windowFoot(span)}${ph.holds && yago && ph.year_ago_holds ? ` · a year ago ${hh(ph.year_ago)}` : ""}`}
-                      extra={extra("peak_hour", hh)}
+                      extra={hourExtra()}
                     />
                   }
                 />
@@ -239,6 +275,8 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
                 {share("question", "Pushes asking a question")}
               </div>
             </section>
+
+            <TrendTeaser market={filters.market} label={label} />
 
             <section className="space-y-3" aria-labelledby="ex-markets">
               <SectionHead title="Market by market" note={cardScope("overview", "markets", ctx)} id="ex-markets" />
@@ -301,7 +339,7 @@ function HeatMap({ block, title, brandPeak = null, brandName = "" }) {
   const label =
     `${title}. Busiest slot of the week ${WEEKDAYS[busiest.weekday]} ${hh(busiest.hour)}.` +
     (block.peak_hour_holds ? ` Busiest hour ${hh(block.peak_hour)}.` : " No single hour leads clearly.") +
-    (brandPeak != null ? ` ${brandName}'s busiest hour: ${hh(brandPeak)}.` : "");
+    (brandPeak != null ? ` ${possessive(brandName)} busiest hour: ${hh(brandPeak)}.` : "");
   return (
     <figure className="w-full">
       <div role="img" aria-label={label} className="grid grid-cols-[2.25rem_repeat(24,minmax(0,1fr))] gap-[2px] text-xs text-slate-600" onMouseLeave={() => setCell(null)}>
@@ -341,7 +379,7 @@ function HeatMap({ block, title, brandPeak = null, brandName = "" }) {
       </div>
       <HeatTable block={block} title={title} />
       <p className="mt-2 min-h-[1.25rem] text-sm text-slate-700" aria-live="polite">
-        {cell ? cellLabel(cell.d, cell.h, cell.b) : brandPeak != null ? `Dark bar under the grid: ${brandName}'s busiest hour, ${hh(brandPeak)}.` : "Point at or tap a square to name it."}
+        {cell ? cellLabel(cell.d, cell.h, cell.b) : brandPeak != null ? `Dark bar under the grid: ${possessive(brandName)} busiest hour, ${hh(brandPeak)}.` : "Point at or tap a square to name it."}
       </p>
       <figcaption className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
         <span>quiet</span>
@@ -367,7 +405,7 @@ function HeatTable({ block, title }) {
 }
 
 export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
-  const state = useExplore("when", { market: filters.market, window: filters.window, channel: channelParam(filters) }, { auth: true });
+  const state = useExplore("when", { market: filters.market, window: filters.window, channel: channelParam(filters), country: countryParam(filters) }, { auth: true });
   const label = marketLabel(meta, filters.window, filters.market);
   const ctx = { filters, meta, brandName };
   const BF = brand?.figures || null;
@@ -473,7 +511,7 @@ function ToneTrend({ weekly, family }) {
 }
 
 export function ExploreToneSection({ meta, filters, brand, brandName = "" }) {
-  const state = useExplore("tone", { market: filters.market, window: filters.window, channel: channelParam(filters) }, { auth: true });
+  const state = useExplore("tone", { market: filters.market, window: filters.window, channel: channelParam(filters), country: countryParam(filters) }, { auth: true });
   const [picked, setPicked] = useState(null);
   const label = marketLabel(meta, filters.window, filters.market);
   const others = useMemo(() => meta?.families || [], [meta]);
