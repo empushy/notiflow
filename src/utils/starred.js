@@ -6,6 +6,7 @@
 // Also the live pushes: GET /web/recent-notifications (public strip) and /web/notifications/starred (signed in).
 import { API_URL } from "../flags.js";
 import { getCache } from "./getCache.js";
+import { quotable } from "./sampleBrand.js";
 
 export async function fetchStarredInfo(getToken, fetchImpl = globalThis.fetch) {
   const token = await getToken();
@@ -48,7 +49,20 @@ export async function fetchRecentPushes(limit = 4, fetchImpl = globalThis.fetch,
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   if (market && json.market !== market) return [];
-  return Array.isArray(json.notifications) ? json.notifications : [];
+  return cleanFeed(Array.isArray(json.notifications) ? json.notifications : []);
+}
+
+// Audit 2026-12-29 R2/R3, web side (the API filters too): the public feed never shows a personalised push
+// ("For you", recommendations, baskets) and never a voucher code itself ({CODE}).
+// A bare code ("OMIOX10NC": 6+ capitals and digits, both present) is masked too.
+const BARE_CODE = /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6,}\b/g;
+export function cleanFeed(list) {
+  const out = [];
+  for (const n of list || []) {
+    const text = quotable(n?.text)?.replace(BARE_CODE, "{CODE}");
+    if (text) out.push({ ...n, text });
+  }
+  return out;
 }
 
 // A brand's latest pushes, kept for a minute (Watch remounts the rows on every visit; the strip above polls the newest

@@ -36,10 +36,10 @@ test("relative time", () => {
 
 test("the strip fetch and the star-limit error", async () => {
   const seen = [];
-  const rows = await fetchRecentPushes(4, async (u) => (seen.push(u), { ok: true, json: async () => ({ notifications: [{ id: "x" }] }) }));
+  const rows = await fetchRecentPushes(4, async (u) => (seen.push(u), { ok: true, json: async () => ({ notifications: [{ id: "x", text: "News." }] }) }));
   assert.match(seen[0], /\/web\/recent-notifications\?limit=4$/);
-  assert.deepEqual(rows, [{ id: "x" }]);
-  const one = { id: "n" };
+  assert.deepEqual(rows, [{ id: "x", text: "News." }]);
+  const one = { id: "n", text: "News." };
   const news = await fetchRecentPushes(4, async (u) => (seen.push(u), { ok: true, json: async () => ({ notifications: [one], market: "news" }) }), "news");
   assert.match(seen[1], /\/web\/recent-notifications\?limit=4&market=news$/);
   assert.deepEqual(news, [one]);

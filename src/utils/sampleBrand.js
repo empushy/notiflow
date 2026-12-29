@@ -41,7 +41,7 @@ export function isPersonalised(text) {
 
 // Voucher and promo codes become {CODE} (methodology: never the code itself). A code is the word after
 // code/coupon/voucher written in capitals or digits ("Use code: BHMYSTERY", "USE CODE 15EXTRA").
-const CODE_RE = /\b([Cc]ode|CODE|[Cc]oupon|COUPON|[Vv]oucher|VOUCHER)(\s*[:\-â€“]?\s*)([A-Z0-9][A-Z0-9-]{1,}[A-Z0-9])\b/g;
+const CODE_RE = /\b([Cc]ode|CODE|[Cc]oupon|COUPON|[Vv]oucher|VOUCHER)(\s*[:\-\u2013]?\s*)([A-Z0-9][A-Z0-9-]{1,}[A-Z0-9])\b/g;
 export function maskCodes(text) {
   return String(text || "").replace(CODE_RE, (_, word, sep) => `${word}${sep}{CODE}`);
 }
