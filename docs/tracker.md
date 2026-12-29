@@ -137,8 +137,9 @@ Review locally: `VITE_FEATURE_TRACKER=1 VITE_FEATURE_TRACKER_BILLING=1 VITE_FEAT
 `/pricing?preview=1` or `/tracker?preview=1&market=news`.
 
 ## Weekly digest (generator + preview only)
-`src/utils/trackerDigest.js` → `buildDigest(data, slugs)` → `{subject, text, html}`. Per brand: pushes this
-week vs its own previous week, days with a push, usual send hours, 30-day offers, up to 3 of this week's pushes
+`src/utils/trackerDigest.js` → `buildDigest(data, slugs)` → `{subject, text, html}`. Per brand: the change in
+sending against its own previous week (e.g. +50%; never push counts), days with a push (of 7), send hours in UTC, 30-day offer
+shares, up to 3 of this week's pushes
 word for word. Used by /tracker/digest and by the CLI (synthetic sample data):
 
 ```

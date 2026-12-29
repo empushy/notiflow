@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import AppShell from "../layout/AppShell";
 import PublicShell from "../layout/PublicShell";
 import { STANDARD_LINE } from "../../utils/siteNumbers";
+import { utcDataTo } from "../../utils/trackerDigest";
 
 // Public push pages (this week, brand pages, alerts) and the pricing page: public layout, max-w-5xl.
 // Signed-in tracker pages use AppShell instead (pass `app`), so they keep the sidebar.
@@ -115,7 +116,7 @@ export function DataNote({ snap }) {
       <p>{STANDARD_LINE}</p>
       <p>{snap.caveat}</p>
       <p>
-        Data to {snap.data_to}. Updated daily. Pushes picked for an individual shopper are counted but never quoted;
+        Data to {utcDataTo(snap.data_to)}. Updated daily. Pushes picked for an individual shopper are counted but never quoted;
         identical pushes from one app within an hour count once.
       </p>
       {snap.demo && (

@@ -16,6 +16,7 @@ import { FEATURE_PUSH_PAGES, fmtDay, fmtHour } from "../../utils/pushSnapshot";
 import BrandRequestForm from "../../components/tracker/BrandRequestForm";
 import ExportButton from "../../components/tracker/ExportButton";
 import { brandExportDoc, trackerExportDoc } from "../../utils/trackerExport";
+import { utcDataTo } from "../../utils/trackerDigest";
 import { FEATURE_COPY_CHECK } from "../../utils/trackerTools";
 import { FEATURE_TRACKER_BILLING, openPortal } from "../../utils/billing";
 import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../../constants.js";
@@ -490,7 +491,7 @@ function TrackerNote({ snap }) {
     <div className="text-xs text-slate-500 space-y-1">
       <p>{STANDARD_LINE}</p>
       <p>{snap.caveat}</p>
-      <p>Data to {snap.data_to}. Updated every morning.</p>
+      <p>Data to {utcDataTo(snap.data_to)}. Updated every morning.</p>
       {snap.demo && (
         <p className="font-semibold text-amber-700">Demo data: the brands and pushes on this page are invented for layout review.</p>
       )}
