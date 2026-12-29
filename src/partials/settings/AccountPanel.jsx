@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link } from "react-router-dom";
 import { useStarred } from "../../components/watch/useStarred";
-import { moveStar } from "../../utils/starred";
+import { StarsLoadError } from "../../components/watch/StarButton";
+import { moveStar, starCountText } from "../../utils/starred";
 
 import Image from "../../images/user-avatar-80.png";
 
@@ -15,15 +16,18 @@ function StarredList() {
   const s = useStarred();
   const list = s.brands || [];
   if (s.loading) return <div className="text-sm text-slate-600">Loading…</div>;
+  if (s.error === "load") return <StarsLoadError onRetry={s.reload} />;
+  const count = starCountText(list, s.limit);
   if (!list.length)
     return (
       <p className="text-sm text-slate-600">
-        No starred brands yet.{" "}
+        No starred brands yet{count ? ` (${count})` : ""}.{" "}
         <Link to="/watch/brands" className="font-semibold text-pink-700 hover:underline">Open a brand and tap the star&nbsp;→</Link>
       </p>
     );
   return (
     <>
+      {count && <p className="text-sm text-slate-600">{count}</p>}
       <ol className="divide-y divide-slate-200 rounded-xl border border-slate-200">
         {list.map((b, i) => {
           const locked = s.limit != null && i >= s.limit;

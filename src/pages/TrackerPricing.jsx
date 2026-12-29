@@ -12,6 +12,7 @@ import BrandRequestForm from "../components/tracker/BrandRequestForm";
 import { CONTACT, PLANS, checkoutErrorText, fetchCatalogue, startCheckout } from "../utils/billing";
 import { FEATURE_MARKET_TRACKER, MARKETS, SAMPLE, cadenceText, fetchMarkets } from "../utils/markets";
 import { DEV_PREVIEW, ruleText } from "../utils/tracker";
+import { PLAN_LIMITS, numberWord } from "../constants.js";
 
 const MT = FEATURE_MARKET_TRACKER;
 const DEFAULT_MARKET = "streaming"; // the market the sample shows
@@ -351,7 +352,7 @@ function TrackerPricing() {
                     "Cancel any time from the billing portal",
                   ]
                 : [
-                    "Pick up to 4 brands we track, change them any time",
+                    `Pick up to ${numberWord(PLAN_LIMITS.watchlistBrands)} brands we track, change them any time`,
                     "Live timeline: their latest pushes, word for word",
                     "Per brand: pushes per day, send hours and offers",
                     "Weekly digest email for your brands",
@@ -405,7 +406,7 @@ function TrackerPricing() {
               <span className="text-4xl font-extrabold text-slate-950">Talk to us</span>
             </p>
             <p className="text-sm text-slate-600 mt-1">
-              {MT ? "For teams that need more than one market or the data itself." : "For teams that need more than four brands or the data itself."}
+              {MT ? "For teams that need more than one market or the data itself." : `For teams that need more than ${numberWord(PLAN_LIMITS.watchlistBrands)} brands or the data itself.`}
             </p>
           </div>
           <Features

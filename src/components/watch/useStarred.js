@@ -21,15 +21,24 @@ export function useStarred() {
     return () => store.subs.delete(setState);
   }, []);
 
-  useEffect(() => {
-    if (isLoading || !isAuthenticated || store.promise) return;
+  // fetchStarredInfo retries once; a load that still fails sets error "load" (callers show "Couldn't load your
+  // stars. Retry", never "No starred brands yet") and reload() tries again.
+  const load = useCallback(() => {
+    if (store.promise) return store.promise;
+    publish({ loading: true, error: null });
     store.promise = fetchStarredInfo(() => getAccessTokenSilently())
       .then((info) => publish({ ...info, loading: false, error: null }))
       .catch(() => {
         store.promise = null;
         publish({ loading: false, error: "load" });
       });
-  }, [isAuthenticated, isLoading, getAccessTokenSilently]);
+    return store.promise;
+  }, [getAccessTokenSilently]);
+
+  useEffect(() => {
+    if (isLoading || !isAuthenticated || store.promise) return;
+    load();
+  }, [isAuthenticated, isLoading, load]);
 
   const save = useCallback(
     async (brands) => {
@@ -49,12 +58,15 @@ export function useStarred() {
   const toggle = useCallback(
     async (name) => {
       if (!isAuthenticated) return "signup";
+      // Never save over stars we could not read (a failed load leaves brands empty): load them first.
+      if (store.state.error === "load" || store.state.loading) await load();
+      if (store.state.error === "load") return "error";
       const { brands, limit } = store.state;
       if (overLimit(brands, name, limit)) return "upgrade";
       return save(toggleStar(brands, name));
     },
-    [isAuthenticated, save],
+    [isAuthenticated, save, load],
   );
 
-  return { ...state, signedIn: isAuthenticated, toggle, save };
+  return { ...state, signedIn: isAuthenticated, toggle, save, reload: load };
 }

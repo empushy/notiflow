@@ -7,7 +7,7 @@
 //   POST /web/tracker/requests         -> "request a brand" (email recorded only when signed in)
 import { DEV_PREVIEW } from "./tracker";
 import { API_URL, TRACKER_BILLING as FEATURE_TRACKER_BILLING } from "../flags.js";
-import { CONTACT_EMAIL } from "../constants.js";
+import { CONTACT_EMAIL, PLAN_LIMITS } from "../constants.js";
 
 export { FEATURE_TRACKER_BILLING };
 const DEMO_DATA_URL = "/data/tracker-data.sample.json"; // synthetic, dev preview only
@@ -67,7 +67,7 @@ export async function fetchCatalogue() {
       const brands = Object.entries(doc.brands || {})
         .map(([slug, p]) => ({ slug, name: p.name || slug, category: p.category }))
         .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
-      return { brands, rule: doc.rule, max_brands: 4, categories: [...new Set(brands.map((b) => b.category))] };
+      return { brands, rule: doc.rule, max_brands: PLAN_LIMITS.watchlistBrands, categories: [...new Set(brands.map((b) => b.category))] };
     }
     const res = await fetch(`${API_URL}/web/tracker/catalogue`);
     return res.ok ? await res.json() : null;

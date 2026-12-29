@@ -11,7 +11,7 @@ import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis
 import { API_URL } from "../../flags.js";
 import { fmtDublinDate, fmtDublinDayShort } from "../../utils/dublinTime";
 import { ErrorState } from "../ui/States";
-import { dayShort, dayTick, dayVsAverage } from "../../utils/pace";
+import { activeDayBand, dayShort, dayTick, dayVsAverage, isSparseWindow } from "../../utils/pace";
 import { busiestDays } from "../../utils/vizInsights";
 
 const BAR = "#F98EB7"; // pink-300: the days
@@ -238,13 +238,15 @@ export default function BrandRhythm({ brand }) {
   }, [brand, days, isAuthenticated, getAccessTokenSilently]);
 
   const d = state.data;
+  // A quiet window (utils/pace isSparseWindow): bands only, no per-day chart and no × figures (audit 2026-12-29 row 5).
+  const sparse = !!d && isSparseWindow(d);
   return (
     <div className="space-y-8">
       <section aria-labelledby="bp-rhythm" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="bp-rhythm" className="text-lg font-semibold text-slate-900">
-              Pushes per day against its average day
+              {sparse ? "How often it pushes" : "Pushes per day against its average day"}
             </h2>
             {d?.window ? (
               <p className="text-sm text-slate-600">
@@ -274,6 +276,17 @@ export default function BrandRhythm({ brand }) {
           </ErrorState>
         ) : !d.has_data ? (
           <p className="text-sm text-slate-700">No pushes from this brand in this window. Try 3 months.</p>
+        ) : sparse ? (
+          <dl className="grid grid-cols-2 gap-4 border-t border-slate-200 pt-4">
+            <div>
+              <dt className="text-sm text-slate-600">Days with a push</dt>
+              <dd className="text-xl font-bold text-slate-950">{activeDayBand(d.active_day_share)}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-slate-600">Busiest hour</dt>
+              <dd className="text-xl font-bold tabular-nums text-slate-950">{d.busiest_hour ? hh(d.busiest_hour.hour) : "–"}</dd>
+            </div>
+          </dl>
         ) : (
           <>
             <DailyIndexChart days={d.days} busiest={d.busiest_day} />

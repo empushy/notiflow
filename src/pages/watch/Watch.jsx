@@ -90,7 +90,7 @@ function SampleRows() {
 function Pitch({ signedIn }) {
   return (
     <>
-      <PageHead kicker="Watch" title="What your rivals sent this week" purpose="Pick up to five brands. We show what changed against each one's usual week." />
+      <PageHead kicker="Watch" title="What your rivals sent this week" purpose="With Watchlist, pick up to five brands. We show what changed against each one's usual week." />
       <section className="max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <Steps />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

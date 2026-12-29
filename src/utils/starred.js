@@ -5,19 +5,39 @@
 // 403 star_limit when a free account adds one past it (saveStarred throws an error with code "star_limit").
 // Also the live pushes: GET /web/recent-notifications (public strip) and /web/notifications/starred (signed in).
 import { API_URL } from "../flags.js";
+import { PLAN_LIMITS } from "../constants.js";
 import { getCache } from "./getCache.js";
 import { quotable } from "./sampleBrand.js";
 
-export async function fetchStarredInfo(getToken, fetchImpl = globalThis.fetch) {
-  const token = await getToken();
-  const res = await fetchImpl(`${API_URL}/web/brands/starred`, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = await res.json();
-  return {
-    brands: Array.isArray(json.brands) ? json.brands : [],
-    limit: Number.isFinite(json.limit) ? json.limit : json.limit === null ? null : 3,
-    tier: json.tier || "free",
-  };
+// Audit 2026-12-29 signed-in row 12: the first load sometimes answers 403 (the API could not resolve the user from
+// the token yet), which read as "No starred brands yet". One retry after a short pause; if that fails too the caller
+// shows "Couldn't load your stars" with a Retry button, never the empty state.
+export const STARRED_RETRY_MS = 800;
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function fetchStarredInfo(getToken, fetchImpl = globalThis.fetch, { retries = 1, delayMs = STARRED_RETRY_MS, sleep = pause } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const token = await getToken();
+      const res = await fetchImpl(`${API_URL}/web/brands/starred`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      return {
+        brands: Array.isArray(json.brands) ? json.brands : [],
+        limit: Number.isFinite(json.limit) ? json.limit : json.limit === null ? null : PLAN_LIMITS.freeStars,
+        tier: json.tier || "free",
+      };
+    } catch (e) {
+      if (attempt >= retries) throw e;
+      await sleep(delayMs);
+    }
+  }
+}
+
+// "2 of 3 free stars" for a free account (shown before the cap is hit); null when there is no limit (Watchlist).
+export function starCountText(list, limit) {
+  if (limit == null) return null;
+  return `${Math.min((list || []).length, limit)} of ${limit} free stars`;
 }
 
 export async function fetchStarred(getToken) {

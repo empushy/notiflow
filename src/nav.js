@@ -97,7 +97,7 @@ export function navGroups(flags = {}) {
         { to: "/watch", label: "This week", hint: "Your market and starred brands", end: true, icon: "week" },
         { to: "/watch/brands", label: "Brands", hint: "Any brand's rhythm and pushes", match: ["/watch/"], icon: "brands" },
         ...(flags.TRACKER === true
-          ? [{ to: "/tracker", label: "Tracker", hint: "Up to 4 brands, day by day", match: ["/tracker/"], icon: "tracker" }]
+          ? [{ to: "/tracker", label: "Watchlist", hint: "Up to five brands, day by day", match: ["/tracker/"], icon: "tracker" }]
           : []),
       ],
     },

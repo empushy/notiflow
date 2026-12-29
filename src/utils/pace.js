@@ -74,6 +74,33 @@ export function dayTick(t) {
   return `${t / 100}×`;
 }
 
+// Sparse brand windows (audit 2026-12-29 signed-in row 5). On a quiet brand the daily index steps by one push (a
+// brand with 4 pushes in 30 days draws bars at exactly 7.5× / 15×), so the × labels plus "Days with a push" give the
+// counts away. The breakdown API has no sparse flag, so the page reads it from the days themselves: the smallest
+// non-zero index is (at most) one push, so sum / smallest bounds the pushes from below. Below SPARSE.minPushes, or with
+// pushes on fewer than SPARSE.minActiveShare of days, the page drops the per-day chart and every × figure and keeps
+// only bands. Counts never leave this function.
+export const SPARSE = Object.freeze({ minPushes: 20, minActiveShare: 0.25 });
+export function pushFloor(days) {
+  const idx = (days || []).map((d) => Number(d?.index) || 0).filter((v) => v > 0);
+  if (!idx.length) return 0;
+  const unit = Math.min(...idx);
+  return Math.round(idx.reduce((a, v) => a + v, 0) / unit);
+}
+export function isSparseWindow(data) {
+  if (!data || !data.has_data) return false;
+  if (Number.isFinite(data.active_day_share) && data.active_day_share < SPARSE.minActiveShare) return true;
+  return pushFloor(data.days) < SPARSE.minPushes;
+}
+// "Days with a push" as a band, for sparse windows.
+export function activeDayBand(share) {
+  if (!Number.isFinite(share) || share <= 0) return "–";
+  if (share < 0.25) return "Under a quarter of days";
+  if (share < 0.5) return "A quarter to half of days";
+  if (share < 0.75) return "Half to three quarters of days";
+  return "Most days";
+}
+
 // Screen-reader label for an Explore weekly line (rows: [{week, index}] against the usual week): changes only.
 export function sparkLabel(label, rows) {
   const ok = (rows || []).filter((r) => Number.isFinite(r?.index));

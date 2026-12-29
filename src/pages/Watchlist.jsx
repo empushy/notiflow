@@ -310,7 +310,7 @@ export function BrandPage({ p }) {
               </ul>
             </>
           ) : (
-            <p className="text-sm text-slate-600">Not enough pushes in the last 4 weeks to read an offer pattern.</p>
+            <p className="text-sm text-slate-600">No clear offer pattern in the last 4 weeks.</p>
           )}
         </Card>
         <Card id="hours" title="Send hours" subtitle="Irish time. Line: the market's busiest hour.">

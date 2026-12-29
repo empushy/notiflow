@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import PushCard from "./PushCard";
-import StarButton, { UpgradeSheet } from "./StarButton";
+import StarButton, { StarsLoadError, UpgradeSheet } from "./StarButton";
 import { useStarred } from "./useStarred";
 import { LockIcon } from "../explore/SignUpGate";
 import { btn } from "../ui/tokens";
@@ -15,7 +15,8 @@ import { useExplore } from "../explore/Sections";
 import PaceBars from "./PaceBars";
 import { brandSlug } from "../../nav.js";
 import { brandPace } from "../../utils/pace";
-import { fetchBrandPushes, watchRows } from "../../utils/starred";
+import { fetchBrandPushes, starCountText, watchRows } from "../../utils/starred";
+import { PLAN_LIMITS } from "../../constants.js";
 import { EventChip } from "../../pages/Watchlist";
 
 // The brand's pace (GET /web/explore/pace?brand=): its last 4 full weeks against its usual week (the line marked
@@ -146,13 +147,19 @@ export default function StarredRows({ pages = [], suffix = "", empty = <StarStep
   const s = useStarred();
   const [upgrade, setUpgrade] = useState(false);
   if (s.loading && !pages.length) return <div className="h-40 animate-pulse rounded-xl bg-slate-50" />;
+  const loadFailed = s.error === "load";
+  if (loadFailed && !pages.length) return <StarsLoadError onRetry={s.reload} />;
   const rows = watchRows(s.brands, pages, s.limit, brandSlug);
   if (!rows.length) return empty;
+  const count = pages.length ? null : starCountText(s.brands, s.limit);
   const locked = rows.filter((r) => r.locked);
   return (
     <section aria-labelledby="rivals-h" className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="rivals-h" className="text-lg font-semibold text-slate-900">{pages.length ? "Your rivals" : "Starred brands"}</h2>
+        <h2 id="rivals-h" className="text-lg font-semibold text-slate-900">
+          {pages.length ? "Your rivals" : "Starred brands"}
+          {count ? <span className="ml-2 text-sm font-normal text-slate-600">{count}</span> : null}
+        </h2>
         <Link to="/watch/brands" className="inline-flex min-h-[44px] items-center text-base font-semibold text-pink-700 hover:underline sm:text-sm">Star another brand&nbsp;→</Link>
       </div>
       <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -166,8 +173,9 @@ export default function StarredRows({ pages = [], suffix = "", empty = <StarStep
           <Link to="/settings/account" className="font-semibold text-pink-700 hover:underline">Reorder your starred brands</Link>
         </p>
       )}
+      {loadFailed && <StarsLoadError onRetry={s.reload} />}
       {s.error === "save" && <p className="text-sm max-sm:text-base text-red-700">Could not save your starred brands. Please try again.</p>}
-      {upgrade && <UpgradeSheet limit={s.limit ?? 3} onClose={() => setUpgrade(false)} />}
+      {upgrade && <UpgradeSheet limit={s.limit ?? PLAN_LIMITS.freeStars} onClose={() => setUpgrade(false)} />}
     </section>
   );
 }

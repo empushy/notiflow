@@ -8,6 +8,7 @@
 // All 404 if the API has TRACKER_ENABLED=0. No tracker data is in any public file. See docs/tracker.md.
 import { useEffect, useState } from "react";
 import { trackerView } from "./trackerDigest.js";
+import { PLAN_LIMITS } from "../constants.js";
 
 import { API_URL, IS_DEV, TRACKER as FEATURE_TRACKER, TRACKER_ALERTS as FEATURE_TRACKER_ALERTS } from "../flags.js";
 import { PaidPlanError, paywallFrom } from "./paywall.js";
@@ -29,8 +30,9 @@ export function trackerBrands(data) {
   return [...(data?.tracker?.brands || [])].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 }
 
+// The API's own cap wins (it refuses more); the fallback is the one Watchlist limit (constants PLAN_LIMITS).
 export function maxBrands(snap) {
-  return snap?.tracker?.max_brands || 4;
+  return snap?.tracker?.max_brands || PLAN_LIMITS.watchlistBrands;
 }
 
 // Picker typeahead (decision 47): the API answers at most 8 names for the typed text, never a total.

@@ -1,8 +1,8 @@
 // Explore step 3 (decisions 34 + 35, 2026-12-10): one brand over its market, brand vs brand, and ranked tables per
 // market. Every figure is pre-built (hub build_explore.py -> /web/explore/brand, /compare, /rankings); the tier is
 // decided on the server: free and signed-out get each ranking's top 3 and compare 2 brands, Watchlist gets a top 10
-// plus its own brands as bands, more brands and the CSV export. Rates and shares only, never counts. Brands need 20+ pushes in the
-// window for a figure; thinner brands say so.
+// plus its own brands as bands, more brands and the CSV export. Rates and shares only, never counts. A brand the API
+// withholds in the window is dropped without a note (audit 2026-12-29 signed-in row 4: no threshold, no withheld wording).
 import React, { useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -10,14 +10,19 @@ import { Link, useSearchParams } from "react-router-dom";
 import BrandCombobox from "../ui/BrandCombobox";
 import { btn } from "../ui/tokens";
 import { API_URL } from "../../flags.js";
-import { BRAND_METRICS, WINDOW_LABEL, cardScope, downloadRankingsCsv, marketLabel, pct, rankPlace, rankValue, shownRankRows, writeFilters } from "../../utils/explore";
+import { BRAND_METRICS, WINDOW_LABEL, cardScope, compareKeys, downloadRankingsCsv, marketLabel, pct, rankPlace, rankValue, shownRankRows, writeFilters } from "../../utils/explore";
 import { Caveat, Loadable, SectionHead, channelParam, useExplore } from "./Sections";
 import { Meter, box } from "./parts";
 import ToneMix from "../viz/ToneMix";
 import CsvExport from "../ui/CsvExport";
 import { brandStrip, compareTable, rankingsTable } from "../../utils/exportViews.js";
+import { PLAN_LIMITS, numberWord } from "../../constants.js";
+import { useStarred } from "../watch/useStarred";
+import { LoadingState } from "../ui/States";
 
-const THIN = "Not enough pushes in these weeks for a fair figure (brands need 20 or more).";
+// One neutral line for a brand with no figure in the window: no threshold, no withheld wording.
+export const QUIET_BRAND = "Pick a brand with more activity in this window.";
+const COMPARE_LIMIT_LINE = `Free accounts compare ${numberWord(PLAN_LIMITS.freeCompare)} brands at a time. Watchlist compares up to ${numberWord(PLAN_LIMITS.watchlistCompare)}`;
 
 export function BrandIcon({ src, name, size = "h-8 w-8" }) {
   const [bad, setBad] = useState(false);
@@ -67,7 +72,7 @@ export function BrandStrip({ meta, filters, state, scope }) {
               </div>
             </div>
             {F.withheld ? (
-              <p className="rounded-xl bg-slate-50 p-3 text-sm max-sm:text-base text-slate-700">{THIN}</p>
+              <p className="rounded-xl bg-slate-50 p-3 text-sm max-sm:text-base text-slate-700">{QUIET_BRAND}</p>
             ) : (
               <>
                 <ul className="grid gap-x-8 md:grid-cols-2">
@@ -122,8 +127,15 @@ export function BrandStrip({ meta, filters, state, scope }) {
 // ------------------------------------------------------------------ brand vs brand
 export function ExploreCompareSection({ meta, filters, brands = [], searchBrands }) {
   const [params, setParams] = useSearchParams();
-  const keys = (params.get("brands") || "").split(",").map((s) => s.trim().toLowerCase()).filter((s) => /^[a-z0-9-]{1,80}$/.test(s));
-  const state = useExplore(keys.length ? "compare" : "meta", keys.length ? { brands: keys.join(","), window: filters.window } : {}, { auth: true });
+  const { isAuthenticated, isLoading } = useAuth0();
+  const starred = useStarred();
+  // The plan is known once sign-in settles and, signed in, the starred call (which carries the tier) has answered.
+  const tierKnown = !isLoading && (!isAuthenticated || !starred.loading);
+  const paid = isAuthenticated && starred.tier === "paid";
+  const asked = (params.get("brands") || "").split(",").map((s) => s.trim().toLowerCase()).filter((s) => /^[a-z0-9-]{1,80}$/.test(s));
+  const { keys, cut } = compareKeys(asked, paid, { free: PLAN_LIMITS.freeCompare, paid: PLAN_LIMITS.watchlistCompare });
+  const go = keys.length > 0 && tierKnown;
+  const state = useExplore(go ? "compare" : "meta", go ? { brands: keys.join(","), window: filters.window } : {}, { auth: true });
   const setKeys = (ks) => {
     const q = new URLSearchParams(params);
     if (ks.length) q.set("brands", ks.join(","));
@@ -135,7 +147,7 @@ export function ExploreCompareSection({ meta, filters, brands = [], searchBrands
     ...Object.fromEntries(brands.map((b) => [b.slug, b])),
   };
   const upgrade = state.error && /403/.test(String(state.error.message));
-  const cap = state.data?.max_brands || 2;
+  const cap = state.data?.max_brands || (paid ? PLAN_LIMITS.watchlistCompare : PLAN_LIMITS.freeCompare);
   return (
     <div className="space-y-6">
       <div>
@@ -153,18 +165,19 @@ export function ExploreCompareSection({ meta, filters, brands = [], searchBrands
             </span>
           ))}
         </div>
-        {upgrade ? (
-          <Upgrade>Free accounts compare two brands at a time. Watchlist compares up to six.</Upgrade>
+        {upgrade || cut ? (
+          <Upgrade>{COMPARE_LIMIT_LINE}.</Upgrade>
         ) : keys.length < cap ? (
           <div className="max-w-sm">
             <BrandCombobox label={keys.length ? "Add a brand" : "Pick a brand"} search={searchBrands} exclude={keys}
               onPick={(b) => setKeys([...keys, b.slug])} />
           </div>
         ) : state.data?.tier !== "paid" ? (
-          <Upgrade>Free accounts compare two brands at a time. Watchlist compares up to six, plus top-ten rankings and export.</Upgrade>
+          <Upgrade>{COMPARE_LIMIT_LINE}, plus top-ten rankings and export.</Upgrade>
         ) : null}
       </section>
-      {keys.length > 0 && !upgrade && (
+      {keys.length > 0 && !upgrade && !go && <LoadingState label="Loading…" />}
+      {go && !upgrade && (
         <Loadable state={state}>
           {(d) => (
             <>
@@ -175,7 +188,7 @@ export function ExploreCompareSection({ meta, filters, brands = [], searchBrands
         </Loadable>
       )}
       <Caveat>
-        Each brand is one app, or one site for web push. A figure needs 20 or more pushes from the brand in the window.
+        Each brand is one app, or one site for web push.
         "Name a price, % off or code" is found by matching the wording. Brands segment and personalise sends, so treat
         this as directional.
       </Caveat>
@@ -240,13 +253,6 @@ function CompareTable({ meta, filters, rows, tier }) {
           </tr>
         </thead>
         <tbody>
-          {cols.some((c) => c.F.withheld && !c.avg) && (
-            <tr>
-              <td colSpan={cols.length + 1} className="py-2 text-slate-700">
-                {cols.filter((c) => c.F.withheld && !c.avg).map((c) => c.name).join(", ")}: {THIN}
-              </td>
-            </tr>
-          )}
           {BRAND_METRICS.map(([k, label, fmt]) => (
             <tr key={k} className="border-b border-slate-100">
               <th scope="row" className="py-2 pr-3 text-left font-normal text-slate-700">{label}</th>
@@ -374,7 +380,7 @@ export function ExploreRankingsSection({ meta, filters }) {
                 <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">
                   Rankings: {label === "All markets" ? "every market" : label.toLowerCase()}
                 </h2>
-                <p className="text-sm text-slate-600">{cardScope("rankings", "tables", { filters, meta })} · brands with 20 or more pushes in these weeks</p>
+                <p className="text-sm text-slate-600">{cardScope("rankings", "tables", { filters, meta })}</p>
               </div>
               {d.tier === "paid" && (
                 <div className="flex items-center gap-3">
@@ -394,7 +400,7 @@ export function ExploreRankingsSection({ meta, filters }) {
               </>
             )}
             <Caveat>
-              Each brand is one app, or one site for web push, and is ranked only with 20 or more pushes in the window.
+              Each brand is one app, or one site for web push.
               Shares and rates, never volumes. Brands segment and personalise sends, so treat rankings as directional.
             </Caveat>
           </div>
