@@ -15,6 +15,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import PublicShell from "../components/layout/PublicShell";
 import EmpushyBackground from "../components/EmpushyBackground";
 import WatchlistSampleCard from "../components/ui/WatchlistSampleCard";
+import SampleLink from "../components/ui/SampleLink";
 import LatestPushes from "../components/watch/LatestPushes";
 import { btn, eyebrow, type } from "../components/ui/tokens";
 import { ARCHIVE_SCALE_LINE, TRACKER_BUY_URL } from "../constants.js";
@@ -43,6 +44,7 @@ function Hero() {
               Or check a push for free&nbsp;→
             </Link>
           </div>
+          <SampleLink />
           <p className="text-sm text-slate-600">{ARCHIVE_SCALE_LINE}.</p>
         </div>
         <WatchlistSampleCard />

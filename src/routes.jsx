@@ -28,6 +28,7 @@ import {
   EMAIL_INSIGHTS,
   COVERAGE_CHECK,
   WEEKLY_BRIEF,
+  SAMPLE_BRAND_PAGE,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -66,6 +67,8 @@ export const ROUTES = [
   { path: "/state-of-push", flag: STATE_OF_PUSH, muted: true, Page: page(() => import("./pages/StateOfPush")) },
   { path: "/partner/benchmark-api", flag: PARTNER_KIT, muted: true, Page: page(() => import("./pages/partner/BenchmarkDocs")) },
   { path: "/demo", flag: DEMO, muted: true, Page: page(() => import("./pages/demo/Demo")) },
+  // Public sample brand page per key market (audit 2026-12-29, C1): a fixed, dated snapshot; gates and CTAs link here.
+  { path: "/sample/:market", flag: SAMPLE_BRAND_PAGE, muted: true, Page: page(() => import("./pages/sample/SampleBrand")) },
 
   // Brand tracker (on since 2026-12-19, Kieran; VITE_FEATURE_TRACKER=0 turns it off). Paying users; the page handles
   // sign-in itself: signed-out visitors see a gate that keeps their place. The digest preview stays off (its own flag).
@@ -112,6 +115,7 @@ export const REDIRECTS = [
   { from: "/settings/plans", to: "/settings/billing" },
   { from: "/signin", to: "/auth" },
   { from: "/signup", to: "/auth" },
+  ...(SAMPLE_BRAND_PAGE ? [{ from: "/sample", to: "/sample/retail" }] : []),
   { from: "/campaign_insights", to: CAMPAIGN_INSIGHTS ? "/campaign-insights" : "/explore" },
   ...(CAMPAIGN_INSIGHTS ? [] : [{ from: "/campaign-insights", to: "/explore" }]),
   // Decision 19 (2026-12-08): with the tracker off, its URLs (nav, emails, bookmarks) land on Watch.

@@ -8,6 +8,7 @@ import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, Refere
 
 import BrandCombobox from "../components/ui/BrandCombobox";
 import CsvExport from "../components/ui/CsvExport";
+import SampleLink from "../components/ui/SampleLink";
 import { API_URL, CSV_EXPORT, MESSAGE_EXPORT } from "../flags.js";
 import { watchBrand } from "../utils/exportViews.js";
 import { download } from "../utils/csvExport.js";
@@ -622,6 +623,9 @@ export function Status({ s }) {
           >
             Get Watchlist
           </Link>
+          <p className="mt-2">
+            <SampleLink />
+          </p>
         </Card>
       )
     );

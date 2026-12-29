@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import logo from "../images/empushy_logo_3.png";
 import usePageMeta from "../components/layout/usePageMeta";
 import { LoadingState } from "../components/ui/States";
+import SampleLink from "../components/ui/SampleLink";
 import { btn, small } from "../components/ui/tokens";
 import { DEFAULT_NEXT, gateCopy, safeNext } from "../utils/next.js";
 
@@ -57,6 +58,9 @@ const Auth = () => {
               Privacy Policy
             </a>
             .
+          </p>
+          <p className="sm:text-center">
+            <SampleLink />
           </p>
           <p className="sm:text-center">
             <Link to="/" className={btn.cta}>

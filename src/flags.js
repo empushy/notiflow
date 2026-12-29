@@ -111,6 +111,10 @@ export const WEEKLY_BRIEF = WATCHLIST && onByDefault(() => import.meta.env.VITE_
 // the API's WATCHLIST_SALE7D_ENABLED decides whether pages carry it.
 export const WATCHLIST_SALE7D = WATCHLIST && onByDefault(() => import.meta.env.VITE_FEATURE_WATCHLIST_SALE7D);
 
+// Sample brand pages (audit 2026-12-29, C1): public /sample/<market> from a fixed, dated snapshot; every sign-up gate
+// and the EUR 99 CTAs link to it. Default ON ("0" = off).
+export const SAMPLE_BRAND_PAGE = onByDefault(() => import.meta.env.VITE_FEATURE_SAMPLE_BRAND_PAGE);
+
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
@@ -123,6 +127,7 @@ export const DEFAULT_ON = [
   "GLANCE", "DATA_CARD", "WATCHLIST_HIDE_SHORT_BASELINE", "EMAIL_SENDERS", "COVERAGE_CHECK", "CSV_EXPORT",
   "MESSAGE_EXPORT", "COMING_UP", "WATCHLIST_SALE7D",
   "CAMPAIGN_INSIGHTS", "DEMO", "PARTNER_KIT", "PUSH_PAGES", "TRACKER_DIGEST", "WEEKLY_BRIEF",
+  "SAMPLE_BRAND_PAGE",
 ];
 
 export const FLAGS = {
@@ -153,4 +158,5 @@ export const FLAGS = {
   COMING_UP,
   WEEKLY_BRIEF,
   WATCHLIST_SALE7D,
+  SAMPLE_BRAND_PAGE,
 };
