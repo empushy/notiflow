@@ -25,7 +25,7 @@ import {
   addMember,
   cohortExplainer,
   cohortHeadline,
-  COHORT_PROMISE,
+  cohortPromise,
   fetchCohortView,
   hourLabel,
   marketLabel,
@@ -349,7 +349,7 @@ export default function Cohort() {
         <>
           <section className={`${card.base} space-y-3`}>
             <h2 className="text-lg font-semibold text-slate-900">{v.label || "Similar brands"}</h2>
-            <p className="text-base text-slate-700">{COHORT_PROMISE}</p>
+            <p className="text-base text-slate-700">{cohortPromise(v)}</p>
             <MemberEditor members={members} onChange={setMembers} signedIn={isAuthenticated} />
             {isAuthenticated && (
               <div className="flex flex-wrap items-center gap-3 pt-1">

@@ -32,8 +32,24 @@ export function cohortHeadline(query, tracked = false) {
   return q ? `We don't track ${q} yet. Here are similar brands we do track.` : "Similar brands we track.";
 }
 
-// What every cohort shows, whatever its channels (run 3 item 2: promise only what each cohort delivers).
-export const COHORT_PROMISE = "See how they send: timing, offers and copy, for the typical brand in the cohort.";
+// Run 3 item 2: promise only what a cohort delivers. Before the charts load (the /coverage card) the line names no
+// chart; on /cohort it lists the charts this cohort's answer carries.
+export const COHORT_PROMISE = "See how this group sends, as the typical brand in the cohort.";
+
+export function cohortPromise(v) {
+  if (!v) return COHORT_PROMISE;
+  const push = v.push || {};
+  const email = v.email || {};
+  const parts = [];
+  if (push.when || email.when) parts.push("when they send");
+  if (push.offers || email.offers) parts.push("their offers");
+  if (push.tone?.length) parts.push("tone");
+  if (email.subjects) parts.push("subject lines");
+  if (v.push_vs_email?.push && v.push_vs_email?.email) parts.push("push next to email");
+  if (!parts.length) return COHORT_PROMISE;
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+  return `See ${list}, for the typical brand in the cohort.`;
+}
 
 // One line under the headline that says what the charts are (never implies the searched brand is in them).
 export function cohortExplainer(query, label) {

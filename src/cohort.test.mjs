@@ -36,12 +36,17 @@ test("run 3 item 1: a tracked brand gets 'we track' plus a cohort, never 'we don
 });
 
 test("run 3 items 2 + 14: promise only what every cohort shows; market view and email window labelled", () => {
-  assert.doesNotMatch(C.COHORT_PROMISE, /push next to email|subject lines|tone/i);
-  for (const p of ["./pages/Cohort.jsx", "./components/cohort/SimilarBrands.jsx"]) {
-    const src = read(p);
-    assert.match(src, /COHORT_PROMISE/, p);
-    assert.doesNotMatch(src, /push next to email\./, p);
-  }
+  assert.doesNotMatch(C.COHORT_PROMISE, /push next to email|subject lines|tone|offers|when/i);
+  assert.match(read("./components/cohort/SimilarBrands.jsx"), /COHORT_PROMISE/);
+  assert.match(read("./pages/Cohort.jsx"), /cohortPromise\(v\)/);
+  // A push-only cohort never promises email; a both-channel cohort lists push next to email.
+  const pushOnly = C.cohortPromise({ push: { when: {}, offers: {}, tone: [{ label: "x", share: 0.5 }] } });
+  assert.equal(pushOnly, "See when they send, their offers and tone, for the typical brand in the cohort.");
+  const emailNoWhen = C.cohortPromise({ email: { offers: {}, subjects: {} } });
+  assert.equal(emailNoWhen, "See their offers and subject lines, for the typical brand in the cohort.");
+  const both = C.cohortPromise({ push: { offers: {} }, email: { when: {} }, push_vs_email: { push: {}, email: {} } });
+  assert.match(both, /push next to email/);
+  assert.equal(C.cohortPromise({ members: [] }), C.COHORT_PROMISE);
   const page = read("./pages/Cohort.jsx");
   assert.match(page, /members\.length === 0 && v\?\.push_market_view && <Charts v=\{v\} \/>/);
   assert.match(page, /Market view: \$\{marketLabel\(mv\.key\)\}/);
