@@ -64,7 +64,7 @@ test("palette and Search use the coverage source, with the local list as fallbac
   assert.match(cp, /if \(!body\) return local\(\)/);
   assert.match(cp, /searchWithAliases/);
   const s = readFileSync(new URL("./pages/Search.jsx", import.meta.url), "utf8");
-  assert.match(s, /<CoverageLine term=\{missTerm\} \/>/);
+  assert.match(s, /<CoverageLine term=\{missTerm\}( showSimilar=\{!COHORT\})? \/>/);
   const line = readFileSync(new URL("./components/coverage/CoverageLine.jsx", import.meta.url), "utf8");
   assert.match(line, /Similar brands we track:/);
 });

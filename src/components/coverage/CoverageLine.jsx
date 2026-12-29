@@ -9,7 +9,7 @@ import { API_URL, COVERAGE_SEARCH } from "../../flags.js";
 import { coverageResults, searchCoverage } from "../../utils/coverage.js";
 import { coverageHref } from "../../utils/searchMiss";
 
-export default function CoverageLine({ term }) {
+export default function CoverageLine({ term, showSimilar = true }) {
   const [res, setRes] = useState(null);
   useEffect(() => {
     let live = true;
@@ -39,7 +39,7 @@ export default function CoverageLine({ term }) {
   return (
     <div className="space-y-2 text-base text-slate-800" data-coverage-line>
       <p className="font-semibold">{res.miss.headline}</p>
-      {res.miss.similar.length > 0 && (
+      {showSimilar && res.miss.similar.length > 0 && (
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
           <span>Similar brands we track:</span>
           {res.miss.similar.map((h) => (

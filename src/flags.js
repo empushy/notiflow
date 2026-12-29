@@ -102,6 +102,10 @@ export const MESSAGE_EXPORT = onByDefault(() => import.meta.env.VITE_FEATURE_MES
 // Search coverage (audit 2026-12-29, C2): links from Search and brand pickers to /coverage, and "Request this brand"
 // on a search miss (POST /web/coverage/request). Needs COVERAGE_CHECK. Default ON ("0" = off).
 export const SEARCH_COVERAGE = COVERAGE_CHECK && onByDefault(() => import.meta.env.VITE_FEATURE_SEARCH_COVERAGE);
+// Similar-brands cohort (REQUEST-2026-12-29-every-persona-buys B): a rival we do not track gets similar brands we do
+// track on /coverage and on a Search miss, and /cohort?q=<rival> shows the cohort's charts (aggregates over 5+ members;
+// API COHORT_ENABLED). Needs COVERAGE_CHECK. Default ON ("0" = off).
+export const COHORT = COVERAGE_CHECK && onByDefault(() => import.meta.env.VITE_FEATURE_COHORT);
 // Coming up (2026-12-20): a card on Watch home and watched brand pages with what brands did at this point last year,
 // on this year's calendar (next 4 weeks). Watchlist: the watched brands; free and signed out: a sector view without
 // brand names. Off unless "1"; the API's WATCH_COMING_UP_ENABLED decides whether there is data.
@@ -174,6 +178,7 @@ export const DEFAULT_ON = [
   "MARKET_FALLBACK",
   "CUSTOM_DATA_KIT",
   "COVERAGE_SEARCH",
+  "COHORT",
 ];
 
 export const FLAGS = {
@@ -217,4 +222,5 @@ export const FLAGS = {
   CUSTOM_DATA_KIT,
   DATA_LICENCE,
   COVERAGE_SEARCH,
+  COHORT,
 };

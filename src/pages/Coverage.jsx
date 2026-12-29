@@ -8,9 +8,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import AppShell from "../components/layout/AppShell";
 import { PageHead } from "../components/ui/PageHead";
 import { btn } from "../components/ui/tokens";
-import { API_URL, MARKET_FALLBACK } from "../flags.js";
+import { API_URL, COHORT, MARKET_FALLBACK } from "../flags.js";
 import { useAuth0 } from "@auth0/auth0-react";
 import AskToAdd from "../components/coverage/AskToAdd";
+import SimilarBrands from "../components/cohort/SimilarBrands";
 import { FreeAccountTag } from "../components/explore/SignUpGate";
 import { archiveLines, archiveNote, channelLines, checkBrand, headline, suggestBrands } from "../utils/coverage.js";
 import { canonicalName, dedupeBrands, isAlias } from "../utils/brandAliases.js";
@@ -193,6 +194,8 @@ export default function Coverage() {
                 </div>
               )}
             </section>
+            {/* A rival we don't track: similar brands we do track and their cohort charts (REQUEST-2026-12-29 B). */}
+            {COHORT && <SimilarBrands query={a.query} showHeadline={false} />}
             <AskToAdd initial={a.query} />
           </>
         )}
