@@ -1,0 +1,58 @@
+{
+  "generated": "2026-12-29",
+  "from": "2026-12-01",
+  "to": "2026-12-28",
+  "timezone": "Europe/Dublin",
+  "email_market": {
+    "from": "2026-11-03",
+    "to": "2026-12-29",
+    "dayparts": [
+      {
+        "label": "Night (0-6)",
+        "share": 0.11
+      },
+      {
+        "label": "Morning (6-12)",
+        "share": 0.56
+      },
+      {
+        "label": "Afternoon (12-18)",
+        "share": 0.22
+      },
+      {
+        "label": "Evening (18-24)",
+        "share": 0.12
+      }
+    ]
+  },
+  "markets": {
+    "retail": {
+      "label": "Retail",
+      "market_label": "Shopping & beauty"
+    },
+    "short-drama": {
+      "label": "Short drama",
+      "market_label": "Entertainment & video"
+    },
+    "beauty": {
+      "label": "Beauty",
+      "market_label": "Shopping & beauty"
+    },
+    "news": {
+      "label": "News",
+      "market_label": "News & weather"
+    },
+    "games": {
+      "label": "Games",
+      "market_label": "Games"
+    },
+    "fitness": {
+      "label": "Fitness",
+      "market_label": "Health & fitness"
+    },
+    "experiences": {
+      "label": "Experiences",
+      "market_label": "Experiences & events"
+    }
+  }
+}

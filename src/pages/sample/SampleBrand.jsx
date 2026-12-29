@@ -1,17 +1,38 @@
 // /sample/:market (audit 2026-12-29, item C1): a public brand page per key market, so a visitor sees what Watchlist
-// gives before signing up or paying. A fixed, dated snapshot (src/data/sampleBrands.json, scripts/
-// build_sample_brands.mjs) drawn with the brand page's own parts: the daily chart against the brand's average day,
+// gives before signing up or paying. A fixed, dated snapshot (src/data/samples/, scripts/
+// build_sample_brands.mjs; one lazy-loaded file per market) drawn with the brand page's own parts: the daily chart against the brand's average day,
 // label shares, and the latest pushes word for word (personalised pushes left out, codes masked). No counts.
 // Behind VITE_FEATURE_SAMPLE_BRAND_PAGE (default on). Every sign-up gate and the EUR 99 CTAs link here.
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 
 import AppShell from "../../components/layout/AppShell";
 import { DailyIndexChart, ShareBars } from "../../components/watch/BrandRhythm";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { btn } from "../../components/ui/tokens";
-import DATA from "../../data/sampleBrands.json";
-import { SAMPLE_MARKETS, dateText, pickSample, quotable, quoteWhen, windowText } from "../../utils/sampleBrand";
+import { LoadingState } from "../../components/ui/States";
+import DATA from "../../data/samples/meta.json";
+import { SAMPLE_PAGES_V2 } from "../../flags.js";
+import {
+  SAMPLE_BRIEF_PATH,
+  SAMPLE_MARKETS,
+  cleanTabs,
+  dateText,
+  daypartOf,
+  pickSample,
+  possessive,
+  quotable,
+  quoteWhen,
+  windowText,
+} from "../../utils/sampleBrand";
+import SampleBrief from "./SampleBrief";
+
+// One chunk per market file (no bundle file lists more than a few brands: check_panel_size).
+const MARKET_FILES = import.meta.glob(["../../data/samples/*.json", "!../../data/samples/meta.json"]);
+const loadMarket = (key) => {
+  const load = MARKET_FILES[`../../data/samples/${key}.json`];
+  return load ? load().then((mod) => mod.default || mod) : Promise.resolve(null);
+};
 
 const hh = (h) => (h == null ? "–" : `${String(h).padStart(2, "0")}:00`);
 const pct = (v) => (v == null ? "–" : `${Math.round(v * 100)}%`);
@@ -54,14 +75,101 @@ function Pills({ label, items }) {
   );
 }
 
+// Tone teaser (persona D, Mei): the three leading tones to the nearest 5 points; the full mix is Watchlist.
+function ToneTeaser({ items }) {
+  return (
+    <>
+      <ul className="flex flex-wrap gap-2">
+        {items.map((t) => (
+          <li key={t.label} className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-800">
+            {t.label} <span className="tabular-nums font-medium text-slate-600">{t.points}%</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-slate-600 max-sm:text-base">
+        The full tone mix, week by week and against the market, comes with{" "}
+        <Link to="/pricing" className={btn.link}>
+          Watchlist
+        </Link>
+        .
+      </p>
+    </>
+  );
+}
+
+// Email next to the pushes (persona item 4). The brand's own email figures when the snapshot has them (shares, an
+// hour and bands only); otherwise the public all-market email day-part mix against this brand's push peak.
+function EmailSection({ b }) {
+  const e = b.email;
+  if (e) {
+    return (
+      <Section title="Email" sub={`${possessive(b.name)} marketing emails over the same 4 weeks. Irish time.`}>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Tile value={hh(e.busiest_hour)} label="busiest email hour" />
+          <Tile value={pct(e.offer_share)} label="of emails state a % off" />
+          <Tile value={e.offer_depth || "–"} label="most common offer depth" />
+          <Tile value={e.cadence || "–"} label="sending pace" />
+        </div>
+        {(e.traits || []).length ? (
+          <div className="mt-5">
+            <h3 className="mb-2 text-sm font-semibold text-slate-700">Subject lines with</h3>
+            <ShareBars items={e.traits} />
+          </div>
+        ) : null}
+      </Section>
+    );
+  }
+  const m = DATA.email_market;
+  if (!m || !(m.dayparts || []).length) return null;
+  const push = daypartOf(b.busiest_hour);
+  const peak = [...m.dayparts].sort((x, y) => y.share - x.share)[0];
+  return (
+    <Section title="Email, next to the pushes" sub={`When brands' marketing emails land, all markets, ${dateText(m.from)} to ${dateText(m.to)}. Irish time.`}>
+      {push && peak ? (
+        <p className="mb-3 text-sm text-slate-800 max-sm:text-base">
+          {possessive(b.name)} pushes peak in the {push.replace(/ \(.*\)$/, "").toLowerCase()}; most brand emails land in the{" "}
+          {peak.label.replace(/ \(.*\)$/, "").toLowerCase()}.
+        </p>
+      ) : null}
+      <ShareBars items={m.dayparts} />
+      <p className="mt-3 text-sm text-slate-600 max-sm:text-base">
+        Watchlist puts each rival&apos;s own email next to its pushes: send times, offer depth and subject-line traits.
+      </p>
+    </Section>
+  );
+}
+
 export default function SampleBrand() {
   const { market = "" } = useParams();
+  const known = SAMPLE_MARKETS.some((x) => x.key === market) && DATA.markets?.[market];
+  const [state, setState] = useState({ key: null, data: null });
+
+  useEffect(() => {
+    let live = true;
+    if (!known) return undefined;
+    loadMarket(market)
+      .then((data) => live && setState({ key: market, data }))
+      .catch(() => live && setState({ key: market, data: null }));
+    return () => {
+      live = false;
+    };
+  }, [market, known]);
+
+  if (SAMPLE_PAGES_V2 && market === "brief") return <SampleBrief />;
+  if (!known) return <Navigate to={`/sample/${SAMPLE_MARKETS[0].key}`} replace />;
+  if (state.key !== market) return <LoadingState label="Loading the sample…" />;
+  if (!state.data) return <Navigate to={`/sample/${SAMPLE_MARKETS[0].key}`} replace />;
+  return <SampleView market={market} data={state.data} />;
+}
+
+function SampleView({ market, data }) {
   const [params] = useSearchParams();
-  const hit = pickSample(DATA, market, params.get("brand"));
+  const hit = pickSample({ markets: { [market]: data } }, market, params.get("brand"));
   if (!hit) return <Navigate to={`/sample/${SAMPLE_MARKETS[0].key}`} replace />;
   const { market: m, brand: b } = hit;
   const pushes = (b.pushes || []).map((p) => ({ ...p, text: quotable(p.text) })).filter((p) => p.text);
-  const tabs = b.tabs || [];
+  const tabs = cleanTabs(b.tabs || []);
+  const tone = SAMPLE_PAGES_V2 ? b.tone || [] : [];
   const win = windowText(DATA.to);
 
   return (
@@ -93,7 +201,7 @@ export default function SampleBrand() {
       </div>
       <p className="text-sm text-slate-600">{b.coverage_label}</p>
 
-      <Section title="Timeline" sub={`Each day against ${b.name}'s own average day, ${win}.`}>
+      <Section title="Timeline" sub={`Each day against ${possessive(b.name)} own average day, ${win}.`}>
         <DailyIndexChart days={b.days} busiest={b.busiest_day} />
       </Section>
 
@@ -109,6 +217,14 @@ export default function SampleBrand() {
           </div>
         </Section>
       ) : null}
+
+      {tone.length ? (
+        <Section title="Tone" sub="The three leading tones in the brand's pushes, to the nearest 5 points.">
+          <ToneTeaser items={tone} />
+        </Section>
+      ) : null}
+
+      {SAMPLE_PAGES_V2 ? <EmailSection b={b} /> : null}
 
       {pushes.length ? (
         <Section title="Pushes, word for word" sub={`A few from each week, newest first. Irish time. Codes masked; pushes picked for one person are never shown.`}>
@@ -128,9 +244,16 @@ export default function SampleBrand() {
           <p className="text-base font-semibold text-slate-900">Get this page for up to five rivals, every week</p>
           <p className="text-sm text-slate-700 max-sm:text-base">Watchlist: €99 a month, live data, each brand against its own usual week.</p>
         </div>
-        <Link to="/pricing" className={btn.primary}>
-          See Watchlist
-        </Link>
+        <div className="flex flex-col items-stretch gap-2 sm:items-end">
+          <Link to="/pricing" className={btn.primary}>
+            See Watchlist
+          </Link>
+          {SAMPLE_PAGES_V2 ? (
+            <Link to={SAMPLE_BRIEF_PATH} className={btn.cta}>
+              See a sample weekly brief&nbsp;→
+            </Link>
+          ) : null}
+        </div>
       </section>
 
       <p className="text-xs text-slate-600">

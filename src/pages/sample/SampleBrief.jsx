@@ -1,0 +1,91 @@
+// /sample/brief (persona re-run 2026-12-29, SAMPLE_PAGES_V2): what the Watchlist weekly brief looks like, from two real
+// briefs the brief rules computed for sample rival sets (src/data/sampleBrief.json). Same line types and wording as
+// /watch/brief (new offers; coming up); fixed rules, never AI-written. No counts.
+import React from "react";
+import { Link, useSearchParams } from "react-router-dom";
+
+import AppShell from "../../components/layout/AppShell";
+import { NextStep, PageHead } from "../../components/ui/PageHead";
+import { btn } from "../../components/ui/tokens";
+import DATA from "../../data/sampleBrief.json";
+import { FOOTNOTE, QUIET_COMING, QUIET_LINE, briefSections, confidenceText, weekRange } from "../../utils/comingUp";
+import { SAMPLE_PATH } from "../../utils/sampleBrand";
+
+function Row({ label, line, conf }) {
+  return (
+    <li className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:gap-4">
+      <span className="w-28 shrink-0 text-xs font-semibold uppercase tracking-wide text-pink-800">{label}</span>
+      <span className="min-w-0 flex-1 text-base text-slate-800">
+        {line}
+        {conf ? <span className="mt-1 block text-sm text-slate-600">{conf}</span> : null}
+      </span>
+    </li>
+  );
+}
+
+function Section({ title, children }) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
+      <ul className="mt-2 divide-y divide-slate-100">{children}</ul>
+    </section>
+  );
+}
+
+export default function SampleBrief() {
+  const [params] = useSearchParams();
+  const briefs = DATA.briefs || [];
+  const b = briefs.find((x) => x.key === params.get("set")) || briefs[0];
+  if (!b) return null;
+  const s = briefSections(b);
+  return (
+    <AppShell
+      title="Sample weekly brief"
+      description="What the NotiFlow Watchlist weekly brief looks like: new offers from the brands you watch, and what they did at this point last year."
+      path="/sample/brief"
+      width="max-w-3xl"
+      className="space-y-6"
+      index
+    >
+      <PageHead
+        kicker="Sample weekly brief"
+        title={`Weekly brief, ${weekRange(b)}`}
+        purpose={`Rivals: ${b.brands.join(", ")}. Every Monday, for the brands you watch.`}
+      />
+      {briefs.length > 1 ? (
+        <nav aria-label="Rival set" className="flex flex-wrap gap-2">
+          {briefs.map((x) => (
+            <Link
+              key={x.key}
+              to={`/sample/brief?set=${x.key}`}
+              aria-current={x.key === b.key ? "page" : undefined}
+              className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-base font-semibold sm:min-h-[40px] sm:text-sm ${
+                x.key === b.key ? "border-pink-700 bg-pink-50 text-pink-800" : "border-slate-300 bg-white text-slate-800 hover:border-slate-600"
+              }`}
+            >
+              {x.title}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+      <Section title="This week">
+        {s.lines.length ? s.lines.map((x, i) => <Row key={`l${i}`} label={x.label} line={x.line} />) : <Row label="This week" line={QUIET_LINE} />}
+      </Section>
+      <Section title="Coming up">
+        {s.coming.length ? (
+          s.coming.map((x, i) => <Row key={`c${i}`} label="Coming up" line={x.line} conf={confidenceText(x)} />)
+        ) : (
+          <Row label="Coming up" line={QUIET_COMING} />
+        )}
+      </Section>
+      <p className="text-xs text-slate-600">{FOOTNOTE} A dated sample: weeks run Monday to Sunday (UTC).</p>
+      <section className="flex flex-col gap-4 rounded-2xl border border-pink-200 bg-pink-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <p className="text-base font-semibold text-slate-900">Get this brief for your own five rivals, every week.</p>
+        <Link to="/pricing" className={btn.primary}>
+          See Watchlist
+        </Link>
+      </section>
+      <NextStep to={SAMPLE_PATH}>See a sample brand page</NextStep>
+    </AppShell>
+  );
+}

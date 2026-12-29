@@ -1,0 +1,424 @@
+{
+  "label": "Experiences",
+  "market_label": "Experiences & events",
+  "brands": [
+    {
+      "name": "AllEvents",
+      "slug": "allevents",
+      "active_day_share": 1,
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "busiest_hour": 10,
+      "busiest_day": {
+        "date": "2026-12-06",
+        "index": 245
+      },
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 61
+        },
+        {
+          "date": "2026-12-02",
+          "index": 61
+        },
+        {
+          "date": "2026-12-03",
+          "index": 61
+        },
+        {
+          "date": "2026-12-04",
+          "index": 122
+        },
+        {
+          "date": "2026-12-05",
+          "index": 122
+        },
+        {
+          "date": "2026-12-06",
+          "index": 245
+        },
+        {
+          "date": "2026-12-07",
+          "index": 61
+        },
+        {
+          "date": "2026-12-08",
+          "index": 61
+        },
+        {
+          "date": "2026-12-09",
+          "index": 61
+        },
+        {
+          "date": "2026-12-10",
+          "index": 61
+        },
+        {
+          "date": "2026-12-11",
+          "index": 122
+        },
+        {
+          "date": "2026-12-12",
+          "index": 122
+        },
+        {
+          "date": "2026-12-13",
+          "index": 122
+        },
+        {
+          "date": "2026-12-14",
+          "index": 122
+        },
+        {
+          "date": "2026-12-15",
+          "index": 61
+        },
+        {
+          "date": "2026-12-16",
+          "index": 61
+        },
+        {
+          "date": "2026-12-17",
+          "index": 61
+        },
+        {
+          "date": "2026-12-18",
+          "index": 122
+        },
+        {
+          "date": "2026-12-19",
+          "index": 122
+        },
+        {
+          "date": "2026-12-20",
+          "index": 122
+        },
+        {
+          "date": "2026-12-21",
+          "index": 122
+        },
+        {
+          "date": "2026-12-22",
+          "index": 122
+        },
+        {
+          "date": "2026-12-23",
+          "index": 61
+        },
+        {
+          "date": "2026-12-24",
+          "index": 122
+        },
+        {
+          "date": "2026-12-25",
+          "index": 122
+        },
+        {
+          "date": "2026-12-26",
+          "index": 122
+        },
+        {
+          "date": "2026-12-27",
+          "index": 184
+        },
+        {
+          "date": "2026-12-28",
+          "index": 61
+        }
+      ],
+      "tabs": [
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Event",
+              "share": 0.41
+            },
+            {
+              "label": "Time",
+              "share": 0.12
+            },
+            {
+              "label": "Holiday",
+              "share": 0.06
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Event Reminder",
+              "share": 0.39
+            },
+            {
+              "label": "Time-based",
+              "share": 0.12
+            },
+            {
+              "label": "Location",
+              "share": 0.08
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Invitation",
+          "points": 30
+        },
+        {
+          "label": "Excitement",
+          "points": 15
+        },
+        {
+          "label": "Curiosity",
+          "points": 15
+        }
+      ],
+      "pushes": [
+        {
+          "at": "2026-12-28T10:10:11.000Z",
+          "text": "Monday, be nice please.🙏. We've had quite enough this year."
+        },
+        {
+          "at": "2026-12-25T10:10:14.000Z",
+          "text": "Have yourself a merry little day. There's plenty of festive fun to enjoy!🎅."
+        },
+        {
+          "at": "2026-12-21T10:10:09.000Z",
+          "text": "Even the calendar looks festive. See what's happening around your city.🎄."
+        },
+        {
+          "at": "2026-12-19T10:10:08.000Z",
+          "text": "The festive season is in full swing. Markets, music and merry little things!🎶."
+        },
+        {
+          "at": "2026-12-14T10:10:07.000Z",
+          "text": "One of 2026’s last Mondays. Shake off the blues. Go out?."
+        },
+        {
+          "at": "2026-12-11T19:15:08.000Z",
+          "text": "That catch-up isn't happening itself. Pick something and share the link.💬."
+        },
+        {
+          "at": "2026-12-07T10:10:11.000Z",
+          "text": "See your city like a tourist. Find a local event you’ve never been to."
+        },
+        {
+          "at": "2026-12-05T10:10:21.000Z",
+          "text": "That's another year almost gone😫. That bucket list won't finish itself."
+        }
+      ]
+    },
+    {
+      "name": "Fever",
+      "slug": "fever",
+      "active_day_share": 0.29,
+      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional",
+      "busiest_hour": 13,
+      "busiest_day": {
+        "date": "2026-12-01",
+        "index": 333
+      },
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 333
+        },
+        {
+          "date": "2026-12-02",
+          "index": 0
+        },
+        {
+          "date": "2026-12-03",
+          "index": 333
+        },
+        {
+          "date": "2026-12-04",
+          "index": 0
+        },
+        {
+          "date": "2026-12-05",
+          "index": 0
+        },
+        {
+          "date": "2026-12-06",
+          "index": 333
+        },
+        {
+          "date": "2026-12-07",
+          "index": 0
+        },
+        {
+          "date": "2026-12-08",
+          "index": 0
+        },
+        {
+          "date": "2026-12-09",
+          "index": 333
+        },
+        {
+          "date": "2026-12-10",
+          "index": 0
+        },
+        {
+          "date": "2026-12-11",
+          "index": 0
+        },
+        {
+          "date": "2026-12-12",
+          "index": 0
+        },
+        {
+          "date": "2026-12-13",
+          "index": 0
+        },
+        {
+          "date": "2026-12-14",
+          "index": 0
+        },
+        {
+          "date": "2026-12-15",
+          "index": 0
+        },
+        {
+          "date": "2026-12-16",
+          "index": 0
+        },
+        {
+          "date": "2026-12-17",
+          "index": 0
+        },
+        {
+          "date": "2026-12-18",
+          "index": 333
+        },
+        {
+          "date": "2026-12-19",
+          "index": 0
+        },
+        {
+          "date": "2026-12-20",
+          "index": 0
+        },
+        {
+          "date": "2026-12-21",
+          "index": 333
+        },
+        {
+          "date": "2026-12-22",
+          "index": 0
+        },
+        {
+          "date": "2026-12-23",
+          "index": 0
+        },
+        {
+          "date": "2026-12-24",
+          "index": 333
+        },
+        {
+          "date": "2026-12-25",
+          "index": 0
+        },
+        {
+          "date": "2026-12-26",
+          "index": 0
+        },
+        {
+          "date": "2026-12-27",
+          "index": 0
+        },
+        {
+          "date": "2026-12-28",
+          "index": 333
+        }
+      ],
+      "tabs": [
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Time",
+              "share": 0.33
+            },
+            {
+              "label": "Event",
+              "share": 0.22
+            },
+            {
+              "label": "Activity",
+              "share": 0.11
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Time-based",
+              "share": 0.33
+            },
+            {
+              "label": "Limited Timeframe",
+              "share": 0.11
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Urgency",
+          "points": 55
+        },
+        {
+          "label": "Invitation",
+          "points": 20
+        },
+        {
+          "label": "Encouragement",
+          "points": 10
+        }
+      ],
+      "pushes": [
+        {
+          "at": "2026-12-28T18:14:34.000Z",
+          "text": "Squats? Better candles. 💪 Your body wants to go to gym, but your soul wants Candlelight."
+        },
+        {
+          "at": "2026-12-24T13:13:00.000Z",
+          "text": "It's the 24th 😬. Still one gift missing? Gift an experience on Fever today. It's now or never."
+        },
+        {
+          "at": "2026-12-21T16:18:14.000Z",
+          "text": "Still deciding? Start here. Good news: there's still time to gift something unforgettable."
+        },
+        {
+          "at": "2026-12-18T19:17:17.000Z",
+          "text": "7 days to go ⏰. Still have gifts to buy? Find concerts, exhibitions and shows to gift on Fever."
+        },
+        {
+          "at": "2026-12-09T18:15:09.000Z",
+          "text": "Third wheel? No problem. Events so good, you won't care who you're with."
+        },
+        {
+          "at": "2026-12-06T17:12:52.000Z",
+          "text": "Same bar again? 👀. 🎻 Try live music surrounded by thousands of candles instead."
+        },
+        {
+          "at": "2026-12-03T19:13:45.000Z",
+          "text": "Ho, ho, ho! 🎁. Still looking for the right gift? Candlelight awaits!."
+        }
+      ]
+    }
+  ]
+}

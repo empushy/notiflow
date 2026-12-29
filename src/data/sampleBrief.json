@@ -1,0 +1,48 @@
+{
+  "source": "Real briefs computed by the weekly brief rules (brief-rules v2) for two sample rival sets; app names and lines only.",
+  "briefs": [
+    {
+      "key": "fashion",
+      "title": "IE/UK fashion",
+      "brands": [
+        "Sports Direct",
+        "ASOS",
+        "Zara",
+        "H&M",
+        "River Island"
+      ],
+      "week_start": "2026-12-07",
+      "week_end": "2026-12-13",
+      "lines": [
+        {
+          "type": "new_offer",
+          "label": "New offer",
+          "line": "Sports Direct: new offer, up to 90% off (first sent Sun 13 Dec)."
+        }
+      ],
+      "coming_up": []
+    },
+    {
+      "key": "grocery",
+      "title": "IE/UK grocery and food",
+      "brands": [
+        "H&B",
+        "Tesco",
+        "Too Good To Go",
+        "McDonald's",
+        "Uber Eats"
+      ],
+      "week_start": "2026-12-07",
+      "week_end": "2026-12-13",
+      "lines": [],
+      "coming_up": [
+        {
+          "type": "coming_up",
+          "label": "Coming up",
+          "line": "Last year H&B first named Boxing Day on Fri 26 Dec 2025; the same point this year is Sat 26 Dec. Its Boxing Day pushes named up to 25% off.",
+          "confidence": "did this 1 of 1 years we can see"
+        }
+      ]
+    }
+  ]
+}

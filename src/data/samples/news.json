@@ -1,0 +1,438 @@
+{
+  "label": "News",
+  "market_label": "News & weather",
+  "brands": [
+    {
+      "name": "RTÉ News",
+      "slug": "rte-news",
+      "active_day_share": 1,
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "busiest_hour": 11,
+      "busiest_day": {
+        "date": "2026-12-17",
+        "index": 222
+      },
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 200
+        },
+        {
+          "date": "2026-12-02",
+          "index": 133
+        },
+        {
+          "date": "2026-12-03",
+          "index": 156
+        },
+        {
+          "date": "2026-12-04",
+          "index": 133
+        },
+        {
+          "date": "2026-12-05",
+          "index": 133
+        },
+        {
+          "date": "2026-12-06",
+          "index": 67
+        },
+        {
+          "date": "2026-12-07",
+          "index": 89
+        },
+        {
+          "date": "2026-12-08",
+          "index": 178
+        },
+        {
+          "date": "2026-12-09",
+          "index": 178
+        },
+        {
+          "date": "2026-12-10",
+          "index": 111
+        },
+        {
+          "date": "2026-12-11",
+          "index": 111
+        },
+        {
+          "date": "2026-12-12",
+          "index": 67
+        },
+        {
+          "date": "2026-12-13",
+          "index": 67
+        },
+        {
+          "date": "2026-12-14",
+          "index": 111
+        },
+        {
+          "date": "2026-12-15",
+          "index": 67
+        },
+        {
+          "date": "2026-12-16",
+          "index": 111
+        },
+        {
+          "date": "2026-12-17",
+          "index": 222
+        },
+        {
+          "date": "2026-12-18",
+          "index": 133
+        },
+        {
+          "date": "2026-12-19",
+          "index": 133
+        },
+        {
+          "date": "2026-12-20",
+          "index": 22
+        },
+        {
+          "date": "2026-12-21",
+          "index": 111
+        },
+        {
+          "date": "2026-12-22",
+          "index": 89
+        },
+        {
+          "date": "2026-12-23",
+          "index": 67
+        },
+        {
+          "date": "2026-12-24",
+          "index": 22
+        },
+        {
+          "date": "2026-12-25",
+          "index": 22
+        },
+        {
+          "date": "2026-12-26",
+          "index": 44
+        },
+        {
+          "date": "2026-12-27",
+          "index": 22
+        },
+        {
+          "date": "2026-12-28",
+          "index": 111
+        }
+      ],
+      "tabs": [
+        {
+          "key": "types",
+          "label": "Campaign types",
+          "at_least": true,
+          "items": [
+            {
+              "label": "News / editorial",
+              "share": 0.7
+            }
+          ]
+        },
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Person",
+              "share": 0.24
+            },
+            {
+              "label": "Event",
+              "share": 0.18
+            },
+            {
+              "label": "Crime",
+              "share": 0.09
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Breaking News",
+              "share": 0.63
+            },
+            {
+              "label": "News",
+              "share": 0.19
+            },
+            {
+              "label": "Event Reminder",
+              "share": 0.04
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Alert",
+          "points": 15
+        },
+        {
+          "label": "Awareness",
+          "points": 5
+        },
+        {
+          "label": "Informative",
+          "points": 5
+        }
+      ],
+      "pushes": [
+        {
+          "at": "2026-12-28T17:02:15.000Z",
+          "text": "RTÉ News. From the 'unhelpful' return of the Colombia Three to the 'leaky' rainbow coalition, 5 things we learned from the State Papers."
+        },
+        {
+          "at": "2026-12-25T11:31:04.000Z",
+          "text": "RTÉ News. Pope Leo calls for end to 'darkness of humanity', prays for civilian victims of conflicts in Gaza, Ukraine and Sudan."
+        },
+        {
+          "at": "2026-12-21T14:33:59.000Z",
+          "text": "RTÉ News. ‘You may have taken his life, but you will never get to define who he was’, Cameron Reilly’s family tells murderer Aaron Connolly."
+        },
+        {
+          "at": "2026-12-18T07:02:02.000Z",
+          "text": "Emergency Planning. Amid fears over impacts of extreme weather and sophisticated cyber attacks, Aengus Cox examines how emergency ready Ireland is."
+        },
+        {
+          "at": "2026-12-14T16:11:49.000Z",
+          "text": "RTÉ News. Pilot who flew €8.4 million of cocaine into Co Longford in 'sophisticated' smuggling operation jailed for 15 years."
+        },
+        {
+          "at": "2026-12-10T15:37:14.000Z",
+          "text": "RTÉ News. Broadcaster Eamonn Holmes dies in Belfast, aged 67."
+        },
+        {
+          "at": "2026-12-07T21:22:21.000Z",
+          "text": "RTÉ News. Alex Dunne returns home to Co Offaly after historic Formula 2 win, calling it his way of ‘giving back’."
+        },
+        {
+          "at": "2026-12-03T15:47:29.000Z",
+          "text": "RTÉ News. Teenager and woman, 41, both convicted of Scarlett Faulkner's murder in Co Tipperary last March."
+        }
+      ]
+    },
+    {
+      "name": "The Irish Times",
+      "slug": "the-irish-times",
+      "active_day_share": 0.5,
+      "coverage_label": "Coverage: fair (pushes on at least half the days); read as directional",
+      "busiest_hour": 13,
+      "busiest_day": {
+        "date": "2026-12-22",
+        "index": 154
+      },
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": null
+        },
+        {
+          "date": "2026-12-02",
+          "index": null
+        },
+        {
+          "date": "2026-12-03",
+          "index": null
+        },
+        {
+          "date": "2026-12-04",
+          "index": null
+        },
+        {
+          "date": "2026-12-05",
+          "index": null
+        },
+        {
+          "date": "2026-12-06",
+          "index": null
+        },
+        {
+          "date": "2026-12-07",
+          "index": null
+        },
+        {
+          "date": "2026-12-08",
+          "index": null
+        },
+        {
+          "date": "2026-12-09",
+          "index": null
+        },
+        {
+          "date": "2026-12-10",
+          "index": null
+        },
+        {
+          "date": "2026-12-11",
+          "index": null
+        },
+        {
+          "date": "2026-12-12",
+          "index": null
+        },
+        {
+          "date": "2026-12-13",
+          "index": null
+        },
+        {
+          "date": "2026-12-14",
+          "index": null
+        },
+        {
+          "date": "2026-12-15",
+          "index": 14
+        },
+        {
+          "date": "2026-12-16",
+          "index": 98
+        },
+        {
+          "date": "2026-12-17",
+          "index": 126
+        },
+        {
+          "date": "2026-12-18",
+          "index": 140
+        },
+        {
+          "date": "2026-12-19",
+          "index": 112
+        },
+        {
+          "date": "2026-12-20",
+          "index": 126
+        },
+        {
+          "date": "2026-12-21",
+          "index": 126
+        },
+        {
+          "date": "2026-12-22",
+          "index": 154
+        },
+        {
+          "date": "2026-12-23",
+          "index": 126
+        },
+        {
+          "date": "2026-12-24",
+          "index": 84
+        },
+        {
+          "date": "2026-12-25",
+          "index": 56
+        },
+        {
+          "date": "2026-12-26",
+          "index": 84
+        },
+        {
+          "date": "2026-12-27",
+          "index": 112
+        },
+        {
+          "date": "2026-12-28",
+          "index": 98
+        }
+      ],
+      "tabs": [
+        {
+          "key": "types",
+          "label": "Campaign types",
+          "at_least": true,
+          "items": [
+            {
+              "label": "News / editorial",
+              "share": 0.7
+            }
+          ]
+        },
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Person",
+              "share": 0.18
+            },
+            {
+              "label": "Event",
+              "share": 0.1
+            },
+            {
+              "label": "Legal",
+              "share": 0.07
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Breaking News",
+              "share": 0.4
+            },
+            {
+              "label": "News",
+              "share": 0.36
+            },
+            {
+              "label": "Content Update",
+              "share": 0.03
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Alert",
+          "points": 10
+        },
+        {
+          "label": "Curiosity",
+          "points": 5
+        },
+        {
+          "label": "Awareness",
+          "points": 5
+        }
+      ],
+      "pushes": [
+        {
+          "at": "2026-12-28T15:21:45.000Z",
+          "text": "The Irish Times. Police officer who punched Irish activist Kitty O’Brien during Berlin protest given six-month suspended sentence."
+        },
+        {
+          "at": "2026-12-26T10:35:31.000Z",
+          "text": "‘I was immediately gripped’. Four stories from 2026 that stood out for Irish Times reporters."
+        },
+        {
+          "at": "2026-12-21T21:12:44.000Z",
+          "text": "The Irish Times. Eight great Christmas walks in Ireland with unforgettable views, biodiversity or a cosy pub at the end."
+        },
+        {
+          "at": "2026-12-19T16:31:50.000Z",
+          "text": "'Blunt' Analysis. Is Blackrock Clinic founder James Sheehan correct on value for money in public hospitals?."
+        }
+      ]
+    }
+  ]
+}

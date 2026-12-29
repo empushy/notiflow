@@ -17,7 +17,9 @@ import {
   windowText,
 } from "./sampleBrand.js";
 
-const DATA = JSON.parse(readFileSync(new URL("../data/sampleBrands.json", import.meta.url), "utf8"));
+const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), "utf8"));
+const META = readJson("../data/samples/meta.json");
+const DATA = { ...META, markets: Object.fromEntries(Object.keys(META.markets).map((k) => [k, readJson(`../data/samples/${k}.json`)])) };
 
 test("voucher codes are masked, prices and % off kept", () => {
   assert.equal(maskCodes("Use code: BHMYSTERY to reveal."), "Use code: {CODE} to reveal.");
@@ -104,4 +106,77 @@ test("the shipped snapshot: every market present, dated, no counts, quotes clean
       assert.doesNotMatch(JSON.stringify(b), /"(count|n|total|pushes_count|volume)":/);
     }
   }
+});
+
+// Persona re-run 2026-12-29 (SAMPLE_PAGES_V2)
+import { BANNED, COUNTISH } from "./comingUp.js";
+import { SAMPLE_BRIEF_PATH, canonicalLabel, cleanTabs, daypartOf, possessive, toneTeaser } from "./sampleBrand.js";
+
+const BRIEF = JSON.parse(readFileSync(new URL("../data/sampleBrief.json", import.meta.url), "utf8"));
+
+test("possessive: names ending in s take an apostrophe only", () => {
+  assert.equal(possessive("The Irish Times"), "The Irish Times'");
+  assert.equal(possessive("Etsy"), "Etsy's");
+});
+
+test("cleanTabs: synonyms merge (larger share kept) and a shared label stays in one view", () => {
+  const out = cleanTabs([
+    { key: "context", items: [{ label: "Entertainment", share: 0.36 }, { label: "Content Update", share: 0.11 }] },
+    { key: "triggers", items: [{ label: "Content Update", share: 0.2 }, { label: "Promotional Campaign", share: 0.3 }, { label: "Promotion", share: 0.1 }] },
+  ]);
+  assert.deepEqual(out.find((t) => t.key === "context").items.map((i) => i.label), ["Entertainment"]);
+  assert.deepEqual(out.find((t) => t.key === "triggers").items, [{ label: "Promotion", share: 0.3 }, { label: "Content Update", share: 0.2 }]);
+  assert.equal(canonicalLabel("Promotional Campaign"), "Promotion");
+  // a view left empty is dropped
+  assert.deepEqual(cleanTabs([{ key: "context", items: [{ label: "Promotion", share: 0.2 }] }, { key: "triggers", items: [{ label: "Promotion", share: 0.1 }] }]).map((t) => t.key), ["triggers"]);
+});
+
+test("toneTeaser rounds to 5 points, drops under 5, top 3", () => {
+  assert.deepEqual(toneTeaser([{ label: "Urgency", share: 0.33 }, { label: "FOMO", share: 0.02 }, { label: "Joy", share: 0.12 }]), [
+    { label: "Urgency", points: 35 },
+    { label: "Joy", points: 10 },
+  ]);
+});
+
+test("daypartOf names the email day-parts", () => {
+  assert.equal(daypartOf(9), "Morning (6-12)");
+  assert.equal(daypartOf(20), "Evening (18-24)");
+  assert.equal(daypartOf(null), "");
+});
+
+test("V2 snapshot: new markets, each label in one view, tone in 5s, email shares only", () => {
+  for (const k of ["news", "games", "fitness", "beauty", "experiences"]) assert.ok(SAMPLE_MARKETS.some((m) => m.key === k), k);
+  assert.equal(SAMPLE_BRIEF_PATH, "/sample/brief");
+  for (const m of Object.values(DATA.markets)) {
+    for (const b of m.brands) {
+      const seen = new Set();
+      for (const t of b.tabs) for (const i of t.items) {
+        assert.ok(!seen.has(i.label.toLowerCase()), `${b.slug}: ${i.label} in two views`);
+        seen.add(i.label.toLowerCase());
+      }
+      for (const t of b.tone || []) assert.equal(t.points % 5, 0, `${b.slug} ${t.label}`);
+      if (b.email) {
+        assert.deepEqual(Object.keys(b.email).filter((k) => !["busiest_hour", "dayparts", "offer_share", "offer_depth", "cadence", "traits"].includes(k)), []);
+      }
+    }
+  }
+  if (DATA.email_market) for (const d of DATA.email_market.dayparts) assert.ok(d.share >= 0 && d.share <= 1);
+});
+
+test("sample brief: real line types, five brands at most, no counts or capture words", () => {
+  assert.ok(BRIEF.briefs.length);
+  for (const b of BRIEF.briefs) {
+    assert.ok(b.brands.length <= 5, b.key);
+    for (const x of [...b.lines, ...b.coming_up]) {
+      assert.ok(["new_offer", "coming_up"].includes(x.type), x.type);
+      assert.doesNotMatch(x.line, BANNED);
+      assert.doesNotMatch(x.line, COUNTISH);
+    }
+  }
+  assert.doesNotMatch(JSON.stringify(BRIEF), /com\.[a-z]/, "no package names");
+});
+
+test("samples ship one file per market, none listing more than a few brands; meta lists none", () => {
+  assert.equal(JSON.stringify(META).includes('"slug"'), false);
+  for (const k of Object.keys(META.markets)) assert.ok(DATA.markets[k].brands.length <= 3, k);
 });
