@@ -64,7 +64,7 @@ test("a sector the window lacks, or a coming-soon one, is a note, never the all-
   assert.equal(sectorLinkState("books", f("?sector=books&window=2w"), isComingSoon), "missing");
   // persona re-run 2026-12-29: Games and Health & fitness are live wherever the API has them
   assert.equal(sectorLinkState("games", f("?sector=games"), isComingSoon), "ok");
-  assert.equal(sectorLinkState("lifestyle", f("?sector=lifestyle"), isComingSoon), "ok");
+  assert.equal(sectorLinkState("lifestyle", f("?sector=lifestyle"), isComingSoon), "missing");   // not in this META
   // flag off (no coming-soon check): games with figures is ok
   assert.equal(sectorLinkState("games", f("?sector=games")), "ok");
 });
