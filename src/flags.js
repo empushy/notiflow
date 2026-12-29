@@ -61,7 +61,7 @@ export const TRACKER = onByDefault(() => import.meta.env.VITE_FEATURE_TRACKER);
 export const TRACKER_BILLING = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_BILLING);
 export const TRACKER_ALERTS = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_ALERTS);
 export const MARKET_TRACKER = TRACKER && on(() => import.meta.env.VITE_FEATURE_MARKET_TRACKER);
-// /tracker/digest (the weekly email preview): its copy still quotes push counts, so it stays off unless "1".
+// /tracker/digest (the weekly email preview): index vs the week before, offer shares, UTC (2026-12-29).
 export const TRACKER_DIGEST = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_DIGEST);
 export const TRACKER_EXPORT = TRACKER && onByDefault(() => import.meta.env.VITE_FEATURE_TRACKER_EXPORT);
 export const COPY_CHECK = onByDefault(() => import.meta.env.VITE_FEATURE_COPY_CHECK);
