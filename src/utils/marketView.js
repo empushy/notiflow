@@ -76,6 +76,15 @@ export function thinCoverageLine(state) {
   return parts.join(" \u00b7 ");
 }
 
+// The /coverage line for a tracked brand: the API's history.line when it sends one (REPLY-2026-12-29-persona-api
+// field contract), else the thin line worked out from its channels' months; "" for a brand with enough history.
+export function coverageHistoryLine(brand, asOf = null) {
+  const h = brand?.history;
+  if (h && typeof h.line === "string") return h.thin_history ? h.line : "";
+  const since = brand?.since || earliestSince(brand?.channels);
+  return since ? thinCoverageLine(historyState({ since }, asOf)) : "";
+}
+
 // ------------------------------------------------------------------ market teasers (MARKET_TEASERS)
 // The public overview's per-market card ({key, label, weekly_index, emoji, offer, peak_hour}) for a market key or a
 // market name ("News & weather", the brand lookup's label). `names(key)` gives the list's name for a key.

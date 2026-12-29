@@ -33,7 +33,7 @@ test("errorKind: gates are prompts, only real failures retry", () => {
 test("Overview and When send the token when signed in (the API gates other markets and windows on it)", () => {
   const src = readFileSync(SECTIONS, "utf8");
   const calls = [...src.matchAll(/useExplore\("(overview|when|tone)",[^\n]*\)/g)].map((m) => m[0]);
-  assert.equal(calls.length, 3, calls.join("\n"));
+  assert.equal(calls.length, 4, calls.join("\n"));   // + the picked market's /when on Overview (persona re-run 9)
   for (const c of calls) assert.match(c, /auth: true/, c);
 });
 

@@ -347,7 +347,7 @@ export function WatchBrand() {
             </p>
           )}
           <BrandFingerprint brandKey={known?.slug || slug} />
-          {known || !watched ? <BrandRhythm brand={known?.name || name} /> : null}
+          {known || !watched ? <BrandRhythm brand={known?.name || name} market={known?.market || watched?.market_label || ""} /> : null}
           <p className="text-xs text-slate-600">
             Pushes tracked by NotiFlow, Irish time. Brands segment and personalise sends, so read every figure as directional.
           </p>

@@ -8,11 +8,12 @@ import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { API_URL } from "../../flags.js";
+import { API_URL, MARKET_FALLBACK } from "../../flags.js";
 import { fmtDublinDate, fmtDublinDayShort } from "../../utils/dublinTime";
 import { ErrorState } from "../ui/States";
 import { activeDayBand, dayShort, dayTick, dayVsAverage, isSparseWindow } from "../../utils/pace";
 import { busiestDays } from "../../utils/vizInsights";
+import { MarketFallback } from "../explore/MarketTeaser";
 
 const BAR = "#F98EB7"; // pink-300: the days
 const BAR_STRONG = "#D10B57"; // pink-700: the busiest day (emphasis)
@@ -212,7 +213,10 @@ function Breakdown({ tabs, tier }) {
   );
 }
 
-export default function BrandRhythm({ brand }) {
+// market: the brand's market (key or name, from the brand lookup). With MARKET_FALLBACK, a thin brand (the API's
+// `thin`, a quiet window, or no pushes in the window) keeps its own short window and adds its market's figures under
+// "Market view: <market> · <brand> joins as history builds" (every-persona A, 2026-12-29).
+export default function BrandRhythm({ brand, market = "" }) {
   const { getAccessTokenSilently, isAuthenticated } = useAuth0();
   const [days, setDays] = useState(30);
   const [state, setState] = useState({ loading: true });
@@ -244,6 +248,7 @@ export default function BrandRhythm({ brand }) {
   const d = state.data;
   // A quiet window (utils/pace isSparseWindow): bands only, no per-day chart and no × figures (audit 2026-12-29 row 5).
   const sparse = !!d && isSparseWindow(d);
+  const thin = !!d && (d.thin === true || sparse || !d.has_data);
   return (
     <div className="space-y-8">
       <section aria-labelledby="bp-rhythm" className="space-y-3">
@@ -279,7 +284,7 @@ export default function BrandRhythm({ brand }) {
             Try again in a moment.
           </ErrorState>
         ) : !d.has_data ? (
-          <p className="text-sm text-slate-700">No pushes from this brand in this window. Try 3 months.</p>
+          <p className="text-sm text-slate-700">{MARKET_FALLBACK && market ? "No pushes from this brand in this window yet." : "No pushes from this brand in this window. Try 3 months."}</p>
         ) : sparse ? (
           <dl className="grid grid-cols-2 gap-4 border-t border-slate-200 pt-4">
             <div>
@@ -318,6 +323,7 @@ export default function BrandRhythm({ brand }) {
         )}
       </section>
 
+      {thin && market ? <MarketFallback market={market} brand={brand} since={d.since || ""} /> : null}
       {d && d.tabs && d.tabs.length ? <Breakdown key={brand} tabs={d.tabs} tier={d.tier} /> : null}
     </div>
   );

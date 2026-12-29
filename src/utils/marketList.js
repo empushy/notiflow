@@ -16,14 +16,14 @@ export const WEB_MARKET_LABEL = "Web push";
 // status: "live" (figures in the product), "api" (live wherever the API lists it, shown "coming soon" where it does
 // not: persona re-run 2026-12-29, Games and Health & fitness are built for push) or "soon" (named, shown disabled).
 // tag: a sub-segment shown under the name. aliases: other keys the API uses for the same market (Coming up sends
-// "health" next to "lifestyle"). emailKey: the key Explore > Email uses for this market when it differs.
+// "health" next to "lifestyle"; the API folds health apps into lifestyle until health alone passes its minimum).
 export const MARKETS = [
   { key: "retail", label: "Shopping & beauty", status: "live" },
   { key: "streaming", label: "Entertainment & video", status: "live", tag: "Short drama" },
   { key: "news", label: "News & weather", status: "live" },
   { key: "books", label: "Books & comics", status: "live" },
   { key: "games", label: "Games", status: "api" },
-  { key: "lifestyle", label: "Health & fitness", status: "api", aliases: ["health", "fitness"], emailKey: "health" },
+  { key: "lifestyle", label: "Lifestyle & health", status: "api", aliases: ["health", "fitness"] },
 ];
 
 const norm = (k) => String(k || "").trim().toLowerCase();
@@ -91,17 +91,19 @@ export function listedMarketsView(d) {
   return out;
 }
 
-// Explore > Email's sector list in the same names and order (persona re-run 2026-12-29, item 10): the list's markets
-// first (under each one's email key), then the email-only sectors under their own names. `names` is the email page's
-// {key: label} map (utils/channelFilters SECTOR_NAMES); keys it lacks are skipped.
+// Explore > Email's sector list in the same order and names (persona re-run 2026-12-29, item 10): the list's markets
+// first, then the email-only sectors under their own names. A market the push list folds (Lifestyle & health) keeps
+// email's finer split (Lifestyle, Health & fitness) next to each other. `names` is the email page's {key: label} map
+// (utils/channelFilters SECTOR_NAMES); keys it lacks are skipped.
 export function emailSectorOptions(names = {}) {
   const out = [];
   const used = new Set();
   for (const m of MARKETS) {
-    const k = m.emailKey || m.key;
-    if (!(k in names) || used.has(k)) continue;
-    used.add(k);
-    out.push({ key: k, label: m.label });
+    for (const k of [m.key, ...(m.aliases || [])]) {
+      if (!(k in names) || used.has(k)) continue;
+      used.add(k);
+      out.push({ key: k, label: m.aliases ? names[k] : m.label });
+    }
   }
   for (const [k, label] of Object.entries(names)) if (!used.has(k)) out.push({ key: k, label });
   return out;
