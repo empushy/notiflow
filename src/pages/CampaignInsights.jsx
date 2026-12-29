@@ -1,7 +1,7 @@
 // Campaign Insights (decision 33; rebuilt 2026-12-11 on the campaign-type model). Hidden unless
 // VITE_FEATURE_CAMPAIGN_INSIGHTS=1 (routes.jsx; Kieran decides) and the API's CAMPAIGN_INSIGHTS_ENABLED=1.
-// One call, GET /web/campaign-types/markets: per market, the "at least" share of content, offer and lifecycle pushes
-// (only the labels the model's file allows outward; floors, never counts; each app counts equally; markets with at
+// One call, GET /web/campaign-types/markets: per market, the "at least" share of each label the API sends (2026-12-28:
+// news / editorial and discount, only in markets where each passed its hand check; floors, never counts; each app counts equally; markets with at
 // least 5 apps). Free: the last full month, 5-point steps. Watchlist: whole points, other months, by week and one
 // brand next to the markets. The old page (61 free-form types from a 2025 one-off run) is gone: those labels are
 // never shown (insight-labels plan 2026-12-10).
@@ -79,7 +79,7 @@ export default function CampaignInsights() {
   const paid = d && d.tier === "paid";
   return (
     <AppShell title="Campaign types by market" path="/campaign-insights" width="max-w-3xl" className="space-y-6">
-      <PageHead kicker="Explore" title="What pushes are for, by market" purpose="The share of content, offer and lifecycle pushes in each market." />
+      <PageHead kicker="Explore" title="What pushes are for, by market" purpose="The share of news and discount pushes in each market." />
 
       {paid && (
         <form
@@ -136,7 +136,7 @@ export default function CampaignInsights() {
               <ShareBars items={d.brand.items} atLeast />
             </section>
           ) : d.brand ? (
-            <p className="text-sm text-slate-700">Too few labelled pushes from {d.brand.name} this month.</p>
+            <p className="text-sm text-slate-700">No campaign types for {d.brand.name} in {monthText(d.month)} yet.</p>
           ) : null}
           {d.markets.length ? (
             <ul className="grid gap-6 sm:grid-cols-2">
@@ -148,7 +148,7 @@ export default function CampaignInsights() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-700">No market has enough labelled pushes for {monthText(d.month)} yet.</p>
+            <p className="text-sm text-slate-700">No campaign types for {monthText(d.month)} yet.</p>
           )}
           {paid && d.weekly && d.weekly.length > 1 ? <WeeklyFloors weeks={d.weekly} /> : null}
           {!paid && (
