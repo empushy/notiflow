@@ -26,9 +26,13 @@ import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../..
 import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExplore } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
-import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS } from "../../flags.js";
 import { EXPLORE_TABS, MAIN_NAV, exploreTabs, withKeptFilters } from "../../nav.js";
-import { TAB_FILTERS, cardScope, exploreBrandByKey, loadMeta, needsAccount, openFilters, readFilters, retryText, searchExploreBrands, topExploreBrands, writeFilters } from "../../utils/explore";
+import {
+  TAB_FILTERS, askedSector, cardScope, exploreBrandByKey, loadMeta, readFilters, retryText, searchExploreBrands, sectorLinkState, signedOutView,
+  topExploreBrands, writeFilters,
+} from "../../utils/explore";
+import { isComingSoon, marketName } from "../../utils/marketList.js";
 
 const Search = lazy(() => import("../Search"));
 
@@ -185,19 +189,41 @@ function useExploreFilters() {
   return { meta, filters, setFilters, brands, searchBrands, topBrands, error, retry: () => setAttempt((a) => a + 1) };
 }
 
+// A sector link with nothing to show (R9, audit 2026-12-29): a "coming soon" market, or one with no figures in this
+// look-back. Says so, with a way to every market; never the all-market figures under the sector's name.
+function SectorNote({ kind, label, allHref }) {
+  return (
+    <div role="status" className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5" data-sector-note={kind}>
+      <p className="text-base font-semibold text-slate-900">
+        {kind === "soon" ? `${label}: coming soon` : `No figures for ${label.toLowerCase()} over this look-back`}
+      </p>
+      <p className="text-sm text-slate-700">
+        {kind === "soon" ? "This market is being added. Every other market is open now." : "Pick another market or a longer look-back."}
+      </p>
+      <NavLink to={allHref} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-pink-700 hover:underline">
+        See all markets&nbsp;→
+      </NavLink>
+    </div>
+  );
+}
+
 // One tab under the filter bar. `tab` keys utils/explore TAB_FILTERS + CARDS: which filters apply here and what each
-// card responds to. Signed out, a URL asking for another market, window or a brand shows the open view (all markets,
-// default window) with the sign-up sheet over it; the API answers 401 for those anyway.
+// card responds to. Signed out, a URL asking for another window or a brand shows the open view (default window) with
+// the sign-up sheet over it; the API answers 401 for those anyway. A sector link keeps its sector signed out (R9,
+// audit 2026-12-29): each section shows that sector or its gate (Sections.jsx Loadable), never all markets.
 function FilteredExplore({ path, title, heading, Section, tab, strip = true, account = null }) {
   const { meta, filters: asked, setFilters, brands, searchBrands, topBrands, error, retry } = useExploreFilters();
   const { isAuthenticated, isLoading } = useAuth0();
   const { pathname, search } = useLocation();
   const [sheet, setSheet] = useState(null);            // {section, returnTo}
   const signedOut = !isAuthenticated && !isLoading;
-  const locked = !!asked && signedOut && needsAccount(asked, meta);
+  const view = signedOut ? signedOutView(asked, meta) : { filters: asked, locked: false };
+  const locked = !!asked && view.locked;
   const applies = TAB_FILTERS[tab];
-  let filters = locked ? openFilters(asked, meta) : asked;
+  let filters = view.filters;
   if (filters && applies.brand !== true) filters = { ...filters, brand: "" };
+  const sectorWanted = applies.market === true ? askedSector(search) : "";
+  const linkState = filters ? sectorLinkState(sectorWanted, filters, MARKET_PICKERS ? isComingSoon : () => false) : "ok";
   useEffect(() => {
     if (locked) setSheet({ section: "filters", returnTo: pathname + search });
   }, [locked, pathname, search]);
@@ -231,6 +257,8 @@ function FilteredExplore({ path, title, heading, Section, tab, strip = true, acc
         <LoadingState label="Loading…" />
       ) : account && signedOut ? (
         <LockedSection section={account} returnTo={pathname + search} />
+      ) : linkState !== "ok" ? (
+        <SectorNote kind={linkState} label={marketName(sectorWanted)} allHref={`${path}${writeFilters({ ...filters, market: "all" }, meta)}`} />
       ) : (
         <div className="space-y-6">
           {strip && filters.brand && isAuthenticated && (

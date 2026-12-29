@@ -18,6 +18,12 @@ import BrandCombobox from "../ui/BrandCombobox";
 import { LockIcon } from "./SignUpGate";
 import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption, marketLabel } from "../../utils/explore";
 import { CHANNEL_WHY, channelMarkets } from "../../utils/channels.js";
+import { MARKET_PICKERS } from "../../flags.js";
+import { COMING_SOON, pickerMarkets } from "../../utils/marketList.js";
+
+// Market pickers (audit 2026-12-29, C5): signed out, the market list is open on these tabs (Overview and When); the
+// API answers or the section shows that market's gate (R9), never all markets under its name.
+export const OPEN_MARKET_TABS = ["overview", "when"];
 const isWide = () => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 640px)").matches;
 const chip = (on) =>
   `inline-flex min-h-[44px] sm:min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-base sm:text-sm font-semibold transition ${
@@ -105,21 +111,28 @@ function ChoiceMenu({ label, value, options, onPick, onLocked, on = false }) {
       render={(close) => (
         <ul role="listbox" aria-label={label}>
           {options.map((o) => (
-            <li key={o.value} role="option" aria-selected={o.value === value} aria-disabled={o.locked || undefined}>
+            <li key={o.value} role="option" aria-selected={o.value === value} aria-disabled={o.locked || o.soon || undefined}>
               <button
                 type="button"
+                disabled={o.soon || undefined}
                 onClick={() => {
                   close();
                   if (o.locked) onLocked?.(o.value);
                   else onPick(o.value);
                 }}
                 className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-left text-sm ${
-                  o.value === value ? "bg-pink-50 font-semibold text-pink-800" : o.locked ? "text-slate-600 hover:bg-slate-50" : "text-slate-800 hover:bg-slate-50"
+                  o.soon
+                    ? "cursor-not-allowed text-slate-500"
+                    : o.value === value ? "bg-pink-50 font-semibold text-pink-800" : o.locked ? "text-slate-600 hover:bg-slate-50" : "text-slate-800 hover:bg-slate-50"
                 }`}
               >
                 <span>
                   {o.label}
-                  {o.locked && <span className="block text-xs text-slate-600">Sign up free to unlock</span>}
+                  {o.tag && (
+                    <span className="ml-2 inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-1.5 py-px text-xs font-medium text-slate-700">{o.tag}</span>
+                  )}
+                  {o.soon && <span className="block text-xs text-slate-500">{COMING_SOON}</span>}
+                  {o.locked && !o.soon && <span className="block text-xs text-slate-600">Sign up free to unlock</span>}
                 </span>
                 {o.locked ? <LockIcon className="h-3.5 w-3.5 flex-none text-slate-600" /> : o.value === value && <span aria-hidden="true">✓</span>}
               </button>
@@ -167,9 +180,14 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
   const channel = filters.channel || "all";
   const windows = Object.keys(meta?.windows || {}).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const markets = channelMarkets(meta?.windows?.[filters.window]?.markets || [], channel);
-  const marketOpts = [{ value: "all", label: "All markets" }, ...markets.map((m) => ({ value: m.key, label: m.label }))].map((o) => ({
+  // one market list (utils/marketList.js, audit 2026-12-29 C10): its names, order, short-drama tag and "coming soon"
+  const listed = MARKET_PICKERS
+    ? pickerMarkets(markets)
+    : markets.map((m) => ({ key: m.key, label: m.label }));
+  const openMarkets = MARKET_PICKERS && OPEN_MARKET_TABS.includes(tab);
+  const marketOpts = [{ value: "all", label: "All markets" }, ...listed.map((m) => ({ value: m.key, label: m.label, tag: m.tag, soon: m.soon }))].map((o) => ({
     ...o,
-    locked: lockedOption("market", o.value, meta, signedOut),
+    locked: !openMarkets && lockedOption("market", o.value, meta, signedOut),
   }));
   const windowOpts = windows.map((w) => ({ value: w, label: WINDOW_LABEL[w] || w, locked: lockedOption("window", w, meta, signedOut) }));
   const set = (patch) => onChange({ ...filters, ...patch });
@@ -288,7 +306,7 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
             <span className="inline-flex items-center gap-1">
               <LockIcon />
               <span className="sm:hidden">Sign up free for more</span>
-              <span className="hidden sm:inline">More markets, brands and look-backs: sign up free</span>
+              <span className="hidden sm:inline">{openMarkets ? "More brands and look-backs: sign up free" : "More markets, brands and look-backs: sign up free"}</span>
             </span>
           </button>
         )}

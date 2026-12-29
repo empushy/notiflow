@@ -5,6 +5,13 @@ import React, { useMemo, useState } from "react";
 import { Banner, Section, AboutData, Msg, ToolFooter, ToolHero, ToolShell, btnPrimary } from "../../components/tools/ToolParts";
 import { count, directional, loadData, publicNote, useToolData } from "../../utils/tools/toolsCore";
 import { addDays, ics, iso, occurrences } from "../../utils/tools/calendarCore";
+import SectorSwitch from "../../components/tools/SectorSwitch";
+import { MARKET_PICKERS } from "../../flags.js";
+
+// Sector switch (audit 2026-12-29, C5): this calendar is retail; other markets' moments are Watch > Coming up's
+// sector view (it has no news calendar, so news is left out of this switch).
+const CALENDAR_ELSEWHERE = new Set(["streaming", "books"]);
+const calendarHref = (k) => (CALENDAR_ELSEWHERE.has(k) ? `/watch?sector=${encodeURIComponent(k)}#coming-up` : null);
 
 const fmt = new Intl.DateTimeFormat("en-IE", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const days = (n) => n + (n === 1 ? " day" : " days");
@@ -110,6 +117,7 @@ function RetailCalendar() {
       <ToolHero lead="Key retail moments and how early retail apps start pushing them. Add the ones you plan for to your calendar.">
         Retail push <span className="nf-grad">calendar</span>
       </ToolHero>
+      {MARKET_PICKERS && <SectorSwitch current="retail" hrefFor={calendarHref} />}
       <Banner text={data && data.synthetic ? "Preview: these are sample numbers, not real data yet." : ""} />
 
       <Section aria-labelledby="cal-h">

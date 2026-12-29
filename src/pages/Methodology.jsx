@@ -12,7 +12,8 @@ import CoverageChip, { ReadinessChip } from "../components/ui/CoverageChip";
 import { btn } from "../components/ui/tokens";
 import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
-import { PII_STORAGE_LIVE } from "../flags.js";
+import { MARKET_PICKERS, PII_STORAGE_LIVE } from "../flags.js";
+import { marketName } from "../utils/marketList.js";
 const VERSION = "Version 1.1, 6 Dec 2026";
 
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
@@ -38,12 +39,15 @@ function Section({ title, children }) {
 // Which markets NotiFlow covers, in the product's market names (UX audit 2026-12-18 C3: the old tracker table said
 // retail was "Waitlist, not on sale yet" while Pricing sells Watchlist with a Shopping & beauty sample).
 // PROPOSED WORDING, Kieran to confirm. Status only: no app counts, no volumes.
+// Names from the one market list (utils/marketList.js, audit 2026-12-29 C10); Games and Lifestyle & health are
+// "coming soon" there, so they are not offered in any picker.
 const MARKETS = [
-  ["Shopping & beauty", "watchlist", "On sale now: follow up to five brands. The sample on Pricing is from this market."],
-  ["News & weather", "watchlist", "An international read: many publishers are outside Ireland and the UK."],
-  ["Entertainment & video", "watchlist", "Each figure carries its coverage label."],
-  ["Books & comics", "watchlist", "Each figure carries its coverage label."],
-  ["Games", "building", "Market figures in Explore only. Each figure carries its coverage label."],
+  [marketName("retail"), "watchlist", "On sale now: follow up to five brands. The sample on Pricing is from this market."],
+  [marketName("news"), "watchlist", "An international read: many publishers are outside Ireland and the UK."],
+  [marketName("streaming"), "watchlist", MARKET_PICKERS ? "Includes short drama. Each figure carries its coverage label." : "Each figure carries its coverage label."],
+  [marketName("books"), "watchlist", "Each figure carries its coverage label."],
+  [marketName("games"), "building", MARKET_PICKERS ? "Coming soon." : "Market figures in Explore only. Each figure carries its coverage label."],
+  ...(MARKET_PICKERS ? [[marketName("lifestyle"), "building", "Coming soon."]] : []),
   ["Home and fintech", "none", "Tell us if you need one of these."],
 ];
 

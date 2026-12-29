@@ -111,6 +111,11 @@ export const WEEKLY_BRIEF = WATCHLIST && onByDefault(() => import.meta.env.VITE_
 // the API's WATCHLIST_SALE7D_ENABLED decides whether pages carry it.
 export const WATCHLIST_SALE7D = WATCHLIST && onByDefault(() => import.meta.env.VITE_FEATURE_WATCHLIST_SALE7D);
 
+// Market pickers (UI/UX audit 2026-12-29, C5 + C10): signed-out market picker on Explore Overview and When, the sector
+// switch on /tools/send-times and /tools/calendar, and one market list (utils/marketList.js) with Games and
+// Lifestyle & health shown "coming soon". Default ON ("0" = off). The R9 sector-link fix is not behind it.
+export const MARKET_PICKERS = onByDefault(() => import.meta.env.VITE_FEATURE_MARKET_PICKERS);
+
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
@@ -123,6 +128,7 @@ export const DEFAULT_ON = [
   "GLANCE", "DATA_CARD", "WATCHLIST_HIDE_SHORT_BASELINE", "EMAIL_SENDERS", "COVERAGE_CHECK", "CSV_EXPORT",
   "MESSAGE_EXPORT", "COMING_UP", "WATCHLIST_SALE7D",
   "CAMPAIGN_INSIGHTS", "DEMO", "PARTNER_KIT", "PUSH_PAGES", "TRACKER_DIGEST", "WEEKLY_BRIEF",
+  "MARKET_PICKERS",
 ];
 
 export const FLAGS = {
@@ -153,4 +159,5 @@ export const FLAGS = {
   COMING_UP,
   WEEKLY_BRIEF,
   WATCHLIST_SALE7D,
+  MARKET_PICKERS,
 };

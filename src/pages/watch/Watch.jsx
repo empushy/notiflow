@@ -28,12 +28,14 @@ import { API_URL, COMING_UP, WEEKLY_BRIEF } from "../../flags.js";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
 import { brandBySlug, pushRecent, searchBrands } from "../../utils/brands";
 import { CAVEAT, fmtDay, marketList, watchMarketName } from "../../utils/watchlist";
+import { marketName } from "../../utils/marketList.js";
 import { AlertSettings, BrandPage, Card, Fold, Picker, StaleLine, Status, useWatchlist } from "../Watchlist";
 
 const PURPOSE = MAIN_NAV[0].purpose;
 // One name per market on the page (UX round 2): the Explore names, as in "This week in". Signed out, the Watchlist
 // markets as named on Methodology; signed in, generated from the picker's own markets.
-const PITCH_MARKETS = ["Shopping & beauty", "Entertainment & video", "Books & comics", "News & weather"];
+// Names from the one market list (utils/marketList.js, audit 2026-12-29 C10).
+const PITCH_MARKETS = ["retail", "streaming", "books", "news"].map((k) => marketName(k));
 const steps = (markets) => [
   ["Pick your market", marketList(markets)],
   ["Pick up to five rivals", "type to find a brand"],

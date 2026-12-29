@@ -27,6 +27,18 @@ export function readFilters(search, meta) {
   return { channel, market: markets.includes(m) ? m : "all", window, compare: q.get("compare") !== "off", brand: /^[a-z0-9-]{1,80}$/.test(b) ? b : "" };
 }
 
+// The sector a link named, even when readFilters dropped it because this window has no figures for it (R9, audit
+// 2026-12-29): a sector link must never fall back to all-market figures, so the page says so instead
+// (sectorLinkState). "" when no sector was asked, or under Web push (it pins its own market).
+export function askedSector(search) {
+  const q = new URLSearchParams(search || "");
+  if ((q.get("channel") || "").toLowerCase() === "web") return "";
+  // an email country (?market=FR) is not a push sector (as in utils/channels channelHref)
+  const m = /^[A-Z]{2}$/.test(q.get("market") || "") ? "" : q.get("market");
+  const raw = (q.get("sector") || m || "").trim().toLowerCase();
+  return raw && raw !== "all" && raw !== "web" && /^[a-z0-9_-]{1,48}$/.test(raw) ? raw : "";
+}
+
 export function writeFilters(f, meta) {
   const q = new URLSearchParams();
   const channel = PUSH_CHANNELS.includes(f.channel) ? f.channel : "all";
@@ -357,6 +369,43 @@ export function needsAccount(f, meta) {
 export function openFilters(f, meta) {
   const d = defaultFilters(meta);
   return { ...f, channel: f?.channel === "web" ? "all" : f?.channel || "all", market: "all", window: d.window, brand: "" };
+}
+
+// R9 (audit 2026-12-29): signed out, a sector link (/explore/when?sector=retail) keeps its sector. Only the window,
+// the brand and the Web push channel still need an account (they open the sign-up sheet over the open view); the
+// sector stays in the filters, so each section either shows that sector's figures or an explicit gate, never the
+// all-market figures under the sector's name.
+export function signedOutView(asked, meta) {
+  if (!asked) return { filters: asked, locked: false };
+  const d = defaultFilters(meta);
+  const locked = asked.window !== d.window || !!asked.brand || asked.channel === "web";
+  if (!locked) return { filters: asked, locked: false };
+  const open = openFilters(asked, meta);
+  return { filters: { ...open, market: asked.channel === "web" ? "all" : asked.market }, locked: true };
+}
+
+// What a sector link (asked = askedSector(search)) may show before any figures load:
+//   "ok"          no sector asked, or the sector has figures in this window: show the section
+//   "soon"        a "coming soon" market (shown disabled in the pickers): say so, no figures
+//   "missing"     a sector the window has no figures for (or an unknown key): say so, no figures
+// isSoon: (key) => bool, from utils/marketList (passed in so the flag decides).
+export function sectorLinkState(asked, filters, isSoon = () => false) {
+  if (!asked) return "ok";
+  if (isSoon(asked)) return "soon";
+  if (filters?.market !== asked) return "missing";
+  return "ok";
+}
+
+// Did the API answer for the sector the page asked for? The /web/explore/* filters block says what it applied
+// (applied.sector; older builds: the top-level market). Anything else, including no answer at all, is "no": the page
+// shows the gate or a note, never all-market figures under a sector label.
+export function sectorServed(market, data) {
+  if (!market || market === "all") return true;
+  const applied = data?.filters?.applied;
+  if (applied && applied.sector != null) return String(applied.sector).toLowerCase() === market;
+  const top = data?.market;
+  const key = typeof top === "string" ? top : top?.key;
+  return !!key && String(key).toLowerCase() === market;
 }
 
 // Is this option locked for the visitor? ("all" markets and the default window never are.)

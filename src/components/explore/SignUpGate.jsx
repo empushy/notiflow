@@ -135,6 +135,28 @@ export function SignUpSheet({ section, returnTo, onClose }) {
   );
 }
 
+// R9 (audit 2026-12-29): a sector link the visitor cannot open signed out ("/explore/when?sector=retail") shows this
+// in place of the figures: the sector's name and the two ways in. Never the all-market figures under that name.
+export function SectorGate({ label, returnTo }) {
+  return (
+    <div className="relative" data-sector-gate>
+      <BlurredPreview section="filters" className="min-h-[16rem]" />
+      <div className="absolute inset-0 flex items-center justify-center p-4">
+        <div className="max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white/95 p-5 text-center shadow-lg">
+          <h2 className="flex items-center justify-center gap-2 text-lg font-semibold text-slate-900">
+            <LockIcon className="h-4 w-4 text-pink-700" />
+            {label} view needs a free account
+          </h2>
+          <p className="text-sm text-slate-700">Sign up free to see when {label.toLowerCase()} brands push, hour by hour, against the same weeks last year.</p>
+          <div className="flex justify-center">
+            <Ways returnTo={returnTo} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // What a locked URL shows in the page: the blurred preview with the same two ways in (the sheet opens over it).
 export function LockedSection({ section, returnTo }) {
   const [open, setOpen] = React.useState(true);

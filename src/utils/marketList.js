@@ -1,0 +1,76 @@
+// One market list for every picker (UI/UX audit 2026-12-29, C10): Explore's market filter, Watch's "This week in" and
+// "Coming up", and the sector switch on /tools/send-times and /tools/calendar all name and order markets from here.
+// Which markets have figures still comes from the API (Explore meta, Coming up's sectors); this list gives the name,
+// the order, the short-drama tag and the markets that are "coming soon" (shown disabled, never selectable).
+// No app counts, no sizes: names and status only. Pure (node --test).
+//
+// Web push is a channel (the switch above Explore's bar), not a market; the API still lists it as the market key
+// "web", so it keeps its place at the end of a list that came from the API, under the channel's name.
+
+export const ALL_MARKETS = "all";
+export const ALL_MARKETS_LABEL = "All markets";
+export const COMING_SOON = "Coming soon";
+export const WEB_MARKET_KEY = "web";
+export const WEB_MARKET_LABEL = "Web push";
+
+// status: "live" (figures in the product) or "soon" (named, shown disabled). tag: a sub-segment shown under the name.
+// aliases: other keys the API uses for the same market (Coming up sends "health" next to "lifestyle").
+export const MARKETS = [
+  { key: "retail", label: "Shopping & beauty", status: "live" },
+  { key: "streaming", label: "Entertainment & video", status: "live", tag: "Short drama" },
+  { key: "news", label: "News & weather", status: "live" },
+  { key: "books", label: "Books & comics", status: "live" },
+  { key: "games", label: "Games", status: "soon" },
+  { key: "lifestyle", label: "Lifestyle & health", status: "soon", aliases: ["health"] },
+];
+
+const norm = (k) => String(k || "").trim().toLowerCase();
+
+// The canonical entry for a key or alias (null when the key is not one of ours).
+export function marketEntry(key) {
+  const k = norm(key);
+  return MARKETS.find((m) => m.key === k || (m.aliases || []).includes(k)) || null;
+}
+
+// "retail" -> "Shopping & beauty". Unknown keys keep the caller's label (e.g. the API's), else the key itself.
+export function marketName(key, fallback = "") {
+  const k = norm(key);
+  if (!k || k === ALL_MARKETS) return ALL_MARKETS_LABEL;
+  if (k === WEB_MARKET_KEY) return WEB_MARKET_LABEL;
+  return marketEntry(k)?.label || fallback || key;
+}
+
+export const isComingSoon = (key) => marketEntry(key)?.status === "soon";
+
+// The options a picker shows, in the list's order: [{key, label, tag, soon}].
+//   available  the keys (or {key, label} rows) the API has figures for; null = every live market in the list
+//   soon       true: "coming soon" markets are listed last, marked soon (render disabled) even when the API has them;
+//              false: the old behaviour, every market the API has is a live option and nothing is added
+// Keys the API has that the list does not know keep the API's label and sit before "coming soon"; web goes last.
+export function pickerMarkets(available = null, { soon = true } = {}) {
+  const rows = available == null ? null : available.map((m) => (typeof m === "string" ? { key: m } : m));
+  const have = rows ? new Map(rows.map((m) => [norm(m.key), m])) : null;
+  const known = new Set();
+  const out = [];
+  for (const m of MARKETS) {
+    const keys = [m.key, ...(m.aliases || [])];
+    keys.forEach((k) => known.add(k));
+    const hit = have ? keys.find((k) => have.has(k)) : m.key;
+    if (m.status === "soon" && soon) continue;
+    if (!hit) continue;
+    out.push({ key: hit, label: m.label, tag: m.tag || "", soon: false });
+  }
+  if (rows) {
+    for (const r of rows) {
+      const k = norm(r.key);
+      if (known.has(k) || k === WEB_MARKET_KEY || !k) continue;
+      out.push({ key: k, label: r.label || k, tag: "", soon: false });
+    }
+  }
+  if (soon) for (const m of MARKETS.filter((x) => x.status === "soon")) out.push({ key: m.key, label: m.label, tag: m.tag || "", soon: true });
+  if (have && have.has(WEB_MARKET_KEY)) out.push({ key: WEB_MARKET_KEY, label: WEB_MARKET_LABEL, tag: "", soon: false });
+  return out;
+}
+
+// The keys a visitor may pick (live options only).
+export const selectableKeys = (options) => options.filter((o) => !o.soon).map((o) => o.key);
