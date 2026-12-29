@@ -27,10 +27,10 @@ const ITEMS = [
   { app: "ShopB", moment: "boxing_day", date: "2026-12-26", dated: true, conf: "1 of 1", line: "z" },
 ];
 
-test("Coming up is on by default (2026-12-28), the weekly brief stays off", () => {
+test("Coming up (2026-12-28) and the weekly brief (2026-12-29) are on by default", () => {
   assert.equal(flags.COMING_UP, true);
-  assert.equal(flags.WEEKLY_BRIEF, false);
-  assert.ok(flags.DEFAULT_ON.includes("COMING_UP") && !flags.DEFAULT_ON.includes("WEEKLY_BRIEF"));
+  assert.equal(flags.WEEKLY_BRIEF, true);
+  assert.ok(flags.DEFAULT_ON.includes("COMING_UP") && flags.DEFAULT_ON.includes("WEEKLY_BRIEF"));
 });
 
 test("dates and weeks", () => {

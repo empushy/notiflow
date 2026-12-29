@@ -9,7 +9,10 @@
 //   preview, market picker and billing stay default OFF.
 // - 2026-12-28: GLANCE, DATA_CARD, WATCHLIST_HIDE_SHORT_BASELINE, EMAIL_SENDERS, COVERAGE_CHECK, CSV_EXPORT, MESSAGE_EXPORT,
 //   COMING_UP and WATCHLIST_SALE7D are default ON ("0" = off) after a real-data outward check.
-// - Every other flag (TRACKER_BILLING, TRACKER_ALERTS, MARKET_TRACKER, DEMO, ...) is on only when its var is exactly "1".
+// - 2026-12-29: CAMPAIGN_INSIGHTS, DEMO, PARTNER_KIT, PUSH_PAGES, TRACKER_DIGEST and WEEKLY_BRIEF are default ON ("0" =
+//   off): their API data is built, uploaded and checked. MARKET_TRACKER stays off (the page promises a digest email that
+//   nothing sends), PUSH_ALERTS and STATE_OF_PUSH stay off until their Vercel function env is set.
+// - Every other flag (TRACKER_BILLING, TRACKER_ALERTS, MARKET_TRACKER, PUSH_ALERTS, ...) is on only when its var is exactly "1".
 //
 // Rules for this file:
 // - Read each var by its full name (import.meta.env.VITE_X). Never read the bare import.meta.env object: Vite then
@@ -62,17 +65,17 @@ export const TRACKER_BILLING = TRACKER && on(() => import.meta.env.VITE_FEATURE_
 export const TRACKER_ALERTS = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_ALERTS);
 export const MARKET_TRACKER = TRACKER && on(() => import.meta.env.VITE_FEATURE_MARKET_TRACKER);
 // /tracker/digest (the weekly email preview): index vs the week before, offer shares, UTC (2026-12-29).
-export const TRACKER_DIGEST = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_DIGEST);
+export const TRACKER_DIGEST = TRACKER && onByDefault(() => import.meta.env.VITE_FEATURE_TRACKER_DIGEST);
 export const TRACKER_EXPORT = TRACKER && onByDefault(() => import.meta.env.VITE_FEATURE_TRACKER_EXPORT);
 export const COPY_CHECK = onByDefault(() => import.meta.env.VITE_FEATURE_COPY_CHECK);
 export const WATCHLIST = onByDefault(() => import.meta.env.VITE_FEATURE_WATCHLIST);
 export const METHODOLOGY = onByDefault(() => import.meta.env.VITE_FEATURE_METHODOLOGY);
-export const PUSH_PAGES = on(() => import.meta.env.VITE_FEATURE_PUSH_PAGES);
+export const PUSH_PAGES = onByDefault(() => import.meta.env.VITE_FEATURE_PUSH_PAGES);
 export const PUSH_ALERTS = on(() => import.meta.env.VITE_FEATURE_PUSH_ALERTS);
 export const STATE_OF_PUSH = on(() => import.meta.env.VITE_FEATURE_STATE_OF_PUSH);
 export const GLANCE = onByDefault(() => import.meta.env.VITE_FEATURE_GLANCE);
-export const PARTNER_KIT = on(() => import.meta.env.VITE_FEATURE_PARTNER_KIT);
-export const DEMO = on(() => import.meta.env.VITE_FEATURE_DEMO);
+export const PARTNER_KIT = onByDefault(() => import.meta.env.VITE_FEATURE_PARTNER_KIT);
+export const DEMO = onByDefault(() => import.meta.env.VITE_FEATURE_DEMO);
 // Data card (2026-12-20, REQUEST build-missing-features item 5): /data-card draft. Off unless "1"; website push needs Kieran.
 export const DATA_CARD = onByDefault(() => import.meta.env.VITE_FEATURE_DATA_CARD);
 export const PII_STORAGE_LIVE = on(() => import.meta.env.VITE_PII_STORAGE_LIVE);
@@ -80,7 +83,7 @@ export const PII_STORAGE_LIVE = on(() => import.meta.env.VITE_PII_STORAGE_LIVE);
 export const WATCHLIST_HIDE_SHORT_BASELINE = onByDefault(() => import.meta.env.VITE_FEATURE_WATCHLIST_HIDE_SHORT_BASELINE);
 // Campaign Insights (decision 33, 2026-12-10): hidden until its campaign labels are refreshed on 2026 data. Off: the
 // route redirects to /explore and no nav or tab links to it. "1": /campaign-insights works and Explore shows the tab.
-export const CAMPAIGN_INSIGHTS = on(() => import.meta.env.VITE_FEATURE_CAMPAIGN_INSIGHTS);
+export const CAMPAIGN_INSIGHTS = onByDefault(() => import.meta.env.VITE_FEATURE_CAMPAIGN_INSIGHTS);
 // Email senders (2026-12-15): the brand newsletters we follow per market (/email-senders). Off unless "1"; the API
 // (its own flag + allowlist) decides who sees data.
 export const EMAIL_SENDERS = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_SENDERS);
@@ -102,7 +105,7 @@ export const MESSAGE_EXPORT = onByDefault(() => import.meta.env.VITE_FEATURE_MES
 export const COMING_UP = WATCHLIST && onByDefault(() => import.meta.env.VITE_FEATURE_COMING_UP);
 // Weekly competitor brief (2026-12-20): /watch/brief for Watchlist customers (validated line types only). Off unless
 // "1"; the API's WATCH_BRIEF_ENABLED decides whether there is data. No email is sent from here.
-export const WEEKLY_BRIEF = WATCHLIST && on(() => import.meta.env.VITE_FEATURE_WEEKLY_BRIEF);
+export const WEEKLY_BRIEF = WATCHLIST && onByDefault(() => import.meta.env.VITE_FEATURE_WEEKLY_BRIEF);
 
 // Sale in the next 7 days (2026-12-27): one line per Watchlist brand (band + plain-word reasons). Off unless "1";
 // the API's WATCHLIST_SALE7D_ENABLED decides whether pages carry it.
@@ -119,6 +122,7 @@ export const DEFAULT_ON = [
   "WATCHLIST", "METHODOLOGY", "EMAIL_INSIGHTS", "TRACKER", "TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK",
   "GLANCE", "DATA_CARD", "WATCHLIST_HIDE_SHORT_BASELINE", "EMAIL_SENDERS", "COVERAGE_CHECK", "CSV_EXPORT",
   "MESSAGE_EXPORT", "COMING_UP", "WATCHLIST_SALE7D",
+  "CAMPAIGN_INSIGHTS", "DEMO", "PARTNER_KIT", "PUSH_PAGES", "TRACKER_DIGEST", "WEEKLY_BRIEF",
 ];
 
 export const FLAGS = {

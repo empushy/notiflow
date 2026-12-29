@@ -8,22 +8,23 @@ import * as flags from "./flags.js";
 test("outside a Vite build (env unset) only the launched flags are on", () => {
   assert.deepEqual(
     [...flags.DEFAULT_ON].sort(),
-    ["COMING_UP", "COPY_CHECK", "COVERAGE_CHECK", "CSV_EXPORT", "DATA_CARD", "EMAIL_INSIGHTS", "EMAIL_SENDERS", "GLANCE",
-      "MESSAGE_EXPORT", "METHODOLOGY", "TRACKER", "TRACKER_COPY_CHECK", "TRACKER_EXPORT", "WATCHLIST",
-      "WATCHLIST_HIDE_SHORT_BASELINE", "WATCHLIST_SALE7D"],
+    ["CAMPAIGN_INSIGHTS", "COMING_UP", "COPY_CHECK", "COVERAGE_CHECK", "CSV_EXPORT", "DATA_CARD", "DEMO", "EMAIL_INSIGHTS",
+      "EMAIL_SENDERS", "GLANCE", "MESSAGE_EXPORT", "METHODOLOGY", "PARTNER_KIT", "PUSH_PAGES", "TRACKER", "TRACKER_COPY_CHECK",
+      "TRACKER_DIGEST", "TRACKER_EXPORT", "WATCHLIST", "WATCHLIST_HIDE_SHORT_BASELINE", "WATCHLIST_SALE7D", "WEEKLY_BRIEF"],
   );
   // 2026-12-19 (Kieran): the brand tracker is live in code; export and copy check passed the real-data check and are
   // on with it. Alerts (failed the quality check), the digest preview, billing and the market tracker stay off.
   for (const name of ["TRACKER", "TRACKER_EXPORT", "COPY_CHECK", "TRACKER_COPY_CHECK"]) {
     assert.equal(flags.FLAGS[name], true, name);
   }
-  assert.equal(flags.FLAGS.TRACKER_DIGEST, false);
+  assert.equal(flags.FLAGS.TRACKER_DIGEST, true);   // 2026-12-29: counts removed from the preview
   for (const [name, value] of Object.entries(flags.FLAGS)) {
     assert.equal(value, flags.DEFAULT_ON.includes(name), name);
   }
-  // 2026-12-28: held (billing, PII copy) or failed / no production data (the rest).
-  for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "TRACKER_DIGEST", "DEMO", "PARTNER_KIT",
-    "PII_STORAGE_LIVE", "WEEKLY_BRIEF", "CAMPAIGN_INSIGHTS", "PUSH_PAGES", "PUSH_ALERTS", "STATE_OF_PUSH"]) {
+  // 2026-12-29: held (billing, PII copy), failed (alerts), promises an unsent email (market tracker) or needs Vercel
+  // function env first (push alerts, State of Push sign-ups).
+  for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "PII_STORAGE_LIVE", "PUSH_ALERTS",
+    "STATE_OF_PUSH"]) {
     assert.equal(flags.FLAGS[name], false, name);
     assert.ok(!flags.DEFAULT_ON.includes(name), name);
   }
