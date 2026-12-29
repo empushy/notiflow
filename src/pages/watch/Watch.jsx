@@ -195,7 +195,7 @@ function SignedInWatch() {
         {s.preview ? <p className="text-xs text-amber-800">Preview data (dev only).</p> : null}
       </PageHead>
       <MarketWeek onMarket={onMarket} />
-      {COMING_UP && !s.preview && (free || pages.length) ? <ComingUp /> : null}
+      {COMING_UP && !s.preview && (free || pages.length) ? <ComingUp sector={mkt.key} /> : null}
       {WEEKLY_BRIEF && !free && !s.error && pages.length ? (
         <p className="text-sm max-sm:text-base text-slate-700">
           Your weekly brief: new offers from your rivals and what is coming up.{" "}

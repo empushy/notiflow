@@ -3,12 +3,12 @@
 // MINIMAL.md: one message, one pink button. UX round 2 (2026-12-19, Kieran approved): one main message plus one
 // supporting section; the detail moved to sub-pages, copy unchanged (components/ui/LandingDetail.jsx).
 //   1. Hero (the message): what NotiFlow is, the Watchlist button (decision 19: EUR 99 a month), the free way in
-//      (Check), the Watchlist sample card and the size line (audit 2026-12-29 R1: no number; HOME_SCALE_LINE).
+//      (Sign up free, audit 2026-12-29 row 17; Check stays in the lead and nav), the Watchlist sample card and the size line (audit 2026-12-29 R1: no number; HOME_SCALE_LINE).
 //   2. Latest pushes (decision 37): the newest 4 across brands, every 60 s, so a visitor sees it is live.
 // Moved: "Four ways in" -> /about (the header and tab bar already lead to each), "From the data" -> /newsletter.
 // The tone feed that used to sit here lives in Explore > Tone.
 import React, { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import PublicShell from "../components/layout/PublicShell";
@@ -16,6 +16,7 @@ import EmpushyBackground from "../components/EmpushyBackground";
 import WatchlistSampleCard from "../components/ui/WatchlistSampleCard";
 import SampleLink from "../components/ui/SampleLink";
 import LatestPushes from "../components/watch/LatestPushes";
+import SignUpFree from "../components/layout/SignUpFree";
 import { btn, eyebrow, type } from "../components/ui/tokens";
 import { HOME_SCALE_LINE, TRACKER_BUY_URL } from "../constants.js";
 
@@ -39,9 +40,7 @@ function Hero() {
             <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
               Start your watchlist: €99 a month
             </a>
-            <Link to="/check" className={`${btn.cta} justify-center sm:justify-start`}>
-              Or check a push for free&nbsp;→
-            </Link>
+            <SignUpFree className={`${btn.cta} justify-center sm:justify-start`}>Or sign up free&nbsp;→</SignUpFree>
           </div>
           <SampleLink />
           <p className="text-sm text-slate-600">{HOME_SCALE_LINE}.</p>

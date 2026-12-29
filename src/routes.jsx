@@ -115,6 +115,7 @@ export const REDIRECTS = [
   { from: "/settings/plans", to: "/settings/billing" },
   { from: "/signin", to: "/auth" },
   { from: "/signup", to: "/auth" },
+  { from: "/account", to: "/settings/account" }, // audit 2026-12-29 row 25: /account was a 404
   ...(SAMPLE_BRAND_PAGE ? [{ from: "/sample", to: "/sample/retail" }] : []),
   { from: "/campaign_insights", to: CAMPAIGN_INSIGHTS ? "/campaign-insights" : "/explore" },
   ...(CAMPAIGN_INSIGHTS ? [] : [{ from: "/campaign-insights", to: "/explore" }]),

@@ -68,6 +68,11 @@ export function confidenceText(x) {
 }
 
 // Signed-out and free payloads carry no brand names, ids or counts; the card refuses to draw one that does.
+// Audit 2026-12-29 row 7: Coming up draws only when some week of the timeline has an item (no empty card, no note).
+export function hasComingItems(cols) {
+  return (cols || []).some((c) => (c?.items || []).length > 0);
+}
+
 export function sectorPayloadOk(body) {
   if (!body || body.view !== "sector") return false;
   const items = JSON.stringify(body.items || []);

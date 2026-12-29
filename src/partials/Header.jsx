@@ -3,6 +3,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import BrandLockup from "../components/ui/BrandLockup";
 import AccountMenu from "../components/layout/AccountMenu";
+import SignUpFree from "../components/layout/SignUpFree";
 import TabBar from "../components/layout/TabBar";
 import { openPalette } from "../components/layout/CommandPalette";
 import { Search } from "lucide-react";
@@ -13,7 +14,8 @@ import { MAIN_NAV, sectionOf } from "../nav.js";
 // - Main nav = Watch · Explore · Check. Desktop: a row in this header, unless the page has the sidebar (`inApp`):
 //   then the sidebar carries the nav, the lockup and the account menu, and this header is phones-only (2026-12-15:
 //   a desktop bar holding just "Account" read as broken). Mobile: the bottom tab bar (TabBar), no drawer.
-// - Right side: signed out, Pricing + Sign in; signed in, the Account menu (plan, keys, Pricing, free tools, sign out).
+// - Right side: signed out, Pricing + Sign in + Sign up free (audit 2026-12-29 row 17; phones drop Pricing to fit,
+//   it stays one tap away from the landing and every gate); signed in, the Account menu (plan, keys, Pricing, free tools, sign out).
 function Header({ variant = "default", extraContent = null, inApp = false }) {
   const { isAuthenticated } = useAuth0();
   const { pathname } = useLocation();
@@ -32,10 +34,10 @@ function Header({ variant = "default", extraContent = null, inApp = false }) {
         }`}
       >
         <div className="px-4 sm:px-6 lg:px-10">
-          <div className={`flex items-center justify-between h-16 gap-3 ${variant === "v2" || variant === "v3" ? "" : "lg:border-b border-pink-100"}`}>
+          <div className={`flex items-center justify-between h-16 gap-2 sm:gap-3 ${variant === "v2" || variant === "v3" ? "" : "lg:border-b border-pink-100"}`}>
             <BrandLockup to={isAuthenticated ? "/watch" : "/"} />
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center sm:gap-1">
               {extraContent ? <div className="hidden lg:flex items-center pr-3">{extraContent}</div> : null}
               {!inApp && (
                 <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
@@ -52,7 +54,7 @@ function Header({ variant = "default", extraContent = null, inApp = false }) {
                 onClick={openPalette}
                 aria-haspopup="dialog"
                 title="Search brands and pages (Ctrl K)"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-pink-50 hover:text-pink-700"
+                className="inline-flex h-11 w-10 sm:w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-pink-50 hover:text-pink-700"
               >
                 <Search className="h-5 w-5" aria-hidden="true" />
                 <span className="sr-only">Search brands and pages</span>
@@ -63,12 +65,15 @@ function Header({ variant = "default", extraContent = null, inApp = false }) {
                 </div>
               ) : (
                 <>
-                  <NavLink end to="/pricing" className={({ isActive }) => linkClass(isActive)}>
+                  <NavLink end to="/pricing" className={({ isActive }) => `${linkClass(isActive)} max-sm:hidden`}>
                     Pricing
                   </NavLink>
-                  <NavLink end to="/auth" className={`${btn.nav} ml-1`}>
+                  <NavLink end to="/auth" className={({ isActive }) => `${linkClass(isActive)} max-sm:px-2 max-sm:text-sm whitespace-nowrap`}>
                     Sign in
                   </NavLink>
+                  <SignUpFree className={`${btn.nav} ml-1 whitespace-nowrap max-sm:px-2.5`}>
+                    Sign up<span className="max-[379px]:hidden">&nbsp;free</span>
+                  </SignUpFree>
                 </>
               )}
             </div>

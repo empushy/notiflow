@@ -8,6 +8,8 @@
 //                  compare up to 6, all tone families + weekly trend; no star limit; Email "Your brands" (need
 //                  "paid"); weekly brief (/watch/brief). Sale notices are not live: "Coming soon" only (R4).
 //   Custom         more than five brands, the data itself, paid API access: by email, no published price.
+// CSV (audit 2026-12-29 row 20): free downloads a top-3 CSV of what it sees; Watchlist the full CSV (CSV_TIERS).
+export const CSV_TIERS = "Free: top-3 CSV. Watchlist: full CSV.";
 // Pure data (node --test reads it; src/pricingTable.test.mjs). Pricing.jsx renders these strings, so the same
 // no-sale-notice-promise guard as Pricing.jsx applies to this file (see the test).
 
@@ -28,8 +30,8 @@ export const PLAN_ROWS = [
   ],
   [
     "Explore markets",
-    "When brands push, the top 3 of each ranking, the main tones, compare 2 brands, search pushes",
-    "Full rankings with CSV export, every tone and its weekly trend, compare up to 6 brands",
+    "When brands push, the top 3 of each ranking (with a top-3 CSV), the main tones, compare 2 brands, search pushes",
+    "Full rankings with the full CSV, every tone and its weekly trend, compare up to 6 brands",
     "As Watchlist",
   ],
   [

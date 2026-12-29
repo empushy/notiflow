@@ -6,6 +6,7 @@ import logo from "../images/empushy_logo_3.png";
 import { activeNavItem, navGroups, withKeptFilters } from "../nav.js";
 import { SIDEBAR_ICONS } from "../components/layout/navIcons.jsx";
 import AccountMenu from "../components/layout/AccountMenu";
+import SignUpFree from "../components/layout/SignUpFree";
 import { PaletteButton } from "../components/layout/CommandPalette";
 import { LockIcon } from "../components/explore/SignUpGate";
 import { CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, TRACKER } from "../flags.js";
@@ -123,13 +124,19 @@ function Sidebar() {
           {isAuthenticated ? (
             <AccountMenu variant="sidebar" collapsed={collapsed} />
           ) : (
-            <Link
-              to="/auth"
-              title="Sign in"
-              className={`flex h-9 items-center justify-center rounded-md border border-slate-300 text-sm font-semibold text-slate-900 hover:bg-slate-50 ${collapsed ? "px-0" : "px-3"}`}
-            >
-              {collapsed ? <span className="text-xs">In</span> : "Sign in"}
-            </Link>
+            <div className="space-y-1.5">
+              {/* audit 2026-12-29 row 17: the free account offered next to Sign in */}
+              {!collapsed && (
+                <SignUpFree className="flex h-9 w-full items-center justify-center rounded-md border border-slate-300 px-3 text-sm font-semibold text-slate-900 hover:bg-slate-50" />
+              )}
+              <Link
+                to="/auth"
+                title="Sign in"
+                className={`flex h-9 items-center justify-center rounded-md text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 ${collapsed ? "border border-slate-300 px-0" : "px-3"}`}
+              >
+                {collapsed ? <span className="text-xs">In</span> : "Sign in"}
+              </Link>
+            </div>
           )}
         </div>
       </nav>

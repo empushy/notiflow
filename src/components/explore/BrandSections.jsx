@@ -9,13 +9,14 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import BrandCombobox from "../ui/BrandCombobox";
 import { btn } from "../ui/tokens";
-import { API_URL } from "../../flags.js";
+import { API_URL, CSV_EXPORT } from "../../flags.js";
 import { BRAND_METRICS, WINDOW_LABEL, cardScope, downloadRankingsCsv, marketLabel, pct, rankPlace, rankValue, shownRankRows, writeFilters } from "../../utils/explore";
 import { Caveat, Loadable, SectionHead, channelParam, useExplore } from "./Sections";
 import { Meter, box } from "./parts";
 import ToneMix from "../viz/ToneMix";
 import CsvExport from "../ui/CsvExport";
 import { brandStrip, compareTable, rankingsTable } from "../../utils/exportViews.js";
+import { CSV_TIERS } from "../../utils/pricingPlans.js";
 
 const THIN = "Not enough pushes in these weeks for a fair figure (brands need 20 or more).";
 
@@ -385,7 +386,7 @@ export function ExploreRankingsSection({ meta, filters }) {
             </div>
             <CsvExport table={rankingsTable(shown, d.tables, d.brands || {}, (t) => shownRankRows(t, d.tier, (k) => d.brands?.[k]?.name), BAND_TEXT)}
               scope={cardScope("rankings", "tables", { filters, meta })} />
-            {d.limited && <Upgrade>You see each ranking's top 3. Watchlist shows the top 10, where your own brands sit, and a CSV export.</Upgrade>}
+            {d.limited && <Upgrade>You see each ranking's top 3. Watchlist shows the top 10 and where your own brands sit.{CSV_EXPORT ? ` ${CSV_TIERS}` : ""}</Upgrade>}
             <div className="grid gap-4 lg:grid-cols-2">{general.map(card)}</div>
             {tone.length > 0 && (
               <>
