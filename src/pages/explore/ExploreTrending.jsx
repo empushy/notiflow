@@ -1,0 +1,472 @@
+// Explore > Trending and Explore > Mentions (REQUEST-2026-12-30; flags TRENDING / MENTIONS, off unless exactly "1").
+//   /explore/trending        terms starting to spread: sparkline, status, countries, channels, first seen, examples
+//   /explore/trending/:id    one term: trend line, last 14 days, where it spread first, shares by country / sector /
+//                            channel, related terms, examples (seasonal terms: earlier years' peaks)
+//   /explore/mentions        top and rising public figures, products, places, events, brands and hashtags by type
+//   /explore/mentions/:id    one entity: who names it, trend, peak, named with, examples
+// Signed out: this week's top five (the API's teaser); any filter opens the sign-up sheet (the API answers 401).
+// Shares and indices only (utils/trending.js); nothing is computed here.
+import React, { useEffect, useState } from "react";
+import { useAuth0 } from "@auth0/auth0-react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+import { ExploreShell } from "./Explore";
+import { LockIcon, LockedSection, SignUpSheet, useSignUp } from "../../components/explore/SignUpGate";
+import { Meter, Spark, box } from "../../components/explore/parts";
+import StatusChip from "../../components/explore/StatusChip";
+import { ErrorState, LoadingState } from "../../components/ui/States";
+import { btn } from "../../components/ui/tokens";
+import { API_URL } from "../../flags.js";
+import { errorKind, fetchExplore, retryText } from "../../utils/explore";
+import {
+  BAND_LABELS, CHANNEL_LABELS, INTRO, WINDOW_LABELS, dayText, entityHref, growthText, isDefaultView,
+  listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, seriesRows, sparkRows, termHref, writeTrendFilters,
+} from "../../utils/trending";
+
+function useTrend(path, params) {
+  const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
+  const [state, setState] = useState({ loading: true });
+  const [attempt, setAttempt] = useState(0);
+  const key = JSON.stringify(params || {});
+  useEffect(() => {
+    if (isLoading) return undefined;
+    let live = true;
+    setState({ loading: true });
+    (async () => {
+      let token;
+      if (isAuthenticated) {
+        try {
+          token = await getAccessTokenSilently();
+        } catch {
+          token = undefined;
+        }
+      }
+      return fetchExplore(API_URL, path, params || {}, { token });
+    })().then((data) => live && setState({ data }), (error) => live && setState({ error }));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, key, isAuthenticated, isLoading, attempt]);
+  return { ...state, retry: () => setAttempt((a) => a + 1) };
+}
+
+function Failed({ state, what }) {
+  const { pathname, search } = useLocation();
+  const kind = errorKind(state.error);
+  if (kind === "sign_in") return <LockedSection section="filters" returnTo={pathname + search} />;
+  if (kind === "unavailable")
+    return (
+      <p role="status" className={`${box} text-sm text-slate-700`}>
+        We have nothing on this {what} yet.{" "}
+        <Link to={what === "term" ? "/explore/trending" : "/explore/mentions"} className="font-semibold text-pink-700 hover:underline">
+          See the full list&nbsp;→
+        </Link>
+      </p>
+    );
+  return <ErrorState onRetry={state.retry}>{retryText(state.error)}</ErrorState>;
+}
+
+function Intro({ kind }) {
+  return <p className="max-w-3xl text-base text-slate-700 sm:text-sm" data-intro={kind}>{INTRO[kind]}</p>;
+}
+
+const selectCls = "min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 disabled:bg-slate-50 disabled:text-slate-500";
+
+// The filter row: day or week, country, sector, channel (and type on Mentions), from the API's own filters block.
+function TrendFilters({ filters, f, onChange, signedOut, onLocked, types = null }) {
+  if (!filters) return null;
+  const pick = (k) => (e) => (signedOut ? onLocked({ ...f, [k]: e.target.value }) : onChange({ ...f, [k]: e.target.value }));
+  const sel = (k, label, options) => (
+    <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+      <span className="flex items-center gap-1">{signedOut ? <LockIcon /> : null}{label}</span>
+      <select className={selectCls} value={f[k]} onChange={pick(k)} aria-label={label}>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>{l}</option>
+        ))}
+      </select>
+    </label>
+  );
+  return (
+    <div className="flex flex-wrap items-end gap-3" data-trend-filters>
+      {sel("window", "Look-back", (filters.windows || []).map((w) => [w.key, WINDOW_LABELS[w.key] || w.key]))}
+      {sel("market", "Country", [["all", "All countries"], ...(filters.markets || []).map((m) => [m.key, m.label])])}
+      {sel("sector", "Sector", [["all", "All sectors"], ...(filters.sectors || []).map((m) => [m.key, m.label])])}
+      {sel("channel", "Channel", (filters.channels || ["all"]).map((c) => [c, CHANNEL_LABELS[c] || c]))}
+      {types ? sel("type", "Type", [["all", "Every type"], ...Object.entries(types)]) : null}
+    </div>
+  );
+}
+
+function Examples({ rows }) {
+  if (!rows?.length) return null;
+  return (
+    <ul className="space-y-1.5" aria-label="Example messages">
+      {rows.map((x, i) => (
+        <li key={i} className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800">
+          <span className="block">&ldquo;{x.text}&rdquo;</span>
+          <span className="mt-0.5 block text-xs text-slate-600">
+            {[x.brand, CHANNEL_LABELS[x.channel] || x.channel, dayText(x.date)].filter(Boolean).join(" · ")}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function useListFilters(base) {
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useAuth0();
+  const f = readTrendFilters(search);
+  const signedOut = !isAuthenticated && !isLoading;
+  const [sheet, setSheet] = useState(null);
+  const locked = signedOut && !isDefaultView(f);
+  useEffect(() => {
+    if (locked) setSheet(base + search);
+  }, [locked, base, search]);
+  return {
+    f: signedOut ? readTrendFilters("") : f,
+    signedOut,
+    onChange: (next) => navigate(`${base}${writeTrendFilters(next)}`, { replace: true }),
+    onLocked: (next) => setSheet(`${base}${writeTrendFilters(next)}`),
+    sheet: sheet ? <SignUpSheet section="filters" returnTo={sheet} onClose={() => setSheet(null)} /> : null,
+  };
+}
+
+function TeaserLine({ data }) {
+  const { pathname } = useLocation();
+  const signUp = useSignUp(pathname);
+  if (!data?.limited) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
+      {data.sign_up_line}
+      <button type="button" onClick={signUp} className={`${btn.link} inline-flex min-h-[44px] items-center`}>
+        Sign up free&nbsp;→
+      </button>
+    </p>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ Trending list
+function TermRow({ t, filters }) {
+  return (
+    <li className={`${box} space-y-3`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to={termHref(t.term_id)} className="text-lg font-semibold text-slate-900 hover:text-pink-700 hover:underline">
+              {t.term}
+            </Link>
+            <StatusChip status={t.status} label={t.status_label} />
+          </div>
+          <p className="text-sm text-slate-700">
+            {[growthText(t.growth_index), t.share_pct != null ? `in ${pctText(t.share_pct)} of messages` : null, BAND_LABELS[t.breadth_band]]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          <p className="text-xs text-slate-600">
+            {[
+              t.markets?.length ? listJoin(namesOf(t.markets, filters?.markets)) : null,
+              t.channels?.length ? listJoin(t.channels.map((c) => CHANNEL_LABELS[c] || c)) : null,
+              t.first_seen ? `first seen ${dayText(t.first_seen, true)}` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </div>
+        <Spark rows={sparkRows(t.spark)} label={`${t.term}: trend over the look-back`} />
+      </div>
+      <Examples rows={(t.examples || []).slice(0, 3)} />
+    </li>
+  );
+}
+
+export function TrendingPage() {
+  const { f, signedOut, onChange, onLocked, sheet } = useListFilters("/explore/trending");
+  const state = useTrend("trending", listParams(f));
+  const data = state.data;
+  return (
+    <ExploreShell path="/explore/trending" title="Explore: trending terms" next={{ to: "/explore/mentions", label: "See who and what brands name" }} asOf={data?.data_to || null}>
+      <Intro kind="trending" />
+      <TrendFilters filters={data?.filters} f={f} onChange={onChange} signedOut={signedOut} onLocked={onLocked} />
+      {state.loading ? (
+        <LoadingState label="Loading…" />
+      ) : state.error ? (
+        <Failed state={state} what="list" />
+      ) : (
+        <div className="space-y-4">
+          {data.period ? <p className="text-sm text-slate-600">{periodText(data.period)}</p> : null}
+          <TeaserLine data={data} />
+          {data.items?.length ? (
+            <ol className="space-y-3">
+              {data.items.map((t) => (
+                <TermRow key={t.term_id} t={t} filters={data.filters} />
+              ))}
+            </ol>
+          ) : (
+            <p role="status" className={`${box} text-sm text-slate-700`}>{data.empty_line}</p>
+          )}
+        </div>
+      )}
+      {sheet}
+    </ExploreShell>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ term / entity pages
+function TrendLine({ rows, label }) {
+  const data = seriesRows(rows, rows?.[0]?.day ? "day" : "week");
+  if (!data.some((r) => r.index != null)) return null;
+  return (
+    <div className="h-48 w-full" role="img" aria-label={label}>
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
+          <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
+          <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+          <Tooltip formatter={(v) => [v, "Index (100 = its peak)"]} />
+          <Line type="monotone" dataKey="index" stroke="#be185d" strokeWidth={2} dot={false} connectNulls={false} />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+function Shares({ title, rows, names }) {
+  if (!rows?.length) return null;
+  const max = Math.max(...rows.map((r) => r.share_pct || 0), 1);
+  return (
+    <div className="space-y-2">
+      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+      <ul className="space-y-1.5">
+        {rows.map((r) => (
+          <Meter key={r.key} label={r.label || (names && names[r.key]) || CHANNEL_LABELS[r.key] || r.key} value={r.share_pct || 0} max={max} valueText={pctText(r.share_pct)} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Card({ title, children }) {
+  return (
+    <section className={`${box} space-y-3`}>
+      {title ? <h2 className="text-base font-semibold text-slate-900">{title}</h2> : null}
+      {children}
+    </section>
+  );
+}
+
+function useMetaNames(kind) {
+  const state = useTrend(kind, {});
+  const fl = state.data?.filters;
+  return {
+    markets: Object.fromEntries((fl?.markets || []).map((m) => [m.key, m.label])),
+    sectors: Object.fromEntries((fl?.sectors || []).map((m) => [m.key, m.label])),
+  };
+}
+
+export function TrendingTermPage() {
+  const { id } = useParams();
+  const state = useTrend(`trending/${encodeURIComponent(id)}`, {});
+  const names = useMetaNames("trending");
+  const t = state.data;
+  return (
+    <ExploreShell path="/explore/trending" title={t?.term ? `Trending: ${t.term}` : "Trending term"} heading={t?.term || "Trending term"}
+      next={{ to: "/explore/trending", label: "Back to every trending term" }}>
+      <Intro kind="trending" />
+      {state.loading ? (
+        <LoadingState label="Loading…" />
+      ) : state.error ? (
+        <Failed state={state} what="term" />
+      ) : (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
+            <StatusChip status={t.status} label={t.status_label} />
+            {t.first_seen ? <span>First seen {dayText(t.first_seen, true)}</span> : null}
+            {t.peak ? <span>· peaked {dayText(t.peak, true)}</span> : null}
+          </div>
+          <Card title="Trend">
+            <TrendLine rows={t.weekly} label={`${t.term}: weekly trend, 100 = its highest week`} />
+            {t.daily?.length ? (
+              <>
+                <h3 className="text-sm font-semibold text-slate-900">Last 14 days</h3>
+                <TrendLine rows={t.daily} label={`${t.term}: last 14 days`} />
+              </>
+            ) : null}
+            {t.history_years?.length ? (
+              <p className="text-sm text-slate-700">
+                Earlier years peaked {listJoin(t.history_years.map((y) => `${dayText(y.peak_week)} ${y.year}`))}.
+              </p>
+            ) : null}
+            <p className="text-xs text-slate-600">Index of the term&apos;s own share of messages, 100 = its highest point.</p>
+          </Card>
+          <Card title="Where it shows up">
+            <div className="grid gap-6 sm:grid-cols-3">
+              <Shares title="By country" rows={t.markets} names={names.markets} />
+              <Shares title="By sector" rows={t.sectors} names={names.sectors} />
+              <Shares title="By channel" rows={t.channels} />
+            </div>
+            {t.spread?.length ? (
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold text-slate-900">Where it spread first</h3>
+                <ol className="space-y-0.5 text-sm text-slate-700">
+                  {t.spread.slice(0, 8).map((s, i) => (
+                    <li key={i}>
+                      {dayText(s.date)}: {[names.markets[s.market] || s.market, names.sectors[s.sector] || s.sector].filter(Boolean).join(", ")}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+          </Card>
+          {t.related?.length ? (
+            <Card title="Moves with it">
+              <ul className="flex flex-wrap gap-2">
+                {t.related.map((r) => (
+                  <li key={r.term_id}>
+                    <Link to={termHref(r.term_id)} className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 px-3 text-sm font-semibold text-slate-800 hover:border-pink-300 hover:text-pink-700">
+                      {r.term}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+          {t.examples?.length ? (
+            <Card title="Examples">
+              <Examples rows={t.examples} />
+            </Card>
+          ) : null}
+        </div>
+      )}
+    </ExploreShell>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ Mentions
+function EntityRow({ e }) {
+  return (
+    <li className="flex items-center justify-between gap-3 border-t border-slate-100 py-2 first:border-t-0">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to={entityHref(e.entity_id)} className="truncate text-sm font-semibold text-slate-900 hover:text-pink-700 hover:underline">
+            {e.label}
+          </Link>
+          <StatusChip status={e.status} label={e.status_label} />
+        </div>
+        <p className="text-xs text-slate-600">
+          {[e.share_pct != null ? `${pctText(e.share_pct)} of messages` : null, e.growth_index != null ? growthText(e.growth_index) : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+      <Spark rows={sparkRows(e.spark)} label={`${e.label}: trend`} />
+    </li>
+  );
+}
+
+function TypeGroup({ g }) {
+  return (
+    <section className={`${box} space-y-3`}>
+      <h2 className="text-base font-semibold text-slate-900">{g.label}</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Most named</h3>
+          {g.top?.length ? <ul>{g.top.map((e) => <EntityRow key={e.entity_id} e={e} />)}</ul> : <p className="py-2 text-sm text-slate-500">–</p>}
+        </div>
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Rising</h3>
+          {g.rising?.length ? <ul>{g.rising.map((e) => <EntityRow key={e.entity_id} e={e} />)}</ul> : <p className="py-2 text-sm text-slate-500">–</p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function MentionsPage() {
+  const { f, signedOut, onChange, onLocked, sheet } = useListFilters("/explore/mentions");
+  const state = useTrend("mentions", listParams(f));
+  const data = state.data;
+  return (
+    <ExploreShell path="/explore/mentions" title="Explore: mentions" next={{ to: "/explore/trending", label: "See the terms starting to spread" }} asOf={data?.data_to || null}>
+      <Intro kind="mentions" />
+      <TrendFilters filters={data?.filters} f={f} onChange={onChange} signedOut={signedOut} onLocked={onLocked} types={data?.type_labels || null} />
+      {state.loading ? (
+        <LoadingState label="Loading…" />
+      ) : state.error ? (
+        <Failed state={state} what="list" />
+      ) : (
+        <div className="space-y-4">
+          {data.period ? <p className="text-sm text-slate-600">{periodText(data.period)}</p> : null}
+          <TeaserLine data={data} />
+          {data.empty_line ? <p role="status" className={`${box} text-sm text-slate-700`}>{data.empty_line}</p> : null}
+          {(data.types || []).filter((g) => g.top?.length || g.rising?.length).map((g) => (
+            <TypeGroup key={g.key} g={g} />
+          ))}
+          <p className="text-xs text-slate-600">Shares of messages that name each one. People are public figures only.</p>
+        </div>
+      )}
+      {sheet}
+    </ExploreShell>
+  );
+}
+
+export function MentionsEntityPage() {
+  const { id } = useParams();
+  const state = useTrend(`mentions/${encodeURIComponent(id)}`, {});
+  const names = useMetaNames("mentions");
+  const e = state.data;
+  return (
+    <ExploreShell path="/explore/mentions" title={e?.label ? `Mentions: ${e.label}` : "Mention"} heading={e?.label || "Mention"}
+      next={{ to: "/explore/mentions", label: "Back to every mention" }}>
+      <Intro kind="mentions" />
+      {state.loading ? (
+        <LoadingState label="Loading…" />
+      ) : state.error ? (
+        <Failed state={state} what="entity" />
+      ) : (
+        <div className="space-y-6">
+          <div className="space-y-1">
+            {e.description ? <p className="text-sm text-slate-600">{e.description}</p> : null}
+            {e.summary_line ? <p className="text-base font-semibold text-slate-900">{e.summary_line}</p> : null}
+            <div className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
+              <StatusChip status={e.status} label={e.status_label} />
+              {e.share_pct != null ? <span>{pctText(e.share_pct)} of messages</span> : null}
+              {e.aliases_merged?.length ? <span>· also as {listJoin(e.aliases_merged)}</span> : null}
+            </div>
+          </div>
+          <Card title="Trend">
+            <TrendLine rows={e.weekly} label={`${e.label}: weekly trend, 100 = its highest week`} />
+            <p className="text-xs text-slate-600">Index of its own share of messages, 100 = its highest point.</p>
+          </Card>
+          <Card title="Who names it">
+            <div className="grid gap-6 sm:grid-cols-3">
+              <Shares title="By sector" rows={e.sectors} names={names.sectors} />
+              <Shares title="By country" rows={e.markets} names={names.markets} />
+              <Shares title="By channel" rows={e.channels} />
+            </div>
+          </Card>
+          {e.co_mentions?.length ? (
+            <Card title="Named with">
+              <ul className="flex flex-wrap gap-2">
+                {e.co_mentions.map((c) => (
+                  <li key={c.entity_id}>
+                    <Link to={entityHref(c.entity_id)} className="inline-flex min-h-[44px] items-center rounded-full border border-slate-200 px-3 text-sm font-semibold text-slate-800 hover:border-pink-300 hover:text-pink-700">
+                      {c.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+          {e.examples?.length ? (
+            <Card title="Examples">
+              <Examples rows={e.examples} />
+            </Card>
+          ) : null}
+        </div>
+      )}
+    </ExploreShell>
+  );
+}

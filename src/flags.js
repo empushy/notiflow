@@ -131,6 +131,10 @@ export const SAMPLE_BRAND_PAGE = onByDefault(() => import.meta.env.VITE_FEATURE_
 // Cookie consent banner (audit R7/R8, 2026-12-29; Kieran decides). Off unless "1": analytics load exactly as today.
 // "1": GA4 is stripped from index.html at build time and loads only after Accept (src/analytics/consent.js).
 export const COOKIE_CONSENT = on(() => import.meta.env.VITE_FEATURE_COOKIE_CONSENT);
+// Trending terms and Mentions (REQUEST-2026-12-30): Explore > Trending / Mentions and the Watchlist cards. Off until
+// Kieran sees the validation (the API flags TRENDING_ENABLED / MENTIONS_ENABLED must be on too).
+export const TRENDING = on(() => import.meta.env.VITE_FEATURE_TRENDING);
+export const MENTIONS = on(() => import.meta.env.VITE_FEATURE_MENTIONS);
 // Pricing table's Custom/agency column (audit 2026-12-29): held until Kieran approves those prices. Off unless "1".
 // 2026-12-29: Kieran approved the Agency / Custom / report prices, so default ON ("0" = off).
 export const PRICING_CUSTOM_PLANS = onByDefault(() => import.meta.env.VITE_FEATURE_PRICING_CUSTOM_PLANS);
@@ -264,4 +268,6 @@ export const FLAGS = {
   BULK_COVERAGE,
   ACADEMIC_FORM,
   BRAND_API,
+  TRENDING,
+  MENTIONS,
 };

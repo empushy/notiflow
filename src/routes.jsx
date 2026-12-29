@@ -35,6 +35,8 @@ import {
   ACADEMIC_PRICES,
   BRAND_PREVIEW,
   ARCHIVE_VIEW,
+  TRENDING,
+  MENTIONS,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -107,6 +109,11 @@ export const ROUTES = [
   // Watchlist (the page asks the API, which decides). Off unless VITE_FEATURE_EMAIL_INSIGHTS=1.
   { path: "/explore/email", flag: EMAIL_INSIGHTS, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
   { path: "/explore/email/:view", flag: EMAIL_INSIGHTS, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
+  // Trending terms and Mentions (REQUEST-2026-12-30): off unless VITE_FEATURE_TRENDING / VITE_FEATURE_MENTIONS = "1".
+  { path: "/explore/trending", flag: TRENDING, muted: true, Page: page(() => import("./pages/explore/ExploreTrending"), "TrendingPage") },
+  { path: "/explore/trending/:id", flag: TRENDING, muted: true, Page: page(() => import("./pages/explore/ExploreTrending"), "TrendingTermPage") },
+  { path: "/explore/mentions", flag: MENTIONS, muted: true, Page: page(() => import("./pages/explore/ExploreTrending"), "MentionsPage") },
+  { path: "/explore/mentions/:id", flag: MENTIONS, muted: true, Page: page(() => import("./pages/explore/ExploreTrending"), "MentionsEntityPage") },
   { path: "/check", muted: true, Page: page(() => import("./pages/check/Check")) },
   // "Do you track my rivals?" (REQUEST-2026-12-20 item 3); off unless VITE_FEATURE_COVERAGE_CHECK=1
   // Bulk coverage check (persona run 3, Priya): paste up to 25 brands, one row each.

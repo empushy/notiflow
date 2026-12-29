@@ -1,6 +1,6 @@
 // 24 px outline icons for the three sections (stroke 2, aria-hidden), and the sidebar row icons below.
 import React from "react";
-import { Activity, BookOpen, Building2, CalendarDays, ClipboardCheck, Clock, Columns2, CreditCard, Inbox, KeyRound, LayoutGrid, Mail, Megaphone, MessageSquareText, Search, Settings, Tag, Trophy } from "lucide-react";
+import { Activity, AtSign, BookOpen, Building2, CalendarDays, ClipboardCheck, Clock, Columns2, CreditCard, Inbox, KeyRound, LayoutGrid, Mail, Megaphone, MessageSquareText, Search, Settings, Tag, TrendingUp, Trophy } from "lucide-react";
 
 const icon = (d) => (
   <svg className="h-6 w-6 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
@@ -31,6 +31,8 @@ export const SIDEBAR_ICONS = {
   search: lucide(Search),
   campaigns: lucide(Megaphone),
   email: lucide(Mail),
+  trending: lucide(TrendingUp),
+  mentions: lucide(AtSign),
   senders: lucide(Inbox),
   check: lucide(ClipboardCheck),
   "/settings/billing": lucide(CreditCard),

@@ -26,7 +26,7 @@ import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../..
 import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExplore } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
-import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS, SEARCH_COVERAGE } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS, MENTIONS, SEARCH_COVERAGE, TRENDING } from "../../flags.js";
 import { EXPLORE_TABS, MAIN_NAV, exploreTabs, withKeptFilters } from "../../nav.js";
 import {
   TAB_FILTERS, askedSector, cardScope, exploreBrandByKey, loadMeta, readFilters, retryText, searchExploreBrands, sectorLinkState, signedOutView,
@@ -45,7 +45,7 @@ const tab = (on) =>
   }`;
 
 export function ExploreTabs() {
-  const tabs = exploreTabs({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS });
+  const tabs = exploreTabs({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, TRENDING, MENTIONS });
   const { isAuthenticated, isLoading } = useAuth0();
   // the filters (and only they) travel with the tabs that read them
   const { pathname, search } = useLocation();
@@ -98,13 +98,15 @@ const HEADINGS = {
   "/explore/rankings": ["Top brands in each market", "Who leads on offers, emoji, timing and tone."],
   "/explore/compare": ["Compare brands side by side", "Their rhythm and wording, next to each other and their market."],
   "/explore/search": ["Search pushes, word for word", "Find any push by a word or phrase."],
+  "/explore/trending": ["Terms starting to spread", "Words and phrases many brands began using at once."],
+  "/explore/mentions": ["Who and what brands name", "People, products, places and events in brand messages."],
 };
 
 // Figures' end date ("Figures to 14 Dec"), so Explore never reads as live next to Watch's daily pace (real-data UX test
 // 2026-12-19: Explore served figures to 14 Dec while Watch counted to 18 Dec, with no date on Explore).
 const dayMonth = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
-function ExploreShell({ path, title, heading, children, next = { to: "/watch", label: "See your rivals against this" }, bar = null, asOf = null }) {
+export function ExploreShell({ path, title, heading, children, next = { to: "/watch", label: "See your rivals against this" }, bar = null, asOf = null }) {
   const { isAuthenticated } = useAuth0();
   const { search } = useLocation();
   const here = EXPLORE_TABS.find((t) => t.to === path);

@@ -1,0 +1,76 @@
+// node --test src/utils/trending.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import * as T from "./trending.js";
+import * as flags from "../flags.js";
+import { EXPLORE_TABS, exploreTabs, navGroups } from "../nav.js";
+
+test("flags TRENDING and MENTIONS are off unless exactly 1", () => {
+  assert.equal(flags.TRENDING, false);
+  assert.equal(flags.MENTIONS, false);
+  assert.ok(!flags.DEFAULT_ON.includes("TRENDING") && !flags.DEFAULT_ON.includes("MENTIONS"));
+  const src = readFileSync(new URL("../flags.js", import.meta.url), "utf8");
+  assert.match(src, /export const TRENDING = on\(\(\) => import\.meta\.env\.VITE_FEATURE_TRENDING\);/);
+  assert.match(src, /export const MENTIONS = on\(\(\) => import\.meta\.env\.VITE_FEATURE_MENTIONS\);/);
+});
+
+test("the tabs show only with their flags", () => {
+  const off = exploreTabs({}).map((t) => t.to);
+  assert.ok(!off.includes("/explore/trending") && !off.includes("/explore/mentions"));
+  const on = exploreTabs({ TRENDING: true, MENTIONS: true }).map((t) => t.to);
+  assert.ok(on.includes("/explore/trending") && on.includes("/explore/mentions"));
+  const items = navGroups({ TRENDING: true }).find((g) => g.label === "Explore").items;
+  assert.equal(items.find((i) => i.to === "/explore/trending").icon, "trending");
+  assert.ok(EXPLORE_TABS.every((t) => t.hint));
+});
+
+test("routes are flag-gated", () => {
+  const src = readFileSync(new URL("../routes.jsx", import.meta.url), "utf8");
+  for (const p of ["/explore/trending", "/explore/trending/:id"]) assert.match(src, new RegExp(`path: "${p}", flag: TRENDING`));
+  for (const p of ["/explore/mentions", "/explore/mentions/:id"]) assert.match(src, new RegExp(`path: "${p}", flag: MENTIONS`));
+});
+
+test("filters round-trip through the URL; defaults left out", () => {
+  const f = T.readTrendFilters("?window=day&market=gb&channel=email&sector=retail&junk=1");
+  assert.deepEqual(f, { window: "day", market: "GB", channel: "email", sector: "retail", type: "all" });
+  assert.equal(T.writeTrendFilters(f), "?window=day&market=GB&channel=email&sector=retail");
+  assert.equal(T.writeTrendFilters(T.readTrendFilters("")), "");
+  assert.equal(T.isDefaultView(T.readTrendFilters("")), true);
+  assert.equal(T.isDefaultView(T.readTrendFilters("?type=person")), false);
+  assert.deepEqual(T.listParams(f), { window: "day", market: "GB", channel: "email", sector: "retail" });
+});
+
+test("shares, growth and lift read as words, never counts", () => {
+  assert.equal(T.pctText(1.84), "1.8%");
+  assert.equal(T.pctText(0.04), "<0.1%");
+  assert.equal(T.pctText(12.4), "12%");
+  assert.equal(T.growthText(640), "6.4x its usual share");
+  assert.equal(T.growthText(140), "Up 40%");
+  assert.equal(T.growthText(null), "New");
+  assert.equal(T.liftText(670), "6.7x its market");
+  assert.equal(T.dayText("2026-12-19"), "19 Dec");
+  assert.equal(T.periodText({ start: "2026-12-21", end: "2026-12-27" }), "21 Dec to 27 Dec 2026");
+  assert.deepEqual(T.sparkRows([10, null, 100]), [{ index: 10 }, { index: null }, { index: 100 }]);
+  assert.deepEqual(T.namesOf(["GB", "XX"], [{ key: "GB", label: "United Kingdom" }]), ["United Kingdom", "XX"]);
+  assert.equal(T.listJoin(["a", "b", "c"]), "a, b and c");
+  assert.equal(T.entityHref("nf:eras-tour"), "/explore/mentions/nf%3Aeras-tour");
+});
+
+test("watchTrend: 404 / 403 draw nothing, other failures throw", async () => {
+  const fake = (status, body = {}) => async () => ({ status, ok: status === 200, json: async () => body });
+  assert.equal(await T.watchTrend("", "trending", "shop-a", { fetchImpl: fake(404) }), null);
+  assert.equal(await T.watchTrend("", "trending", "shop-a", { fetchImpl: fake(403) }), null);
+  assert.deepEqual(await T.watchTrend("", "mentions", "shop-a", { fetchImpl: fake(200, { entities: [] }) }), { entities: [] });
+  await assert.rejects(T.watchTrend("", "trending", "shop-a", { fetchImpl: fake(503) }));
+});
+
+test("outward copy: what, how and value; no counts, panel, capture or Dublin", () => {
+  const copy = [...Object.values(T.INTRO), ...T.GUIDE.flatMap((g) => [g.what, g.how, g.value, g.example, g.plan]),
+    ...Object.values(T.STATUS_HINT)];
+  const bad = /\b\d+\s*(?:brands|apps|senders|messages|pushes|notifications)\b|panel|device|phone|emulator|collect|observ|dublin|click|open rate|tap rate/i;
+  for (const s of copy) assert.doesNotMatch(s, bad, s);
+  for (const g of T.GUIDE) for (const k of ["id", "title", "to", "plan", "what", "how", "value", "example"]) assert.ok(g[k], `${g.id}.${k}`);
+  assert.ok(T.INTRO.trending.length < 260 && T.INTRO.mentions.length < 260);
+});

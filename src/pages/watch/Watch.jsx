@@ -17,6 +17,7 @@ import BrandCombobox from "../../components/ui/BrandCombobox";
 import BrandRhythm from "../../components/watch/BrandRhythm";
 import BrandFingerprint from "../../components/viz/BrandFingerprint";
 import ComingUp from "../../components/watch/ComingUp";
+import RivalTrends from "../../components/watch/RivalTrends";
 import LatestPushes from "../../components/watch/LatestPushes";
 import MarketWeek from "../../components/watch/MarketWeek";
 import StarButton from "../../components/watch/StarButton";
@@ -25,7 +26,7 @@ import SampleLink from "../../components/ui/SampleLink";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
-import { API_URL, BRAND_PREVIEW, COMING_UP, WEEKLY_BRIEF } from "../../flags.js";
+import { API_URL, BRAND_PREVIEW, COMING_UP, MENTIONS, TRENDING, WEEKLY_BRIEF } from "../../flags.js";
 import { CoverageBrandBody, useCoverageBrand } from "../../components/watch/BrandPreview";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
 import { brandBySlug, pushRecent, searchBrands } from "../../utils/brands";
@@ -372,6 +373,7 @@ function WatchBrandFull() {
       ) : (
         <>
           {watched && COMING_UP && !s.preview ? <ComingUp brand={slug} /> : null}
+          {watched && (TRENDING || MENTIONS) && !s.preview ? <RivalTrends brand={slug} name={name} /> : null}
           {watched ? (
             <BrandPage p={watched} />
           ) : hasWatchlist ? (
