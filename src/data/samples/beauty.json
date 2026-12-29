@@ -8,10 +8,7 @@
       "active_day_share": 0.71,
       "coverage_label": "Coverage: fair (pushes on at least half the days); read as directional",
       "busiest_hour": 10,
-      "busiest_day": {
-        "date": "2026-12-14",
-        "index": 168
-      },
+      "busiest_day": null,
       "days": [
         {
           "date": "2026-12-01",
@@ -160,11 +157,15 @@
           "items": [
             {
               "label": "Promotion",
-              "share": 0.44
+              "share": 0.56
             },
             {
               "label": "Limited Timeframe",
               "share": 0.24
+            },
+            {
+              "label": "Time-based",
+              "share": 0.12
             }
           ]
         }
@@ -183,6 +184,7 @@
           "points": 5
         }
       ],
+      "since_label": null,
       "pushes": [
         {
           "at": "2026-12-28T10:00:30.000Z",

@@ -3,15 +3,437 @@
   "market_label": "Shopping & beauty",
   "brands": [
     {
+      "name": "Zara",
+      "slug": "zara",
+      "active_day_share": 0.32,
+      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional",
+      "busiest_hour": 20,
+      "busiest_day": null,
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 0
+        },
+        {
+          "date": "2026-12-02",
+          "index": 0
+        },
+        {
+          "date": "2026-12-03",
+          "index": 0
+        },
+        {
+          "date": "2026-12-04",
+          "index": 0
+        },
+        {
+          "date": "2026-12-05",
+          "index": 300
+        },
+        {
+          "date": "2026-12-06",
+          "index": 0
+        },
+        {
+          "date": "2026-12-07",
+          "index": 300
+        },
+        {
+          "date": "2026-12-08",
+          "index": 0
+        },
+        {
+          "date": "2026-12-09",
+          "index": 0
+        },
+        {
+          "date": "2026-12-10",
+          "index": 300
+        },
+        {
+          "date": "2026-12-11",
+          "index": 0
+        },
+        {
+          "date": "2026-12-12",
+          "index": 300
+        },
+        {
+          "date": "2026-12-13",
+          "index": 0
+        },
+        {
+          "date": "2026-12-14",
+          "index": 300
+        },
+        {
+          "date": "2026-12-15",
+          "index": 0
+        },
+        {
+          "date": "2026-12-16",
+          "index": 0
+        },
+        {
+          "date": "2026-12-17",
+          "index": 300
+        },
+        {
+          "date": "2026-12-18",
+          "index": 0
+        },
+        {
+          "date": "2026-12-19",
+          "index": 0
+        },
+        {
+          "date": "2026-12-20",
+          "index": 0
+        },
+        {
+          "date": "2026-12-21",
+          "index": 300
+        },
+        {
+          "date": "2026-12-22",
+          "index": 0
+        },
+        {
+          "date": "2026-12-23",
+          "index": 0
+        },
+        {
+          "date": "2026-12-24",
+          "index": 300
+        },
+        {
+          "date": "2026-12-25",
+          "index": 300
+        },
+        {
+          "date": "2026-12-26",
+          "index": 0
+        },
+        {
+          "date": "2026-12-27",
+          "index": 0
+        },
+        {
+          "date": "2026-12-28",
+          "index": 0
+        }
+      ],
+      "tabs": [
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Product",
+              "share": 0.4
+            },
+            {
+              "label": "Event",
+              "share": 0.1
+            },
+            {
+              "label": "Seasonal",
+              "share": 0.1
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Promotion",
+              "share": 0.4
+            },
+            {
+              "label": "Time-based",
+              "share": 0.1
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Curiosity",
+          "points": 40
+        },
+        {
+          "label": "Urgency",
+          "points": 20
+        },
+        {
+          "label": "Excitement",
+          "points": 10
+        }
+      ],
+      "since_label": "May 2021",
+      "pushes": [
+        {
+          "at": "2026-12-25T18:08:38.000Z",
+          "text": "ZARA. SALE starts now online."
+        },
+        {
+          "at": "2026-12-24T17:15:57.000Z",
+          "text": "ZARA. Our SALE starts tomorrow at 6 pm online."
+        },
+        {
+          "at": "2026-12-21T20:11:28.000Z",
+          "text": "ZARA. Discover what's new this week at Zara."
+        },
+        {
+          "at": "2026-12-17T20:19:31.000Z",
+          "text": "ZARA. Core wardrobe, in ecru and black."
+        },
+        {
+          "at": "2026-12-14T20:10:14.000Z",
+          "text": "ZARA. This season calls for fur. Discover the collection."
+        },
+        {
+          "at": "2026-12-12T09:13:12.000Z",
+          "text": "ZARA. The Ski Collection. Drop 02."
+        },
+        {
+          "at": "2026-12-07T09:15:22.000Z",
+          "text": "Re{form} Zara by Couturier John Galliano. Discover the Tri-Chic bag in new designs and colors."
+        },
+        {
+          "at": "2026-12-05T11:01:19.000Z",
+          "text": "ZARA. Discover our gift guide and find the perfect gift."
+        }
+      ]
+    },
+    {
+      "name": "SHEIN",
+      "slug": "shein",
+      "active_day_share": 1,
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "busiest_hour": 13,
+      "busiest_day": null,
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 29
+        },
+        {
+          "date": "2026-12-02",
+          "index": 57
+        },
+        {
+          "date": "2026-12-03",
+          "index": 19
+        },
+        {
+          "date": "2026-12-04",
+          "index": 48
+        },
+        {
+          "date": "2026-12-05",
+          "index": 57
+        },
+        {
+          "date": "2026-12-06",
+          "index": 57
+        },
+        {
+          "date": "2026-12-07",
+          "index": 48
+        },
+        {
+          "date": "2026-12-08",
+          "index": 143
+        },
+        {
+          "date": "2026-12-09",
+          "index": 143
+        },
+        {
+          "date": "2026-12-10",
+          "index": 143
+        },
+        {
+          "date": "2026-12-11",
+          "index": 134
+        },
+        {
+          "date": "2026-12-12",
+          "index": 115
+        },
+        {
+          "date": "2026-12-13",
+          "index": 134
+        },
+        {
+          "date": "2026-12-14",
+          "index": 67
+        },
+        {
+          "date": "2026-12-15",
+          "index": 105
+        },
+        {
+          "date": "2026-12-16",
+          "index": 134
+        },
+        {
+          "date": "2026-12-17",
+          "index": 124
+        },
+        {
+          "date": "2026-12-18",
+          "index": 105
+        },
+        {
+          "date": "2026-12-19",
+          "index": 143
+        },
+        {
+          "date": "2026-12-20",
+          "index": 105
+        },
+        {
+          "date": "2026-12-21",
+          "index": 115
+        },
+        {
+          "date": "2026-12-22",
+          "index": 115
+        },
+        {
+          "date": "2026-12-23",
+          "index": 134
+        },
+        {
+          "date": "2026-12-24",
+          "index": 124
+        },
+        {
+          "date": "2026-12-25",
+          "index": 134
+        },
+        {
+          "date": "2026-12-26",
+          "index": 96
+        },
+        {
+          "date": "2026-12-27",
+          "index": 143
+        },
+        {
+          "date": "2026-12-28",
+          "index": 143
+        }
+      ],
+      "tabs": [
+        {
+          "key": "types",
+          "label": "Campaign types",
+          "at_least": true,
+          "items": [
+            {
+              "label": "Discount",
+              "share": 0.15
+            }
+          ]
+        },
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Product",
+              "share": 0.37
+            },
+            {
+              "label": "Shopping",
+              "share": 0.08
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Promotion",
+              "share": 0.6
+            },
+            {
+              "label": "User Preference",
+              "share": 0.03
+            },
+            {
+              "label": "Action-based",
+              "share": 0.03
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Excitement",
+          "points": 35
+        },
+        {
+          "label": "Urgency",
+          "points": 25
+        },
+        {
+          "label": "Curiosity",
+          "points": 5
+        }
+      ],
+      "since_label": null,
+      "pushes": [
+        {
+          "at": "2026-12-28T19:06:48.000Z",
+          "text": "Maternity Clothing is the word🔥. 💫These popular picks are worth the buzz."
+        },
+        {
+          "at": "2026-12-27T19:07:14.000Z",
+          "text": "Young Girls Clothing is the word🔥. 💫These popular picks are worth the buzz."
+        },
+        {
+          "at": "2026-12-21T12:33:24.000Z",
+          "text": "Mini Everything, All Clear-Out 🎒:. Baby sets, kids' outerwear, cute extras — all on the move! Come shop the kiddo clear-out>."
+        },
+        {
+          "at": "2026-12-20T13:18:07.000Z",
+          "text": "Electronics is the word🔥. 💫These popular picks are worth the buzz."
+        },
+        {
+          "at": "2026-12-14T18:17:54.000Z",
+          "text": "CUCCOO AT SHEIN | Almost Gone. Everyone’s loving these styles for a reason. Grab yours before they’re gone for good."
+        },
+        {
+          "at": "2026-12-12T17:50:30.000Z",
+          "text": "SHEIN:. End-of-year edit: the pieces that earned their place ✨ Open the look →."
+        },
+        {
+          "at": "2026-12-07T08:07:55.000Z",
+          "text": "Make Mornings Brighter ☀️. Start your day off right with SHEIN!."
+        },
+        {
+          "at": "2026-12-04T18:46:35.000Z",
+          "text": "🎧Stay Chic & Compliant with JMMO at SHEIN. latest news and exclusive offers. Gadgets for work and play? Yes, please! 💻🎶Shop our must-have electronics now."
+        }
+      ]
+    },
+    {
       "name": "Etsy",
       "slug": "etsy",
       "active_day_share": 0.79,
       "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
       "busiest_hour": 17,
-      "busiest_day": {
-        "date": "2026-12-01",
-        "index": 120
-      },
+      "busiest_day": null,
       "days": [
         {
           "date": "2026-12-01",
@@ -164,11 +586,15 @@
           "items": [
             {
               "label": "Promotion",
-              "share": 0.32
+              "share": 0.56
             },
             {
-              "label": "Content Update",
-              "share": 0.08
+              "label": "Limited Timeframe",
+              "share": 0.04
+            },
+            {
+              "label": "Seasonal",
+              "share": 0.04
             }
           ]
         }
@@ -187,6 +613,7 @@
           "points": 15
         }
       ],
+      "since_label": null,
       "pushes": [
         {
           "at": "2026-12-28T21:39:59.000Z",

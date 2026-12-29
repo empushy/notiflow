@@ -95,8 +95,12 @@ export const AGENCY_NOTES = [
   {
     q: "White-label and export",
     a: "Every chart exports as CSV. Each month you can have a PDF brief per client with your logo and no NotiFlow branding; we make it for you on request. Coverage labels stay on every figure, so your clients see how far to trust each one.",
+    // Persona run 3 (Priya, SAMPLES_RUN3): the anonymised sample (growth REPLY-2026-12-30-run3 1.6).
+    link: { href: "/samples/notiflow-sample-brief.pdf", text: "See a sample white-label brief (PDF)", note: "Anonymised: rivals shown as Rival A to E. Yours carries your logo and your client's rivals." },
   },
 ];
+// The anonymised white-label brief (public/samples, built by scripts/build_white_label_pdf.mjs).
+export const WHITE_LABEL_PDF = "/samples/notiflow-sample-brief.pdf";
 
 // Under Custom (growth 1.3, CUSTOM_DATA_KIT): what the API and data deal is, the docs and the sample aggregates CSV
 // (public/samples/notiflow-sample-aggregates.csv, built by scripts/build_sample_csv.mjs: indices and shares only).

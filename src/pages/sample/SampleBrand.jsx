@@ -12,11 +12,15 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { btn } from "../../components/ui/tokens";
 import { LoadingState } from "../../components/ui/States";
 import DATA from "../../data/samples/meta.json";
-import { SAMPLE_PAGES_V2 } from "../../flags.js";
+import { SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../../flags.js";
 import {
   SAMPLE_BRIEF_PATH,
   SAMPLE_MARKETS,
+  busiestDay,
   cleanTabs,
+  emailSource,
+  recentSince,
+  steadyTile,
   dateText,
   daypartOf,
   pickSample,
@@ -99,7 +103,68 @@ function ToneTeaser({ items }) {
 
 // Email next to the pushes (persona item 4). The brand's own email figures when the snapshot has them (shares, an
 // hour and bands only); otherwise the public all-market email day-part mix against this brand's push peak.
-function EmailSection({ b }) {
+// Persona run 3 item 7 (SAMPLES_RUN3): the block says whose email it is: "<brand> by email" (its own), "<market> by
+// email" (its market's, while its own builds) or "All markets by email". Never the all-market mix under a brand heading.
+function EmailFigures({ e }) {
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Tile value={hh(e.busiest_hour)} label="busiest email hour" />
+        <Tile value={pct(e.offer_share)} label="of emails state a % off" />
+        <Tile value={e.offer_depth || "–"} label="most common offer depth" />
+        <Tile value={e.cadence || "–"} label="sending pace" />
+      </div>
+      {(e.dayparts || []).length ? (
+        <div className="mt-5">
+          <h3 className="mb-2 text-sm font-semibold text-slate-700">When the emails land</h3>
+          <ShareBars items={e.dayparts} />
+        </div>
+      ) : null}
+      {(e.traits || []).length ? (
+        <div className="mt-5">
+          <h3 className="mb-2 text-sm font-semibold text-slate-700">Subject lines with</h3>
+          <ShareBars items={e.traits} />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function EmailSectionRun3({ b, file, market }) {
+  const src = emailSource(b, file, DATA);
+  if (!src) return null;
+  const e = src.data;
+  if (src.kind === "brand")
+    return (
+      <Section title={src.title} sub={`${possessive(b.name)} marketing emails, ${windowText(DATA.to)}. Shares to the nearest 5 points. Irish time.`}>
+        <EmailFigures e={e} />
+      </Section>
+    );
+  const push = daypartOf(b.busiest_hour);
+  const peak = [...(e.dayparts || [])].sort((x, y) => y.share - x.share)[0];
+  return (
+    <Section title={src.title} sub={src.kind === "market" ? `${src.sub} Irish time.` : `When brands' marketing emails land, every market, ${dateText(e.from)} to ${dateText(e.to)}. Irish time.`}>
+      {push && peak && !b.email_only ? (
+        <p className="mb-3 text-sm text-slate-800 max-sm:text-base">
+          {possessive(b.name)} pushes peak in the {push.replace(/ \(.*\)$/, "").toLowerCase()}; most of these emails land in the{" "}
+          {peak.label.replace(/ \(.*\)$/, "").toLowerCase()}.
+        </p>
+      ) : null}
+      {src.kind === "market" ? <EmailFigures e={e} /> : <ShareBars items={e.dayparts} />}
+      {src.kind === "all" ? (
+        <p className="mt-3 text-sm text-slate-600 max-sm:text-base">
+          <Link to={`/explore/email`} className={btn.link}>
+            Email by market and language
+          </Link>{" "}
+          is free with an account; Watchlist puts each rival's own email next to its pushes.
+        </p>
+      ) : null}
+    </Section>
+  );
+}
+
+function EmailSection({ b, file, market }) {
+  if (SAMPLES_RUN3) return <EmailSectionRun3 b={b} file={file} market={market} />;
   const e = b.email;
   if (e) {
     return (
@@ -171,6 +236,10 @@ function SampleView({ market, data }) {
   const tabs = cleanTabs(b.tabs || []);
   const tone = SAMPLE_PAGES_V2 ? b.tone || [] : [];
   const win = windowText(DATA.to);
+  // run 3 item 17: a busiest day only when one stands out (recomputed at render, so old snapshots are fixed too)
+  const busy = SAMPLES_RUN3 ? busiestDay(b.days) : b.busiest_day;
+  const steady = steadyTile(b.active_day_share);
+  if (SAMPLES_RUN3 && b.email_only) return <EmailOnlyView market={market} m={m} b={b} data={data} />;
 
   return (
     <AppShell
@@ -197,12 +266,19 @@ function SampleView({ market, data }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Tile value={pct(b.active_day_share)} label="of days had a push" />
         <Tile value={hh(b.busiest_hour)} label="busiest send hour (Irish time)" />
-        <Tile value={b.busiest_day ? dateText(b.busiest_day.date).replace(/ \d{4}$/, "") : "–"} label="busiest day" />
+        {busy || !SAMPLES_RUN3 ? (
+          <Tile value={busy ? dateText(busy.date).replace(/ \d{4}$/, "") : "–"} label="busiest day" />
+        ) : (
+          <Tile value={steady.value} label={steady.label} />
+        )}
       </div>
-      <p className="text-sm text-slate-600">{b.coverage_label}</p>
+      <p className="text-sm text-slate-600">
+        {b.coverage_label}
+        {SAMPLES_RUN3 && recentSince(b.since_label, DATA.to) ? ` Tracked since ${b.since_label}: its own weeks fill in as history builds.` : ""}
+      </p>
 
       <Section title="Timeline" sub={`Each day against ${possessive(b.name)} own average day, ${win}.`}>
-        <DailyIndexChart days={b.days} busiest={b.busiest_day} />
+        <DailyIndexChart days={b.days} busiest={busy} />
       </Section>
 
       {tabs.length ? (
@@ -224,7 +300,7 @@ function SampleView({ market, data }) {
         </Section>
       ) : null}
 
-      {SAMPLE_PAGES_V2 ? <EmailSection b={b} /> : null}
+      {SAMPLE_PAGES_V2 ? <EmailSection b={b} file={data} market={market} /> : null}
 
       {pushes.length ? (
         <Section title="Pushes, word for word" sub={`A few from each week, newest first. Irish time. Codes masked; pushes picked for one person are never shown.`}>
@@ -259,6 +335,48 @@ function SampleView({ market, data }) {
       <p className="text-xs text-slate-600">
         A fixed sample: pushes tracked by NotiFlow over the {win}, Irish time. Brands segment and personalise sends, so read
         every figure as directional.
+      </p>
+      <NextStep to="/watch">Watch your own rivals</NextStep>
+    </AppShell>
+  );
+}
+
+// Persona run 3 (Claire, SAMPLES_RUN3): a brand we follow by email only (gift boxes: Smartbox, Wonderbox). Its own
+// email figures lead; no push sections. Same market and brand pills as the push samples.
+function EmailOnlyView({ market, m, b, data }) {
+  const win = windowText(DATA.to);
+  return (
+    <AppShell
+      title={`Sample brand page: ${b.name}`}
+      description={`A real NotiFlow brand page for ${b.name} (${m.label.toLowerCase()}): when its emails land and what they offer, ${win}.`}
+      path={`/sample/${market}`}
+      width="max-w-5xl"
+      className="space-y-6"
+      index
+    >
+      <PageHead kicker={`Sample brand page · ${m.label}`} title={b.name} purpose={`${m.market_label} · ${win}. Followed by email.`} />
+      <div className="space-y-3">
+        <Pills label="Market" items={SAMPLE_MARKETS.map((x) => ({ to: `/sample/${x.key}`, label: x.label, current: x.key === market }))} />
+        <Pills label="Brand" items={m.brands.map((x) => ({ to: `/sample/${market}?brand=${x.slug}`, label: x.name, current: x.slug === b.slug }))} />
+      </div>
+      <EmailSectionRun3 b={b} file={data} market={market} />
+      <section className="flex flex-col gap-4 rounded-2xl border border-pink-200 bg-pink-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="space-y-1">
+          <p className="text-base font-semibold text-slate-900">Follow up to five rivals by push and email, every week</p>
+          <p className="text-sm text-slate-700 max-sm:text-base">Watchlist: €99 a month, live data, each brand against its own usual week.</p>
+        </div>
+        <div className="flex flex-col items-stretch gap-2 sm:items-end">
+          <Link to="/pricing" className={btn.primary}>
+            See Watchlist
+          </Link>
+          <Link to={SAMPLE_BRIEF_PATH} className={btn.cta}>
+            See a sample weekly brief&nbsp;→
+          </Link>
+        </div>
+      </section>
+      <p className="text-xs text-slate-600">
+        A fixed sample: marketing emails tracked by NotiFlow over the {win}, Irish time. Shares to the nearest 5 points;
+        brands segment their lists, so read every figure as directional.
       </p>
       <NextStep to="/watch">Watch your own rivals</NextStep>
     </AppShell>
