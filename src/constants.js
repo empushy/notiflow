@@ -45,7 +45,10 @@ export const ARCHIVE_TEXT = Object.freeze({
 
 // The approved scale lines (decision 47): brands are described by category, never counted.
 export const SCALE_LINE = `brands across ${ARCHIVE_TEXT.categories} categories`;
-export const ARCHIVE_SCALE_LINE = `${ARCHIVE_TEXT.pushes} in-the-wild notifications from ${SCALE_LINE}`;
+// Audit 2026-12-29 R1 (decision 47): the outward size line carries no number at all.
+export const ARCHIVE_SCALE_LINE = "Real pushes from real brands, since 2020";
+// Home already says "since 2020" in its eyebrow, so it uses this one.
+export const HOME_SCALE_LINE = "Real pushes from real brands, not mock-ups";
 
 // Default page meta (index.html carries the same values for crawlers that do not run JS).
 export const DEFAULT_TITLE = "NotiFlow: push notification intelligence";

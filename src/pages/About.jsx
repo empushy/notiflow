@@ -2,7 +2,7 @@
 // Rules: no capture wording (how pushes are gathered is never described), no invented figures, no engagement or
 // urgency framing, and the only privacy claim is the methodology one ("personal details are masked").
 // Kieran, 8 Dec 2026: no ADAPT/IBM/PayPal, no "not a ranking" line, no "archive" or day/month dates (year only), the
-// only size line is his approved "650k+ in-the-wild notifications from brands across 45+ categories", and the
+// size line has no number (audit 2026-12-29 R1: ARCHIVE_SCALE_LINE), and the
 // sample card is HTML text so it reads at every width. Decision 22: it is the Watchlist sample (no old digest PNG).
 // Decision 19: the product named here is Watchlist (/watchlist).
 // UX round 2 (2026-12-19): "Four ways in" moved here from the landing page (copy unchanged).
@@ -34,7 +34,7 @@ function About() {
           <h1 className={type.pageH1}>The push notification record your team never had.</h1>
           <p className={type.lead}>
             NotiFlow tracks the push notifications apps send to their opted-in users, and has done since 2020. Watchlist
-            turns that record into a weekly view of up to five brands you compete with, with alerts when they change.
+            turns that record into a weekly view of up to five brands you compete with, each against its own usual week.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>

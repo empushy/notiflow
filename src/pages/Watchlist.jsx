@@ -9,7 +9,7 @@ import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, Refere
 import BrandCombobox from "../components/ui/BrandCombobox";
 import CsvExport from "../components/ui/CsvExport";
 import SampleLink from "../components/ui/SampleLink";
-import { API_URL, CSV_EXPORT, MESSAGE_EXPORT } from "../flags.js";
+import { API_URL, CSV_EXPORT, MESSAGE_EXPORT, TRACKER_ALERTS } from "../flags.js";
 import { watchBrand } from "../utils/exportViews.js";
 import { download } from "../utils/csvExport.js";
 import { indexVsUsual, signedPct } from "../utils/pace";
@@ -266,7 +266,7 @@ export function BrandPage({ p }) {
       <SaleLine s={p.sale7d} />
       <section id="events" className="min-w-0">
         <h2 className="text-base font-semibold text-slate-900">Changes in the last 30 days</h2>
-        <p className="text-xs text-slate-600 mt-0.5 mb-2">The same events go out as alerts.</p>
+        {TRACKER_ALERTS && <p className="text-xs text-slate-600 mt-0.5 mb-2">The same events go out as alerts.</p>}
         <EventList events={p.events} empty="Nothing new from this brand in the last 30 days." />
       </section>
 
@@ -614,8 +614,7 @@ export function Status({ s }) {
       ) : (
         <Card title="Get Watchlist: €99 a month">
           <p className="text-sm text-slate-700">
-            Follow up to five brands you compete with: each against its own usual week, with an alert when a campaign or
-            sale starts. Cancel any time.
+            Follow up to five brands you compete with, each against its own usual week. Cancel any time.
           </p>
           <Link
             to="/pricing"

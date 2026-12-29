@@ -20,12 +20,12 @@
       "label": "sent late at night (23:00 to 06:59)"
     }
   ],
-  "alerts_heading": "Recent alerts",
+  "alerts_heading": "What changed",
   "alerts": [
     "Started its Cyber Monday pushes.",
     "Named a deeper discount: up to 60% off, its first % off in the previous 4 weeks."
   ],
-  "caption": "From a real Watchlist page, 2026.",
+  "caption": "From a real Watchlist page: the 4 weeks around Cyber Monday 2026.",
   "coverage_label": "Coverage: good for this brand (data on every day of the 4 weeks); modest weekly volume, so read the week index as directional.",
-  "method_note": "One brand's Watchlist page: the 4 weeks to a recent week of 2026. Usual week = the brand's average weekly send rate over the weeks we hold for it, days with complete data only. Shares are of this brand's pushes; hours are Irish time. Alerts are the page's own events (a % off deeper than the previous 4 weeks; the first push naming a shopping moment). Brands segment and personalise sends, so read these as directional, not as a brand's total output."
+  "method_note": "One brand's Watchlist page: the 4 weeks around Cyber Monday (30 Nov) 2026. Usual week = the brand's average weekly send rate over the weeks we hold for it, days with complete data only. Shares are of this brand's pushes; hours are Irish time. What changed lists the page's own events (a % off deeper than the previous 4 weeks; the first push naming a shopping moment). Brands segment and personalise sends, so read these as directional, not as a brand's total output."
 }

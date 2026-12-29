@@ -17,7 +17,7 @@ export const HOW_TO = [
   {
     to: "/watch",
     title: "Watch up to five rivals",
-    body: "Each week, see what each rival sent against its own usual week, and get an alert when a sale or campaign starts.",
+    body: "Each week, see what each rival sent against its own usual week. Alerts: coming soon.",
     cta: "Watch your rivals",
   },
   {
@@ -29,7 +29,7 @@ export const HOW_TO = [
   {
     to: "/pricing",
     title: "Pick a plan",
-    body: "Check and Explore are free. Watchlist is €99 a month for up to five brands, with alerts.",
+    body: "Check and Explore are free. Watchlist is €99 a month for up to five brands.",
     cta: "See pricing",
   },
 ];

@@ -346,7 +346,7 @@ function TrackerPricing() {
                 ? [
                     "Pick one market, switch any time from your tracker",
                     "A 2-page market digest by email every Monday (Mobile games: monthly)",
-                    "Alerts when volume, themes, offers or send times move",
+                    "Alerts: coming soon",
                     "Each day against a normal day, send hours and offer share",
                     "Cancel any time from the billing portal",
                   ]

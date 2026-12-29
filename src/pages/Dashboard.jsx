@@ -3,8 +3,7 @@
 // MINIMAL.md: one message, one pink button. UX round 2 (2026-12-19, Kieran approved): one main message plus one
 // supporting section; the detail moved to sub-pages, copy unchanged (components/ui/LandingDetail.jsx).
 //   1. Hero (the message): what NotiFlow is, the Watchlist button (decision 19: EUR 99 a month), the free way in
-//      (Check), the Watchlist sample card and Kieran's approved size line "650k+ in-the-wild notifications from brands
-//      across 45+ categories" (the only size figure allowed outward).
+//      (Check), the Watchlist sample card and the size line (audit 2026-12-29 R1: no number; HOME_SCALE_LINE).
 //   2. Latest pushes (decision 37): the newest 4 across brands, every 60 s, so a visitor sees it is live.
 // Moved: "Four ways in" -> /about (the header and tab bar already lead to each), "From the data" -> /newsletter.
 // The tone feed that used to sit here lives in Explore > Tone.
@@ -18,7 +17,7 @@ import WatchlistSampleCard from "../components/ui/WatchlistSampleCard";
 import SampleLink from "../components/ui/SampleLink";
 import LatestPushes from "../components/watch/LatestPushes";
 import { btn, eyebrow, type } from "../components/ui/tokens";
-import { ARCHIVE_SCALE_LINE, TRACKER_BUY_URL } from "../constants.js";
+import { HOME_SCALE_LINE, TRACKER_BUY_URL } from "../constants.js";
 
 function Hero() {
   return (
@@ -34,7 +33,7 @@ function Hero() {
           </h1>
           <p className={`${type.lead} max-w-xl`}>
             NotiFlow tracks the push notifications brands send. Check your own pushes for free, explore what is normal in
-            your market, and watch up to five rivals with alerts.
+            your market, and watch up to five rivals, each against its own usual week.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <a href={TRACKER_BUY_URL} className={`${btn.primary} w-full sm:w-auto`}>
@@ -45,7 +44,7 @@ function Hero() {
             </Link>
           </div>
           <SampleLink />
-          <p className="text-sm text-slate-600">{ARCHIVE_SCALE_LINE}.</p>
+          <p className="text-sm text-slate-600">{HOME_SCALE_LINE}.</p>
         </div>
         <WatchlistSampleCard />
       </div>

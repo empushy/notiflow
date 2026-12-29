@@ -264,8 +264,6 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
             )}
           />
         )}
-        <Label>Country</Label>
-        <Off label="Country and language" text="All countries" why={CHANNEL_WHY.pushCountry} />
         <Label>When</Label>
         <ChoiceMenu
           label="When"

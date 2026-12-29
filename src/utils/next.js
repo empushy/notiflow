@@ -22,6 +22,9 @@ export function gateCopy(next) {
   const n = next || "";
   if (n === "/watch/brands" || n.startsWith("/watch/brands?"))
     return { title: "Sign in to see every brand", body: "Any brand's rhythm and pushes. Free with an account." };
+  // Audit 2026-12-29: /watch/brief is the Watchlist weekly brief, not a brand page.
+  if (n === "/watch/brief" || n.startsWith("/watch/brief?") || n.startsWith("/watch/brief#"))
+    return { title: "Sign in to read your weekly brief", body: "Your brands' week on one page. Part of Watchlist." };
   if (n.startsWith("/watch/"))
     return { title: "Sign in to open this brand", body: "How often it pushes, when, and what about. Free with an account." };
   if (n.startsWith("/explore/search"))

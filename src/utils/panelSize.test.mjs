@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ARCHIVE, ARCHIVE_SCALE_LINE, ARCHIVE_TEXT, SCALE_LINE } from "../constants.js";
+import { ARCHIVE, ARCHIVE_SCALE_LINE, ARCHIVE_TEXT, HOME_SCALE_LINE, SCALE_LINE } from "../constants.js";
 import { brandBySlug, searchBrands } from "./brands.js";
 import { exploreBrandByKey, searchExploreBrands } from "./explore.js";
 import { archiveLabels } from "./siteNumbers.js";
@@ -62,7 +62,10 @@ test("archive totals are the rounded floors only: 650k+ pushes, 45+ categories",
   assert.deepEqual(archiveLabels(), { pushes: "650k+", markets: "45+" });
   assert.equal(SOP_TOTALS.pushes, "650k+");
   assert.equal(SOP_TOTALS.categories, "45+");
-  assert.equal(ARCHIVE_SCALE_LINE, "650k+ in-the-wild notifications from brands across 45+ categories");
+  // Audit 2026-12-29 R1: the outward size line carries no number (a year is fine).
+  const noYear = (s) => s.replace(/\b20\d\d\b/g, "");
+  assert.equal(/\d/.test(noYear(ARCHIVE_SCALE_LINE)), false, ARCHIVE_SCALE_LINE);
+  assert.equal(/\d/.test(noYear(HOME_SCALE_LINE)), false, HOME_SCALE_LINE);
   assert.equal("pushes" in ARCHIVE, false);
   assert.equal("categories" in ARCHIVE, false);
   const shown = [ARCHIVE, ARCHIVE_TEXT, archiveLabels(), SOP_TOTALS, SCALE_LINE, ARCHIVE_SCALE_LINE].map((v) => JSON.stringify(v));

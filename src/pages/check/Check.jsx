@@ -402,7 +402,7 @@ export default function Check() {
         <h2 id="ck-watch-h" className="text-lg font-extrabold">
           Now see what your rivals sent this week
         </h2>
-        <p className="mt-1 text-sm text-slate-200 max-sm:text-base">Pick up to five brands. Watch shows what changed and alerts you when a sale or campaign starts.</p>
+        <p className="mt-1 text-sm text-slate-200 max-sm:text-base">Pick up to five brands. Watch shows what changed against each one's usual week.</p>
         <Link to="/watch" className="mt-3 inline-flex min-h-[44px] items-center rounded-xl bg-white px-4 py-2.5 text-base font-bold text-slate-900 hover:bg-pink-50 sm:text-sm">
           Watch your rivals →
         </Link>

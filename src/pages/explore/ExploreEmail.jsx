@@ -320,7 +320,7 @@ function Summary({ filters, signedOut, paid, beta, labels, teaser = null }) {
         </div>
         {isOpenView(filters) && <PublicChart d={teaser} />}
         <p className="text-base text-slate-700">
-          With a free account: {links(more)}.{watch.length ? <> {links(watch)} {watch.length > 1 ? "are" : "is"} part of Watchlist.</> : null}
+          With a free account: {links(more)}.{watch.length ? <> {links(watch)} {watch.length > 1 ? "come" : "comes"} with Watchlist.</> : null}
         </p>
       </div>
     );

@@ -40,7 +40,7 @@ const PITCH_MARKETS = ["retail", "streaming", "books", "news"].map((k) => market
 const steps = (markets) => [
   ["Pick your market", marketList(markets)],
   ["Pick up to five rivals", "type to find a brand"],
-  ["Read the week", "one row per rival, alerts on the page"],
+  ["Read the week", "one row per rival, against its usual week"],
 ];
 
 function Steps({ markets = PITCH_MARKETS, children }) {
@@ -90,7 +90,7 @@ function SampleRows() {
 function Pitch({ signedIn }) {
   return (
     <>
-      <PageHead kicker="Watch" title="What your rivals sent this week" purpose="Pick up to five brands. We show what changed and alert you when a sale or campaign starts." />
+      <PageHead kicker="Watch" title="What your rivals sent this week" purpose="Pick up to five brands. We show what changed against each one's usual week." />
       <section className="max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <Steps />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -207,7 +207,7 @@ function SignedInWatch() {
         <>
           <StarredRows suffix={suffix} />
           <p className="max-w-2xl text-sm max-sm:text-base text-slate-700">
-            Watchlist adds each rival&apos;s week against its usual week, offers and campaign alerts, and full history.{" "}
+            Watchlist adds each rival&apos;s week against its usual week, offers and campaigns, and full history.{" "}
             <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">€99 a month&nbsp;→</Link>{" "}
             <SampleLink className={btn.link} />
           </p>
@@ -333,14 +333,14 @@ export function WatchBrand() {
             <BrandPage p={watched} />
           ) : hasWatchlist ? (
             <p className="text-sm max-sm:text-base text-slate-700">
-              Add this brand as a rival to see its changes and offers and get its alerts.{" "}
+              Add this brand as a rival to see its changes and offers.{" "}
               <Link to={`/watch${suffix}#edit`} className="font-semibold text-pink-700 hover:underline">
                 Add or remove rivals&nbsp;→
               </Link>
             </p>
           ) : (
             <p className="text-sm max-sm:text-base text-slate-700">
-              Changes, offers and alerts for this brand come with Watchlist.{" "}
+              Changes and offers for this brand come with Watchlist.{" "}
               <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">
                 See Watchlist&nbsp;→
               </Link>
