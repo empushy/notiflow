@@ -5,7 +5,11 @@
 //   GET /web/explore/when      share of pushes by hour of day, all markets (summed over weekdays)
 //   GET /web/email/overview    share of emails by time of day, all markets
 // Aggregates only: indices and shares. No counts, no app or brand lists, no panel size.
-//   node scripts/build_sample_csv.mjs
+// Brand rows (Kieran decision A, 2026-12-29: brand figures are offered through the API): three /sample page brands
+// from src/data/samples (no API call): each day against the brand's own average day (index), share of days with a
+// push, busiest hour, campaign-type shares and the 5-point tone preview. Column `brand` is empty on market rows.
+//   node scripts/build_sample_csv.mjs                (refresh everything from the public API)
+//   node scripts/build_sample_csv.mjs --brands-only  (keep the market rows, rewrite the brand rows)
 // Review the output by eye before committing.
 import fs from "fs";
 import path from "path";
@@ -28,7 +32,41 @@ const cell = (v) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-const rows = [["channel", "market", "metric", "period", "value", "unit"]];
+export const BRAND_SAMPLES = [["news", "rte-news"], ["games", "woodoku"], ["retail", "etsy"]];
+
+export function brandRows(root = ROOT) {
+  const out = [];
+  for (const [file, slug] of BRAND_SAMPLES) {
+    const m = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "samples", `${file}.json`), "utf8"));
+    const b = (m.brands || []).find((x) => x.slug === slug);
+    if (!b) continue;
+    const market = m.market_label || m.label;
+    const row = (metric, period, value, unit) => out.push(["mobile push", market, metric, period, value, unit, b.name]);
+    for (const d of b.days || []) {
+      if (d.index != null) row("daily_index", d.date, String(d.index), "index, 100 = the brand's own average day");
+    }
+    if (b.active_day_share != null) row("days_with_a_push", "last 4 weeks", r3(b.active_day_share), "share of days with at least one push");
+    if (b.busiest_hour != null) row("busiest_hour", "last 4 weeks", String(b.busiest_hour), "hour of day, Irish time");
+    for (const t of b.tabs || []) {
+      for (const i of t.items || []) row(`${t.key}_share`, "last 4 weeks", r3(i.share), `share of pushes: ${i.label}${t.at_least ? " (at least)" : ""}`);
+    }
+    for (const t of b.tone || []) row("tone_points", "last 4 weeks", String(t.points), `tone preview in 5-point steps: ${t.label}`);
+  }
+  return out;
+}
+
+if (process.argv.includes("--brands-only")) {
+  const lines = fs.readFileSync(OUT, "utf8").trimEnd().split("\n");
+  const head = lines[0].endsWith(",brand") ? lines[0] : `${lines[0]},brand`;
+  const had = lines[0].endsWith(",brand");
+  const keep = had ? lines.slice(1).filter((l) => l.endsWith(",")) : lines.slice(1).map((l) => `${l},`);
+  const body = [head, ...keep, ...brandRows().map((r) => r.map(cell).join(","))];
+  fs.writeFileSync(OUT, body.join("\n") + "\n");
+  console.log(`wrote ${path.relative(ROOT, OUT)} (brand rows from src/data/samples)`);
+  process.exit(0);
+}
+
+const rows = [["channel", "market", "metric", "period", "value", "unit", "brand"]];
 const ov = await get("/web/explore/overview");
 const window = ov?.filters?.applied?.window || "8w";
 for (const m of ov.markets || []) {
@@ -57,6 +95,8 @@ for (const d of em.dayparts || []) {
   rows.push(["email", "All markets", "daypart_share", `${d.label}, last ${em?.filters?.applied?.window || window}`, r3(d.share), "share of emails landing in this part of the day"]);
 }
 
+for (const r of rows.slice(1)) if (r.length < 7) r.push("");
+rows.push(...brandRows());
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, rows.map((r) => r.map(cell).join(",")).join("\n") + "\n");
 console.log(`wrote ${path.relative(ROOT, OUT)} (${rows.length - 1} rows)`);
