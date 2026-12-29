@@ -147,6 +147,9 @@ export const MARKET_TEASERS = onByDefault(() => import.meta.env.VITE_FEATURE_MAR
 export const MARKET_FALLBACK = onByDefault(() => import.meta.env.VITE_FEATURE_MARKET_FALLBACK);
 export const CUSTOM_DATA_KIT = onByDefault(() => import.meta.env.VITE_FEATURE_CUSTOM_DATA_KIT);
 export const DATA_LICENCE = on(() => import.meta.env.VITE_FEATURE_DATA_LICENCE);
+// Persona re-run item 1 (S1): Ctrl+K and Search read /web/coverage/search (the /coverage source), with the local brand
+// list as the fallback while the route 404s. Needs SEARCH_COVERAGE. Default ON ("0" = off).
+export const COVERAGE_SEARCH = SEARCH_COVERAGE && onByDefault(() => import.meta.env.VITE_FEATURE_COVERAGE_SEARCH);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -170,6 +173,7 @@ export const DEFAULT_ON = [
   "MARKET_TEASERS",
   "MARKET_FALLBACK",
   "CUSTOM_DATA_KIT",
+  "COVERAGE_SEARCH",
 ];
 
 export const FLAGS = {
@@ -212,4 +216,5 @@ export const FLAGS = {
   MARKET_FALLBACK,
   CUSTOM_DATA_KIT,
   DATA_LICENCE,
+  COVERAGE_SEARCH,
 };

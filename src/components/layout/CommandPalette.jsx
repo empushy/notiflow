@@ -11,7 +11,8 @@ import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, COVERAGE_SEARCH, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
+import { coverageResults, searchCoverage } from "../../utils/coverage.js";
 import { FreeAccountTag } from "../explore/SignUpGate";
 import { needsAccount } from "../../utils/gated";
 import { searchWithAliases } from "../../utils/brandAliases";
@@ -43,6 +44,7 @@ export default function CommandPalette() {
   const [active, setActive] = useState(0);
   const [brands, setBrands] = useState([]);
   const [brandsFor, setBrandsFor] = useState("");   // the text the brand list answers (a miss only once it's back)
+  const [miss, setMiss] = useState(null); // COVERAGE_SEARCH: /coverage's "no" answer (headline + similar brands)
   const { isAuthenticated, isLoading } = useAuth0();
   const signedOut = !isAuthenticated && !isLoading;
   const nav = useNavigate();
@@ -87,16 +89,27 @@ export default function CommandPalette() {
     if (!open || text.length < 2) {
       setBrands([]);
       setBrandsFor("");
+      setMiss(null);
       return undefined;
     }
     let live = true;
     const t = setTimeout(() => {
-      loadMeta(API_URL)
-        .catch(() => null)
-        .then((meta) => searchWithAliases((s) => searchExploreBrands(API_URL, meta, s), text))
+      // Persona re-run item 1 (COVERAGE_SEARCH): the /coverage source first, so Ctrl+K and /coverage never disagree;
+      // the local Explore list (with its alias table) while the route 404s (api not deployed yet).
+      const local = () =>
+        loadMeta(API_URL)
+          .catch(() => null)
+          .then((meta) => searchWithAliases((s) => searchExploreBrands(API_URL, meta, s), text))
+          .then((rows) => ({ rows, miss: null }));
+      (COVERAGE_SEARCH ? searchCoverage(API_URL, text) : Promise.resolve(null))
+        .then((body) => {
+          if (!body) return local();
+          const r = coverageResults(body, text);
+          return { rows: r.brands, miss: r.miss };
+        })
         .then(
-          (rows) => live && (setBrands((rows || []).slice(0, 6)), setBrandsFor(text)),
-          () => live && (setBrands([]), setBrandsFor(text)),
+          ({ rows, miss: m }) => live && (setBrands((rows || []).slice(0, 6)), setMiss(m), setBrandsFor(text)),
+          () => live && (setBrands([]), setMiss(null), setBrandsFor(text)),
         );
     }, 180);
     return () => {
@@ -109,15 +122,38 @@ export default function CommandPalette() {
     const out = [];
     const qs = matchPages(QUESTIONS, q, 4);
     if (qs.length) out.push({ label: "Questions", items: qs.map((x) => ({ ...x, id: `q-${x.to}`, question: true })) });
-    if (brands.length) out.push({ label: "Brands", items: brands.map((b) => ({ label: b.name, hint: b.market, to: `/watch/${b.slug}`, id: `b-${b.slug}`, brand: true })) });
+    // coverage rows carry channel + since (hint), the alias and the thin-history line (note), in /coverage's words
+    if (brands.length)
+      out.push({
+        label: "Brands",
+        items: brands.map((b) => ({
+          label: b.name,
+          hint: b.channels || b.market,
+          note: [b.alias, b.history].filter(Boolean).join(" · "),
+          to: b.to || `/watch/${b.slug}`,
+          id: `b-${b.slug || b.name}`,
+          brand: true,
+        })),
+      });
     const ps = matchPages(pages, q, q.trim() ? 6 : 5);
     if (ps.length) out.push({ label: "Pages", items: ps.map((x) => ({ ...x, id: `p-${x.to}` })) });
     // nothing matches the text (no brand, question or page): check whether we track it, or ask for it (open to all)
     const text = q.trim();
+    // a coverage miss: /coverage's headline, the similar brands we track, then the request row
+    if (COVERAGE_SEARCH && miss && brandsFor === text && !brands.length) {
+      const sim = miss.similar.map((h) => ({
+        label: h.name,
+        hint: "Similar brand we track",
+        to: h.key ? `/watch/${h.slug || h.key}` : coverageHref(h.name),
+        id: `s-${h.slug || h.name}`,
+      }));
+      out.push({ label: miss.headline, items: [...sim, { label: `Request ${text}`, hint: "Check or ask", to: coverageHref(text), id: "coverage" }] });
+      return out;
+    }
     if (SEARCH_COVERAGE && text.length >= 2 && brandsFor === text && !brands.length && !out.length)
       out.push({ label: "Brands", items: [{ label: `Request ${text}`, hint: "Not tracked yet? Check or ask", to: coverageHref(text), id: "coverage" }] });
     return out;
-  }, [q, brands, brandsFor, pages]);
+  }, [q, brands, brandsFor, pages, miss]);
   const flat = groups.flatMap((g) => g.items);
   const cur = flat[Math.min(active, flat.length - 1)] || null;
 
@@ -197,7 +233,10 @@ export default function CommandPalette() {
                       onClick={() => go(it)}
                       className={`mx-2 flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-lg px-3 text-sm ${on ? "bg-pink-50 text-pink-900" : "text-slate-800"}`}
                     >
-                      <span className="min-w-0 truncate font-semibold">{it.label}</span>
+                      <span className="flex min-w-0 flex-col py-1">
+                        <span className="min-w-0 truncate font-semibold">{it.label}</span>
+                        {it.note ? <span className={`min-w-0 truncate text-xs ${on ? "text-pink-900" : "text-slate-600"}`}>{it.note}</span> : null}
+                      </span>
                       <span className="flex min-w-0 shrink items-center gap-2">
                         <span className={`min-w-0 truncate text-xs ${on ? "text-pink-900" : "text-slate-600"}`}>{it.hint}</span>
                         {locked && <FreeAccountTag className="shrink-0" />}

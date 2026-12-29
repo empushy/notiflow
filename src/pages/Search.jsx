@@ -13,6 +13,7 @@ import { cleanJoin } from "../utils/explore";
 import Loader from "../partials/dashboard/Loader";
 import PushDetail from "../components/push/PushDetail";
 import AskToAdd from "../components/coverage/AskToAdd";
+import CoverageLine from "../components/coverage/CoverageLine";
 import { brandKey, brandNames, canonicalName, isAlias } from "../utils/brandAliases";
 import { coverageHref, searchTerm } from "../utils/searchMiss";
 import { SEARCH_COVERAGE } from "../flags.js";
@@ -661,6 +662,7 @@ function Search({ embedded = false }) {
                   {SEARCH_COVERAGE && (
                     <div className="mx-auto mt-8 max-w-xl space-y-4 border-t border-slate-200 pt-6">
                       <p className="text-base text-slate-700">Looking for a brand?</p>
+                      <CoverageLine term={missTerm} />
                       <div className="flex flex-wrap items-center justify-center gap-3">
                         <Link to={coverageHref(missTerm)} className={btnSecondary}>
                           Check which brands we track

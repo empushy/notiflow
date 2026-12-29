@@ -49,6 +49,49 @@ export function checkBrand(apiUrl, q, fetchImpl = globalThis.fetch) {
   return getJson(apiUrl, `/web/coverage/check?q=${encodeURIComponent(q)}`, fetchImpl);
 }
 
+// Persona re-run 2026-12-29 item 1 (S1, COVERAGE_SEARCH): Ctrl+K and Search read the same source as /coverage,
+// GET /web/coverage/search?q= -> {brands: [brand row], alias_of, miss} (api engineer/coverage-1229). null when the
+// route is missing (404, api not deployed yet) or unreachable: callers then fall back to their local brand list.
+export async function searchCoverage(apiUrl, q, fetchImpl = globalThis.fetch) {
+  const text = String(q || "").trim();
+  if (text.length < 2) return null;
+  try {
+    const body = await getJson(apiUrl, `/web/coverage/search?q=${encodeURIComponent(text)}`, fetchImpl);
+    return body && typeof body === "object" && Array.isArray(body.brands) ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+// One result row per brand, in /coverage's words: channel + since ("Mobile push, since December 2026"), the thin
+// history line only when thin, and the alias ("Penneys -> Primark"). `to`: the brand page when the API has a push
+// page (key), else /coverage for that name.
+export function coverageResults(body, query = "") {
+  if (!body || !Array.isArray(body.brands)) return { brands: [], alias: "", miss: null };
+  const alias = body.alias_of ? `${String(query).trim()} -> ${body.alias_of}` : "";
+  const brands = body.brands
+    .filter((b) => b && typeof b.name === "string" && b.name.trim())
+    .map((b) => ({
+      name: b.name,
+      slug: b.slug || "",
+      key: b.key ?? null,
+      market: b.market?.label || "",
+      channels: channelLines(b).join(" · "),
+      history: b.history?.thin_history && typeof b.history.line === "string" ? b.history.line : "",
+      alias: alias && b.name === body.alias_of ? alias : "",
+      to: b.key ? `/watch/${b.slug || b.key}` : `/coverage?q=${encodeURIComponent(b.name)}`,
+    }));
+  const m = body.miss;
+  const miss =
+    !brands.length && m
+      ? {
+          headline: `We don't track ${m.query || String(query).trim()} yet.`,
+          similar: (m.similar || []).filter((s) => s && s.name).slice(0, 8),
+        }
+      : null;
+  return { brands, alias, miss };
+}
+
 export async function suggestBrands(apiUrl, q, fetchImpl = globalThis.fetch) {
   const body = await getJson(apiUrl, `/web/coverage/suggest?q=${encodeURIComponent(q || "")}`, fetchImpl);
   return (body.brands || []).slice(0, 8);
