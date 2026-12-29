@@ -83,6 +83,8 @@ export function CopyCheckResult({ r }) {
   const E = r.emoji;
   const S = r.send_times;
   const noOffer = O.type === "none";
+  // The model can find an offer whose position in the text it did not read (type "other"): say so, no Yes/No.
+  const posUnread = !noOffer && O.visible_in_first_40 == null;
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <Card title="Length">
@@ -103,15 +105,17 @@ export function CopyCheckResult({ r }) {
         </p>
       </Card>
 
-      <Card title="Offer in the first 40 characters" tone={noOffer ? "slate" : O.visible_in_first_40 ? "good" : "warn"}>
+      <Card title="Offer in the first 40 characters" tone={noOffer || posUnread ? "slate" : O.visible_in_first_40 ? "good" : "warn"}>
         {noOffer ? (
           <p>No offer found in this draft.</p>
+        ) : posUnread ? (
+          <p>This draft names an offer, but its position in the text was not read.</p>
         ) : (
           <p className="text-base font-semibold text-slate-950">
             {O.visible_in_first_40 ? "Yes, the offer shows within 40 characters." : "No, the offer comes after 40 characters."}
           </p>
         )}
-        {!noOffer && (
+        {!noOffer && !posUnread && O.visible && (
           <p className="mt-2 flex gap-3 text-xs">
             {CUTS.map((c) => (
               <span key={c} className={O.visible[c] ? "text-emerald-700" : "text-amber-800"}>
