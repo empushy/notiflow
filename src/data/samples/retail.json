@@ -8,10 +8,7 @@
       "active_day_share": 0.79,
       "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
       "busiest_hour": 17,
-      "busiest_day": {
-        "date": "2026-12-01",
-        "index": 120
-      },
+      "busiest_day": null,
       "days": [
         {
           "date": "2026-12-01",
@@ -220,7 +217,9 @@
           "at": "2026-12-04T18:01:28.000Z",
           "text": "Etsy's most sought-after-gifts 🎁. Snap up original presents from the Top 100 Holiday Gifts collection."
         }
-      ]
+      ],
+      "busiest_note": "steady",
+      "every_day": false
     }
   ]
 }

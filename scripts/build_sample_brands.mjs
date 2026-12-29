@@ -79,6 +79,29 @@ async function get(url) {
   return r.json();
 }
 
+// Busiest day (persona run 3 item 17): a day is "busiest" only when it clearly stands out: the single highest index
+// and at least BUSIEST_LEAD above the brand's median day. A brand that sends the same every day (Woodoku: index 103
+// on all 28 days) has no busiest day (busiest_note "steady"); several days sharing the top index have none either
+// (busiest_note "tied"). Before, the first day of the window won every tie ("1 Dec").
+const BUSIEST_LEAD = 1.15;
+function busiestDay(days) {
+  const v = (days || []).filter((d) => typeof d.index === "number");
+  if (!v.length) return { busiest_day: null, busiest_note: null };
+  const top = Math.max(...v.map((d) => d.index));
+  const tops = v.filter((d) => d.index === top);
+  const sorted = v.map((d) => d.index).sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)];
+  if (top < BUSIEST_LEAD * median) return { busiest_day: null, busiest_note: "steady" };
+  if (tops.length > 1) return { busiest_day: null, busiest_note: "tied" };
+  return { busiest_day: { date: tops[0].date, index: top }, busiest_note: null };
+}
+
+// Days with a push over the days with data only (a gap day, index null, is not a day without a push).
+function activeShare(days) {
+  const v = (days || []).filter((d) => typeof d.index === "number");
+  return v.length ? v.filter((d) => d.index > 0).length / v.length : null;
+}
+
 async function brand(name, slug, to, display) {
   const from = addDays(to, -27);
   const bd = await get(`${API}/web/brands/breakdown?${new URLSearchParams({ brand: name, days: "30" })}`);
@@ -98,8 +121,8 @@ async function brand(name, slug, to, display) {
     }
     process.stdout.write(`  ${name} ${start}..${end}: ok\n`);
   }
-  const busiest = days.reduce((b, d) => (!b || d.index > b.index ? d : b), null);
-  const active = days.length ? days.filter((d) => d.index > 0).length / days.length : null;
+  const { busiest_day: busiest, busiest_note } = busiestDay(days);
+  const active = activeShare(days);
   const tabs = cleanTabs(
     (bd.tabs || [])
       .filter((t) => ["types", "context", "triggers"].includes(t.key))
@@ -112,7 +135,9 @@ async function brand(name, slug, to, display) {
     active_day_share: active == null ? null : Math.round(active * 100) / 100,
     coverage_label: coverageLabel(active),
     busiest_hour: bd.busiest_hour ? bd.busiest_hour.hour : null,
-    busiest_day: busiest ? { date: busiest.date, index: busiest.index } : null,
+    busiest_day: busiest,
+    busiest_note,
+    every_day: active === 1,
     days,
     tabs,
     tone: emotion ? toneTeaser(emotion.items) : [],

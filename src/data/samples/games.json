@@ -8,10 +8,7 @@
       "active_day_share": 1,
       "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
       "busiest_hour": 17,
-      "busiest_day": {
-        "date": "2026-12-01",
-        "index": 103
-      },
+      "busiest_day": null,
       "days": [
         {
           "date": "2026-12-01",
@@ -185,7 +182,9 @@
           "at": "2026-12-25T17:34:30.000Z",
           "text": "Victory is yours!. Beat your highscore today! 🏆."
         }
-      ]
+      ],
+      "busiest_note": "steady",
+      "every_day": true
     },
     {
       "name": "F1 Clash",
@@ -193,10 +192,7 @@
       "active_day_share": 0.61,
       "coverage_label": "Coverage: fair (pushes on at least half the days); read as directional",
       "busiest_hour": 19,
-      "busiest_day": {
-        "date": "2026-12-13",
-        "index": 316
-      },
+      "busiest_day": null,
       "days": [
         {
           "date": "2026-12-01",
@@ -374,7 +370,9 @@
           "at": "2026-12-17T12:08:28.000Z",
           "text": "Festive Pit Pass 🎄. The second Festive Pit Pass is here! Upgrade to Premium for elite rewards, VIP perks, Crate Queuing, and more."
         }
-      ]
+      ],
+      "busiest_note": "tied",
+      "every_day": false
     }
   ]
 }

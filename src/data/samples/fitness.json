@@ -8,10 +8,7 @@
       "active_day_share": 1,
       "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
       "busiest_hour": 9,
-      "busiest_day": {
-        "date": "2026-12-01",
-        "index": 100
-      },
+      "busiest_day": null,
       "days": [
         {
           "date": "2026-12-01",
@@ -165,7 +162,9 @@
           "at": "2026-12-26T09:00:03.000Z",
           "text": "💪 Every step matters."
         }
-      ]
+      ],
+      "busiest_note": "steady",
+      "every_day": true
     }
   ]
 }

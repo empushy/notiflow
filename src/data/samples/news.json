@@ -224,12 +224,14 @@
           "at": "2026-12-03T15:47:29.000Z",
           "text": "RTÉ News. Teenager and woman, 41, both convicted of Scarlett Faulkner's murder in Co Tipperary last March."
         }
-      ]
+      ],
+      "busiest_note": null,
+      "every_day": true
     },
     {
       "name": "The Irish Times",
       "slug": "the-irish-times",
-      "active_day_share": 0.5,
+      "active_day_share": 1,
       "coverage_label": "Coverage: fair (pushes on at least half the days); read as directional",
       "busiest_hour": 13,
       "busiest_day": {
@@ -432,7 +434,9 @@
           "at": "2026-12-19T16:31:50.000Z",
           "text": "'Blunt' Analysis. Is Blackrock Clinic founder James Sheehan correct on value for money in public hospitals?."
         }
-      ]
+      ],
+      "busiest_note": null,
+      "every_day": true
     }
   ]
 }

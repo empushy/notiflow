@@ -209,7 +209,9 @@
           "at": "2026-12-05T08:02:17.000Z",
           "text": "Check Your Free Coins⚠️. Don't forget to use them!."
         }
-      ]
+      ],
+      "busiest_note": null,
+      "every_day": false
     },
     {
       "name": "ReelShort",
@@ -418,7 +420,9 @@
           "at": "2026-12-05T20:31:29.000Z",
           "text": "All 87 Eps Free | I Swapped Bodies with My Nemesis. You wake up in your nemesis’ body. Is this a disaster, or the start of unexpected romance? — All 87 episodes free for a limited time. Streaming now!."
         }
-      ]
+      ],
+      "busiest_note": null,
+      "every_day": true
     }
   ]
 }

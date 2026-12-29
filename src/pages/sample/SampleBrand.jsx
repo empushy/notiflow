@@ -195,9 +195,9 @@ function SampleView({ market, data }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Tile value={pct(b.active_day_share)} label="of days had a push" />
+        <Tile value={b.active_day_share === 1 ? "Every day" : pct(b.active_day_share)} label={b.active_day_share === 1 ? "a push on each of the 28 days" : "of days had a push"} />
         <Tile value={hh(b.busiest_hour)} label="busiest send hour (Irish time)" />
-        <Tile value={b.busiest_day ? dateText(b.busiest_day.date).replace(/ \d{4}$/, "") : "–"} label="busiest day" />
+        <Tile value={b.busiest_day ? dateText(b.busiest_day.date).replace(/ \d{4}$/, "") : b.busiest_note === "steady" ? "None" : b.busiest_note === "tied" ? "Several" : "–"} label={b.busiest_note === "steady" ? "busiest day: much the same every day" : b.busiest_note === "tied" ? "busiest days tie" : "busiest day"} />
       </div>
       <p className="text-sm text-slate-600">{b.coverage_label}</p>
 
