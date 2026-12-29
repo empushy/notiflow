@@ -1,0 +1,148 @@
+// Similar-brands cohorts (REQUEST-2026-12-29-every-persona-buys B; VITE_FEATURE_COHORT, default on). API: /web/cohort
+// (its own COHORT_ENABLED flag). A rival we do not track gets "We don't track X yet. Here are similar brands we do
+// track" and a cohort view: the typical brand in the cohort, aggregates only. Pure helpers + fetches, so node --test
+// can import this file.
+//
+// Rules (the request's B rules): always labelled a similar-brands cohort, never "we track X"; aggregates only; the API
+// sends nothing under 5 members with data and the page then says nothing about it; no member count anywhere, no
+// per-member figure, no volume, nothing about how data is captured.
+import { CONTACT_EMAIL } from "../constants.js";
+
+export const MIN_MEMBERS = 5;
+export const MAX_MEMBERS = 12;
+export const SLOT_NAME = "Your rivals' cohort";
+export const TONE_LABELS = {
+  excitement: "Excitement & joy",
+  urgency: "Urgency & alerts",
+  concern: "Concern & tension",
+  curiosity: "Curiosity & intrigue",
+  calm: "Calm & supportive",
+};
+// Explore sector keys the API names for a market view (push_market_view.key).
+const MARKET_LABELS = { games: "Games", lifestyle: "Lifestyle & health", retail: "Shopping & beauty", news: "News",
+  streaming: "Streaming & entertainment", books: "Books & reading", web: "Web push" };
+export function marketLabel(key) {
+  return MARKET_LABELS[key] || "this market";
+}
+export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+export function cohortHeadline(query) {
+  const q = String(query || "").trim();
+  return q ? `We don't track ${q} yet. Here are similar brands we do track.` : "Similar brands we track.";
+}
+
+// One line under the headline that says what the charts are (never implies the searched brand is in them).
+export function cohortExplainer(query, label) {
+  const q = String(query || "").trim();
+  const what = label ? `${label}: ` : "";
+  return `${what}a similar-brands cohort. The charts show the typical brand in this cohort${q ? `, not ${q} itself` : ""}.`;
+}
+
+export function cohortHref(query) {
+  const q = String(query || "").trim().slice(0, 80);
+  return q ? `/cohort?q=${encodeURIComponent(q)}` : "/cohort";
+}
+
+export function pct(share) {
+  return typeof share === "number" && Number.isFinite(share) ? `${Math.round(share * 100)}%` : "–";
+}
+
+export function hourLabel(h) {
+  if (typeof h !== "number" || !Number.isFinite(h)) return "";
+  const hh = Math.round(h) % 24;
+  return `${String(hh).padStart(2, "0")}:00`;
+}
+
+// Rows for a share chart: [{label, share}] with labels resolved; empty/invalid shares dropped.
+export function toneRows(tone) {
+  return (tone || [])
+    .filter((t) => typeof t?.share === "number")
+    .map((t) => ({ label: TONE_LABELS[t.key] || t.key, share: t.share }))
+    .sort((a, b) => b.share - a.share);
+}
+
+export function weekdayRows(weekday) {
+  return (weekday || []).map((share, i) => ({ label: DAYS[i], share })).filter((r) => typeof r.share === "number");
+}
+
+// The member list a user edits: add (known key, no duplicate, at most MAX_MEMBERS), remove (never below 0).
+export function addMember(members, m) {
+  const list = members || [];
+  if (!m?.key || list.some((x) => x.key === m.key) || list.length >= MAX_MEMBERS) return list;
+  return [...list, { key: m.key, name: m.name, channels: m.channels || [] }];
+}
+
+export function removeMember(members, key) {
+  return (members || []).filter((m) => m.key !== key);
+}
+
+export function sameMembers(a, b) {
+  const ka = (a || []).map((m) => m.key).sort().join(",");
+  const kb = (b || []).map((m) => m.key).sort().join(",");
+  return ka === kb;
+}
+
+// The EUR 400 one-off report (pricingPlans REPORT_LINE) asked for this cohort, by email.
+export function reportMailto(query, members) {
+  const names = (members || []).map((m) => m.name).join(", ");
+  const subject = `NotiFlow competitor report: brands similar to ${String(query || "").trim() || "my rival"}`;
+  const body = `Hello, I'd like the one-off competitor report for this cohort: ${names}.`;
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+async function token(getToken) {
+  if (!getToken) return null;
+  try {
+    return await getToken();
+  } catch {
+    return null;
+  }
+}
+
+async function call(apiUrl, path, { getToken, method = "GET", body, fetchImpl = globalThis.fetch } = {}) {
+  const t = await token(getToken);
+  const headers = { ...(t ? { Authorization: `Bearer ${t}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) };
+  const r = await fetchImpl(`${apiUrl || ""}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  let json = null;
+  try {
+    json = await r.json();
+  } catch {
+    json = null;
+  }
+  if (!r.ok) throw Object.assign(new Error(json?.error || `cohort ${r.status}`), { status: r.status, body: json });
+  return json;
+}
+
+export function fetchSimilar(apiUrl, q, { sector, market, fetchImpl } = {}) {
+  const p = new URLSearchParams({ q });
+  if (sector) p.set("sector", sector);
+  if (market) p.set("market", market);
+  return call(apiUrl, `/web/cohort/similar?${p}`, { fetchImpl });
+}
+
+// The view for a searched rival (?q=, the cohort the API picks) or for a user-edited member list (signed in).
+export function fetchCohortView(apiUrl, { q, members, sector, window = "8w", getToken, fetchImpl } = {}) {
+  const p = new URLSearchParams({ window });
+  if (members) p.set("members", members.map((m) => m.key).join(","));
+  else p.set("q", q || "");
+  if (sector && !members) p.set("sector", sector);
+  return call(apiUrl, `/web/cohort/view?${p}`, { getToken, fetchImpl });
+}
+
+export async function suggestMembers(apiUrl, q, fetchImpl) {
+  const body = await call(apiUrl, `/web/cohort/suggest?q=${encodeURIComponent(q || "")}`, { fetchImpl });
+  return (body?.brands || []).slice(0, 8);
+}
+
+export function saveCohortSlot(apiUrl, { members, query, getToken, fetchImpl }) {
+  return call(apiUrl, "/web/watchlist/cohort", {
+    method: "PUT",
+    getToken,
+    fetchImpl,
+    body: { name: SLOT_NAME, query, members: (members || []).map((m) => m.key) },
+  });
+}
+
+export function loadCohortSlot(apiUrl, { getToken, fetchImpl }) {
+  return call(apiUrl, "/web/watchlist/cohort", { getToken, fetchImpl });
+}

@@ -27,6 +27,7 @@ import {
   EMAIL_SENDERS,
   EMAIL_INSIGHTS,
   COVERAGE_CHECK,
+  COHORT,
   WEEKLY_BRIEF,
   SAMPLE_BRAND_PAGE,
 } from "./flags.js";
@@ -96,6 +97,8 @@ export const ROUTES = [
   { path: "/check", muted: true, Page: page(() => import("./pages/check/Check")) },
   // "Do you track my rivals?" (REQUEST-2026-12-20 item 3); off unless VITE_FEATURE_COVERAGE_CHECK=1
   { path: "/coverage", flag: COVERAGE_CHECK, muted: true, Page: page(() => import("./pages/Coverage")) },
+  // Similar-brands cohort for a rival we don't track (REQUEST-2026-12-29 B); public, editing needs a free account.
+  { path: "/cohort", flag: COHORT, muted: true, Page: page(() => import("./pages/Cohort")) },
   // Campaign Insights: hidden until its labels are refreshed (decision 33). Kept behind VITE_FEATURE_CAMPAIGN_INSIGHTS;
   // with the flag off the URL lands on Explore (REDIRECTS).
   { path: "/campaign-insights", flag: CAMPAIGN_INSIGHTS, auth: true, muted: true, Page: page(() => import("./pages/CampaignInsights")) },
