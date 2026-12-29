@@ -23,7 +23,7 @@ import BrandCombobox from "../../components/ui/BrandCombobox";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { ExploreTabs } from "./Explore";
-import { API_URL, EMAIL_PUBLIC_CHART } from "../../flags.js";
+import { API_URL, EMAIL_PUBLIC_CHART, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import SrHeatTable from "../../components/ui/SrHeatTable";
 import { DEFAULT_SEGMENT, LANGUAGE_NAMES, SECTOR_NAMES, SEGMENT_NAMES, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
 import { emailSectorOptions } from "../../utils/marketList.js";
@@ -115,24 +115,26 @@ function MoreFilters({ filters, onPick, signedOut }) {
   };
   const scope = `${filters.market}|${filters.sector}|${filters.segment || DEFAULT_SEGMENT}`;
   const pickSelect = (name) => (e) => onPick({ [name]: e.target.value }, signedOut && e.target.value !== "all");
+  const gated = (label) => (signedOut && SIGNED_OUT_PREVIEWS ? `${label} (free account)` : label);
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
       <label className="sr-only" htmlFor="email-sector">Sector</label>
       <select id="email-sector" className={select} value={filters.sector} onChange={pickSelect("sector")}>
         <option value="all">All sectors</option>
         {/* one market list (persona re-run item 10): the push names and order first, then the email-only sectors */}
-        {emailSectorOptions(SECTOR_NAMES).map(({ key: k, label }) => <option key={k} value={k}>{label}</option>)}
+        {/* run 3 item 11: signed out, the gate shows on each option before it is picked */}
+        {emailSectorOptions(SECTOR_NAMES).map(({ key: k, label }) => <option key={k} value={k}>{gated(label)}</option>)}
       </select>
       <label className="sr-only" htmlFor="email-segment">Kind of sender</label>
       <select id="email-segment" className={select} value={filters.segment || DEFAULT_SEGMENT}
         onChange={(e) => onPick({ segment: e.target.value }, signedOut && e.target.value !== DEFAULT_SEGMENT)}>
-        {Object.entries(SEGMENT_NAMES).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-        <option value="all">All kinds of sender</option>
+        {Object.entries(SEGMENT_NAMES).map(([k, label]) => <option key={k} value={k}>{k === DEFAULT_SEGMENT ? label : gated(label)}</option>)}
+        <option value="all">{gated("All kinds of sender")}</option>
       </select>
       <label className="sr-only" htmlFor="email-language">Language</label>
       <select id="email-language" className={select} value={filters.language} onChange={pickSelect("language")}>
         <option value="all">All languages</option>
-        {Object.entries(LANGUAGE_NAMES).filter(([k]) => k !== "no").map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        {Object.entries(LANGUAGE_NAMES).filter(([k]) => k !== "no").map(([k, label]) => <option key={k} value={k}>{gated(label)}</option>)}
       </select>
       {filters.brand ? (
         <span className={`${chip(true)} pr-1`}>
@@ -233,11 +235,14 @@ function Pending({ market }) {
 }
 
 // ------------------------------------------------------------------------------------------------ summary cards
-function SummaryCard({ view, filters, signedOut, paid, beta, labels }) {
+function SummaryCard({ view, filters, signedOut, paid, beta, labels, teaser = null }) {
   const hidden = (view.slug === "welcome" && !beta) || (view.need === "labels" && !labels.access);
   const locked = (signedOut && view.need !== "public") || (signedOut && !isOpenView(filters));
-  const skip = hidden || locked || view.need === "paid" || (view.need === "labels" && labels.sample);
-  const state = useEmailView(view.api, filters, { skip });
+  // Run 3 item 11: the open "When brands send" card reads the overview the page has already asked for (no second wait)
+  const fromTeaser = !!teaser && view.api === "overview" && isOpenView(filters);
+  const skip = hidden || locked || fromTeaser || view.need === "paid" || (view.need === "labels" && labels.sample);
+  const fetched = useEmailView(view.api, filters, { skip });
+  const state = fromTeaser ? { data: teaser } : fetched;
   const to = `/explore/email/${view.slug}${writeEmailFilters(filters)}${labels.sample && view.need === "labels" ? `${writeEmailFilters(filters) ? "&" : "?"}sample=1` : ""}`;
   if (hidden) return null;
   if (view.need === "labels" && labels.sample) {
@@ -300,6 +305,50 @@ function PublicChart({ d }) {
   );
 }
 
+// Run 3 (Claire, SIGNED_OUT_PREVIEWS): signed out, one line and one chart per country (FR, ES, IT, BE) from the public
+// overview at the default look-back. A country the API keeps for accounts (401) is left out silently; nothing shows
+// until the API opens the country teaser (same rule as sector links).
+const PREVIEW_COUNTRIES = ["FR", "ES", "IT", "BE"];
+function CountryPreview() {
+  const [rows, setRows] = useState([]);
+  useEffect(() => {
+    if (!SIGNED_OUT_PREVIEWS) return undefined;
+    let live = true;
+    Promise.all(
+      PREVIEW_COUNTRIES.map((m) =>
+        fetchEmailView(API_URL, "overview", { market: m, window: "8w" }).then(
+          (d) => ({ market: m, d }),
+          () => null,
+        ),
+      ),
+    ).then((list) => live && setRows(list.filter((r) => r && publicDayparts(r.d))));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!rows.length) return null;
+  return (
+    <Section title="Country by country" aside={<span className="text-sm text-slate-600">Last 8 weeks · local time</span>}>
+      <ul className="grid gap-4 sm:grid-cols-2" data-country-preview>
+        {rows.map(({ market, d }) => {
+          const c = publicDayparts(d);
+          const line = message("when", { ...d, teaser: true });
+          return (
+            <li key={market} className="space-y-2">
+              <h3 className="text-sm font-semibold text-slate-900">{marketName(market)}</h3>
+              {line ? <p className="text-sm text-slate-700">{line}</p> : null}
+              <ul aria-label={`${marketName(market)}: share of a typical brand's emails by time of day`}>
+                {c.rows.map((r) => <Meter key={r.label} label={r.label} value={r.share} max={Math.max(...c.rows.map((x) => x.share)) * 1.15} valueText={r.text} />)}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-sm max-sm:text-base text-slate-600">Each brand counts once. Every country and language view is free with an account.</p>
+    </Section>
+  );
+}
+
 // Signed out: the open view's card, then one line naming the other views (each opens its sign-up gate), not a padlocked
 // card per view (UX round 2, 2026-12-19).
 function Summary({ filters, signedOut, paid, beta, labels, teaser = null }) {
@@ -328,10 +377,11 @@ function Summary({ filters, signedOut, paid, beta, labels, teaser = null }) {
       <div className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
           {open.map((v) => (
-            <SummaryCard key={v.slug} view={v} filters={filters} signedOut={signedOut} paid={paid} beta={beta} labels={labels} />
+            <SummaryCard key={v.slug} view={v} filters={filters} signedOut={signedOut} paid={paid} beta={beta} labels={labels} teaser={teaser} />
           ))}
         </div>
         {isOpenView(filters) && <PublicChart d={teaser} />}
+        {isOpenView(filters) && <CountryPreview />}
         <p className="text-base text-slate-700">
           With a free account: {links(more)}.{watch.length ? <> {links(watch)} {comeWith(watch.map((v) => v.title))} with Watchlist.</> : null}
         </p>
@@ -341,7 +391,7 @@ function Summary({ filters, signedOut, paid, beta, labels, teaser = null }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {EMAIL_VIEWS.map((v) => (
-        <SummaryCard key={v.slug} view={v} filters={filters} signedOut={signedOut} paid={paid} beta={beta} labels={labels} />
+        <SummaryCard key={v.slug} view={v} filters={filters} signedOut={signedOut} paid={paid} beta={beta} labels={labels} teaser={teaser} />
       ))}
     </div>
   );

@@ -5,13 +5,13 @@
 //   TrendTeaser    the 12-month market line, when the API sends one (`trend_52w` on a card or `trend`); else nothing
 //   MarketFallback a thin brand: "Market view: <market> · <brand> joins as history builds (since <month>)" + the chart
 import React from "react";
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { box } from "./parts";
 import { useExplore } from "./Sections";
-import { MARKET_FALLBACK, MARKET_TEASERS } from "../../flags.js";
+import { MARKET_FALLBACK, MARKET_TEASERS, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import { listedMarketsView, marketName } from "../../utils/marketList.js";
-import { findMarketCard, longTrend, marketViewLabel, weekChangeLine } from "../../utils/marketView.js";
+import { findMarketCard, gapRuns, indexDomain, lastIndex, longTrend, marketViewLabel, weekChangeLine } from "../../utils/marketView.js";
 import { indexVsUsual } from "../../utils/pace";
 
 const pct = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
@@ -28,17 +28,31 @@ export function useMarketCard(market) {
   return { loading: !!state.loading, card: d ? findMarketCard(d, market, (k) => marketName(k)) : null, data: d };
 }
 
+// Run 3 items 19 + 20: the y axis is floored at 0, and weeks with no figure are a shaded, labelled "No data" band with
+// a break in the line (never a line across missing months, never a zero).
 function IndexLine({ rows, name, height = 160 }) {
+  const gaps = gapRuns(rows);
   return (
-    <div style={{ height }} role="img" aria-label={`${name}: each full week against the usual week; latest ${indexVsUsual(rows[rows.length - 1]?.index)}`}>
+    <div style={{ height }} role="img" aria-label={`${name}: each full week against the usual week; latest ${indexVsUsual(lastIndex(rows))}${gaps.length ? "; breaks where there is no data" : ""}`}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
           <CartesianGrid stroke="#f1f5f9" vertical={false} />
           <XAxis dataKey="week" tickFormatter={short} tick={TICK} interval="preserveStartEnd" minTickGap={24} />
-          <YAxis tick={TICK} domain={["dataMin - 10", "dataMax + 10"]} allowDecimals={false} />
+          <YAxis tick={TICK} domain={indexDomain(rows)} allowDecimals={false} allowDataOverflow />
+          {gaps.map((g) => (
+            <ReferenceArea
+              key={g.from}
+              x1={g.from}
+              x2={g.to}
+              fill="#e2e8f0"
+              fillOpacity={0.6}
+              ifOverflow="extendDomain"
+              label={{ value: "No data", position: "insideTop", fontSize: 11, fill: "#475569" }}
+            />
+          ))}
           <ReferenceLine y={100} stroke="#94a3b8" strokeDasharray="3 3" />
-          <Tooltip formatter={(v) => [indexVsUsual(v), "Pushes per app"]} labelFormatter={(w) => `Week of ${short(w)}`} />
-          <Line type="monotone" dataKey="index" stroke="#be185d" strokeWidth={2} dot={false} isAnimationActive={false} />
+          <Tooltip formatter={(v) => [v == null ? "No data" : indexVsUsual(v), "Pushes per app"]} labelFormatter={(w) => `Week of ${short(w)}`} />
+          <Line type="monotone" dataKey="index" stroke="#be185d" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -76,6 +90,29 @@ export function TrendTeaser({ market = "all", label = "All markets" }) {
   const state = useExplore("overview", {}, { skip: !MARKET_TEASERS });
   const d = state.data;
   const card = market === "all" ? null : findMarketCard(d, market, (k) => marketName(k));
+  // Run 3 item 10 (SIGNED_OUT_PREVIEWS): all markets = one 12-month card per market (each against its own usual week)
+  if (market === "all" && SIGNED_OUT_PREVIEWS && !d?.trend) {
+    const cards = (listedMarketsView(d)?.markets || [])
+      .map((m) => ({ key: m.key, name: marketName(m.key, m.label), rows: longTrend(m.trend_52w) }))
+      .filter((m) => m.rows);
+    if (!cards.length) return null;
+    return (
+      <section className="space-y-3" data-trend-cards>
+        <div>
+          <h2 className="text-base font-semibold text-slate-900">The last 12 months, market by market</h2>
+          <p className="text-sm text-slate-600">Pushes per app, each week against the market&apos;s usual week of the year (dashed). Shaded: no data.</p>
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {cards.map((m) => (
+            <li key={m.key} className={box}>
+              <h3 className="text-sm font-semibold text-slate-900">{m.name}</h3>
+              <IndexLine rows={m.rows} name={`${m.name}, 12 months`} height={130} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   const rows = longTrend(card ? card.trend_52w : d?.trend);
   if (!rows) return null;
   return (

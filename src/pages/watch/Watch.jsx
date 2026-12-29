@@ -25,7 +25,8 @@ import SampleLink from "../../components/ui/SampleLink";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
-import { API_URL, COMING_UP, WEEKLY_BRIEF } from "../../flags.js";
+import { API_URL, BRAND_PREVIEW, COMING_UP, WEEKLY_BRIEF } from "../../flags.js";
+import { CoverageBrandBody, useCoverageBrand } from "../../components/watch/BrandPreview";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
 import { brandBySlug, pushRecent, searchBrands } from "../../utils/brands";
 import { CAVEAT, fmtDay, marketList, watchMarketName } from "../../utils/watchlist";
@@ -263,7 +264,44 @@ export function WatchHome() {
 
 // One brand page for everyone. A watched brand (Watchlist data for this slug) gets its changes, offers and send hours
 // first; every brand gets the rhythm and the labels (top 3 free, all for Watchlist customers, decided by the API).
+// Persona run 3 (BRAND_PREVIEW): signed out, a brand page opens as a preview (its coverage, one chart, the market view
+// for a thin brand, its own email when ready) with the free-account step under it, instead of only the sign-in wall.
 export function WatchBrand() {
+  const { isAuthenticated, isLoading } = useAuth0();
+  if (BRAND_PREVIEW && !isLoading && !isAuthenticated) return <WatchBrandPreview />;
+  return <WatchBrandFull />;
+}
+
+function WatchBrandPreview() {
+  const { slug } = useParams();
+  const brand = useCoverageBrand(slug);
+  const name = brand?.name || null;
+  return (
+    <AppShell title={name || "Brand"} path={`/watch/${slug}`} width="max-w-5xl" className="space-y-8">
+      <PageHead
+        crumbs={[{ to: "/watch", label: "Watch" }, { label: name || "Brand" }]}
+        title={name || (brand === undefined ? "Loading…" : "Brand not found")}
+        purpose={brand?.market?.label || null}
+      />
+      {brand === undefined ? (
+        <LoadingState label="Loading this brand…" />
+      ) : !brand ? (
+        <Card title="We don't track this brand">
+          <p className="text-sm max-sm:text-base text-slate-700">
+            <Link to={`/coverage?q=${encodeURIComponent(slug.replace(/-+/g, " "))}`} className="font-semibold text-pink-700 hover:underline">
+              Check which brands we track&nbsp;→
+            </Link>
+          </p>
+        </Card>
+      ) : (
+        <CoverageBrandBody brand={brand} slug={slug} preview />
+      )}
+      <p className="text-xs text-slate-600">Tracked by NotiFlow, Irish time. Brands segment and personalise sends, so read every figure as directional.</p>
+    </AppShell>
+  );
+}
+
+function WatchBrandFull() {
   const { slug } = useParams();
   const s = useWatchlist();
   const [found, setFound] = useState(undefined);        // undefined = looking up, null = not a brand we track
@@ -293,12 +331,15 @@ export function WatchBrand() {
   }, [slug, alt, attempt]);
 
   const known = found || null;
-  const name = watched?.name || known?.name || null;
+  // Run 3 item 6 (BRAND_PREVIEW): a tracked brand with no push page (email-only, thin travel) opens from its coverage row
+  const cov = useCoverageBrand(slug, { skip: !BRAND_PREVIEW || found !== null || lookupFailed || !!watched });
+  const fromCoverage = BRAND_PREVIEW && found === null && !lookupFailed && !watched && cov ? cov : null;
+  const name = watched?.name || known?.name || fromCoverage?.name || null;
   useEffect(() => {
     if (known) pushRecent(known);
   }, [known]);
 
-  const loading = s.loading || found === undefined;
+  const loading = s.loading || found === undefined || (BRAND_PREVIEW && found === null && !lookupFailed && !watched && cov === undefined);
   // Watchlist customers (the API granted access) add a brand as a rival; everyone else sees what Watchlist adds.
   const hasWatchlist = !s.loading && !!s.me && s.error !== "no_access";
   const sub = watched ? `${watched.market_label} · last 4 weeks to ${fmtDay(watched.window?.to)}` : known ? known.market : null;
@@ -326,6 +367,8 @@ export function WatchBrand() {
             </Link>
           </p>
         </Card>
+      ) : fromCoverage ? (
+        <CoverageBrandBody brand={fromCoverage} slug={slug} />
       ) : (
         <>
           {watched && COMING_UP && !s.preview ? <ComingUp brand={slug} /> : null}

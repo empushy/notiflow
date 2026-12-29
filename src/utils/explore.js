@@ -3,7 +3,7 @@
 import { getCache } from "./getCache.js";
 import { PUSH_CHANNELS, WEB_MARKET, channelLabel, marketFor } from "./channels.js";
 import { MARKET_PICKERS } from "../flags.js";
-import { WEB_MARKET_KEY, marketEntry, marketName } from "./marketList.js";
+import { WEB_MARKET_KEY, marketEntry, marketName, resolveMarketKey, sameMarket } from "./marketList.js";
 
 // Labels for every look-back the builder may publish; the bar lists only the windows meta has.
 export const WINDOW_LABEL = {
@@ -23,20 +23,23 @@ export function readFilters(search, meta) {
   const markets = (windows[window]?.markets || []).map((m) => m.key);
   const c = (q.get("channel") || "all").toLowerCase();
   const channel = PUSH_CHANNELS.includes(c) && (c !== "web" || markets.includes(WEB_MARKET)) ? c : "all";
-  const m = marketFor(channel, (q.get("sector") || q.get("market") || "all").toLowerCase());
+  // run 3 item 12: ?sector=fitness or health reads as the one market the API answers for (lifestyle)
+  const m = resolveMarketKey(marketFor(channel, (q.get("sector") || q.get("market") || "all").toLowerCase()), markets);
   // brand: a slug (the API checks it is a listed brand); one brand overlays its figures on its market
   const b = (q.get("brand") || "").toLowerCase();
   const country = (q.get("country") || "").toUpperCase();
   const f = { channel, market: markets.includes(m) ? m : "all", window, compare: q.get("compare") !== "off", brand: /^[a-z0-9-]{1,80}$/.test(b) ? b : "" };
   // a country only when the API lists it (absent = every country)
-  return pushCountries(meta).some((c) => c.key === country) ? { ...f, country } : f;
+  return pushCountries(meta, window).some((c) => c.key === country) ? { ...f, country } : f;
 }
 
 // Country markets for push (Claire, every-persona D, 2026-12-29: FR / ES / IT / BE). Push Explore is built per sector
 // today (the API echoes a country as not applied), so the chip shows only when the API's /web/explore/meta lists
 // `countries: [{key: "FR", label: "France"}]`; the page then sends ?country=FR. [] until then (nothing is shown).
-export function pushCountries(meta) {
-  const rows = Array.isArray(meta?.countries) ? meta.countries : [];
+// Run 3: a window may list its own (`windows.<w>.countries`); else the top-level list.
+export function pushCountries(meta, window = "") {
+  const own = window ? meta?.windows?.[window]?.countries : null;
+  const rows = Array.isArray(own) && own.length ? own : Array.isArray(meta?.countries) ? meta.countries : [];
   return rows
     .map((c) => (typeof c === "string" ? { key: c } : c))
     .filter((c) => c && /^[A-Z]{2}$/.test(String(c.key || "")))
@@ -420,7 +423,7 @@ export function signedOutView(asked, meta) {
 export function sectorLinkState(asked, filters, isSoon = () => false) {
   if (!asked) return "ok";
   if (isSoon(asked)) return "soon";
-  if (filters?.market !== asked) return "missing";
+  if (filters?.market !== asked && !sameMarket(filters?.market, asked)) return "missing";
   return "ok";
 }
 

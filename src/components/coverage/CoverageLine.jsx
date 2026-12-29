@@ -5,7 +5,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { btn } from "../ui/tokens";
-import { API_URL, COVERAGE_SEARCH } from "../../flags.js";
+import { API_URL, BRAND_PREVIEW, COVERAGE_SEARCH } from "../../flags.js";
 import { coverageResults, searchCoverage } from "../../utils/coverage.js";
 import { coverageHref } from "../../utils/searchMiss";
 
@@ -15,7 +15,7 @@ export default function CoverageLine({ term, showSimilar = true }) {
     let live = true;
     setRes(null);
     if (!COVERAGE_SEARCH || !term) return undefined;
-    searchCoverage(API_URL, term).then((body) => live && body && setRes(coverageResults(body, term)));
+    searchCoverage(API_URL, term).then((body) => live && body && setRes(coverageResults(body, term, { brandPages: BRAND_PREVIEW })));
     return () => {
       live = false;
     };

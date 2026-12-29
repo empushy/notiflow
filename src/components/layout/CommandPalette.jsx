@@ -11,7 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, CAMPAIGN_INSIGHTS, COVERAGE_SEARCH, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
+import { API_URL, BRAND_PREVIEW, CAMPAIGN_INSIGHTS, COVERAGE_SEARCH, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
 import { coverageResults, searchCoverage } from "../../utils/coverage.js";
 import { FreeAccountTag } from "../explore/SignUpGate";
 import { needsAccount } from "../../utils/gated";
@@ -104,7 +104,7 @@ export default function CommandPalette() {
       (COVERAGE_SEARCH ? searchCoverage(API_URL, text) : Promise.resolve(null))
         .then((body) => {
           if (!body) return local();
-          const r = coverageResults(body, text);
+          const r = coverageResults(body, text, { brandPages: BRAND_PREVIEW });
           return { rows: r.brands, miss: r.miss };
         })
         .then(

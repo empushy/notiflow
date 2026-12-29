@@ -126,7 +126,40 @@ export function weekChangeLine(card, label) {
 
 // The 12-month teaser's line: rows [{week | month, index}] from the API (`trend_52w` on a market card, or the
 // overview's `trend`), at least 26 points; null otherwise (the teaser is then left out, nothing said).
+// Run 3 item 20: withheld weeks stay in, with index null, so the chart draws a labelled break (gapRuns), never a line
+// straight across missing months. Still needs 26+ weeks with a figure.
 export function longTrend(rows) {
-  const ok = (rows || []).filter((r) => Number.isFinite(r?.index) && (r.week || r.month));
-  return ok.length >= 26 ? ok.map((r) => ({ week: r.week || r.month, index: r.index })) : null;
+  const all = (rows || []).filter((r) => r && (r.week || r.month));
+  const ok = all.filter((r) => Number.isFinite(r.index));
+  if (ok.length < 26) return null;
+  const first = all.indexOf(ok[0]);
+  const last = all.lastIndexOf(ok[ok.length - 1]);
+  return all.slice(first, last + 1).map((r) => ({ week: r.week || r.month, index: Number.isFinite(r.index) ? r.index : null }));
 }
+
+// Runs of weeks with no figure: [{from, to}] (week keys), for a shaded "No data" band.
+export function gapRuns(rows) {
+  const out = [];
+  let start = null;
+  (rows || []).forEach((r, i) => {
+    const gap = r.index == null;
+    if (gap && start == null) start = i;
+    if ((!gap || i === rows.length - 1) && start != null) {
+      const end = gap ? i : i - 1;
+      // the band spans the break in the line: from the last week with a figure to the next one
+      out.push({ from: (rows[start - 1] || rows[start]).week, to: (rows[end + 1] || rows[end]).week });
+      start = null;
+    }
+  });
+  return out;
+}
+
+// Run 3 item 19: an index axis never goes below 0 (10 points of headroom either side, floored at 0).
+export function indexDomain(rows) {
+  const v = (rows || []).map((r) => r?.index).filter(Number.isFinite);
+  if (!v.length) return [0, 200];
+  return [Math.max(0, Math.floor((Math.min(...v) - 10) / 10) * 10), Math.ceil((Math.max(...v) + 10) / 10) * 10];
+}
+
+// The last week with a figure (aria labels).
+export const lastIndex = (rows) => [...(rows || [])].reverse().find((r) => Number.isFinite(r?.index))?.index;
