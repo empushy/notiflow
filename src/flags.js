@@ -131,6 +131,23 @@ export const COOKIE_CONSENT = on(() => import.meta.env.VITE_FEATURE_COOKIE_CONSE
 // 2026-12-29: Kieran approved the Agency / Custom / report prices, so default ON ("0" = off).
 export const PRICING_CUSTOM_PLANS = onByDefault(() => import.meta.env.VITE_FEATURE_PRICING_CUSTOM_PLANS);
 
+// Persona re-run 2026-12-29 (REQUEST persona-rerun-fixes + every-persona-buys). Default ON ("0" = off) unless noted:
+// - PRICING_BUY_CTAS: a buy button on every plan (Agency and the report are mailto with the plan in the subject) and
+//   the "how client workspaces work" note under Agency.
+// - SAMPLE_PAGES_V2: more sample markets (news, games, fitness, beauty, experiences), email next to pushes, a Tone
+//   teaser and a sample weekly brief.
+// - MARKET_TEASERS: signed-out one-chart teaser per market before the free-account wall, the 12-month market trend
+//   teaser and country filters on push Explore.
+// - MARKET_FALLBACK: thin-history views say "Market view: <market> - <brand> joins as history builds".
+// - CUSTOM_DATA_KIT: API and pricing summary plus the sample aggregates CSV under Custom.
+// - DATA_LICENCE: the data licence / terms of use page. Default OFF (only "1"): Kieran approves the legal text first.
+export const PRICING_BUY_CTAS = onByDefault(() => import.meta.env.VITE_FEATURE_PRICING_BUY_CTAS);
+export const SAMPLE_PAGES_V2 = onByDefault(() => import.meta.env.VITE_FEATURE_SAMPLE_PAGES_V2);
+export const MARKET_TEASERS = onByDefault(() => import.meta.env.VITE_FEATURE_MARKET_TEASERS);
+export const MARKET_FALLBACK = onByDefault(() => import.meta.env.VITE_FEATURE_MARKET_FALLBACK);
+export const CUSTOM_DATA_KIT = onByDefault(() => import.meta.env.VITE_FEATURE_CUSTOM_DATA_KIT);
+export const DATA_LICENCE = on(() => import.meta.env.VITE_FEATURE_DATA_LICENCE);
+
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
@@ -148,6 +165,11 @@ export const DEFAULT_ON = [
   "SEARCH_COVERAGE",
   "SAMPLE_BRAND_PAGE",
   "PRICING_CUSTOM_PLANS",
+  "PRICING_BUY_CTAS",
+  "SAMPLE_PAGES_V2",
+  "MARKET_TEASERS",
+  "MARKET_FALLBACK",
+  "CUSTOM_DATA_KIT",
 ];
 
 export const FLAGS = {
@@ -184,4 +206,10 @@ export const FLAGS = {
   SAMPLE_BRAND_PAGE,
   COOKIE_CONSENT,
   PRICING_CUSTOM_PLANS,
+  PRICING_BUY_CTAS,
+  SAMPLE_PAGES_V2,
+  MARKET_TEASERS,
+  MARKET_FALLBACK,
+  CUSTOM_DATA_KIT,
+  DATA_LICENCE,
 };
