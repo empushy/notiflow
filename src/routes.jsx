@@ -27,11 +27,14 @@ import {
   EMAIL_SENDERS,
   EMAIL_INSIGHTS,
   COVERAGE_CHECK,
+  BULK_COVERAGE,
   COHORT,
   WEEKLY_BRIEF,
   SAMPLE_BRAND_PAGE,
   DATA_LICENCE,
   ACADEMIC_PRICES,
+  BRAND_PREVIEW,
+  ARCHIVE_VIEW,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -90,7 +93,10 @@ export const ROUTES = [
   { path: "/watch/brands", auth: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrands") },
   // Weekly competitor brief (off unless VITE_FEATURE_WEEKLY_BRIEF=1): Watchlist customers; before /watch/:slug.
   { path: "/watch/brief", flag: WEEKLY_BRIEF, auth: true, muted: true, Page: page(() => import("./pages/watch/Brief")) },
-  { path: "/watch/:slug", auth: true, preview: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrand") },
+  // Run 3 (BRAND_PREVIEW): signed out, a brand page is a preview with the free-account step (the page handles it).
+  { path: "/watch/:slug", auth: !BRAND_PREVIEW, preview: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrand") },
+  // Run 3 item 16: how an archive-only brand pushed then, plus the EUR 400 report on its archive.
+  { path: "/archive/:slug", flag: ARCHIVE_VIEW, muted: true, Page: page(() => import("./pages/ArchiveView")) },
   { path: "/explore", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreOverview") },
   { path: "/explore/when", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreWhen") },
   { path: "/explore/tone", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreTone") },
@@ -103,6 +109,8 @@ export const ROUTES = [
   { path: "/explore/email/:view", flag: EMAIL_INSIGHTS, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
   { path: "/check", muted: true, Page: page(() => import("./pages/check/Check")) },
   // "Do you track my rivals?" (REQUEST-2026-12-20 item 3); off unless VITE_FEATURE_COVERAGE_CHECK=1
+  // Bulk coverage check (persona run 3, Priya): paste up to 25 brands, one row each.
+  { path: "/coverage/bulk", flag: COVERAGE_CHECK && BULK_COVERAGE, muted: true, Page: page(() => import("./pages/BulkCoverage")) },
   { path: "/coverage", flag: COVERAGE_CHECK, muted: true, Page: page(() => import("./pages/Coverage")) },
   // Similar-brands cohort for a rival we don't track (REQUEST-2026-12-29 B); public, editing needs a free account.
   { path: "/cohort", flag: COHORT, muted: true, Page: page(() => import("./pages/Cohort")) },

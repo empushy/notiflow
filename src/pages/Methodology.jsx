@@ -14,7 +14,8 @@ import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
 import { MARKET_PICKERS, PII_STORAGE_LIVE } from "../flags.js";
 import { marketName } from "../utils/marketList.js";
-import { ACADEMIC_PRICES, DATA_LICENCE } from "../flags.js";
+import { ACADEMIC_FORM, ACADEMIC_PRICES, DATA_LICENCE } from "../flags.js";
+import AcademicForm from "../components/AcademicForm";
 // 1.2 (persona re-run 2026-12-29, items 5 + 13): the page covers email too, cites, and offers non-commercial research.
 const VERSION = "Version 1.2, 29 Dec 2026";
 const VERSION_NO = "1.2";
@@ -61,7 +62,8 @@ const MARKETS = [
   [marketName("books"), "live", "live", "Each figure carries its coverage label."],
   [marketName("games"), "live", "live", "Each figure carries its coverage label."],
   [marketName("lifestyle"), "live", "live", "Includes health and fitness apps. Each figure carries its coverage label."],
-  ["Travel", "soon", "live", "Email figures in Explore > Email; push coming soon."],
+  // Run 3 item 5: travel brands push too (GetYourGuide since 2023), so push is Live on their brand pages; the travel market view in Explore is email for now.
+  ["Travel", "live", "live", "Travel brands have pages on every channel they use. The travel market view in Explore is email for now."],
   ["Finance", "soon", "live", "Email figures in Explore > Email; push coming soon."],
   ["Sport", "soon", "live", "Email figures in Explore > Email; push coming soon."],
   ["Home", "none", "none", "Tell us if you need it."],
@@ -409,12 +411,25 @@ export default function Methodology() {
         <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-[13px] text-slate-800">
           <code>{BIBTEX}</code>
         </pre>
+        {/* Run 3 (Dr Byrne, ACADEMIC_FORM): a request form instead of a bare mailto. With ACADEMIC_PRICES on the form lives on /academic and this section links there. */}
+        {ACADEMIC_FORM && !ACADEMIC_PRICES ? (
+          <details className="mt-3" id="academic">
+            <summary className="min-h-[44px] cursor-pointer py-3 text-slate-700">
+              Non-commercial research or teaching? <span className={btn.link}>Ask us</span>: tell us the project and what you need.
+            </summary>
+            <AcademicForm />
+          </details>
+        ) : null}
         <p className="mt-3 text-slate-700">
-          Non-commercial research or teaching?{" "}
-          <a href={ACADEMIC_PRICES ? "/academic" : NONCOMMERCIAL_MAILTO} className={btn.link}>
-            {ACADEMIC_PRICES ? "See academic plans" : "Ask us"}
-          </a>
-          {ACADEMIC_PRICES ? ": free for a thesis, research and teaching plans, data cuts for a paper." : ": tell us the project and what you need."}
+          {ACADEMIC_FORM && !ACADEMIC_PRICES ? null : (
+            <>
+              Non-commercial research or teaching?{" "}
+              <a href={ACADEMIC_PRICES ? "/academic" : NONCOMMERCIAL_MAILTO} className={btn.link}>
+                {ACADEMIC_PRICES ? "See academic plans" : "Ask us"}
+              </a>
+              {ACADEMIC_PRICES ? ": free for a thesis, research and teaching plans, data cuts for a paper." : ": tell us the project and what you need."}
+            </>
+          )}
           {DATA_LICENCE ? (
             <>
               {" "}

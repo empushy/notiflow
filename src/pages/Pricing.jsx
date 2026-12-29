@@ -14,6 +14,7 @@ import {
   AGENCY_NOTES,
   API_DOCS_PATH,
   CUSTOM_DATA_LINE,
+  SANDBOX_LINE,
   CUSTOM_LINE,
   PLAN_MAIL,
   REPORT_LINE,
@@ -23,7 +24,7 @@ import {
   planMailto,
   shownPlans,
 } from "../utils/pricingPlans.js";
-import { ACADEMIC_PRICES, CUSTOM_DATA_KIT, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2 } from "../flags.js";
+import { ACADEMIC_PRICES, BULK_COVERAGE, CUSTOM_DATA_KIT, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../flags.js";
 
 const { columns: PLAN_COLUMNS, rows: PLAN_ROWS } = shownPlans(PRICING_CUSTOM_PLANS);
 
@@ -128,8 +129,23 @@ function AgencyNotes() {
         <details key={n.q} className="py-1">
           <summary className="min-h-[44px] cursor-pointer py-3 font-semibold text-slate-900">{n.q}</summary>
           <p className="pb-3 text-slate-700 max-sm:text-base">{n.a}</p>
+          {SAMPLES_RUN3 && n.link ? (
+            <p className="pb-3 text-slate-700 max-sm:text-base">
+              <a href={n.link.href} className={btn.link}>
+                {n.link.text}
+              </a>{" "}
+              {n.link.note}
+            </p>
+          ) : null}
         </details>
       ))}
+      {BULK_COVERAGE ? (
+        <p className="py-3 text-slate-700 max-sm:text-base">
+          <a href="/coverage/bulk" className={btn.link}>
+            Check your clients&apos; rivals, up to 25 at once
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -301,6 +317,14 @@ function Pricing() {
                   </a>
                 </>
               ) : null}
+            </p>
+          ) : null}
+          {CUSTOM_DATA_KIT ? (
+            <p className="text-sm max-sm:text-base">
+              {SANDBOX_LINE}{" "}
+              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow API test key")}`} className={btn.link}>
+                Ask for a test key
+              </a>
             </p>
           ) : null}
           <p>

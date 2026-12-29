@@ -6,6 +6,7 @@ import { Card, Caveat, ToolShell } from "../../components/tools/ToolParts";
 import { API_URL, MARKETS, METRICS, WIDGET_ID, WINDOWS, widgetSrc } from "../../utils/partnerKit";
 import { CONTACT_EMAIL } from "../../constants.js";
 import { DATA_LICENCE } from "../../flags.js";
+import { API_SCOPE_LINE } from "../../utils/pricingPlans.js";
 
 const code = "block whitespace-pre overflow-x-auto max-w-[calc(100vw-4.5rem)] sm:max-w-full rounded-xl bg-slate-900 text-slate-100 text-[13px] leading-relaxed p-4";
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
@@ -194,7 +195,7 @@ export default function BenchmarkDocs() {
         <h2 className={h2}>Limits and rules</h2>
         <ul className="list-disc pl-5 space-y-2 text-slate-700">
           <li>Sandbox keys have a daily cap and a per-minute cap; <code>/meta</code> shows both. Over a cap: HTTP 429 with Retry-After.</li>
-          <li>Aggregates only: no app names, no per-app values, no rankings.</li>
+          <li>{API_SCOPE_LINE}</li>
           <li>
             Small or lopsided cells are withheld: <code>suppressed: true</code> with no numbers, and{' '}
             <code>suppressed_reason</code> says why (<code>too_few_apps</code>, <code>dominance</code> or{' '}

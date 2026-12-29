@@ -78,10 +78,11 @@ export const PLAN_MAIL = {
   },
 };
 
-export function planMailto(key, email) {
+// suffix (run 3 item 16): added to the subject, e.g. ": Homescapes (archive)".
+export function planMailto(key, email, suffix = "") {
   const m = PLAN_MAIL[key];
   if (!m) return "";
-  return `mailto:${email}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+  return `mailto:${email}?subject=${encodeURIComponent(m.subject + (suffix || ""))}&body=${encodeURIComponent(m.body)}`;
 }
 
 // Under the Agency column (growth 1.2). The app has no per-client workspace switcher today, so the note says we set
@@ -95,13 +96,22 @@ export const AGENCY_NOTES = [
   {
     q: "White-label and export",
     a: "Every chart exports as CSV. Each month you can have a PDF brief per client with your logo and no NotiFlow branding; we make it for you on request. Coverage labels stay on every figure, so your clients see how far to trust each one.",
+    // Persona run 3 (Priya, SAMPLES_RUN3): the anonymised sample (growth REPLY-2026-12-30-run3 1.6).
+    link: { href: "/samples/notiflow-sample-brief.pdf", text: "See a sample white-label brief (PDF)", note: "Anonymised: rivals shown as Rival A to E. Yours carries your logo and your client's rivals." },
   },
 ];
+// The anonymised white-label brief (public/samples, built by scripts/build_white_label_pdf.mjs).
+export const WHITE_LABEL_PDF = "/samples/notiflow-sample-brief.pdf";
 
 // Under Custom (growth 1.3, CUSTOM_DATA_KIT): what the API and data deal is, the docs and the sample aggregates CSV
 // (public/samples/notiflow-sample-aggregates.csv, built by scripts/build_sample_csv.mjs: indices and shares only).
+// Run 3 item 9 (growth REPLY-2026-12-30-run3-growth 1.2): the API is market-level only until Kieran decides on
+// brand-level data, the same sentence as the API page (pages/partner/BenchmarkDocs.jsx API_SCOPE_LINE).
+export const API_SCOPE_LINE = "Market-level figures only: by market, country and channel. Brand detail stays in the app and in reports.";
 export const CUSTOM_DATA_LINE =
-  "The market and brand figures you see in the app, as JSON through the API or as a CSV feed. Test against the sample dataset first. Priced by the number of brands and how often you refresh.";
+  "Market-level figures by market, country and channel, as JSON through the API or as a CSV feed. Brand detail stays in the app and in reports. Test against the sample dataset first.";
+// Marco (run 3): how to try the API before buying. No price and no free-key promise until Kieran approves growth 2.3.
+export const SANDBOX_LINE = "Want to try the API first? Ask for a test key on the market endpoints.";
 export const SAMPLE_CSV_PATH = "/samples/notiflow-sample-aggregates.csv";
 // The sample dataset's README (columns, units, licence and citation), public/samples/README.txt.
 export const SAMPLE_README_PATH = "/samples/README.txt";

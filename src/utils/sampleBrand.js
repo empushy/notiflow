@@ -58,7 +58,16 @@ const PERSONAL = [
   /\b\d+\s*\/\s*\d+\s*(days?|steps?|workouts?)\b/i,
   /\byour (steps|goals?|streak|progress|workout plan)\b/i,
   /\bchill day\b/i,
+  // Persona run 3: product picks for one shopper (a truncated product name, "running low on inventory") and account
+  // state (a gift or free coins waiting) are personal too.
+  /\.{4}/,
+  /\brunning low on inventory\b/i,
+  /\byou have a gift to claim\b/i,
+  /\byour free coins\b/i,
 ];
+
+// Persona run 3: news quotes about crime, courts or a death are left out of the samples (they name private people).
+const SENSITIVE = /\b(murder\w*|killer|jailed|convicted|sentenced?|killed|dies|died|death|court|assault(ed)?)\b/i;
 
 // Local-edition quotes that name a city are left out of the samples: the samples speak for the market.
 const PLACE = /\bdublin/i;
@@ -78,7 +87,7 @@ export function maskCodes(text) {
 // Fine to quote: has text and is not personalised. Returns the masked text, or null.
 export function quotable(text) {
   const t = String(text || "").replace(/\s+/g, " ").trim();
-  if (!t || isPersonalised(t) || PLACE.test(t)) return null;
+  if (!t || isPersonalised(t) || PLACE.test(t) || SENSITIVE.test(t)) return null;
   return maskCodes(t);
 }
 
@@ -223,6 +232,50 @@ export function toneTeaser(items, { top = 3 } = {}) {
     .sort((a, b) => b.points - a.points)
     .slice(0, top);
 }
+
+// Persona run 3 item 17: the busiest day only when one day stands out. A brand that sends the same every active day
+// (Woodoku, Step Counter: one index value) has no busiest day; the old reduce picked the first day (1 Dec).
+// Stands out = the highest index is held by one day only and sits at least 25% above the median active day.
+export function busiestDay(days) {
+  const act = (days || []).filter((d) => d && Number(d.index) > 0);
+  if (act.length < 2) return null;
+  const sorted = [...act].sort((a, b) => b.index - a.index);
+  if (sorted[0].index === sorted[1].index) return null;
+  const idx = act.map((d) => d.index).sort((a, b) => a - b);
+  const mid = idx.length % 2 ? idx[(idx.length - 1) / 2] : (idx[idx.length / 2 - 1] + idx[idx.length / 2]) / 2;
+  return sorted[0].index >= mid * 1.25 ? { date: sorted[0].date, index: sorted[0].index } : null;
+}
+
+// The third tile when no day stands out: "Every day" (a push on every day of the window) or "Steady".
+export function steadyTile(activeDayShare) {
+  return Number(activeDayShare) >= 1
+    ? { value: "Every day", label: "a push every day, no single day stands out" }
+    : { value: "Steady", label: "no single day stands out" };
+}
+
+// Persona run 3 item 7: the email block names whose email it is (growth REPLY-2026-12-30-run3 1.8). The brand's own
+// (GET /web/email/sample-brand, ready) -> "<brand> by email"; else its market's (email_market on the market file) ->
+// "<market> by email"; else the all-market mix, headed "All markets by email" (never under a brand heading).
+export function emailSource(brand, marketFile, meta) {
+  if (brand?.email) return { kind: "brand", title: `${brand.name} by email`, data: brand.email };
+  const m = marketFile?.email_market;
+  if (m && (m.dayparts || []).length)
+    return { kind: "market", title: `${marketFile.email_label || marketFile.market_label} by email`, sub: `${possessive(brand?.name)} market, while its own email builds.`, data: m };
+  const all = meta?.email_market;
+  if (all && (all.dayparts || []).length) return { kind: "all", title: "All markets by email", data: all };
+  return null;
+}
+
+// "December 2026" -> the label when the brand's record starts within ~3 months of the snapshot's last day (a thin
+// history); else "" (an older record that is quiet lately says nothing here: its coverage label already does).
+export function recentSince(label, to) {
+  const t = Date.parse(`1 ${label || ""}`);
+  const end = Date.parse(`${to}T00:00:00Z`);
+  return Number.isFinite(t) && Number.isFinite(end) && end - t <= 92 * 86400000 ? label : "";
+}
+
+// The email sector each sample market reads (the API's email sector keys).
+export const EMAIL_SECTOR = { retail: "retail", beauty: "retail", "short-drama": "streaming", news: "news", games: "games", fitness: "health", experiences: "travel" };
 
 const DAYPART_HOURS = [[0, "Night (0-6)"], [6, "Morning (6-12)"], [12, "Afternoon (12-18)"], [18, "Evening (18-24)"]];
 // The day-part an hour falls in, as the email views name it.

@@ -3,28 +3,6 @@
   "from": "2026-12-01",
   "to": "2026-12-28",
   "timezone": "Irish time",
-  "email_market": {
-    "from": "2026-11-03",
-    "to": "2026-12-29",
-    "dayparts": [
-      {
-        "label": "Night (0-6)",
-        "share": 0.11
-      },
-      {
-        "label": "Morning (6-12)",
-        "share": 0.56
-      },
-      {
-        "label": "Afternoon (12-18)",
-        "share": 0.22
-      },
-      {
-        "label": "Evening (18-24)",
-        "share": 0.12
-      }
-    ]
-  },
   "markets": {
     "retail": {
       "label": "Retail",
@@ -54,5 +32,27 @@
       "label": "Experiences",
       "market_label": "Experiences & events"
     }
+  },
+  "email_market": {
+    "from": "2026-11-03",
+    "to": "2026-12-29",
+    "dayparts": [
+      {
+        "label": "Night (0-6)",
+        "share": 0.1
+      },
+      {
+        "label": "Morning (6-12)",
+        "share": 0.55
+      },
+      {
+        "label": "Afternoon (12-18)",
+        "share": 0.22
+      },
+      {
+        "label": "Evening (18-24)",
+        "share": 0.13
+      }
+    ]
   }
 }

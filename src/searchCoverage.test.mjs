@@ -78,7 +78,8 @@ test("coverage and pickers: no counts, totals or browse-all; the brand page link
     assert.doesNotMatch(s, /\bDublin\b|desktop/i, f);
   }
   const cov = code("./pages/Coverage.jsx");
-  assert.match(cov, /\{signedOut && <FreeAccountTag \/>\}/);
+  // run 3 item 6: with BRAND_PREVIEW the brand page opens signed out as a preview, so the tag is only shown with the flag off
+  assert.match(cov, /\{signedOut && (!BRAND_PREVIEW && )?<FreeAccountTag \/>\}/);
   assert.match(cov, /free account needed/);
   assert.match(cov, /canonicalName\(v\) \|\| v/);
   assert.match(code("./components/ui/BrandCombobox.jsx"), /searchWithAliases\(search, text\)/);

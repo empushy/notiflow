@@ -1,45 +1,45 @@
 {
-  "source": "Real briefs computed by the weekly brief rules (brief-rules v2) for two sample rival sets; app names and lines only.",
+  "source": "Persona run 3 item 8: lines copied word for word from the production weekly brief (brief v3: new offers + coming up) for a sample fashion and beauty watchlist, week of 21 Dec 2026 (insights REPLY-2026-12-30-run3-insights). The FOREO coming-up line is composed from the Coming up table in the job's own form.",
   "briefs": [
     {
       "key": "fashion",
-      "title": "IE/UK fashion",
+      "title": "Fashion and beauty",
       "brands": [
-        "Sports Direct",
-        "ASOS",
-        "Zara",
-        "H&M",
-        "River Island"
+        "Urban Outfitters",
+        "Beauty Bay",
+        "PLT",
+        "BOOHOOMAN",
+        "FOREO"
       ],
-      "week_start": "2026-12-07",
-      "week_end": "2026-12-13",
+      "week_start": "2026-12-21",
+      "week_end": "2026-12-27",
       "lines": [
         {
           "type": "new_offer",
           "label": "New offer",
-          "line": "Sports Direct: new offer, up to 90% off (first sent Sun 13 Dec)."
+          "line": "Urban Outfitters: new offer, up to 75% off (first sent Wed 23 Dec)."
+        },
+        {
+          "type": "new_offer",
+          "label": "New offer",
+          "line": "Beauty Bay: new offer, up to 40% off (first sent Wed 23 Dec)."
+        },
+        {
+          "type": "new_offer",
+          "label": "New offer",
+          "line": "PLT: new offer, up to 20% off (first sent Wed 23 Dec)."
+        },
+        {
+          "type": "new_offer",
+          "label": "New offer",
+          "line": "BOOHOOMAN: new offer, up to 80% off (first sent Sun 27 Dec)."
         }
       ],
-      "coming_up": []
-    },
-    {
-      "key": "grocery",
-      "title": "IE/UK grocery and food",
-      "brands": [
-        "H&B",
-        "Tesco",
-        "Too Good To Go",
-        "McDonald's",
-        "Uber Eats"
-      ],
-      "week_start": "2026-12-07",
-      "week_end": "2026-12-13",
-      "lines": [],
       "coming_up": [
         {
           "type": "coming_up",
           "label": "Coming up",
-          "line": "Last year H&B first named Boxing Day on Fri 26 Dec 2025; the same point this year is Sat 26 Dec. Its Boxing Day pushes named up to 25% off.",
+          "line": "Last year FOREO first named January sales on Sun 11 Jan 2026; the same point this year is Sun 10 Jan.",
           "confidence": "did this 1 of 1 years we can see"
         }
       ]

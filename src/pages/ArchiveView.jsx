@@ -1,0 +1,135 @@
+// /archive/:slug (persona run 3 item 16, ARCHIVE_VIEW): an archive-only brand (Homescapes to Nov 2023, Strava, ...)
+// was a dead end on /coverage. This page shows how it pushed then, from GET /web/coverage/archive?slug= (api
+// engineer/run3-1229: weekday shares, a per-day band, a length band, traits, a year index), and offers the EUR 400
+// report on its archive. While that route is missing it shows the archive months from /coverage and the offer.
+// Shares, bands and indices only; never counts. Public.
+import React, { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+
+import AppShell from "../components/layout/AppShell";
+import { Meter, box } from "../components/explore/parts";
+import { PageHead } from "../components/ui/PageHead";
+import { LoadingState } from "../components/ui/States";
+import { btn } from "../components/ui/tokens";
+import { API_URL } from "../flags.js";
+import { CONTACT_EMAIL } from "../constants.js";
+import { archiveLines, checkBrand, fetchArchive, slugQuery } from "../utils/coverage.js";
+import { planMailto } from "../utils/pricingPlans.js";
+import { marketName } from "../utils/marketList.js";
+
+const pct = (v) => (Number.isFinite(v) ? `${Math.round(v * 100)}%` : "–");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ym = (s) => {
+  const [y, m] = String(s || "").split("-").map(Number);
+  return y && m ? `${MONTHS[m - 1]} ${y}` : "";
+};
+
+export function reportHref(name) {
+  return planMailto("report", CONTACT_EMAIL, name ? `: ${name} (archive)` : "");
+}
+
+export default function ArchiveView() {
+  const { slug = "" } = useParams();
+  const [state, setState] = useState({ loading: true });
+  useEffect(() => {
+    let live = true;
+    setState({ loading: true });
+    Promise.all([fetchArchive(API_URL, slug), checkBrand(API_URL, slugQuery(slug)).catch(() => null)]).then(([view, answer]) => {
+      if (live) setState({ view, answer });
+    });
+    return () => {
+      live = false;
+    };
+  }, [slug]);
+  const { view, answer } = state;
+  const name = view?.name || answer?.brand?.name || slugQuery(slug);
+  const lines = archiveLines(answer);
+  const span = view?.from && view?.to ? `${ym(view.from)} to ${ym(view.to)}` : "";
+  const days = (view?.weekdays || []).filter((d) => d && d.day && Number.isFinite(d.share));
+  const max = Math.max(0.01, ...days.map((d) => d.share)) * 1.15;
+  const traits = (view?.traits || []).filter((t) => t && t.label);
+
+  return (
+    <AppShell title={`${name}: archive view`} path={`/archive/${slug}`} width="max-w-4xl" className="space-y-6">
+      <PageHead
+        kicker="Archive view"
+        title={name}
+        purpose={span ? `How ${name} pushed, ${span}${view?.market ? ` · ${marketName(view.market)}` : ""}.` : "How this brand pushed when we last had it."}
+      />
+      {state.loading ? (
+        <LoadingState label="Loading the archive…" />
+      ) : (
+        <>
+          {view ? (
+            <section className={`${box} space-y-4`} data-archive-view>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {view.busiest_weekday ? (
+                  <div>
+                    <p className="text-xl font-bold text-slate-950">{view.busiest_weekday}</p>
+                    <p className="text-sm text-slate-600">busiest weekday</p>
+                  </div>
+                ) : null}
+                {Number.isFinite(view.days_with_a_push) ? (
+                  <div>
+                    <p className="text-xl font-bold text-slate-950">{pct(view.days_with_a_push)}</p>
+                    <p className="text-sm text-slate-600">of days had a push</p>
+                  </div>
+                ) : null}
+                {view.per_day ? (
+                  <div>
+                    <p className="text-xl font-bold text-slate-950">{view.per_day}</p>
+                    <p className="text-sm text-slate-600">on a day it pushed</p>
+                  </div>
+                ) : null}
+                {view.length ? (
+                  <div>
+                    <p className="text-xl font-bold text-slate-950">{view.length}</p>
+                    <p className="text-sm text-slate-600">typical length</p>
+                  </div>
+                ) : null}
+              </div>
+              {days.length ? (
+                <div>
+                  <h2 className="mb-2 text-sm font-semibold text-slate-700">Share of the week by day</h2>
+                  <ul>
+                    {days.map((d) => (
+                      <Meter key={d.day} label={d.day} value={d.share} max={max} valueText={pct(d.share)} />
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {traits.length ? (
+                <p className="text-sm text-slate-700">
+                  Copy: {traits.map((t) => (Number.isFinite(t.share) ? `${t.label} ${pct(t.share)}` : t.label)).join(" · ")}
+                </p>
+              ) : null}
+            </section>
+          ) : lines.length ? (
+            <section className={`${box} space-y-1`}>
+              <ul className="space-y-1 text-base text-slate-900">
+                {lines.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          <section className="flex flex-col gap-3 rounded-2xl border border-pink-200 bg-pink-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <p className="text-base font-semibold text-slate-900">A report on {name} from the archive</p>
+              <p className="text-sm text-slate-700 max-sm:text-base">€400 one-off: send times, offers and themes over its archive months, against its market then, as a PDF.</p>
+            </div>
+            <a href={reportHref(name)} className={btn.secondary}>
+              Order the €400 report
+            </a>
+          </section>
+          <p className="text-base sm:text-sm">
+            <Link to={`/coverage?q=${encodeURIComponent(name)}`} className={btn.link}>
+              Similar brands we track now&nbsp;→
+            </Link>
+          </p>
+          <p className="text-xs text-slate-600">From the NotiFlow archive, Irish time. Read every figure as directional.</p>
+        </>
+      )}
+    </AppShell>
+  );
+}

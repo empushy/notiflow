@@ -8,14 +8,15 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { pickPushes, coverageLabel, cleanTabs, toneTeaser } from "../src/utils/sampleBrand.js";
+import { pickPushes, coverageLabel, cleanTabs, toneTeaser, busiestDay, EMAIL_SECTOR } from "../src/utils/sampleBrand.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API = (process.env.VITE_NOTIFLOW_API_URL || "https://api.notiflow.empushy.com").replace(/\/+$/, "");
 
 // The allowlist: a few brands per key market with steady public data.
 const MARKETS = {
-  retail: { label: "Retail", market_label: "Shopping & beauty", brands: [["Etsy", "etsy"]] },
+  // Persona run 3 (SAMPLES_RUN3): a fashion brand leads retail (Zara; SHEIN for a steady month), Etsy stays.
+  retail: { label: "Retail", market_label: "Shopping & beauty", brands: [["Zara", "zara"], ["SHEIN", "shein"], ["Etsy", "etsy"]] },
   "short-drama": {
     label: "Short drama",
     market_label: "Entertainment & video",
@@ -37,7 +38,9 @@ const MARKETS = {
   games: {
     label: "Games",
     market_label: "Games",
+    // run 3 (Jonas): a match-3 title first.
     brands: [
+      ["Fishdom", "fishdom"],
       ["Woodoku", "woodoku"],
       ["F1 Clash", "f1-clash"],
     ],
@@ -45,16 +48,22 @@ const MARKETS = {
   fitness: {
     label: "Fitness",
     market_label: "Health & fitness",
+    // run 3 (Rachel): a retention-led workout plan app first.
     brands: [
+      ["Female Workout", "female-workout"],
       ["Step Counter - Pedometer", "step-counter-pedometer", "Step Counter"],
     ],
   },
   experiences: {
     label: "Experiences",
     market_label: "Experiences & events",
+    email_label: "Travel & experiences",
+    // run 3 (Claire): gift boxes by email (email only: no push sections).
     brands: [
       ["AllEvents", "allevents"],
       ["Fever", "fever"],
+      ["Smartbox", "smartbox", null, { emailOnly: true }],
+      ["Wonderbox", "wonderbox", null, { emailOnly: true }],
     ],
   },
 };
@@ -79,7 +88,35 @@ async function get(url) {
   return r.json();
 }
 
-async function brand(name, slug, to, display) {
+// Persona run 3 item 7: the brand's own email from the public sample route (shares to 5 points, an hour, bands), when
+// the API says it is ready; else the reviewed SAMPLE_EMAIL_FILE row; else none (the page then uses the market's).
+async function brandEmail(slug, name) {
+  try {
+    const e = await get(`${API}/web/email/sample-brand?${new URLSearchParams({ brand: slug, window: "4w" })}`);
+    if (e && e.ready) return Object.fromEntries(EMAIL_KEYS.filter((k) => e[k] != null).map((k) => [k, e[k]]));
+  } catch (err) {
+    process.stdout.write(`  email ${slug}: ${err.message}\n`);
+  }
+  return emailBlock(name);
+}
+
+// "Tracked since <Month YYYY>" from the public coverage check (earliest channel), for the thin-history line.
+async function sinceLabel(name) {
+  try {
+    const c = await get(`${API}/web/coverage/check?${new URLSearchParams({ q: name })}`);
+    const ch = (c?.brand?.channels || []).filter((x) => x.since);
+    ch.sort((a, b) => String(a.since).localeCompare(String(b.since)));
+    return c?.found && ch.length ? ch[0].since_label || null : null;
+  } catch {
+    return null;
+  }
+}
+
+async function brand(name, slug, to, display, opts = {}) {
+  if (opts.emailOnly) {
+    const email = await brandEmail(slug, display || name);
+    return { name: display || name, slug, email_only: true, since_label: await sinceLabel(display || name), email };
+  }
   const from = addDays(to, -27);
   const bd = await get(`${API}/web/brands/breakdown?${new URLSearchParams({ brand: name, days: "30" })}`);
   const days = (bd.days || []).filter((d) => d.date >= from && d.date <= to);
@@ -98,7 +135,7 @@ async function brand(name, slug, to, display) {
     }
     process.stdout.write(`  ${name} ${start}..${end}: ok\n`);
   }
-  const busiest = days.reduce((b, d) => (!b || d.index > b.index ? d : b), null);
+  const busiest = busiestDay(days);
   const active = days.length ? days.filter((d) => d.index > 0).length / days.length : null;
   const tabs = cleanTabs(
     (bd.tabs || [])
@@ -116,7 +153,8 @@ async function brand(name, slug, to, display) {
     days,
     tabs,
     tone: emotion ? toneTeaser(emotion.items) : [],
-    email: emailBlock(display || name),
+    email: await brandEmail(slug, display || name),
+    since_label: active != null && active < 0.5 ? await sinceLabel(display || name) : null,
     pushes: pickPushes(records, { to, weeks: 4, perWeek: 2 }),
   };
 }
@@ -145,8 +183,15 @@ async function main() {
       continue;
     }
     const brands = [];
-    for (const [name, slug, display] of m.brands) brands.push(await brand(name, slug, to, display));
-    out.markets[key] = { label: m.label, market_label: m.market_label, brands };
+    for (const [name, slug, display, opts] of m.brands) brands.push(await brand(name, slug, to, display, opts));
+    out.markets[key] = { label: m.label, market_label: m.market_label, ...(m.email_label ? { email_label: m.email_label } : {}), brands };
+    // The market's email (GET /web/email/sample-market?sector=, asked of the api 2026-12-29): absent until it ships.
+    try {
+      const em = await get(`${API}/web/email/sample-market?${new URLSearchParams({ sector: EMAIL_SECTOR[key] || key, window: "4w" })}`);
+      if (em && em.ready && (em.dayparts || []).length) out.markets[key].email_market = Object.fromEntries(Object.entries(em).filter(([k]) => ["from", "to", "dayparts", "busiest_hour", "offer_share", "offer_depth", "traits"].includes(k)));
+    } catch (err) {
+      process.stdout.write(`  market email ${key}: ${err.message}\n`);
+    }
   }
   fs.mkdirSync(dir, { recursive: true });
   const meta = { ...out, markets: Object.fromEntries(Object.entries(out.markets).map(([k, m]) => [k, { label: m.label, market_label: m.market_label }])) };
