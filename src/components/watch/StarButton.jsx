@@ -5,14 +5,15 @@ import { Link, useLocation } from "react-router-dom";
 
 import { Sheet, SignUpSheet } from "../explore/SignUpGate";
 import { btn } from "../ui/tokens";
-import { isStarred } from "../../utils/starred";
+import { PLAN_LIMITS, numberWord } from "../../constants.js";
+import { isStarred, starCountText } from "../../utils/starred";
 import { useStarred } from "./useStarred";
 
-export const UPGRADE_LINE = "Watchlist follows five brands, each against its own usual week, with full history.";
+export const UPGRADE_LINE = `Watchlist follows ${numberWord(PLAN_LIMITS.watchlistBrands)} brands, each against its own usual week, with full history.`;
 
-export function UpgradeSheet({ limit = 3, onClose }) {
+export function UpgradeSheet({ limit = PLAN_LIMITS.freeStars, onClose }) {
   return (
-    <Sheet title={`Free accounts follow ${limit} brands`} line={UPGRADE_LINE} onClose={onClose}>
+    <Sheet title={`You have used ${limit} of ${limit} free stars`} line={UPGRADE_LINE} onClose={onClose}>
       <div className="flex flex-wrap gap-3">
         <Link to="/pricing" className={btn.primary}>See Watchlist</Link>
         <Link to="/settings/account" className={btn.secondary}>Manage starred brands</Link>
@@ -45,15 +46,31 @@ export function useStarSheets() {
     sheet === "signup" ? (
       <SignUpSheet section="star" returnTo={pathname + search} onClose={() => setSheet(null)} />
     ) : sheet === "upgrade" ? (
-      <UpgradeSheet limit={s.limit ?? 3} onClose={() => setSheet(null)} />
+      <UpgradeSheet limit={s.limit ?? PLAN_LIMITS.freeStars} onClose={() => setSheet(null)} />
     ) : null;
   return { onResult, sheets, starred: s };
+}
+
+// Audit 2026-12-29 signed-in row 12: when the stars could not be read (after one retry), say so with a Retry button
+// instead of showing "No starred brands yet" / "Star to follow" for brands the user did star.
+export function StarsLoadError({ onRetry, className = "" }) {
+  return (
+    <p role="status" className={`flex flex-wrap items-center gap-x-2 text-sm text-slate-700 ${className}`}>
+      Couldn&apos;t load your stars.
+      <button type="button" onClick={onRetry} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">
+        Retry
+      </button>
+    </p>
+  );
 }
 
 // compact: the icon-only star for picker rows.
 export default function StarButton({ brand, compact = false, className = "" }) {
   const { onResult, sheets, starred: s } = useStarSheets();
   const on = s.signedIn && isStarred(s.brands, brand);
+  if (s.signedIn && s.error === "load" && !compact) return <StarsLoadError onRetry={s.reload} className={className} />;
+  // Free accounts see their count before the cap ("2 of 3 free stars"); Watchlist (no limit) sees nothing.
+  const count = s.signedIn && !s.loading ? starCountText(s.brands, s.limit) : null;
   const label = on ? `Unstar ${brand}` : `Star ${brand}`;
   const click = async (e) => {
     e.preventDefault();
@@ -76,6 +93,7 @@ export default function StarButton({ brand, compact = false, className = "" }) {
           {on ? "Starred" : "Star to follow"}
         </button>
       )}
+      {count && !compact ? <span className={`ml-3 text-sm text-slate-600 ${className}`}>{count}</span> : null}
       {sheets}
     </>
   );

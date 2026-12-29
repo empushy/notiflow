@@ -20,6 +20,13 @@ export const WATCHLIST_BUY_URL = watchlistBuyUrl();
 // only /pricing's own button opens the Payment Link (WATCHLIST_BUY_URL). Old name kept for the existing callers.
 export const TRACKER_BUY_URL = "/pricing";
 export const WATCHLIST_TERMS_PATH = "/terms/watchlist";
+
+// One set of plan limits for every surface (audit 2026-12-29 signed-in row 6). The API enforces the same numbers:
+// routes/web.py FREE_STAR_LIMIT (3), services/explore.py COMPARE_FREE / COMPARE_PAID (2 / 6), services/watchlist.py
+// MAX_BRANDS (5). Copy reads these, never a literal.
+export const PLAN_LIMITS = Object.freeze({ freeStars: 3, freeCompare: 2, watchlistBrands: 5, watchlistCompare: 6 });
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+export const numberWord = (n) => NUMBER_WORDS[n] ?? String(n);
 // Published legal pages (UX round 2, 2026-12-19). /terms lists them; /privacy opens the privacy policy.
 export const TERMS_PATH = "/terms";
 export const PRIVACY_PATH = "/privacy";

@@ -209,6 +209,15 @@ export const BRAND_METRICS = [
 // The agreed ranking caps (decision 47): free and signed-out top 3, Watchlist top 10 (thin markets 5 or 3, set by the
 // API's shown_top). The API already caps; the page caps again so a server slip can never show a longer ranking.
 export const RANK_CAP = Object.freeze({ free: 3, paid: 10 });
+
+// Compare brands in the URL (audit 2026-12-29 signed-in row 11): a free or signed-out visitor with more brands than
+// the free cap in ?brands= used to hang on the API's refusal. Cut to the first `freeCompare` before fetching (and
+// say why); Watchlist keeps up to `watchlistCompare`. Duplicates drop out. -> {keys, cut}
+export function compareKeys(keys, paid, limits = { free: 2, paid: 6 }) {
+  const uniq = [...new Set(keys || [])];
+  const cap = paid ? limits.paid : limits.free;
+  return { keys: uniq.slice(0, cap), cut: uniq.length > cap };
+}
 // Ties share a rank ("=1", UX round 2, 2026-12-19): the API sends rank 1, 1, 1, 4 with tied brands in name order; the
 // page keeps that order (sorting by name again inside a shared rank when it has the names) and never breaks a tie.
 export function shownRankRows(table, tier, nameOf = null) {

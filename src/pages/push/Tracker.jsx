@@ -1,4 +1,6 @@
-// /tracker: the brand tracker. Sign in, pick up to 4 brands, see each one's days against its own average day, send
+// Audit 2026-12-29 signed-in row 8: outward copy calls this Watchlist (as Billing and /pricing do), every upgrade
+// button goes to /pricing, and no sentence carries the user's own email address. Limits from PLAN_LIMITS.
+// /tracker: the brand tracker. Sign in, pick your brands, see each one's days against its own average day, send
 // hours, offers and latest pushes word for word. On by default since 2026-12-19 (VITE_FEATURE_TRACKER=0 = off);
 // access = the paid plan (the API decides: Watchlist customers, a tracker subscription or the allowlist).
 // The API serves indices and shares only (api app/services/tracker_outward.py): no push counts on this page.
@@ -19,7 +21,8 @@ import { brandExportDoc, trackerExportDoc } from "../../utils/trackerExport";
 import { utcDataTo } from "../../utils/trackerDigest";
 import { FEATURE_COPY_CHECK } from "../../utils/trackerTools";
 import { FEATURE_TRACKER_BILLING, openPortal } from "../../utils/billing";
-import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../../constants.js";
+import { CONTACT_EMAIL, PLAN_LIMITS, TRACKER_BUY_URL, numberWord } from "../../constants.js";
+import { activeDayBand, isSparseWindow } from "../../utils/pace";
 import {
   FEATURE_MARKET_TRACKER,
   SAMPLE,
@@ -44,7 +47,8 @@ import {
 } from "../../utils/tracker";
 
 const CONTACT = CONTACT_EMAIL;
-const accessMailto = `mailto:${CONTACT}?subject=${encodeURIComponent("NotiFlow brand tracker")}`;
+const accessMailto = `mailto:${CONTACT}?subject=${encodeURIComponent("NotiFlow Watchlist")}`;
+const UP_TO = `up to ${numberWord(PLAN_LIMITS.watchlistBrands)} brands`;
 
 // ux.md change 4: every tracker state ends in a next action (one pink button, at most one quiet link).
 function Actions({ children }) {
@@ -117,8 +121,8 @@ export function TrackerGate({ access, returnTo }) {
   if (!signedIn && FEATURE_TRACKER_BILLING) {
     return (
       <Panel
-        kicker={FEATURE_MARKET_TRACKER ? "Market tracker" : "Competitor tracker"}
-        title={FEATURE_MARKET_TRACKER ? "Track what your market pushes" : "Track up to 4 competitor apps"}
+        kicker={FEATURE_MARKET_TRACKER ? "Market tracker" : "Watchlist"}
+        title={FEATURE_MARKET_TRACKER ? "Track what your market pushes" : `Watchlist: follow ${UP_TO}`}
       >
         <p className="text-slate-700">
           {FEATURE_MARKET_TRACKER
@@ -143,17 +147,17 @@ export function TrackerGate({ access, returnTo }) {
   }
   if (!signedIn) {
     return (
-      <Panel kicker="Brand tracker" title="Sign in to open your tracker">
+      <Panel kicker="Watchlist" title="Sign in to open your Watchlist">
         <p className="text-slate-700">
-          Pick up to 4 brands and see how each one sends, day by day, against its own usual pattern. Part of the paid plan.
+          Pick {UP_TO} and see how each one sends, day by day, against its own usual pattern. Part of Watchlist.
         </p>
         <Actions>
           <button type="button" onClick={() => login(returnTo)} className={btn.primary}>
             Sign in
           </button>
-          <a href={TRACKER_BUY_URL} className={btn.link}>
-            See plans →
-          </a>
+          <Link to={TRACKER_BUY_URL} className={btn.link}>
+            See Watchlist →
+          </Link>
         </Actions>
       </Panel>
     );
@@ -161,7 +165,7 @@ export function TrackerGate({ access, returnTo }) {
   if (error?.paywall) return <PaywallNotice paywall={error.paywall} />;
   if (error)
     return (
-      <ErrorState title="We couldn't check your tracker access" onRetry={() => window.location.reload()}>
+      <ErrorState title="We couldn't check your Watchlist access" onRetry={() => window.location.reload()}>
         Try again in a moment, or email{" "}
         <a className={btn.link} href={accessMailto}>
           {CONTACT}
@@ -173,14 +177,14 @@ export function TrackerGate({ access, returnTo }) {
   if (me.access) return null;
   if (activating) {
     return (
-      <Panel kicker="Competitor tracker" title={activating === "waiting" ? "Payment received" : "Almost there"}>
+      <Panel kicker="Watchlist" title={activating === "waiting" ? "Payment received" : "Almost there"}>
         <p className="text-slate-700" role="status">
           {activating === "waiting" ? (
-            "Thanks. We're switching on your tracker; this takes a few seconds."
+            "Thanks. We're switching on your Watchlist; this takes a few seconds."
           ) : (
             <>
-              Your payment went through but the tracker isn't switched on yet. Reload this page in a minute, or email{" "}
-              <a className="text-pink-700 font-semibold hover:underline" href={`mailto:${CONTACT}?subject=NotiFlow tracker access`}>
+              Your payment went through but Watchlist isn't switched on yet. Reload this page in a minute, or email{" "}
+              <a className="text-pink-700 font-semibold hover:underline" href={`mailto:${CONTACT}?subject=NotiFlow Watchlist access`}>
                 {CONTACT}
               </a>
               .
@@ -192,9 +196,9 @@ export function TrackerGate({ access, returnTo }) {
   }
   if (me.reason === "not_on_allowlist" && me.can_subscribe && FEATURE_TRACKER_BILLING) {
     return (
-      <Panel kicker="Competitor tracker" title="Start your tracker">
+      <Panel kicker="Watchlist" title="Start your Watchlist">
         <p className="text-slate-700">
-          {me.email ? <>{me.email} doesn't</> : <>This account doesn't</>} have the tracker yet. It's €99 a month,{" "}
+          This account doesn&apos;t have Watchlist yet. It&apos;s €99 a month,{" "}
           {FEATURE_MARKET_TRACKER ? "and you pick your market on the plans page." : "and you pick your brands straight after paying."}
         </p>
         <Actions>
@@ -212,7 +216,7 @@ export function TrackerGate({ access, returnTo }) {
   if (me.reason === "email_not_verified" || me.reason === "email_unavailable") {
     const verify = me.reason === "email_not_verified";
     return (
-      <Panel kicker="Tracker" title={verify ? "Verify your email first" : "Sign in again"}>
+      <Panel kicker="Watchlist" title={verify ? "Verify your email first" : "Sign in again"}>
         <p className="text-slate-700">
           {verify
             ? "Use the link in your sign-up email, then reload this page."
@@ -237,18 +241,14 @@ export function TrackerGate({ access, returnTo }) {
   }
   // not_on_allowlist, disabled or anything else: this account is not on the paid plan.
   return (
-    <Panel kicker="Brand tracker" title="The tracker comes with the paid plan">
+    <Panel kicker="Watchlist" title="This page comes with Watchlist">
       <p className="text-slate-700">
-        {me.email ? <>{me.email} is</> : <>This account is</>} on the free plan. The paid plan adds the tracker: up to 4
-        brands, day by day, with their offers and latest pushes.
+        This account is on the free plan. Watchlist follows {UP_TO}, day by day, with their offers and latest pushes.
       </p>
       <Actions>
-        <a href={TRACKER_BUY_URL} className={btn.primary}>
-          See plans
-        </a>
-        <a href={accessMailto} className={btn.link}>
-          Email {CONTACT}
-        </a>
+        <Link to={TRACKER_BUY_URL} className={btn.primary}>
+          Get Watchlist
+        </Link>
       </Actions>
     </Panel>
   );
@@ -282,7 +282,7 @@ function Picker({ snap, initial, onSave, onCancel }) {
 
   return (
     <Panel kicker="Step 1" title={`Pick up to ${max} brands to track`}>
-      <p className="text-sm text-slate-700">The tracker covers {categoryText(snap)}. Type a brand name to find it.</p>
+      <p className="text-sm text-slate-700">Watchlist covers {categoryText(snap)}. Type a brand name to find it.</p>
       <div className="mt-4">
         <BrandCombobox
           id="tracker-brand"
@@ -412,28 +412,34 @@ function changeText(r) {
 function BrandTimeline({ page, getToken }) {
   const o = page.offers || {};
   const days = page.days || [];
+  // Quiet brand (audit 2026-12-29 row 5): bands only, no per-day index chart.
+  const sparse = isSparseWindow({ has_data: true, active_day_share: page.active_share, days: (page.per_day_index || []).map((index) => ({ index })) });
   const span = days.length
     ? `${fmtDay(days[0], { day: "numeric", month: "short" })} to ${fmtDay(days[days.length - 1], { day: "numeric", month: "short" })}`
     : "the last 30 days";
   return (
     <Panel kicker={page.category} title={page.name}>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat value={pct(page.active_share)} label={`Days with a push, last ${days.length || 30} days`} />
+        <Stat value={sparse ? activeDayBand(page.active_share) : pct(page.active_share)} label={`Days with a push, last ${days.length || 30} days`} />
         <Stat value={changeText(page.week_change)} label="Last 7 days vs the 7 before" />
         <Stat value={pct(o.pct_off_share)} label="Pushes naming a % off" />
         <Stat value={o.max_pct_off ? `${o.max_pct_off}%` : "–"} label="Biggest % off named" />
       </div>
 
-      <h3 className="mt-6 text-sm font-semibold text-slate-800">Each day against {page.name}'s average day, {span}</h3>
-      <p className="mb-2 text-xs text-slate-600">100 = an average day for this brand; 200 = twice as busy.</p>
-      <Bars
-        values={page.per_day_index || []}
-        labels={days.map((d) => fmtDay(d))}
-        tick={(i) => (i % 7 === 0 && days[i] ? fmtDay(days[i], { day: "numeric", month: "short" }) : "")}
-        height={110}
-        format={(v) => `${v} (100 = average day)`}
-        summary={`${page.name}: each day against its own average day, ${span}.`}
-      />
+      {!sparse && (
+        <>
+          <h3 className="mt-6 text-sm font-semibold text-slate-800">Each day against {page.name}'s average day, {span}</h3>
+          <p className="mb-2 text-xs text-slate-600">100 = an average day for this brand; 200 = twice as busy.</p>
+          <Bars
+            values={page.per_day_index || []}
+            labels={days.map((d) => fmtDay(d))}
+            tick={(i) => (i % 7 === 0 && days[i] ? fmtDay(days[i], { day: "numeric", month: "short" }) : "")}
+            height={110}
+            format={(v) => `${v} (100 = average day)`}
+            summary={`${page.name}: each day against its own average day, ${span}.`}
+          />
+        </>
+      )}
 
       {page.hour_shares && <HourShares page={page} />}
 
@@ -619,18 +625,18 @@ function Tracker() {
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    document.title = "Brand tracker | NotiFlow";
+    document.title = "Watchlist | NotiFlow";
   }, []);
 
   const gate = <TrackerGate access={access} returnTo="/tracker" />;
-  if (!access.me?.access) return <PushPageShell app title="Your tracker" path="/tracker">{gate}</PushPageShell>;
+  if (!access.me?.access) return <PushPageShell app title="Your Watchlist" path="/tracker">{gate}</PushPageShell>;
 
   // Market tracker: a subscriber without brand picks sees only their market (no brand data needed).
   // Allowlisted testers can still open the brand picker from here.
   if (FEATURE_MARKET_TRACKER && !(access.me.brands || []).length && !editing) {
     const billing = access.me.billing;
     return (
-      <PushPageShell app title="Your tracker" path="/tracker">
+      <PushPageShell app title="Your Watchlist" path="/tracker">
         <header className="space-y-2">
           <p className="text-sm font-semibold text-pink-700">
             {billing?.source === "stripe" ? "Market tracker" : "Market tracker · early access"}
@@ -667,11 +673,11 @@ function Tracker() {
 
   if (!snap) {
     return (
-      <PushPageShell app title="Your tracker" path="/tracker">
+      <PushPageShell app title="Your Watchlist" path="/tracker">
         {error?.paywall ? (
           <PaywallNotice paywall={error.paywall} />
         ) : error ? (
-          <ErrorState title="Your tracker couldn't load" onRetry={() => window.location.reload()}>
+          <ErrorState title="Your Watchlist couldn't load" onRetry={() => window.location.reload()}>
             Try again in a moment, or email{" "}
             <a className={btn.link} href={accessMailto}>
               {CONTACT}
@@ -699,13 +705,13 @@ function Tracker() {
     .slice(0, 8);
 
   return (
-    <PushPageShell app title="Your tracker" path="/tracker">
+    <PushPageShell app title="Your Watchlist" path="/tracker">
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-700">
-          Brand tracker
+          Watchlist
         </p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">
-          {picks.length ? `Your tracker: ${picks.map((s) => nameOf[s]).join(", ")}` : "Your brand tracker"}
+          {picks.length ? `Your Watchlist: ${picks.map((s) => nameOf[s]).join(", ")}` : "Your Watchlist"}
         </h1>
         <p className="text-slate-700">
           What each brand pushed, when, and with which offers, updated every morning.
@@ -729,7 +735,7 @@ function Tracker() {
             <ExportButton
               getToken={access.getToken}
               doc={() => trackerExportDoc({ pages, picks, alerts: alerts.data })}
-              label="Export this tracker"
+              label="Export this Watchlist"
             />
             {FEATURE_TRACKER_BILLING && access.me.billing?.can_manage && <ManageBilling getToken={access.getToken} />}
           </div>
