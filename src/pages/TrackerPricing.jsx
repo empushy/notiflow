@@ -286,7 +286,7 @@ function TrackerPricing() {
           {MT
             ? "How much your market sends, when, which offers and themes it leads with, and what changed. "
             : "Their push notifications word for word, when they send them and which offers they lead with. "}
-          Prices are in euro and final: nothing is added at checkout.
+          Prices are in euro.
         </p>
       </header>
 

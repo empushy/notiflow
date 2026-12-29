@@ -42,7 +42,7 @@ function Section({ title, children }) {
 // Names from the one market list (utils/marketList.js, audit 2026-12-29 C10); Games and Lifestyle & health are
 // "coming soon" there, so they are not offered in any picker.
 const MARKETS = [
-  [marketName("retail"), "watchlist", "On sale now: follow up to five brands. The sample on Pricing is from this market."],
+  [marketName("retail"), "watchlist", "On sale now: follow up to five brands. The Watchlist sample on the home page is from this market."],
   [marketName("news"), "watchlist", "An international read: many publishers are outside Ireland and the UK."],
   [marketName("streaming"), "watchlist", MARKET_PICKERS ? "Includes short drama. Each figure carries its coverage label." : "Each figure carries its coverage label."],
   [marketName("books"), "watchlist", "Each figure carries its coverage label."],
