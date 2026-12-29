@@ -5,10 +5,11 @@ import { movedTarget } from "./nav.js";
 import "./css/style.css";
 
 import PageViews from "./analytics/PageViews";
+import CookieConsent from "./analytics/CookieConsent";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CommandPalette from "./components/layout/CommandPalette";
 import { RouteFallback } from "./components/ui/States";
-import { IS_DEV } from "./flags.js";
+import { COOKIE_CONSENT, IS_DEV } from "./flags.js";
 import { MOVED_ROUTES, REDIRECTS, ROUTES, SETTINGS_ROUTES } from "./routes.jsx";
 
 const PageNotFound = lazy(() => import("./pages/utility/PageNotFound"));
@@ -40,6 +41,7 @@ function App() {
       {/* The animated background lives in the landing hero only (MINIMAL.md rule 7); every other page is plain. */}
       <div className="empushy-content">
         <PageViews />
+        {COOKIE_CONSENT ? <CookieConsent /> : null}
         <CommandPalette />
         <Suspense fallback={<RouteFallback />}>
           <Routes>

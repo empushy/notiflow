@@ -4,7 +4,8 @@
 // Decision 33 (structure B): Watch, Explore and Check lead the footer, then pricing and the detail pages.
 import React from "react";
 import { CONTACT_EMAIL, CONTACT_MAILTO, DOCS_URL, PRIVACY_PATH, TERMS_PATH } from "../constants.js";
-import { METHODOLOGY } from "../flags.js";
+import { COOKIE_CONSENT, METHODOLOGY } from "../flags.js";
+import { openCookieSettings } from "../analytics/consent.js";
 
 
 const NAV = [
@@ -51,6 +52,13 @@ function Footer() {
               </a>
             </li>
           ))}
+          {COOKIE_CONSENT ? (
+            <li>
+              <button type="button" className={link} onClick={() => openCookieSettings(window)}>
+                Cookie settings
+              </button>
+            </li>
+          ) : null}
         </ul>
         <p className="text-[12.5px] text-slate-500">&copy; 2026 NotiFlow by EmPushy, Ireland.</p>
       </div>

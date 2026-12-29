@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { consentHtmlPlugin } from './scripts/consent_html.mjs'
 
 // https://vitejs.dev/config/
 // This repo is PUBLIC and dist/ is served to every visitor. Never copy the build
@@ -52,6 +53,7 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_EMAIL_PUBLIC_CHART',
   'VITE_FEATURE_MARKET_PICKERS',
   'VITE_FEATURE_SAMPLE_BRAND_PAGE',
+  'VITE_FEATURE_COOKIE_CONSENT',
 ]
 
 export default defineConfig(({ mode }) => {
@@ -65,7 +67,8 @@ export default defineConfig(({ mode }) => {
       'process.env': JSON.stringify({ NODE_ENV: mode === 'production' ? 'production' : 'development' }),
       ...pinned,
     },
-    plugins: [react()],
+    // Cookie consent flag "1": drop the inline GA4 snippet from index.html (scripts/consent_html.mjs).
+    plugins: [react(), consentHtmlPlugin(env.VITE_FEATURE_COOKIE_CONSENT)],
     build: {
       commonjsOptions: {
         transformMixedEsModules: true,

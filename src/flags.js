@@ -124,6 +124,9 @@ export const MARKET_PICKERS = onByDefault(() => import.meta.env.VITE_FEATURE_MAR
 // Sample brand pages (audit 2026-12-29, C1): public /sample/<market> from a fixed, dated snapshot; every sign-up gate
 // and the EUR 99 CTAs link to it. Default ON ("0" = off).
 export const SAMPLE_BRAND_PAGE = onByDefault(() => import.meta.env.VITE_FEATURE_SAMPLE_BRAND_PAGE);
+// Cookie consent banner (audit R7/R8, 2026-12-29; Kieran decides). Off unless "1": analytics load exactly as today.
+// "1": GA4 is stripped from index.html at build time and loads only after Accept (src/analytics/consent.js).
+export const COOKIE_CONSENT = on(() => import.meta.env.VITE_FEATURE_COOKIE_CONSENT);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -175,4 +178,5 @@ export const FLAGS = {
   MARKET_PICKERS,
   SEARCH_COVERAGE,
   SAMPLE_BRAND_PAGE,
+  COOKIE_CONSENT,
 };
