@@ -14,7 +14,9 @@ import { PLAN_COLUMNS, PLAN_ROWS, planCards } from "../utils/pricingPlans.js";
 const customMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow custom")}`;
 // R5 (2026-12-29): the button opens an email until a Stripe Payment Link is pasted into constants.js.
 const BY_EMAIL = WATCHLIST_BUY_URL === WATCHLIST_MAILTO;
-const START_LINE = BY_EMAIL ? "Email us to start; we send a payment link." : "Secure payment through Stripe.";
+// Growth copy (REPLY-2026-12-29-audit-fixes-growth.md items 2 and 7).
+const START_LINE = BY_EMAIL ? "Email us to start; we send a payment link. No contract." : "Secure payment through Stripe.";
+const BUY_LABEL = BY_EMAIL ? "Email us to start" : "Start your watchlist";
 
 // Kieran, 8 Dec 2026: "Who you're buying from" is gone; that slot now says what a buyer gets on day one (the trading
 // name stays in the footer and the terms). Decision 19: the product is Watchlist (/watchlist), up to five brands.
@@ -45,7 +47,7 @@ const FAQ = [
   [
     "How do I start?",
     <>
-      {START_LINE} Then sign in at{" "}
+      {BY_EMAIL ? "Email us the brands you want to follow. We check we cover them and send you a payment link." : START_LINE} Then sign in at{" "}
       <a href="/watch" className={btn.link}>
         notiflow.empushy.com
       </a>{" "}
@@ -155,8 +157,8 @@ function Pricing() {
     >
       <header className="space-y-3">
         <p className={eyebrow}>Pricing</p>
-        <h1 className={type.pageH1}>Start free. Pay when you watch rivals.</h1>
-        <p className={type.lead}>A free account opens every market. Watchlist follows up to five brands in full.</p>
+        <h1 className={type.pageH1}>Follow five rivals for €99 a month.</h1>
+        <p className={type.lead}>Check and Explore are free. Pay when you want your rivals watched.</p>
       </header>
 
       {/* The Watchlist block comes first at every width (mobile included). */}
@@ -178,7 +180,7 @@ function Pricing() {
         </div>
         <div className="flex flex-col items-stretch gap-3 sm:items-end">
           <a href={WATCHLIST_BUY_URL} className={btn.primary}>
-            Start your watchlist
+            {BUY_LABEL}
           </a>
           <SampleLink />
         </div>

@@ -10,5 +10,5 @@ test("Watchlist buy URL: only a buy.stripe.com Payment Link, else the email fall
   assert.equal(watchlistBuyUrl("https://buy.stripe.com/abc?x=1"), WATCHLIST_MAILTO);
   assert.equal(watchlistBuyUrl("https://www.empushy.com/tracker"), WATCHLIST_MAILTO);
   assert.ok(STRIPE_LINK_RE.test("https://buy.stripe.com/test_00g5kE"));
-  assert.equal(WATCHLIST_MAILTO, "mailto:hello@empushy.com?subject=Start%20my%20Watchlist");
+  assert.match(WATCHLIST_MAILTO, /^mailto:hello@empushy\.com\?subject=Start%20Watchlist&body=The%20brands%20I%20want/);
 });
