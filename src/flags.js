@@ -155,6 +155,22 @@ export const DATA_LICENCE = on(() => import.meta.env.VITE_FEATURE_DATA_LICENCE);
 // list as the fallback while the route 404s. Needs SEARCH_COVERAGE. Default ON ("0" = off).
 export const COVERAGE_SEARCH = SEARCH_COVERAGE && onByDefault(() => import.meta.env.VITE_FEATURE_COVERAGE_SEARCH);
 
+// Persona run 3 (REQUEST-2026-12-30-persona-run3-fixes), all default ON ("0" = off):
+// - SAMPLES_RUN3: brand or market email on each sample (labelled), a real recent weekly brief, fashion / match-3 /
+//   retention / gift-box samples, the anonymised white-label PDF sample.
+// - BRAND_PREVIEW: a brand page for every tracked brand (email-only and travel too) and a signed-out preview of a
+//   brand page (one chart; thin brands show their market view).
+// - SIGNED_OUT_PREVIEWS: country filter, 12-month cards and email language views as signed-out teasers.
+// - ARCHIVE_VIEW: archive-only brands get an archive view link and the EUR 400 report offer.
+// - BULK_COVERAGE: /coverage/bulk, paste up to 25 brands and get a coverage table.
+// - ACADEMIC_FORM: the non-commercial research access form on /methodology (no price).
+export const SAMPLES_RUN3 = onByDefault(() => import.meta.env.VITE_FEATURE_SAMPLES_RUN3);
+export const BRAND_PREVIEW = onByDefault(() => import.meta.env.VITE_FEATURE_BRAND_PREVIEW);
+export const SIGNED_OUT_PREVIEWS = onByDefault(() => import.meta.env.VITE_FEATURE_SIGNED_OUT_PREVIEWS);
+export const ARCHIVE_VIEW = onByDefault(() => import.meta.env.VITE_FEATURE_ARCHIVE_VIEW);
+export const BULK_COVERAGE = onByDefault(() => import.meta.env.VITE_FEATURE_BULK_COVERAGE);
+export const ACADEMIC_FORM = onByDefault(() => import.meta.env.VITE_FEATURE_ACADEMIC_FORM);
+
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
@@ -179,6 +195,12 @@ export const DEFAULT_ON = [
   "CUSTOM_DATA_KIT",
   "COVERAGE_SEARCH",
   "COHORT",
+  "SAMPLES_RUN3",
+  "BRAND_PREVIEW",
+  "SIGNED_OUT_PREVIEWS",
+  "ARCHIVE_VIEW",
+  "BULK_COVERAGE",
+  "ACADEMIC_FORM",
 ];
 
 export const FLAGS = {
@@ -223,4 +245,10 @@ export const FLAGS = {
   DATA_LICENCE,
   COVERAGE_SEARCH,
   COHORT,
+  SAMPLES_RUN3,
+  BRAND_PREVIEW,
+  SIGNED_OUT_PREVIEWS,
+  ARCHIVE_VIEW,
+  BULK_COVERAGE,
+  ACADEMIC_FORM,
 };
