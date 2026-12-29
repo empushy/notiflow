@@ -128,7 +128,8 @@ export const SAMPLE_BRAND_PAGE = onByDefault(() => import.meta.env.VITE_FEATURE_
 // "1": GA4 is stripped from index.html at build time and loads only after Accept (src/analytics/consent.js).
 export const COOKIE_CONSENT = on(() => import.meta.env.VITE_FEATURE_COOKIE_CONSENT);
 // Pricing table's Custom/agency column (audit 2026-12-29): held until Kieran approves those prices. Off unless "1".
-export const PRICING_CUSTOM_PLANS = on(() => import.meta.env.VITE_FEATURE_PRICING_CUSTOM_PLANS);
+// 2026-12-29: Kieran approved the Agency / Custom / report prices, so default ON ("0" = off).
+export const PRICING_CUSTOM_PLANS = onByDefault(() => import.meta.env.VITE_FEATURE_PRICING_CUSTOM_PLANS);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -146,6 +147,7 @@ export const DEFAULT_ON = [
   "MARKET_PICKERS",
   "SEARCH_COVERAGE",
   "SAMPLE_BRAND_PAGE",
+  "PRICING_CUSTOM_PLANS",
 ];
 
 export const FLAGS = {

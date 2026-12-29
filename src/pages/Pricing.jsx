@@ -9,7 +9,7 @@ import PublicShell from "../components/layout/PublicShell";
 import SampleLink from "../components/ui/SampleLink";
 import { btn, card, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { CONTACT_EMAIL, WATCHLIST_BUY_URL, WATCHLIST_MAILTO, WATCHLIST_TERMS_PATH } from "../constants.js";
-import { planCards, shownPlans } from "../utils/pricingPlans.js";
+import { CUSTOM_LINE, REPORT_LINE, planCards, shownPlans } from "../utils/pricingPlans.js";
 import { PRICING_CUSTOM_PLANS } from "../flags.js";
 
 const { columns: PLAN_COLUMNS, rows: PLAN_ROWS } = shownPlans(PRICING_CUSTOM_PLANS);
@@ -160,7 +160,9 @@ function Pricing() {
     >
       <header className="space-y-3">
         <p className={eyebrow}>Pricing</p>
-        <h1 className={type.pageH1}>Follow five rivals for €99 a month.</h1>
+        <h1 className={type.pageH1}>
+          {PRICING_CUSTOM_PLANS ? "Free to start. €99 a month to watch five rivals." : "Follow five rivals for €99 a month."}
+        </h1>
         <p className={type.lead}>Check and Explore are free. Pay when you want your rivals watched.</p>
       </header>
 
@@ -189,13 +191,27 @@ function Pricing() {
         </div>
       </section>
 
-      <p className="text-slate-700">
-        <span className="font-semibold text-slate-900">Custom:</span> more than five brands, the data itself or paid API
-        access.{" "}
-        <a href={customMailto} className={btn.link}>
-          Email {CONTACT_EMAIL}
-        </a>
-      </p>
+      {PRICING_CUSTOM_PLANS ? (
+        <div className="space-y-2 text-slate-700">
+          <p>
+            <span className="font-semibold text-slate-900">Custom,</span> {CUSTOM_LINE}{" "}
+            <a href={customMailto} className={btn.link}>
+              Email {CONTACT_EMAIL}
+            </a>
+          </p>
+          <p>
+            <span className="font-semibold text-slate-900">Competitor report,</span> {REPORT_LINE}
+          </p>
+        </div>
+      ) : (
+        <p className="text-slate-700">
+          <span className="font-semibold text-slate-900">Custom:</span> more than five brands, the data itself or paid API
+          access.{" "}
+          <a href={customMailto} className={btn.link}>
+            Email {CONTACT_EMAIL}
+          </a>
+        </p>
+      )}
 
       <PlanTable />
 

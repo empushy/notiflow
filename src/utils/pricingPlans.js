@@ -16,12 +16,16 @@ export const CSV_TIERS = "Free: top-3 CSV. Watchlist: full CSV.";
 export const PLAN_COLUMNS = [
   { key: "free", name: "Free account", price: "€0", per: "no card needed" },
   { key: "watchlist", name: "Watchlist", price: "€99", per: "a month", featured: true },
-  { key: "custom", name: "Custom or agency", price: "Contact us", per: "" },
+  { key: "agency", name: "Agency", price: "€249", per: "a month" },
 ];
+// Prices approved by Kieran 2026-12-29: Agency EUR 249 a month, Custom from EUR 500 a month, report EUR 400 one-off.
+export const CUSTOM_LINE = "from €500 a month: more brands, the data itself or paid API access.";
+export const REPORT_LINE =
+  "€400 one-off: five brands, the last 12 weeks, as a PDF. Credited in full against your first two Watchlist months if you start within 30 days.";
 
 // [row label, free, watchlist, custom]. "" = not included.
 export const PLAN_ROWS = [
-  ["Brands you follow", "Star up to 3 brands", "Up to five brands in full", "More than five brands"],
+  ["Brands you follow", "Star up to 3 brands", "Up to five brands in full", "Five brands for each of up to five clients"],
   [
     "Brand pages",
     "Any brand's rhythm and top labels",
@@ -42,13 +46,12 @@ export const PLAN_ROWS = [
   ],
   ["Weekly brief", "", "A weekly brief on your brands", "As Watchlist"],
   ["Sale notices", "", "Coming soon", "Coming soon"],
-  ["Data and API", "", "", "The data itself or paid API access"],
 ];
 
-// The columns shown: Custom/agency only when PRICING_CUSTOM_PLANS is on (audit 2026-12-29: prices wait for Kieran).
-// Rows left with no cell in the shown columns are dropped.
+// The columns shown: Agency only when PRICING_CUSTOM_PLANS is on (default on since Kieran approved the prices,
+// 2026-12-29; "0" hides it). Rows left with no cell in the shown columns are dropped.
 export function shownPlans(showCustom = false, columns = PLAN_COLUMNS, rows = PLAN_ROWS) {
-  const keep = columns.map((c, i) => (showCustom || c.key !== "custom" ? i : -1)).filter((i) => i >= 0);
+  const keep = columns.map((c, i) => (showCustom || c.key !== "agency" ? i : -1)).filter((i) => i >= 0);
   const cols = keep.map((i) => columns[i]);
   const rws = rows.map((r) => [r[0], ...keep.map((i) => r[i + 1])]).filter((r) => r.slice(1).some(Boolean));
   return { columns: cols, rows: rws };

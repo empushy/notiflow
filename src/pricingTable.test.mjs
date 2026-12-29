@@ -4,16 +4,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PLAN_COLUMNS, PLAN_ROWS, planCards, shownPlans } from "./utils/pricingPlans.js";
+import { CUSTOM_LINE, PLAN_COLUMNS, PLAN_ROWS, REPORT_LINE, planCards, shownPlans } from "./utils/pricingPlans.js";
 import { PRICING_CUSTOM_PLANS } from "./flags.js";
 
-test("the Custom/agency column is held behind PRICING_CUSTOM_PLANS (default off)", () => {
-  assert.equal(PRICING_CUSTOM_PLANS, false);
+test("the Agency column is behind PRICING_CUSTOM_PLANS (default on since Kieran approved prices 2026-12-29)", () => {
+  assert.equal(PRICING_CUSTOM_PLANS, true);
   const off = shownPlans(false);
   assert.deepEqual(off.columns.map((c) => c.key), ["free", "watchlist"]);
   for (const r of off.rows) assert.equal(r.length, 3);
-  assert.equal(off.rows.some((r) => r[0] === "Data and API"), false);
   assert.equal(shownPlans(true).columns.length, 3);
+});
+
+test("approved prices: Agency EUR 249, Custom from EUR 500, report EUR 400", () => {
+  assert.equal(PLAN_COLUMNS[2].price, "€249");
+  assert.match(CUSTOM_LINE, /from €500 a month/);
+  assert.match(REPORT_LINE, /^€400 one-off/);
 });
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -29,10 +34,9 @@ test("Pricing has no card or checkout promise", () => {
   assert.match(read("./pages/Pricing.jsx"), /Email us to start; we send a payment link\./);
 });
 
-test("plan table has the three columns: free, Watchlist, Custom", () => {
-  assert.deepEqual(PLAN_COLUMNS.map((c) => c.key), ["free", "watchlist", "custom"]);
+test("plan table has the three columns: free, Watchlist, Agency", () => {
+  assert.deepEqual(PLAN_COLUMNS.map((c) => c.key), ["free", "watchlist", "agency"]);
   assert.equal(PLAN_COLUMNS[1].price, "€99");
-  assert.equal(PLAN_COLUMNS[2].price, "Contact us");
   for (const r of PLAN_ROWS) assert.equal(r.length, PLAN_COLUMNS.length + 1, `row "${r[0]}" needs a cell per column`);
   assert.equal(planCards().length, 3);
 });

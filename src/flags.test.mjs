@@ -11,7 +11,7 @@ test("outside a Vite build (env unset) only the launched flags are on", () => {
     ["CAMPAIGN_INSIGHTS", "COMING_UP", "COPY_CHECK", "COVERAGE_CHECK", "CSV_EXPORT", "DATA_CARD", "DEMO", "EMAIL_INSIGHTS",
       "EMAIL_SENDERS", "GLANCE", "MESSAGE_EXPORT", "METHODOLOGY", "PARTNER_KIT", "PUSH_PAGES", "TRACKER", "TRACKER_COPY_CHECK",
       "TRACKER_DIGEST", "TRACKER_EXPORT", "WATCHLIST", "WATCHLIST_HIDE_SHORT_BASELINE", "WATCHLIST_SALE7D", "WEEKLY_BRIEF",
-      "MARKET_PICKERS", "EMAIL_PUBLIC_CHART", "SEARCH_COVERAGE", "SAMPLE_BRAND_PAGE"].sort(),
+      "MARKET_PICKERS", "EMAIL_PUBLIC_CHART", "SEARCH_COVERAGE", "SAMPLE_BRAND_PAGE", "PRICING_CUSTOM_PLANS"].sort(),
   );
   // 2026-12-19 (Kieran): the brand tracker is live in code; export and copy check passed the real-data check and are
   // on with it. Alerts (failed the quality check), the digest preview, billing and the market tracker stay off.
@@ -25,7 +25,7 @@ test("outside a Vite build (env unset) only the launched flags are on", () => {
   // 2026-12-29: held (billing, PII copy), failed (alerts), promises an unsent email (market tracker) or needs Vercel
   // function env first (push alerts, State of Push sign-ups).
   for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "PII_STORAGE_LIVE", "PUSH_ALERTS",
-    "STATE_OF_PUSH", "COOKIE_CONSENT", "PRICING_CUSTOM_PLANS"]) {
+    "STATE_OF_PUSH", "COOKIE_CONSENT"]) {
     assert.equal(flags.FLAGS[name], false, name);
     assert.ok(!flags.DEFAULT_ON.includes(name), name);
   }
