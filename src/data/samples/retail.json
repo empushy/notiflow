@@ -1,0 +1,226 @@
+{
+  "label": "Retail",
+  "market_label": "Shopping & beauty",
+  "brands": [
+    {
+      "name": "Etsy",
+      "slug": "etsy",
+      "active_day_share": 0.79,
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "busiest_hour": 17,
+      "busiest_day": {
+        "date": "2026-12-01",
+        "index": 120
+      },
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 120
+        },
+        {
+          "date": "2026-12-02",
+          "index": 0
+        },
+        {
+          "date": "2026-12-03",
+          "index": 120
+        },
+        {
+          "date": "2026-12-04",
+          "index": 120
+        },
+        {
+          "date": "2026-12-05",
+          "index": 0
+        },
+        {
+          "date": "2026-12-06",
+          "index": 120
+        },
+        {
+          "date": "2026-12-07",
+          "index": 120
+        },
+        {
+          "date": "2026-12-08",
+          "index": 120
+        },
+        {
+          "date": "2026-12-09",
+          "index": 0
+        },
+        {
+          "date": "2026-12-10",
+          "index": 120
+        },
+        {
+          "date": "2026-12-11",
+          "index": 120
+        },
+        {
+          "date": "2026-12-12",
+          "index": 120
+        },
+        {
+          "date": "2026-12-13",
+          "index": 120
+        },
+        {
+          "date": "2026-12-14",
+          "index": 120
+        },
+        {
+          "date": "2026-12-15",
+          "index": 120
+        },
+        {
+          "date": "2026-12-16",
+          "index": 120
+        },
+        {
+          "date": "2026-12-17",
+          "index": 0
+        },
+        {
+          "date": "2026-12-18",
+          "index": 120
+        },
+        {
+          "date": "2026-12-19",
+          "index": 120
+        },
+        {
+          "date": "2026-12-20",
+          "index": 0
+        },
+        {
+          "date": "2026-12-21",
+          "index": 120
+        },
+        {
+          "date": "2026-12-22",
+          "index": 120
+        },
+        {
+          "date": "2026-12-23",
+          "index": 0
+        },
+        {
+          "date": "2026-12-24",
+          "index": 120
+        },
+        {
+          "date": "2026-12-25",
+          "index": 120
+        },
+        {
+          "date": "2026-12-26",
+          "index": 120
+        },
+        {
+          "date": "2026-12-27",
+          "index": 120
+        },
+        {
+          "date": "2026-12-28",
+          "index": 120
+        }
+      ],
+      "tabs": [
+        {
+          "key": "types",
+          "label": "Campaign types",
+          "at_least": true,
+          "items": [
+            {
+              "label": "Discount",
+              "share": 0.1
+            }
+          ]
+        },
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Holiday",
+              "share": 0.16
+            },
+            {
+              "label": "Product",
+              "share": 0.12
+            },
+            {
+              "label": "Gift",
+              "share": 0.08
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Promotion",
+              "share": 0.32
+            },
+            {
+              "label": "Content Update",
+              "share": 0.08
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Excitement",
+          "points": 25
+        },
+        {
+          "label": "Opportunity",
+          "points": 20
+        },
+        {
+          "label": "Curiosity",
+          "points": 15
+        }
+      ],
+      "pushes": [
+        {
+          "at": "2026-12-28T21:39:59.000Z",
+          "text": "Wear what you make 🫶. Nothing beats a wardrobe made entirely by you."
+        },
+        {
+          "at": "2026-12-25T16:17:35.000Z",
+          "text": "The gift that always fits 🎁. An Etsy gift card will always be appreciated."
+        },
+        {
+          "at": "2026-12-21T23:51:20.000Z",
+          "text": "A very bright trend 💫🪩. Shinemaxxing is perfect for your next night out."
+        },
+        {
+          "at": "2026-12-18T19:19:18.000Z",
+          "text": "Etsy x The Angry Birds Movie 3 ✨. Dive into June’s bedazzled world with curated finds from talented makers, inspired by the movie."
+        },
+        {
+          "at": "2026-12-14T18:12:30.000Z",
+          "text": "Under €50: Minimalist jewelry ✨. These everyday staples are the perfect, subtle gift."
+        },
+        {
+          "at": "2026-12-11T17:45:23.000Z",
+          "text": "Gift the Top 100 🎁. Discover 100 presents and surprises they will love, actually."
+        },
+        {
+          "at": "2026-12-07T19:05:39.000Z",
+          "text": "Under €50: Custom wood gifts 🧡. From cutting boards to ring dishes, these personalized pieces are classics."
+        },
+        {
+          "at": "2026-12-04T18:01:28.000Z",
+          "text": "Etsy's most sought-after-gifts 🎁. Snap up original presents from the Top 100 Holiday Gifts collection."
+        }
+      ]
+    }
+  ]
+}

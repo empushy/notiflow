@@ -1,0 +1,214 @@
+{
+  "label": "Beauty",
+  "market_label": "Shopping & beauty",
+  "brands": [
+    {
+      "name": "lookfantastic",
+      "slug": "lookfantastic",
+      "active_day_share": 0.71,
+      "coverage_label": "Coverage: fair (pushes on at least half the days); read as directional",
+      "busiest_hour": 10,
+      "busiest_day": {
+        "date": "2026-12-14",
+        "index": 168
+      },
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": null
+        },
+        {
+          "date": "2026-12-02",
+          "index": null
+        },
+        {
+          "date": "2026-12-03",
+          "index": null
+        },
+        {
+          "date": "2026-12-04",
+          "index": null
+        },
+        {
+          "date": "2026-12-05",
+          "index": null
+        },
+        {
+          "date": "2026-12-06",
+          "index": null
+        },
+        {
+          "date": "2026-12-07",
+          "index": null
+        },
+        {
+          "date": "2026-12-08",
+          "index": null
+        },
+        {
+          "date": "2026-12-09",
+          "index": 84
+        },
+        {
+          "date": "2026-12-10",
+          "index": 84
+        },
+        {
+          "date": "2026-12-11",
+          "index": 84
+        },
+        {
+          "date": "2026-12-12",
+          "index": 84
+        },
+        {
+          "date": "2026-12-13",
+          "index": 84
+        },
+        {
+          "date": "2026-12-14",
+          "index": 168
+        },
+        {
+          "date": "2026-12-15",
+          "index": 84
+        },
+        {
+          "date": "2026-12-16",
+          "index": 168
+        },
+        {
+          "date": "2026-12-17",
+          "index": 84
+        },
+        {
+          "date": "2026-12-18",
+          "index": 84
+        },
+        {
+          "date": "2026-12-19",
+          "index": 168
+        },
+        {
+          "date": "2026-12-20",
+          "index": 168
+        },
+        {
+          "date": "2026-12-21",
+          "index": 84
+        },
+        {
+          "date": "2026-12-22",
+          "index": 84
+        },
+        {
+          "date": "2026-12-23",
+          "index": 84
+        },
+        {
+          "date": "2026-12-24",
+          "index": 84
+        },
+        {
+          "date": "2026-12-25",
+          "index": 84
+        },
+        {
+          "date": "2026-12-26",
+          "index": 84
+        },
+        {
+          "date": "2026-12-27",
+          "index": 84
+        },
+        {
+          "date": "2026-12-28",
+          "index": 84
+        }
+      ],
+      "tabs": [
+        {
+          "key": "types",
+          "label": "Campaign types",
+          "at_least": true,
+          "items": [
+            {
+              "label": "Discount",
+              "share": 0.55
+            }
+          ]
+        },
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Deadline",
+              "share": 0.12
+            },
+            {
+              "label": "Shopping",
+              "share": 0.08
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Promotion",
+              "share": 0.44
+            },
+            {
+              "label": "Limited Timeframe",
+              "share": 0.24
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Urgency",
+          "points": 50
+        },
+        {
+          "label": "Reward-based",
+          "points": 35
+        },
+        {
+          "label": "Curiosity",
+          "points": 5
+        }
+      ],
+      "pushes": [
+        {
+          "at": "2026-12-28T10:00:30.000Z",
+          "text": "WINTER SALE ❄️ Now Live. Up to 50% off favourites from Sol de Janeiro, OLAPLEX, Marc Jacobs & more..."
+        },
+        {
+          "at": "2026-12-25T10:00:42.000Z",
+          "text": "Merry Christmas🎄. Tap to unwrap your gift... CODE: [code]."
+        },
+        {
+          "at": "2026-12-21T13:30:13.000Z",
+          "text": "Last Chance for Express Delivery 🚚. Order by 4pm today to get your gifts in time for Christmas…."
+        },
+        {
+          "at": "2026-12-18T12:00:47.000Z",
+          "text": "Up to 30% Off Tools ✨. Silk'n, Shark Beauty, Dyson & more..."
+        },
+        {
+          "at": "2026-12-14T19:00:44.000Z",
+          "text": "Last Chance for Standard Delivery 🎁. Order by midnight to receive your gifts in time for Christmas..."
+        },
+        {
+          "at": "2026-12-12T10:00:40.000Z",
+          "text": "Secret Santa Sorted 🎁. Discover stocking fillers they’ll love from YSL, Clinique & more..."
+        }
+      ]
+    }
+  ]
+}

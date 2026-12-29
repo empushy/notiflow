@@ -1,13 +1,26 @@
 // Public sample brand pages (/sample/<market>, audit 2026-12-29 item C1): one fixed, dated snapshot per key market
-// (src/data/sampleBrands.json, built by scripts/build_sample_brands.mjs from the public brand breakdown and push list).
+// (src/data/samples/<market>.json, built by scripts/build_sample_brands.mjs from the public brand breakdown and push list).
 // Shares, an index against the brand's own average day and an hour; never push counts, never a brand list.
 // The same helpers run in the build script and again at render, so a quote is filtered and masked twice.
 // Tested with `node --test src/utils/sampleBrand.test.mjs`.
 
-export const SAMPLE_MARKETS = [
+import { SAMPLE_PAGES_V2 } from "../flags.js";
+
+// Persona re-run 2026-12-29 (SAMPLE_PAGES_V2): news, games, fitness, beauty and experiences samples join retail and
+// short drama; each page also carries the email next to the pushes, a tone teaser and a link to the sample brief.
+const BASE_MARKETS = [
   { key: "retail", label: "Retail" },
   { key: "short-drama", label: "Short drama" },
 ];
+const MORE_MARKETS = [
+  { key: "beauty", label: "Beauty" },
+  { key: "news", label: "News" },
+  { key: "games", label: "Games" },
+  { key: "fitness", label: "Fitness" },
+  { key: "experiences", label: "Experiences" },
+];
+export const SAMPLE_MARKETS = SAMPLE_PAGES_V2 ? [...BASE_MARKETS, ...MORE_MARKETS] : BASE_MARKETS;
+export const SAMPLE_BRIEF_PATH = "/sample/brief";
 export const SAMPLE_PATH = "/sample/retail";
 export const SAMPLE_LINK_TEXT = "See a sample brand page";
 
@@ -41,7 +54,14 @@ const PERSONAL = [
   /\bright on time\b/i,
   /\(\s*\d+\s*pieces?\s*\)/i,
   /\bmy (sons?|daughters?|kids?|child|children|wife|husband|mum|mom|dad|partner)'?s?\b/i,
+  // Persona re-run 2026-12-29: fitness pushes built from the person's own activity (progress, streaks, a quiet day).
+  /\b\d+\s*\/\s*\d+\s*(days?|steps?|workouts?)\b/i,
+  /\byour (steps|goals?|streak|progress|workout plan)\b/i,
+  /\bchill day\b/i,
 ];
+
+// Local-edition quotes that name a city are left out of the samples: the samples speak for the market.
+const PLACE = /\bdublin/i;
 
 export function isPersonalised(text) {
   const t = String(text || "");
@@ -58,7 +78,7 @@ export function maskCodes(text) {
 // Fine to quote: has text and is not personalised. Returns the masked text, or null.
 export function quotable(text) {
   const t = String(text || "").replace(/\s+/g, " ").trim();
-  if (!t || isPersonalised(t)) return null;
+  if (!t || isPersonalised(t) || PLACE.test(t)) return null;
   return maskCodes(t);
 }
 
@@ -134,4 +154,82 @@ export function pickSample(data, market, brandSlug) {
   if (!m || !Array.isArray(m.brands) || !m.brands.length) return null;
   const brand = m.brands.find((b) => b.slug === brandSlug) || m.brands[0];
   return { market: m, brand };
+}
+
+// "The Irish Times" -> "The Irish Times'", "Etsy" -> "Etsy's" (persona item 12).
+export function possessive(name) {
+  const n = String(name || "").trim();
+  return /s$/i.test(n) ? `${n}'` : `${n}'s`;
+}
+
+// Offer-mix labels (persona item 11): one name per idea, and each idea in one view only. The API's taxonomies
+// overlap ("Promotional Campaign" next to "Promotion"; "Content Update" as both a context and a trigger).
+export const LABEL_SYNONYMS = {
+  "promotional campaign": "Promotion",
+  promotions: "Promotion",
+  "promo": "Promotion",
+  "discounts": "Discount",
+  "content updates": "Content Update",
+  "new content": "Content Update",
+};
+// Where a label that two views share is kept (else: the first view, in TAB_ORDER, that has it).
+export const LABEL_HOME = { "content update": "triggers", promotion: "triggers", discount: "types" };
+export const TAB_ORDER = ["types", "context", "triggers"];
+
+const labelKey = (l) => String(l || "").trim().toLowerCase();
+export function canonicalLabel(label) {
+  const k = labelKey(label);
+  return LABEL_SYNONYMS[k] || String(label || "").trim();
+}
+
+// tabs [{key, label, at_least, items:[{label, share}]}] -> the same views with synonyms merged (the larger share
+// kept: shares overlap, so they are never added), each label in one view, top `top` per view, empty views dropped.
+export function cleanTabs(tabs, { top = 3 } = {}) {
+  const list = (tabs || []).filter((t) => t && Array.isArray(t.items));
+  const merged = list.map((t) => {
+    const by = new Map();
+    for (const i of t.items) {
+      const label = canonicalLabel(i.label);
+      const k = labelKey(label);
+      const prev = by.get(k);
+      if (!prev || i.share > prev.share) by.set(k, { label, share: i.share });
+    }
+    return { ...t, items: [...by.values()].sort((a, b) => b.share - a.share) };
+  });
+  const order = (k) => {
+    const i = TAB_ORDER.indexOf(k);
+    return i < 0 ? TAB_ORDER.length : i;
+  };
+  const home = new Map();
+  for (const t of [...merged].sort((a, b) => order(a.key) - order(b.key))) {
+    for (const i of t.items) {
+      const k = labelKey(i.label);
+      if (home.has(k)) continue;
+      const pref = LABEL_HOME[k];
+      home.set(k, pref && merged.some((x) => x.key === pref && x.items.some((y) => labelKey(y.label) === k)) ? pref : t.key);
+    }
+  }
+  return merged
+    .map((t) => ({ ...t, items: t.items.filter((i) => home.get(labelKey(i.label)) === t.key).slice(0, top) }))
+    .filter((t) => t.items.length);
+}
+
+// Tone teaser (Mei, persona D): the three leading tones, each share to the nearest 5 points ("35%"), like the
+// Explore tone preview. Items under 5 points after rounding are dropped.
+export function toneTeaser(items, { top = 3 } = {}) {
+  return (items || [])
+    .map((i) => ({ label: String(i.label || "").trim(), points: Math.round((Number(i.share) * 100) / 5) * 5 }))
+    .filter((i) => i.label && i.points >= 5)
+    .sort((a, b) => b.points - a.points)
+    .slice(0, top);
+}
+
+const DAYPART_HOURS = [[0, "Night (0-6)"], [6, "Morning (6-12)"], [12, "Afternoon (12-18)"], [18, "Evening (18-24)"]];
+// The day-part an hour falls in, as the email views name it.
+export function daypartOf(hour) {
+  const h = hour == null || hour === "" ? NaN : Number(hour);
+  if (!Number.isFinite(h)) return "";
+  let label = DAYPART_HOURS[0][1];
+  for (const [lo, l] of DAYPART_HOURS) if (h >= lo) label = l;
+  return label;
 }
