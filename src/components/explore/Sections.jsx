@@ -185,6 +185,11 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
   // persona re-run item 9: with one market picked, its busiest hour comes from /when for that market (an account
   // view signed out unless the API opens sectors): the tile names the market's hour or says it needs an account.
   const whenOne = useExplore("when", { market: filters.market, window: filters.window, channel: channelParam(filters) }, { auth: true, skip: !MARKET_TEASERS || !one || filters.market === "web" });
+  // The API's sector overview (REPLY-2026-12-29-persona-api: EXPLORE_SECTOR_OVERVIEW_ENABLED, public at the default
+  // window): `scope: "sector"` carries that sector's own findings and busiest hour. Until it is live the answer is the
+  // all-market one and is not used for the sector.
+  const sectorOv = useExplore("overview", { window: filters.window, channel: channelParam(filters), country: countryParam(filters), sector: filters.market }, { auth: true, skip: !MARKET_TEASERS || !one || filters.market === "web" });
+  const SO = sectorOv.data?.scope === "sector" && String(sectorOv.data.market || "").toLowerCase() === filters.market ? sectorOv.data : null;
   const BF = brand?.figures || null;
   return (
     <Loadable state={state}>
@@ -201,6 +206,9 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
         const WL = whenOne.data && sectorServed(filters.market, whenOne.data) ? whenOne.data.live || null : null;
         const hourExtra = () => {
           if (!MARKET_TEASERS || !one || (mk && mk.peak_hour != null)) return extra("peak_hour", hh);
+          const sp = SO?.tiles?.peak_hour;
+          if (sp && (sp.holds || sp.value != null || sp.busiest))
+            return [`${label} ${sp.holds && sp.value != null ? hh(sp.value) : "no single hour leads"}`, BF && BF.peak_hour != null ? `${brandName} ${hh(BF.peak_hour)}` : null].filter(Boolean).join(" · ");
           const own = WL && !WL.withheld ? `${label} ${WL.peak_hour_holds ? hh(WL.peak_hour) : "no single hour leads"}` : errorKind(whenOne.error) === "sign_in" ? `${label}: free with an account` : null;
           return [own, BF && BF.peak_hour != null ? `${brandName} ${hh(BF.peak_hour)}` : null].filter(Boolean).join(" · ");
         };
@@ -216,7 +224,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
         const ph = t.peak_hour || {};
         const span = meta?.windows?.[filters.window] || {};
         const allFindings = d.findings || [];
-        const own = one ? allFindings.filter((f) => f.market === filters.market) : allFindings;
+        const own = !one ? allFindings : SO && Array.isArray(SO.findings) ? SO.findings.filter((f) => !f.market || f.market === filters.market).map((f) => ({ ...f, market: filters.market })) : allFindings.filter((f) => f.market === filters.market);
         // persona re-run item 9: a picked market with nothing flagged leads with its own week against its usual week
         const change = MARKET_TEASERS && one && !own.length ? weekChangeLine(mk, label) : "";
         const mine = change ? [{ kind: "when", market: filters.market, text: change }] : own;

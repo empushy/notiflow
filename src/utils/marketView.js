@@ -85,6 +85,18 @@ export function coverageHistoryLine(brand, asOf = null) {
   return since ? thinCoverageLine(historyState({ since }, asOf)) : "";
 }
 
+// The label over a brand view that uses market figures (/web/explore/brand, a Compare row, a Watchlist page): the
+// API's market_view.line when it sends one; else, when the brand's own figures are withheld or its history is thin,
+// our own wording. "" for a brand on its own figures.
+export function brandMarketLine(d) {
+  if (!d) return "";
+  if (d.market_view && typeof d.market_view.line === "string") return d.market_view.line;
+  const own = d.figures_source ? d.figures_source === "brand" : !(d.figures?.withheld || d.history?.thin_history);
+  if (own) return "";
+  const m = d.market?.key === "all" ? "All markets" : d.market?.label || "";
+  return marketViewLabel({ market: m, brand: d.brand?.name, since: d.history?.since });
+}
+
 // ------------------------------------------------------------------ market teasers (MARKET_TEASERS)
 // The public overview's per-market card ({key, label, weekly_index, emoji, offer, peak_hour}) for a market key or a
 // market name ("News & weather", the brand lookup's label). `names(key)` gives the list's name for a key.

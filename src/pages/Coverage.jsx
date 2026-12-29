@@ -147,7 +147,8 @@ export default function Coverage() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link to="/pricing" className={btn.cta}>Watch {a.brand.name} with Watchlist&nbsp;→</Link>
               {/* The brand page needs a free account: signed out, the link says so (audit 2026-12-29, B). */}
-              {a.brand.slug && (
+              {/* key null (API contract 2026-12-29): no push page yet (email-only or thin), so no brand-page link */}
+              {a.brand.slug && a.brand.key !== null && (
                 <Link
                   to={`/watch/${a.brand.slug}`}
                   aria-label={signedOut ? `Open ${possessive(a.brand.name)} page, free account needed` : undefined}

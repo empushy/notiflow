@@ -17,7 +17,7 @@ test("push country filter: hidden until the API lists countries, then round-trip
   assert.equal(f.country, "FR");
   assert.equal(writeFilters(f, withC), "?sector=retail&country=FR");
 });
-import { coverageHistoryLine, dayText, earliestSince, findMarketCard, historyState, longTrend, marketViewLabel, monthText, possessive, thinCoverageLine, weekChangeLine } from "./marketView.js";
+import { brandMarketLine, coverageHistoryLine, dayText, earliestSince, findMarketCard, historyState, longTrend, marketViewLabel, monthText, possessive, thinCoverageLine, weekChangeLine } from "./marketView.js";
 
 test("possessive: names ending in s take the apostrophe alone (persona re-run item 12)", () => {
   assert.equal(possessive("The Irish Times"), "The Irish Times'");
@@ -56,6 +56,14 @@ test("thin history: label, coverage line, API fields win", () => {
   assert.equal(coverageHistoryLine({ history: { thin_history: false, line: "Tracked since October 2023" } }), "");
   assert.equal(coverageHistoryLine({ channels: [{ since: "2026-12" }] }, "2026-12-29"), "Tracked · thin history (since Dec 2026) · market view used until 23 Feb 2027");
   assert.equal(coverageHistoryLine({ channels: [{ since: "2023-10" }] }, "2026-12-29"), "");
+  // brand views: API line, else our wording when withheld or thin, else nothing
+  assert.equal(brandMarketLine({ market_view: { line: "Market view: X" } }), "Market view: X");
+  assert.equal(brandMarketLine({ brand: { name: "Etsy" }, market: { key: "retail", label: "Shopping & beauty" }, figures: {} }), "");
+  assert.equal(
+    brandMarketLine({ brand: { name: "Primark" }, market: { key: "retail", label: "Shopping & beauty" }, figures: { withheld: "too_few" }, history: { since: "2026-12" } }),
+    "Market view: Shopping & beauty \u00b7 Primark joins as history builds (since Dec 2026)",
+  );
+  assert.equal(brandMarketLine({ figures_source: "brand", figures: { withheld: "x" } }), "");
 });
 
 test("market teasers: card lookup, week change in words, long trend needs 26 points", () => {
