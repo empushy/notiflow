@@ -1,13 +1,41 @@
-// /this-week: the last 7 days of pushes from the retail apps NotiFlow tracks. Behind VITE_FEATURE_PUSH_PAGES.
-import React from "react";
-import { Link } from "react-router-dom";
+// /this-week: the last 7 days of retail push, from the nightly outward snapshot. Behind VITE_FEATURE_PUSH_PAGES.
+// Shares and masked quotes only (schema 4): no push counts, no list of the brands we track. A brand's own page is
+// found by name (the search box) or from a quote.
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Bars, DataNote, Loading, Panel, PushPageShell, PushQuote } from "../../components/push/PushParts";
-import { FEATURE_PUSH_ALERTS, fmtDay, fmtHour, useSnapshot } from "../../utils/pushSnapshot";
-// No volume ranking on this page: brands and examples are listed A to Z and nothing says which sent "most".
+import { FEATURE_PUSH_ALERTS, fmtDay, fmtHour, slugify, useWeek } from "../../utils/pushSnapshot";
+
+function FindBrand() {
+  const [name, setName] = useState("");
+  const navigate = useNavigate();
+  const go = (e) => {
+    e.preventDefault();
+    const slug = slugify(name);
+    if (slug) navigate(`/brand/${slug}`);
+  };
+  return (
+    <form onSubmit={go} className="flex flex-col sm:flex-row gap-2" role="search">
+      <label htmlFor="find-brand" className="sr-only">
+        Brand name
+      </label>
+      <input
+        id="find-brand"
+        className="form-input flex-1 rounded-lg"
+        placeholder="A retail brand, e.g. ASOS"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <button type="submit" className="px-4 py-2 rounded-lg font-semibold bg-pink-700 text-white hover:bg-pink-800">
+        See its last 30 days
+      </button>
+    </form>
+  );
+}
 
 function ThisWeek() {
-  const { data: snap, error } = useSnapshot();
-  if (!snap) {
+  const { data: snap, error } = useWeek();
+  if (!snap || !snap.week) {
     return (
       <PushPageShell title="This week in push" path="/this-week">
         <Loading error={error} />
@@ -15,69 +43,69 @@ function ThisWeek() {
     );
   }
   const w = snap.week;
-  const pages = snap.brand_pages || {};
-  // A to Z, each brand on its own scale: brands are never ranked or charted against each other.
-  const brands = [...w.brands].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
   const dayLabels = w.days.map((d) => fmtDay(d));
+  const pct = (v) => `${v}% of the week's pushes`;
+  const busiest = [...w.hour_share.keys()].sort((a, b) => w.hour_share[b] - w.hour_share[a]).slice(0, 3);
 
   return (
     <PushPageShell title="This week in push" path="/this-week">
       <header className="space-y-2">
         <p className="text-sm font-semibold text-pink-700">This week in retail push</p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">
-          {w.pushes} retail pushes, {fmtDay(w.from, { day: "numeric", month: "short" })} to{" "}
-          {fmtDay(w.to, { day: "numeric", month: "short" })}
+          Retail push, {fmtDay(w.from, { day: "numeric", month: "short" })} to {fmtDay(w.to, { day: "numeric", month: "short" })}
         </h1>
-        <p className="text-slate-700">Who sent what in the last 7 days, word for word, and when. Updated every morning.</p>
+        <p className="text-slate-700">When retail brands pushed in the last 7 days, and what they said, word for word. Updated every morning.</p>
       </header>
 
-      <Panel kicker="Brands A to Z" title="Each brand's last 7 days">
-        <p className="text-sm text-slate-600 mb-4">Each brand's days are drawn on its own scale, so read each row on its own.</p>
-        <ul className="space-y-3">
-          {brands.map((b) => (
-            <li key={b.slug} className="grid grid-cols-[8rem_1fr_5.5rem] sm:grid-cols-[11rem_1fr_6rem] items-center gap-3">
-              <span className="text-sm font-medium text-slate-800 truncate">
-                {pages[b.slug] && pages[b.slug].public_page !== false ? (
-                  <Link to={`/brand/${b.slug}`} className="text-pink-700 hover:underline">
-                    {b.name}
-                  </Link>
-                ) : (
-                  b.name
-                )}
-              </span>
-              <Bars
-                values={b.per_day}
-                labels={dayLabels}
-                tick={() => ""}
-                height={28}
-                summary={`${b.name}, pushes per day over the last 7 days: ${b.per_day.join(", ")}.`}
-              />
-              <span className="text-sm text-slate-700 text-right tabular-nums">
-                {b.pushes} {b.pushes === 1 ? "push" : "pushes"}
-              </span>
-            </li>
-          ))}
-        </ul>
+      <Panel kicker="Day by day" title="Share of the week's retail pushes">
+        <Bars
+          values={w.day_share}
+          labels={dayLabels}
+          tick={(i) => dayLabels[i]}
+          format={pct}
+          height={110}
+          summary={`Share of the week's retail pushes by day: ${w.day_share.map((v, i) => `${dayLabels[i]} ${v}%`).join(", ")}.`}
+        />
       </Panel>
 
-      <Panel kicker="Irish time" title="Pushes by hour of day">
+      <Panel kicker="UTC" title="When in the day">
         <Bars
-          values={w.hours}
-          labels={w.hours.map((_, h) => fmtHour(h))}
+          values={w.hour_share}
+          labels={w.hour_share.map((_, h) => `${fmtHour(h)} UTC`)}
           tick={(h) => (h % 3 === 0 ? String(h).padStart(2, "0") : "")}
-          summary={`Pushes by hour of day, Irish time: ${w.hours
-            .map((n, h) => (n ? `${fmtHour(h)} ${n}` : null))
+          format={pct}
+          highlight={busiest}
+          summary={`Share of the week's retail pushes by hour of day, UTC: ${w.hour_share
+            .map((v, h) => (v ? `${fmtHour(h)} ${v}%` : null))
             .filter(Boolean)
             .join(", ")}.`}
         />
       </Panel>
 
-      <Panel kicker="Word for word" title="A few of this week's pushes">
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {[...w.examples].sort((a, b) => (a.brand || "").localeCompare(b.brand || "", "en", { sensitivity: "base" })).map((q, i) => (
-            <PushQuote key={i} q={q} />
-          ))}
-        </ul>
+      {w.examples.length > 0 && (
+        <Panel kicker="Word for word" title="A few of this week's pushes">
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {w.examples.map((q, i) => (
+              <PushQuote key={i} q={q} />
+            ))}
+          </ul>
+          <p className="text-sm text-slate-700 mt-3">
+            More from{" "}
+            {w.examples.map((q, i) => (
+              <React.Fragment key={q.slug || i}>
+                {i > 0 && (i === w.examples.length - 1 ? " or " : ", ")}
+                <Link to={`/brand/${q.slug}`} className="text-pink-700 hover:underline">
+                  {q.brand}
+                </Link>
+              </React.Fragment>
+            ))}
+            .
+          </p>
+        </Panel>
+      )}
+
+      <Panel kicker="Brand pages" title="Look up a brand">
+        <FindBrand />
       </Panel>
 
       {FEATURE_PUSH_ALERTS && (

@@ -1,10 +1,12 @@
 // /alerts: "Email me when <brand> sends a push" (daily digest). Prototype behind VITE_FEATURE_PUSH_ALERTS.
 // Sign-ups go to /api/alert-signup, which stores them in the same Google Sheet as the /recap sign-ups.
-// No digest is sent automatically yet: this tests demand before anything else is built.
+// No digest is sent automatically yet: this tests demand before anything else is built, so the flag stays OFF
+// (2026-12-28: switching it on would promise a daily email nobody sends). Brands are typed, never picked from a list
+// of the brands we track (panel size).
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { DataNote, Loading, Panel, PushPageShell } from "../../components/push/PushParts";
-import { useSnapshot } from "../../utils/pushSnapshot";
+import { useWeek } from "../../utils/pushSnapshot";
 import { CONTACT_EMAIL } from "../../constants.js";
 
 const CONSENT =
@@ -12,9 +14,10 @@ const CONSENT =
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function Alerts() {
-  const { data: snap, error } = useSnapshot();
+  const { data: snap, error } = useWeek();
   const [params] = useSearchParams();
-  const [picked, setPicked] = useState(() => new Set(params.get("brand") ? [params.get("brand")] : []));
+  const [brandText, setBrandText] = useState(() => params.get("brand") || "");
+  const picked = new Set(brandText.split(",").map((b) => b.trim()).filter(Boolean).slice(0, 10));
   const [email, setEmail] = useState("");
   const [hp, setHp] = useState("");
   const [status, setStatus] = useState({ state: "idle", msg: "" });
@@ -26,13 +29,6 @@ function Alerts() {
       </PushPageShell>
     );
   }
-
-  const toggle = (name) =>
-    setPicked((s) => {
-      const n = new Set(s);
-      n.has(name) ? n.delete(name) : n.add(name);
-      return n;
-    });
 
   const submit = async (e) => {
     e.preventDefault();
@@ -73,22 +69,18 @@ function Alerts() {
           </div>
         ) : (
           <form onSubmit={submit} noValidate className="space-y-4">
-            <fieldset>
-              <legend className="text-sm font-semibold text-slate-800 mb-2">Brands</legend>
-              <div className="flex flex-wrap gap-2">
-                {snap.alert_brands.map((name) => (
-                  <label
-                    key={name}
-                    className={`cursor-pointer select-none px-3 py-2 rounded-full border text-sm ${
-                      picked.has(name) ? "bg-pink-500 border-pink-500 text-white" : "bg-white border-slate-300 text-slate-800"
-                    }`}
-                  >
-                    <input type="checkbox" className="sr-only" checked={picked.has(name)} onChange={() => toggle(name)} />
-                    {name}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <div>
+              <label htmlFor="alert-brands" className="block text-sm font-semibold text-slate-800 mb-1">
+                Brands (separate with commas)
+              </label>
+              <input
+                id="alert-brands"
+                className="form-input w-full rounded-lg"
+                placeholder="ASOS, Boots"
+                value={brandText}
+                onChange={(e) => setBrandText(e.target.value)}
+              />
+            </div>
             <div>
               <label htmlFor="alert-email" className="block text-sm font-semibold text-slate-800 mb-1">
                 Your work email

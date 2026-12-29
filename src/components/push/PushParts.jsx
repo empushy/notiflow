@@ -101,7 +101,7 @@ export function PushQuote({ q, showBrand = true }) {
     <li className="rounded-xl border border-slate-200 bg-white p-4">
       <p className="text-xs text-slate-500 mb-1">
         {showBrand && q.brand ? <span className="font-semibold text-slate-700">{q.brand} · </span> : null}
-        {q.when} (Irish time)
+        {/\bUTC$/.test(q.when || "") ? q.when : `${q.when} (Irish time)`}
       </p>
       {q.title && <p className="font-semibold text-slate-900">{q.title}</p>}
       {q.body && <p className="text-slate-700 text-sm">{q.body}</p>}
@@ -114,10 +114,7 @@ export function DataNote({ snap }) {
     <div className="text-xs text-slate-500 space-y-1">
       <p>{STANDARD_LINE}</p>
       <p>{snap.caveat}</p>
-      <p>
-        Data to {snap.data_to}. Updated daily. Pushes picked for an individual shopper are counted but never quoted;
-        identical pushes from one app within an hour count once.
-      </p>
+      <p>Data to {snap.data_to}. Updated daily. Pushes picked for an individual shopper are never quoted.</p>
       {snap.demo && (
         <p className="font-semibold text-amber-700">Demo data: the brands and pushes on this page are invented for layout review.</p>
       )}
