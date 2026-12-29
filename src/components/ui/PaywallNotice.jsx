@@ -1,6 +1,7 @@
 // Upgrade prompt for a 402 paid-plan response (utils/paywall.js). One pink button to the upgrade link.
 import React from "react";
 import { btn } from "./tokens";
+import SampleLink from "./SampleLink";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "../../constants.js";
 
 export default function PaywallNotice({ paywall, className = "" }) {
@@ -19,6 +20,7 @@ export default function PaywallNotice({ paywall, className = "" }) {
         <a href={CONTACT_MAILTO} className={btn.link}>
           Email {CONTACT_EMAIL}
         </a>
+        <SampleLink className={btn.link} />
       </div>
     </div>
   );

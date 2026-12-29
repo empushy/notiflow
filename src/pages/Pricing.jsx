@@ -5,6 +5,7 @@
 // MINIMAL.md: one block, one pink button, Custom as one line, no feature checklists.
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
+import SampleLink from "../components/ui/SampleLink";
 import { btn, card, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { CONTACT_EMAIL, WATCHLIST_BUY_URL, WATCHLIST_TERMS_PATH } from "../constants.js";
 
@@ -105,6 +106,7 @@ function Pricing() {
           <a href={WATCHLIST_BUY_URL} className={btn.primary}>
             Start your watchlist
           </a>
+          <SampleLink />
         </div>
       </section>
 

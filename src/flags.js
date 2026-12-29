@@ -121,6 +121,9 @@ export const EMAIL_PUBLIC_CHART = onByDefault(() => import.meta.env.VITE_FEATURE
 // switch on /tools/send-times and /tools/calendar, and one market list (utils/marketList.js) with Games and
 // Lifestyle & health shown "coming soon". Default ON ("0" = off). The R9 sector-link fix is not behind it.
 export const MARKET_PICKERS = onByDefault(() => import.meta.env.VITE_FEATURE_MARKET_PICKERS);
+// Sample brand pages (audit 2026-12-29, C1): public /sample/<market> from a fixed, dated snapshot; every sign-up gate
+// and the EUR 99 CTAs link to it. Default ON ("0" = off).
+export const SAMPLE_BRAND_PAGE = onByDefault(() => import.meta.env.VITE_FEATURE_SAMPLE_BRAND_PAGE);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -137,6 +140,7 @@ export const DEFAULT_ON = [
   "EMAIL_PUBLIC_CHART",
   "MARKET_PICKERS",
   "SEARCH_COVERAGE",
+  "SAMPLE_BRAND_PAGE",
 ];
 
 export const FLAGS = {
@@ -170,4 +174,5 @@ export const FLAGS = {
   EMAIL_PUBLIC_CHART,
   MARKET_PICKERS,
   SEARCH_COVERAGE,
+  SAMPLE_BRAND_PAGE,
 };

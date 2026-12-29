@@ -21,6 +21,7 @@ import LatestPushes from "../../components/watch/LatestPushes";
 import MarketWeek from "../../components/watch/MarketWeek";
 import StarButton from "../../components/watch/StarButton";
 import StarredRows from "../../components/watch/StarredRows";
+import SampleLink from "../../components/ui/SampleLink";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
@@ -106,6 +107,7 @@ function Pitch({ signedIn }) {
             </Link>
           )}
         </div>
+        <SampleLink />
       </section>
       <div className="max-w-2xl">
         <SampleRows />
@@ -206,7 +208,8 @@ function SignedInWatch() {
           <StarredRows suffix={suffix} />
           <p className="max-w-2xl text-sm max-sm:text-base text-slate-700">
             Watchlist adds each rival&apos;s week against its usual week, offers and campaign alerts, and full history.{" "}
-            <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">€99 a month&nbsp;→</Link>
+            <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">€99 a month&nbsp;→</Link>{" "}
+            <SampleLink className={btn.link} />
           </p>
         </>
       ) : s.error ? (

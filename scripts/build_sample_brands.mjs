@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// Builds src/data/sampleBrands.json, the fixed snapshot behind the public sample brand pages (/sample/<market>).
+// Public API only (no key): GET /web/brands/breakdown (shares and indices) and GET /web/notifications/list (the
+// brand's pushes, one 7-day block at a time so quotes spread over the 4 weeks). Quotes go through the same filter
+// and masking as the page (src/utils/sampleBrand.js). Sequential and small: the list route is slow, be gentle.
+//   node scripts/build_sample_brands.mjs [YYYY-MM-DD]   (last full day of data; default: yesterday, UTC)
+// Review the output by eye before committing (every quote, and that no count appears).
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { pickPushes, coverageLabel } from "../src/utils/sampleBrand.js";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const API = (process.env.VITE_NOTIFLOW_API_URL || "https://api.notiflow.empushy.com").replace(/\/+$/, "");
+
+// The allowlist: a few brands per key market with steady public data.
+const MARKETS = {
+  retail: { label: "Retail", market_label: "Shopping & beauty", brands: [["Etsy", "etsy"]] },
+  "short-drama": {
+    label: "Short drama",
+    market_label: "Entertainment & video",
+    brands: [
+      ["DramaBox", "dramabox"],
+      ["ReelShort", "reelshort"],
+    ],
+  },
+};
+
+const iso = (d) => d.toISOString().slice(0, 10);
+const addDays = (s, n) => iso(new Date(Date.parse(`${s}T00:00:00Z`) + n * 86400000));
+
+async function get(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(240000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} for ${url.replace(API, "")}`);
+  return r.json();
+}
+
+async function brand(name, slug, to) {
+  const from = addDays(to, -27);
+  const bd = await get(`${API}/web/brands/breakdown?${new URLSearchParams({ brand: name, days: "30" })}`);
+  const days = (bd.days || []).filter((d) => d.date >= from && d.date <= to);
+  const records = [];
+  for (let w = 0; w < 4; w += 1) {
+    const end = addDays(to, -7 * w);
+    const start = addDays(end, -6);
+    const q = new URLSearchParams({ brand: name, start_date: start, end_date: end, limit: "40" });
+    // SAMPLE_CACHE_DIR (outside the repo): keep the raw replies so a re-run doesn't hit the slow route again.
+    const cache = process.env.SAMPLE_CACHE_DIR ? path.join(process.env.SAMPLE_CACHE_DIR, `${slug}-${start}.json`) : null;
+    const list = cache && fs.existsSync(cache) ? JSON.parse(fs.readFileSync(cache, "utf8")) : await get(`${API}/web/notifications/list?${q}`);
+    if (cache) fs.writeFileSync(cache, JSON.stringify(list));
+    for (const r of list.data || []) {
+      const at = new Date(r.timestamp).toISOString();
+      records.push({ at, text: r.text });
+    }
+    process.stdout.write(`  ${name} ${start}..${end}: ok\n`);
+  }
+  const busiest = days.reduce((b, d) => (!b || d.index > b.index ? d : b), null);
+  const active = days.length ? days.filter((d) => d.index > 0).length / days.length : null;
+  return {
+    name,
+    slug,
+    active_day_share: active == null ? null : Math.round(active * 100) / 100,
+    coverage_label: coverageLabel(active),
+    busiest_hour: bd.busiest_hour ? bd.busiest_hour.hour : null,
+    busiest_day: busiest ? { date: busiest.date, index: busiest.index } : null,
+    days,
+    tabs: (bd.tabs || [])
+      .filter((t) => ["types", "context", "triggers"].includes(t.key))
+      .map((t) => ({ key: t.key, label: t.label, at_least: !!t.at_least, items: t.items.slice(0, 3).map((i) => ({ label: i.label, share: Math.round(i.share * 100) / 100 })) })),
+    pushes: pickPushes(records, { to, weeks: 4, perWeek: 2 }),
+  };
+}
+
+async function main() {
+  const to = process.argv[2] || iso(new Date(Date.now() - 86400000));
+  const out = { generated: iso(new Date()), from: addDays(to, -27), to, timezone: "Europe/Dublin", markets: {} };
+  for (const [key, m] of Object.entries(MARKETS)) {
+    const brands = [];
+    for (const [name, slug] of m.brands) brands.push(await brand(name, slug, to));
+    out.markets[key] = { label: m.label, market_label: m.market_label, brands };
+  }
+  const file = path.join(ROOT, "src", "data", "sampleBrands.json");
+  fs.writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);
+  console.log(`wrote ${path.relative(ROOT, file)}`);
+}
+
+main().catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});

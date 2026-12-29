@@ -1,0 +1,628 @@
+{
+  "generated": "2026-12-29",
+  "from": "2026-11-30",
+  "to": "2026-12-27",
+  "timezone": "Europe/Dublin",
+  "markets": {
+    "retail": {
+      "label": "Retail",
+      "market_label": "Shopping & beauty",
+      "brands": [
+        {
+          "name": "Etsy",
+          "slug": "etsy",
+          "active_day_share": 0.79,
+          "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+          "busiest_hour": 17,
+          "busiest_day": {
+            "date": "2026-11-30",
+            "index": 375
+          },
+          "days": [
+            {
+              "date": "2026-11-30",
+              "index": 375
+            },
+            {
+              "date": "2026-12-01",
+              "index": 125
+            },
+            {
+              "date": "2026-12-02",
+              "index": 0
+            },
+            {
+              "date": "2026-12-03",
+              "index": 125
+            },
+            {
+              "date": "2026-12-04",
+              "index": 125
+            },
+            {
+              "date": "2026-12-05",
+              "index": 0
+            },
+            {
+              "date": "2026-12-06",
+              "index": 125
+            },
+            {
+              "date": "2026-12-07",
+              "index": 125
+            },
+            {
+              "date": "2026-12-08",
+              "index": 125
+            },
+            {
+              "date": "2026-12-09",
+              "index": 0
+            },
+            {
+              "date": "2026-12-10",
+              "index": 125
+            },
+            {
+              "date": "2026-12-11",
+              "index": 125
+            },
+            {
+              "date": "2026-12-12",
+              "index": 125
+            },
+            {
+              "date": "2026-12-13",
+              "index": 125
+            },
+            {
+              "date": "2026-12-14",
+              "index": 125
+            },
+            {
+              "date": "2026-12-15",
+              "index": 125
+            },
+            {
+              "date": "2026-12-16",
+              "index": 125
+            },
+            {
+              "date": "2026-12-17",
+              "index": 0
+            },
+            {
+              "date": "2026-12-18",
+              "index": 125
+            },
+            {
+              "date": "2026-12-19",
+              "index": 125
+            },
+            {
+              "date": "2026-12-20",
+              "index": 0
+            },
+            {
+              "date": "2026-12-21",
+              "index": 125
+            },
+            {
+              "date": "2026-12-22",
+              "index": 125
+            },
+            {
+              "date": "2026-12-23",
+              "index": 0
+            },
+            {
+              "date": "2026-12-24",
+              "index": 125
+            },
+            {
+              "date": "2026-12-25",
+              "index": 125
+            },
+            {
+              "date": "2026-12-26",
+              "index": 125
+            },
+            {
+              "date": "2026-12-27",
+              "index": 125
+            }
+          ],
+          "tabs": [
+            {
+              "key": "types",
+              "label": "Campaign types",
+              "at_least": true,
+              "items": [
+                {
+                  "label": "Discount",
+                  "share": 0.1
+                }
+              ]
+            },
+            {
+              "key": "context",
+              "label": "Context",
+              "at_least": false,
+              "items": [
+                {
+                  "label": "Holiday",
+                  "share": 0.17
+                },
+                {
+                  "label": "Product",
+                  "share": 0.13
+                },
+                {
+                  "label": "Gift",
+                  "share": 0.08
+                }
+              ]
+            },
+            {
+              "key": "triggers",
+              "label": "Behavioral triggers",
+              "at_least": false,
+              "items": [
+                {
+                  "label": "Promotional Campaign",
+                  "share": 0.33
+                },
+                {
+                  "label": "Promotion",
+                  "share": 0.25
+                },
+                {
+                  "label": "Content Update",
+                  "share": 0.08
+                }
+              ]
+            }
+          ],
+          "pushes": [
+            {
+              "at": "2026-12-27T18:07:56.000Z",
+              "text": "End-of-season deals are here ✨. Save on favorite pieces from talented independent sellers."
+            },
+            {
+              "at": "2026-12-24T00:11:00.000Z",
+              "text": "Strings attached 🤩. The fringe trend is just so fun."
+            },
+            {
+              "at": "2026-12-19T17:41:25.000Z",
+              "text": "A little main-character magic ✨. These gift ideas are perfect for the romantasy devotee."
+            },
+            {
+              "at": "2026-12-16T17:43:03.000Z",
+              "text": "Pick your pearls 🦪. This timeless trend never goes out of style."
+            },
+            {
+              "at": "2026-12-13T17:09:46.000Z",
+              "text": "Add vintage flair to your tree 🎄🌟. Handmade glass baubles or retro tree toppers?."
+            },
+            {
+              "at": "2026-12-10T22:51:23.000Z",
+              "text": "Love to host? 🍽️. Wow your guests with these fun tablescape touches."
+            },
+            {
+              "at": "2026-12-06T17:22:03.000Z",
+              "text": "How we’re getting festive 🎄. Five Etsy leaders share their top tips for holiday prep. Read their advice, and explore their fave gifts, decor, and more from small shops."
+            },
+            {
+              "at": "2026-12-01T11:41:43.000Z",
+              "text": "Last chance for 60% off. Snap up delightful, handmade gems before they’re gone. Cyber deals end tonight."
+            }
+          ]
+        }
+      ]
+    },
+    "short-drama": {
+      "label": "Short drama",
+      "market_label": "Entertainment & video",
+      "brands": [
+        {
+          "name": "DramaBox",
+          "slug": "dramabox",
+          "active_day_share": 0.93,
+          "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+          "busiest_hour": 18,
+          "busiest_day": {
+            "date": "2026-12-18",
+            "index": 176
+          },
+          "days": [
+            {
+              "date": "2026-11-30",
+              "index": 0
+            },
+            {
+              "date": "2026-12-01",
+              "index": 0
+            },
+            {
+              "date": "2026-12-02",
+              "index": 96
+            },
+            {
+              "date": "2026-12-03",
+              "index": 40
+            },
+            {
+              "date": "2026-12-04",
+              "index": 16
+            },
+            {
+              "date": "2026-12-05",
+              "index": 24
+            },
+            {
+              "date": "2026-12-06",
+              "index": 24
+            },
+            {
+              "date": "2026-12-07",
+              "index": 32
+            },
+            {
+              "date": "2026-12-08",
+              "index": 120
+            },
+            {
+              "date": "2026-12-09",
+              "index": 72
+            },
+            {
+              "date": "2026-12-10",
+              "index": 104
+            },
+            {
+              "date": "2026-12-11",
+              "index": 120
+            },
+            {
+              "date": "2026-12-12",
+              "index": 120
+            },
+            {
+              "date": "2026-12-13",
+              "index": 128
+            },
+            {
+              "date": "2026-12-14",
+              "index": 144
+            },
+            {
+              "date": "2026-12-15",
+              "index": 144
+            },
+            {
+              "date": "2026-12-16",
+              "index": 144
+            },
+            {
+              "date": "2026-12-17",
+              "index": 152
+            },
+            {
+              "date": "2026-12-18",
+              "index": 176
+            },
+            {
+              "date": "2026-12-19",
+              "index": 144
+            },
+            {
+              "date": "2026-12-20",
+              "index": 168
+            },
+            {
+              "date": "2026-12-21",
+              "index": 152
+            },
+            {
+              "date": "2026-12-22",
+              "index": 160
+            },
+            {
+              "date": "2026-12-23",
+              "index": 144
+            },
+            {
+              "date": "2026-12-24",
+              "index": 152
+            },
+            {
+              "date": "2026-12-25",
+              "index": 152
+            },
+            {
+              "date": "2026-12-26",
+              "index": 152
+            },
+            {
+              "date": "2026-12-27",
+              "index": 128
+            }
+          ],
+          "tabs": [
+            {
+              "key": "context",
+              "label": "Context",
+              "at_least": false,
+              "items": [
+                {
+                  "label": "Entertainment",
+                  "share": 0.36
+                },
+                {
+                  "label": "Drama",
+                  "share": 0.13
+                },
+                {
+                  "label": "Content Update",
+                  "share": 0.11
+                }
+              ]
+            },
+            {
+              "key": "triggers",
+              "label": "Behavioral triggers",
+              "at_least": false,
+              "items": [
+                {
+                  "label": "Content Update",
+                  "share": 0.43
+                },
+                {
+                  "label": "Reward-based",
+                  "share": 0.07
+                },
+                {
+                  "label": "Promotion",
+                  "share": 0.05
+                }
+              ]
+            }
+          ],
+          "pushes": [
+            {
+              "at": "2026-12-27T19:09:48.000Z",
+              "text": "Reborn to Break Him. He thought she was gone forever. Three years back in time, she chose a new Alpha 🔥."
+            },
+            {
+              "at": "2026-12-26T18:32:09.000Z",
+              "text": "📺 Dragon Academy: Taming the Dragon King!. Get Exclusive First-Time Offer and enjoy all hit series>>."
+            },
+            {
+              "at": "2026-12-20T19:12:25.000Z",
+              "text": "He Killed Her. She's Back. Her mate ended her life on their anniversary. A goddess rewound time and now she holds the cards 🐺."
+            },
+            {
+              "at": "2026-12-19T19:12:43.000Z",
+              "text": "Blood Moon Queen Rises. They betrayed her, stripped her of everything. Now she wears the crown and they kneel 👑."
+            },
+            {
+              "at": "2026-12-13T19:15:09.000Z",
+              "text": "The False Prophecy Falls. He lifted the holy sword and claimed destiny. But when real thunder came, he begged on his knees 👑."
+            },
+            {
+              "at": "2026-12-12T17:34:20.000Z",
+              "text": "Forbidden Mate Chosen. They mocked her for picking a nobody. His true power could burn their world to ash 🔥."
+            },
+            {
+              "at": "2026-12-06T19:02:53.000Z",
+              "text": "Betrothed to a Beggar, Crowned a Dragon Queen. Rate4.6 | Betrayed by her fiancé and mocked by her family, Lyra chooses a penniless, hornless stranger as her destined mate. But \"Ethan\" is actually Aurelian, t..."
+            },
+            {
+              "at": "2026-12-03T14:05:27.000Z",
+              "text": "Reborn: I Choose My Enemy Alpha. The leads' acting is incredible!."
+            }
+          ]
+        },
+        {
+          "name": "ReelShort",
+          "slug": "reelshort",
+          "active_day_share": 1,
+          "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+          "busiest_hour": 20,
+          "busiest_day": {
+            "date": "2026-12-19",
+            "index": 179
+          },
+          "days": [
+            {
+              "date": "2026-11-30",
+              "index": 114
+            },
+            {
+              "date": "2026-12-01",
+              "index": 82
+            },
+            {
+              "date": "2026-12-02",
+              "index": 114
+            },
+            {
+              "date": "2026-12-03",
+              "index": 130
+            },
+            {
+              "date": "2026-12-04",
+              "index": 65
+            },
+            {
+              "date": "2026-12-05",
+              "index": 147
+            },
+            {
+              "date": "2026-12-06",
+              "index": 147
+            },
+            {
+              "date": "2026-12-07",
+              "index": 82
+            },
+            {
+              "date": "2026-12-08",
+              "index": 114
+            },
+            {
+              "date": "2026-12-09",
+              "index": 147
+            },
+            {
+              "date": "2026-12-10",
+              "index": 82
+            },
+            {
+              "date": "2026-12-11",
+              "index": 82
+            },
+            {
+              "date": "2026-12-12",
+              "index": 114
+            },
+            {
+              "date": "2026-12-13",
+              "index": 98
+            },
+            {
+              "date": "2026-12-14",
+              "index": 33
+            },
+            {
+              "date": "2026-12-15",
+              "index": 114
+            },
+            {
+              "date": "2026-12-16",
+              "index": 130
+            },
+            {
+              "date": "2026-12-17",
+              "index": 98
+            },
+            {
+              "date": "2026-12-18",
+              "index": 130
+            },
+            {
+              "date": "2026-12-19",
+              "index": 179
+            },
+            {
+              "date": "2026-12-20",
+              "index": 98
+            },
+            {
+              "date": "2026-12-21",
+              "index": 65
+            },
+            {
+              "date": "2026-12-22",
+              "index": 98
+            },
+            {
+              "date": "2026-12-23",
+              "index": 114
+            },
+            {
+              "date": "2026-12-24",
+              "index": 130
+            },
+            {
+              "date": "2026-12-25",
+              "index": 65
+            },
+            {
+              "date": "2026-12-26",
+              "index": 114
+            },
+            {
+              "date": "2026-12-27",
+              "index": 114
+            }
+          ],
+          "tabs": [
+            {
+              "key": "context",
+              "label": "Context",
+              "at_least": false,
+              "items": [
+                {
+                  "label": "Content Update",
+                  "share": 0.44
+                },
+                {
+                  "label": "Entertainment",
+                  "share": 0.26
+                },
+                {
+                  "label": "Reward-based",
+                  "share": 0.15
+                }
+              ]
+            },
+            {
+              "key": "triggers",
+              "label": "Behavioral triggers",
+              "at_least": false,
+              "items": [
+                {
+                  "label": "Action-based",
+                  "share": 0.21
+                },
+                {
+                  "label": "Reminder",
+                  "share": 0.15
+                },
+                {
+                  "label": "Content Update",
+                  "share": 0.14
+                }
+              ]
+            }
+          ],
+          "pushes": [
+            {
+              "at": "2026-12-27T20:54:44.000Z",
+              "text": "Seven Years of Summer Loving. Dumped by a cheater. Taken by his billionaire uncle."
+            },
+            {
+              "at": "2026-12-25T20:54:39.000Z",
+              "text": "All 69 Eps Free | Seduction Cove. Is it love? Lust? Or money? It's Seduction Cove. — All 69 episodes free for a limited time. Streaming now!."
+            },
+            {
+              "at": "2026-12-20T20:46:32.000Z",
+              "text": "Divorce for the Hidden Billionaire. The Whitaker family lost everything. Cal gained custody."
+            },
+            {
+              "at": "2026-12-18T20:46:29.000Z",
+              "text": "The Billionaire Delivery Dad. The boss lady tossed a lottery ticket as a tip to the delivery driver, and that ticket turned out to."
+            },
+            {
+              "at": "2026-12-13T20:40:29.000Z",
+              "text": "All 68 Eps Free | Billionaire CEO's Secret Obsession. Lust, lies, and murder—she fell for a stalker. — All 68 episodes free for a limited time. Streaming now!."
+            },
+            {
+              "at": "2026-12-10T20:42:20.000Z",
+              "text": "All 50 Eps Free | You Fired A Genius Surgeon. You fired me—don't cry when your hospital fails. — All 50 episodes free for a limited time. Streaming now!."
+            },
+            {
+              "at": "2026-12-06T20:40:14.000Z",
+              "text": "Get Off My Private Jet. A female executive hijacks a private jet and publicly slaps a 'broke stowaway'—unaware he's actually the trillion-dollar group's chairman. The ultimate comeback is about to begin!."
+            },
+            {
+              "at": "2026-12-04T20:45:48.000Z",
+              "text": "All 63 Eps Free | The Heiress and Her Possessive Bodyguard. Would you fall for your hot bodyguard? — All 63 episodes free for a limited time. Streaming now!."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

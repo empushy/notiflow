@@ -51,6 +51,7 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_WATCHLIST_SALE7D',
   'VITE_FEATURE_EMAIL_PUBLIC_CHART',
   'VITE_FEATURE_MARKET_PICKERS',
+  'VITE_FEATURE_SAMPLE_BRAND_PAGE',
 ]
 
 export default defineConfig(({ mode }) => {

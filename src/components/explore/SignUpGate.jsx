@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import { btn } from "../ui/tokens";
+import SampleLink from "../ui/SampleLink";
 import { safeNext } from "../../utils/next.js";
 
 export const LOCKED_LINE = "Create a free account to see rankings, compare brands and tone.";
@@ -100,6 +101,7 @@ function Ways({ returnTo, autoFocus = false }) {
     <div className="flex flex-wrap gap-3">
       <button ref={first} type="button" onClick={signUp} className={btn.primary}>Sign up free</button>
       <button type="button" onClick={logIn} className={btn.secondary}>Sign in</button>
+      <SampleLink />
     </div>
   );
 }
