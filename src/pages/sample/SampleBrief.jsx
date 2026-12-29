@@ -10,6 +10,8 @@ import { btn } from "../../components/ui/tokens";
 import DATA from "../../data/sampleBrief.json";
 import { FOOTNOTE, QUIET_COMING, QUIET_LINE, briefSections, confidenceText, weekRange } from "../../utils/comingUp";
 import { SAMPLE_PATH } from "../../utils/sampleBrand";
+import { SAMPLES_RUN3 } from "../../flags.js";
+import { WHITE_LABEL_PDF } from "../../utils/pricingPlans.js";
 
 function Row({ label, line, conf }) {
   return (
@@ -50,7 +52,7 @@ export default function SampleBrief() {
       <PageHead
         kicker="Sample weekly brief"
         title={`Weekly brief, ${weekRange(b)}`}
-        purpose={`Rivals: ${b.brands.join(", ")}. Every Monday, for the brands you watch.`}
+        purpose={`${SAMPLES_RUN3 ? "Sample: week of 21 Dec 2026. " : ""}Rivals: ${b.brands.join(", ")}. Every Monday, for the brands you watch.`}
       />
       {briefs.length > 1 ? (
         <nav aria-label="Rival set" className="flex flex-wrap gap-2">
@@ -79,6 +81,14 @@ export default function SampleBrief() {
         )}
       </Section>
       <p className="text-xs text-slate-600">{FOOTNOTE} A dated sample: weeks run Monday to Sunday (UTC).</p>
+      {SAMPLES_RUN3 ? (
+        <p className="text-sm text-slate-700 max-sm:text-base">
+          <a href={WHITE_LABEL_PDF} className={btn.link}>
+            See a sample white-label brief (PDF)
+          </a>
+          {" "}Anonymised: rivals shown as Rival A to E. Agency briefs carry your logo and your client's rivals.
+        </p>
+      ) : null}
       <section className="flex flex-col gap-4 rounded-2xl border border-pink-200 bg-pink-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <p className="text-base font-semibold text-slate-900">Get this brief for your own five rivals, every week.</p>
         <Link to="/pricing" className={btn.primary}>

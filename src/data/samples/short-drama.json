@@ -8,10 +8,7 @@
       "active_day_share": 0.96,
       "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
       "busiest_hour": 18,
-      "busiest_day": {
-        "date": "2026-12-18",
-        "index": 165
-      },
+      "busiest_day": null,
       "days": [
         {
           "date": "2026-12-01",
@@ -139,6 +136,10 @@
             {
               "label": "Drama",
               "share": 0.12
+            },
+            {
+              "label": "Content Update",
+              "share": 0.12
             }
           ]
         },
@@ -148,16 +149,16 @@
           "at_least": false,
           "items": [
             {
-              "label": "Content Update",
-              "share": 0.43
+              "label": "Promotion",
+              "share": 0.09
             },
             {
               "label": "Reward-based",
               "share": 0.07
             },
             {
-              "label": "Promotion",
-              "share": 0.06
+              "label": "Engagement",
+              "share": 0.05
             }
           ]
         }
@@ -176,14 +177,15 @@
           "points": 10
         }
       ],
+      "since_label": null,
       "pushes": [
         {
-          "at": "2026-12-28T19:10:09.000Z",
-          "text": "He Killed Her. She's Back. Her mate ended her life on their anniversary. A goddess rewound time and now she holds the cards 🐺."
+          "at": "2026-12-28T18:42:28.000Z",
+          "text": "🎁 First 10 episodes FREE!. Subscribe to unlock all episodes of The Mafia Boss's Master Chef Wife and binge now!."
         },
         {
-          "at": "2026-12-28T08:03:01.000Z",
-          "text": "🎁 You have a gift to claim. Claim now >>>."
+          "at": "2026-12-27T19:09:48.000Z",
+          "text": "Reborn to Break Him. He thought she was gone forever. Three years back in time, she chose a new Alpha 🔥."
         },
         {
           "at": "2026-12-21T19:21:47.000Z",
@@ -206,8 +208,8 @@
           "text": "Earn 999+ Coins!. 🎯Complete easy tasks & grab your rewards!."
         },
         {
-          "at": "2026-12-05T08:02:17.000Z",
-          "text": "Check Your Free Coins⚠️. Don't forget to use them!."
+          "at": "2026-12-03T21:00:31.000Z",
+          "text": "⏰️Unlock 5+ Eps For FREE. ✅️Watch Uncut Drama ❌️Ignore."
         }
       ]
     },
@@ -342,11 +344,15 @@
           "at_least": false,
           "items": [
             {
+              "label": "Content Update",
+              "share": 0.45
+            },
+            {
               "label": "Entertainment",
               "share": 0.25
             },
             {
-              "label": "Reward-based",
+              "label": "Personal Reminder",
               "share": 0.15
             }
           ]
@@ -365,8 +371,8 @@
               "share": 0.15
             },
             {
-              "label": "Content Update",
-              "share": 0.15
+              "label": "Engagement",
+              "share": 0.12
             }
           ]
         }
@@ -385,6 +391,7 @@
           "points": 15
         }
       ],
+      "since_label": null,
       "pushes": [
         {
           "at": "2026-12-28T23:51:42.000Z",

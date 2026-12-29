@@ -35,7 +35,7 @@ test("Agency note: client workspaces and white-label/export, no counts", () => {
 test("Custom data kit links docs and a sample CSV of aggregates only", () => {
   assert.equal(CUSTOM_DATA_KIT, true);
   const csv = readFileSync(new URL(`../public${SAMPLE_CSV_PATH}`, import.meta.url), "utf8");
-  const [head, ...rows] = csv.trim().split("\n");
+  const [head, ...rows] = csv.trim().split(/\r?\n/);
   assert.equal(head, "channel,market,metric,period,value,unit");
   assert.ok(rows.length > 10);
   const metrics = new Set(rows.map((r) => r.split(",")[2]));

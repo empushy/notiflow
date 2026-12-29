@@ -191,6 +191,7 @@
           "points": 5
         }
       ],
+      "since_label": null,
       "pushes": [
         {
           "at": "2026-12-28T17:02:15.000Z",
@@ -201,28 +202,24 @@
           "text": "RTÉ News. Pope Leo calls for end to 'darkness of humanity', prays for civilian victims of conflicts in Gaza, Ukraine and Sudan."
         },
         {
-          "at": "2026-12-21T14:33:59.000Z",
-          "text": "RTÉ News. ‘You may have taken his life, but you will never get to define who he was’, Cameron Reilly’s family tells murderer Aaron Connolly."
+          "at": "2026-12-17T13:31:53.000Z",
+          "text": "RTÉ News. ECB increases euro zone interest rates for third time this year, taking benchmark rate to 2.75%."
         },
         {
-          "at": "2026-12-18T07:02:02.000Z",
-          "text": "Emergency Planning. Amid fears over impacts of extreme weather and sophisticated cyber attacks, Aengus Cox examines how emergency ready Ireland is."
+          "at": "2026-12-14T07:44:40.000Z",
+          "text": "Jackie Fox. This week's G20 summit in Florida is not just a diplomatic meeting point – it’s a political stage on Donald Trump's terms."
         },
         {
-          "at": "2026-12-14T16:11:49.000Z",
-          "text": "RTÉ News. Pilot who flew €8.4 million of cocaine into Co Longford in 'sophisticated' smuggling operation jailed for 15 years."
-        },
-        {
-          "at": "2026-12-10T15:37:14.000Z",
-          "text": "RTÉ News. Broadcaster Eamonn Holmes dies in Belfast, aged 67."
+          "at": "2026-12-09T20:45:40.000Z",
+          "text": "RTÉ News. Dáil passes legislation to remove Triple Lock by 89 votes to 76 | Follow live."
         },
         {
           "at": "2026-12-07T21:22:21.000Z",
           "text": "RTÉ News. Alex Dunne returns home to Co Offaly after historic Formula 2 win, calling it his way of ‘giving back’."
         },
         {
-          "at": "2026-12-03T15:47:29.000Z",
-          "text": "RTÉ News. Teenager and woman, 41, both convicted of Scarlett Faulkner's murder in Co Tipperary last March."
+          "at": "2026-12-03T17:03:12.000Z",
+          "text": "Mícheál Lehane. Minister holding on by her fingertips as CUH chief's closing words at PAC send shiver through spine of Government."
         }
       ]
     },
@@ -395,8 +392,8 @@
               "share": 0.36
             },
             {
-              "label": "Content Update",
-              "share": 0.03
+              "label": "Informative",
+              "share": 0.02
             }
           ]
         }
@@ -415,10 +412,11 @@
           "points": 5
         }
       ],
+      "since_label": null,
       "pushes": [
         {
-          "at": "2026-12-28T15:21:45.000Z",
-          "text": "The Irish Times. Police officer who punched Irish activist Kitty O’Brien during Berlin protest given six-month suspended sentence."
+          "at": "2026-12-28T15:10:56.000Z",
+          "text": "Watch Live. Trump says strikes were carried out in Cuba due to ‘direct threat’ to US mainland."
         },
         {
           "at": "2026-12-26T10:35:31.000Z",
@@ -429,8 +427,8 @@
           "text": "The Irish Times. Eight great Christmas walks in Ireland with unforgettable views, biodiversity or a cosy pub at the end."
         },
         {
-          "at": "2026-12-19T16:31:50.000Z",
-          "text": "'Blunt' Analysis. Is Blackrock Clinic founder James Sheehan correct on value for money in public hospitals?."
+          "at": "2026-12-19T20:23:34.000Z",
+          "text": "Citizenship Bill Debate. If Ireland wants lower immigration, will it accept lower foreign investment along with it?."
         }
       ]
     }
