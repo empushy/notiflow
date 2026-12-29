@@ -150,7 +150,10 @@ export const SAMPLE_PAGES_V2 = onByDefault(() => import.meta.env.VITE_FEATURE_SA
 export const MARKET_TEASERS = onByDefault(() => import.meta.env.VITE_FEATURE_MARKET_TEASERS);
 export const MARKET_FALLBACK = onByDefault(() => import.meta.env.VITE_FEATURE_MARKET_FALLBACK);
 export const CUSTOM_DATA_KIT = onByDefault(() => import.meta.env.VITE_FEATURE_CUSTOM_DATA_KIT);
-export const DATA_LICENCE = on(() => import.meta.env.VITE_FEATURE_DATA_LICENCE);
+// 2026-12-29 21:21 Kieran approved the final legal text ("push them"): DATA_LICENCE default ON ("0" = off).
+export const DATA_LICENCE = onByDefault(() => import.meta.env.VITE_FEATURE_DATA_LICENCE);
+// Academic prices (Kieran 2026-12-29 21:23 "Approved"): /academic with the eligibility form. Default ON ("0" = off).
+export const ACADEMIC_PRICES = onByDefault(() => import.meta.env.VITE_FEATURE_ACADEMIC_PRICES);
 // Persona re-run item 1 (S1): Ctrl+K and Search read /web/coverage/search (the /coverage source), with the local brand
 // list as the fallback while the route 404s. Needs SEARCH_COVERAGE. Default ON ("0" = off).
 export const COVERAGE_SEARCH = SEARCH_COVERAGE && onByDefault(() => import.meta.env.VITE_FEATURE_COVERAGE_SEARCH);
@@ -179,6 +182,8 @@ export const DEFAULT_ON = [
   "CUSTOM_DATA_KIT",
   "COVERAGE_SEARCH",
   "COHORT",
+  "DATA_LICENCE",
+  "ACADEMIC_PRICES",
 ];
 
 export const FLAGS = {
@@ -223,4 +228,5 @@ export const FLAGS = {
   DATA_LICENCE,
   COVERAGE_SEARCH,
   COHORT,
+  ACADEMIC_PRICES,
 };

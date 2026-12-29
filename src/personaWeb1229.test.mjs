@@ -35,7 +35,7 @@ test("Agency note: client workspaces and white-label/export, no counts", () => {
 test("Custom data kit links docs and a sample CSV of aggregates only", () => {
   assert.equal(CUSTOM_DATA_KIT, true);
   const csv = readFileSync(new URL(`../public${SAMPLE_CSV_PATH}`, import.meta.url), "utf8");
-  const [head, ...rows] = csv.trim().split("\n");
+  const [head, ...rows] = csv.trim().split(/\r?\n/);
   assert.equal(head, "channel,market,metric,period,value,unit");
   assert.ok(rows.length > 10);
   const metrics = new Set(rows.map((r) => r.split(",")[2]));
@@ -65,8 +65,8 @@ test("titles say push and email", () => {
   assert.doesNotMatch(read("./pages/Dashboard.jsx"), /Push notification intelligence/);
 });
 
-test("data licence pages are built but OFF by default", () => {
-  assert.equal(DATA_LICENCE, false);
+test("data licence pages are ON (Kieran approved the final text 2026-12-29 21:21)", () => {
+  assert.equal(DATA_LICENCE, true);
   assert.equal(TERMS_OF_USE.path, "/terms/use");
   assert.equal(DATA_LICENCE_TERMS.path, "/terms/data");
   assert.ok(TERMS_OF_USE.sections.length >= 13);

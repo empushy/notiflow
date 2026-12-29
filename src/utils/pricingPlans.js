@@ -103,6 +103,17 @@ export const AGENCY_NOTES = [
 export const CUSTOM_DATA_LINE =
   "The market and brand figures you see in the app, as JSON through the API or as a CSV feed. Test against the sample dataset first. Priced by the number of brands and how often you refresh.";
 export const SAMPLE_CSV_PATH = "/samples/notiflow-sample-aggregates.csv";
+// The sample dataset's README (columns, units, licence and citation), public/samples/README.txt.
+export const SAMPLE_README_PATH = "/samples/README.txt";
+
+// Academic plans (Kieran 2026-12-29 21:23 "Approved"; ACADEMIC_PRICES). Conditions: data licence section 9.
+export const ACADEMIC_PLANS = [
+  { name: "Thesis (Masters or PhD)", price: "Free", per: "for 6 months, renewable once", line: "On a university email." },
+  { name: "Research Watchlist", price: "€490", per: "a year", line: "One named non-commercial project, full CSV exports." },
+  { name: "Research data cut", price: "€250", per: "per paper", line: "A frozen cut of the figures for one paper, kept for replication." },
+  { name: "Teaching", price: "€390", per: "per module-year", line: "Or €1,200 per department." },
+];
+export const ACADEMIC_TERMS_PATH = "/terms/data#section-9";
 export const API_DOCS_PATH = "/partner/benchmark-api";
 
 // Each column as {..column, items: [[label, value], ...]} for the stacked phone layout (empty cells dropped).

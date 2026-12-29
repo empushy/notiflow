@@ -14,7 +14,7 @@ import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
 import { MARKET_PICKERS, PII_STORAGE_LIVE } from "../flags.js";
 import { marketName } from "../utils/marketList.js";
-import { DATA_LICENCE } from "../flags.js";
+import { ACADEMIC_PRICES, DATA_LICENCE } from "../flags.js";
 // 1.2 (persona re-run 2026-12-29, items 5 + 13): the page covers email too, cites, and offers non-commercial research.
 const VERSION = "Version 1.2, 29 Dec 2026";
 const VERSION_NO = "1.2";
@@ -411,16 +411,22 @@ export default function Methodology() {
         </pre>
         <p className="mt-3 text-slate-700">
           Non-commercial research or teaching?{" "}
-          <a href={NONCOMMERCIAL_MAILTO} className={btn.link}>
-            Ask us
+          <a href={ACADEMIC_PRICES ? "/academic" : NONCOMMERCIAL_MAILTO} className={btn.link}>
+            {ACADEMIC_PRICES ? "See academic plans" : "Ask us"}
           </a>
-          : tell us the project and what you need.
+          {ACADEMIC_PRICES ? ": free for a thesis, research and teaching plans, data cuts for a paper." : ": tell us the project and what you need."}
           {DATA_LICENCE ? (
             <>
               {" "}
+              Use of NotiFlow figures is covered by our{" "}
+              <a href="/terms/use" className={btn.link}>
+                terms of use
+              </a>{" "}
+              and{" "}
               <a href="/terms/data" className={btn.link}>
-                Data licence
+                data licence
               </a>
+              .
             </>
           ) : null}
         </p>

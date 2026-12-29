@@ -1,11 +1,37 @@
-// /terms/use and /terms/data (persona re-run 2026-12-29 item 13): the terms of use and the data licence, text from
-// src/content/legalTerms.js. Behind DATA_LICENCE (default OFF, routes.jsx): Kieran approves the legal text first.
+// /terms/use and /terms/data: the terms of use and the data licence, approved text from src/content/legalTerms.js
+// (Kieran, 29 Dec 2026). Behind DATA_LICENCE (default ON). Each section has an anchor (#section-9) so other pages
+// can link a section (the academic page links /terms/data#section-9).
 import React from "react";
 import { Link } from "react-router-dom";
 
 import PublicShell from "../components/layout/PublicShell";
 import { btn, type } from "../components/ui/tokens";
 import { DATA_LICENCE_TERMS, TERMS_OF_USE, TERMS_VERSION } from "../content/legalTerms.js";
+
+// "a **market view** shows" -> text with <strong> runs.
+export function Rich({ text }) {
+  return String(text)
+    .split(/\*\*(.+?)\*\*/g)
+    .map((part, i) => (i % 2 ? <strong key={i} className="text-slate-900">{part}</strong> : <React.Fragment key={i}>{part}</React.Fragment>));
+}
+
+function Body({ body }) {
+  if (!Array.isArray(body)) return <Rich text={body} />;
+  return (
+    <ul className="mt-2 list-disc space-y-1 pl-6">
+      {body.map((b) => {
+        const [lead, text] = Array.isArray(b) ? b : [null, b];
+        return (
+          <li key={lead || text}>
+            {lead ? <strong className="text-slate-900">{lead}</strong> : null}
+            {lead ? " " : null}
+            <Rich text={text} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function LegalPage({ doc, description }) {
   return (
@@ -16,20 +42,9 @@ function LegalPage({ doc, description }) {
         {doc.intro ? <p className="text-base text-slate-700">{doc.intro}</p> : null}
       </header>
       <ol className="list-decimal space-y-4 pl-6 text-base text-slate-700">
-        {doc.sections.map(([head, body]) => (
-          <li key={head}>
-            <strong className="text-slate-900">{head}</strong>{" "}
-            {Array.isArray(body) ? (
-              <>
-                <ul className="mt-2 list-disc space-y-1 pl-6">
-                  {body.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              body
-            )}
+        {doc.sections.map(([head, body], i) => (
+          <li key={head} id={`section-${i + 1}`} className="scroll-mt-24">
+            <strong className="text-slate-900">{head}</strong> <Body body={body} />
           </li>
         ))}
       </ol>
@@ -47,5 +62,5 @@ export function TermsOfUse() {
 }
 
 export function DataLicence() {
-  return <LegalPage doc={DATA_LICENCE_TERMS} description="How you may use NotiFlow data delivered as exports, Custom data and API responses." />;
+  return <LegalPage doc={DATA_LICENCE_TERMS} description="How you may use NotiFlow data delivered as exports, Custom data, API responses and research data cuts." />;
 }

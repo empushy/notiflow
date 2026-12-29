@@ -18,11 +18,12 @@ import {
   PLAN_MAIL,
   REPORT_LINE,
   SAMPLE_CSV_PATH,
+  SAMPLE_README_PATH,
   planCards,
   planMailto,
   shownPlans,
 } from "../utils/pricingPlans.js";
-import { CUSTOM_DATA_KIT, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2 } from "../flags.js";
+import { ACADEMIC_PRICES, CUSTOM_DATA_KIT, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2 } from "../flags.js";
 
 const { columns: PLAN_COLUMNS, rows: PLAN_ROWS } = shownPlans(PRICING_CUSTOM_PLANS);
 
@@ -288,6 +289,10 @@ function Pricing() {
               <a href={SAMPLE_CSV_PATH} download className={btn.link}>
                 Download the sample dataset (CSV)
               </a>
+              {" "}
+              <a href={SAMPLE_README_PATH} className={btn.link}>
+                (README)
+              </a>
               {DATA_LICENCE ? (
                 <>
                   {" · "}
@@ -307,6 +312,23 @@ function Pricing() {
                 {PLAN_MAIL.report.label}
               </a>
             </div>
+          ) : null}
+          {DATA_LICENCE ? (
+            <p className="text-sm text-slate-600 max-sm:text-base">
+              Reports, exports, Custom data and API responses are covered by our{" "}
+              <a href="/terms/data" className={btn.link}>
+                data licence
+              </a>
+              .
+            </p>
+          ) : null}
+          {ACADEMIC_PRICES ? (
+            <p>
+              <span className="font-semibold text-slate-900">Academic &amp; research,</span> from free for a thesis.{" "}
+              <a href="/academic" className={btn.link}>
+                See academic plans
+              </a>
+            </p>
           ) : null}
         </div>
       ) : (

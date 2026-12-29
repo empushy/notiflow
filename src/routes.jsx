@@ -31,6 +31,7 @@ import {
   WEEKLY_BRIEF,
   SAMPLE_BRAND_PAGE,
   DATA_LICENCE,
+  ACADEMIC_PRICES,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -47,6 +48,8 @@ export const ROUTES = [
   // Terms of use + data licence (persona re-run 2026-12-29 item 13): off until Kieran approves the legal text.
   { path: "/terms/use", flag: DATA_LICENCE, Page: page(() => import("./pages/LegalText"), "TermsOfUse") },
   { path: "/terms/data", flag: DATA_LICENCE, Page: page(() => import("./pages/LegalText"), "DataLicence") },
+  // Academic and research plans (Kieran 2026-12-29 21:23): prices + eligibility form.
+  { path: "/academic", flag: ACADEMIC_PRICES, Page: page(() => import("./pages/Academic")) },
   // /terms lists the published legal pages, /privacy opens the privacy policy on empushy.com (UX round 2, 2026-12-19).
   { path: "/terms", Page: page(() => import("./pages/Legal"), "Terms") },
   { path: "/privacy", Page: page(() => import("./pages/Legal"), "Privacy") },

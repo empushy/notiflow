@@ -7,6 +7,7 @@ import { LoadingState } from "../components/ui/States";
 import SampleLink from "../components/ui/SampleLink";
 import { btn, small } from "../components/ui/tokens";
 import { DEFAULT_NEXT, gateCopy, safeNext } from "../utils/next.js";
+import { DATA_LICENCE } from "../flags.js";
 
 // /auth?next=/watchlist/acme : sign in (or sign up free: Auth0's sign-up screen) and come back to `next`.
 // Wording everywhere (UX round 2, 2026-12-19): Sign in, Sign up free, Sign out (the older log-in words are gone).
@@ -49,15 +50,28 @@ const Auth = () => {
             New here? Sign up free
           </button>
           <p className={`${small} text-slate-600 sm:text-center`}>
-            By signing in or signing up, you agree to our{" "}
-            <a href="/terms" className={btn.link}>
-              Terms
-            </a>{" "}
-            and{" "}
-            <a href="/privacy" className={btn.link}>
-              Privacy Policy
-            </a>
-            .
+            {/* 2026-12-29: the terms of use are published (DATA_LICENCE); off, only documents that exist are linked. */}
+            {DATA_LICENCE ? (
+              <>
+                By signing in or signing up, you agree to our{" "}
+                <a href="/terms/use" className={btn.link}>
+                  terms of use
+                </a>{" "}
+                and accept our{" "}
+                <a href="/privacy" className={btn.link}>
+                  privacy notice
+                </a>
+                .
+              </>
+            ) : (
+              <>
+                By signing in you accept our{" "}
+                <a href="/privacy" className={btn.link}>
+                  privacy notice
+                </a>
+                .
+              </>
+            )}
           </p>
           <p className="sm:text-center">
             <SampleLink />

@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { Card, Caveat, ToolShell } from "../../components/tools/ToolParts";
 import { API_URL, MARKETS, METRICS, WIDGET_ID, WINDOWS, widgetSrc } from "../../utils/partnerKit";
 import { CONTACT_EMAIL } from "../../constants.js";
+import { DATA_LICENCE } from "../../flags.js";
 
 const code = "block whitespace-pre overflow-x-auto max-w-[calc(100vw-4.5rem)] sm:max-w-full rounded-xl bg-slate-900 text-slate-100 text-[13px] leading-relaxed p-4";
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
@@ -209,7 +210,13 @@ export default function BenchmarkDocs() {
         <h2 className={h2}>Partner terms</h2>
         <p className="text-slate-700">
           Licensed keys add the full send-hour profile and higher limits. Co-branded benchmark reports are available.
-          Terms on request: {CONTACT_EMAIL}.
+          {DATA_LICENCE ? (
+            <>
+              API responses are covered by our <a href="/terms/data" className="font-semibold text-pink-700 hover:underline">data licence</a> (section 7 for keys and rate limits). Questions: {CONTACT_EMAIL}.
+            </>
+          ) : (
+            <>Terms on request: {CONTACT_EMAIL}.</>
+          )}
         </p>
       </Card>
     </ToolShell>

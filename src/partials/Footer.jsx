@@ -4,7 +4,7 @@
 // Decision 33 (structure B): Watch, Explore and Check lead the footer, then pricing and the detail pages.
 import React from "react";
 import { CONTACT_EMAIL, CONTACT_MAILTO, DOCS_URL, PRIVACY_PATH, TERMS_PATH } from "../constants.js";
-import { COOKIE_CONSENT, METHODOLOGY } from "../flags.js";
+import { COOKIE_CONSENT, DATA_LICENCE, METHODOLOGY } from "../flags.js";
 import { openCookieSettings } from "../analytics/consent.js";
 
 
@@ -22,6 +22,8 @@ const NAV = [
 const META = [
   // /terms lists the Watchlist terms of sale and the privacy and cookie policies; /privacy opens the policy.
   { label: "Terms", href: TERMS_PATH },
+  // 2026-12-29: the data licence is published (Kieran); the terms of use sit first on /terms.
+  ...(DATA_LICENCE ? [{ label: "Data licence", href: "/terms/data" }] : []),
   { label: "Privacy", href: PRIVACY_PATH },
   { label: CONTACT_EMAIL, href: CONTACT_MAILTO },
 ];
