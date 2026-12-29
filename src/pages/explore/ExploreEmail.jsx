@@ -274,7 +274,7 @@ function PublicChart({ d }) {
   return (
     <Section title="When a typical brand's emails land" aside={<span className="text-sm text-slate-600">{["All markets", c.window, "local time"].filter(Boolean).join(" · ")}</span>}>
       <ul aria-label="Share of a typical brand's emails by time of day">
-        {c.rows.map((r) => <Meter key={r.label} label={r.label} value={r.share} valueText={r.text} />)}
+        {c.rows.map((r) => <Meter key={r.label} label={r.label} value={r.share} max={Math.max(...c.rows.map((x) => x.share)) * 1.15} valueText={r.text} />)}
       </ul>
       <p className="text-sm max-sm:text-base text-slate-600">Each brand counts once.</p>
     </Section>
