@@ -123,7 +123,7 @@ async function brand(name, slug, to, display) {
 
 async function main() {
   const to = process.argv[2] || iso(new Date(Date.now() - 86400000));
-  const out = { generated: iso(new Date()), from: addDays(to, -27), to, timezone: "Europe/Dublin", markets: {} };
+  const out = { generated: iso(new Date()), from: addDays(to, -27), to, timezone: "Irish time", markets: {} };
   // The public email teaser (all markets, default window): day-part shares only.
   try {
     const em = await get(`${API}/web/email/overview`);

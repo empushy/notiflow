@@ -101,7 +101,7 @@ export const AGENCY_NOTES = [
 // Under Custom (growth 1.3, CUSTOM_DATA_KIT): what the API and data deal is, the docs and the sample aggregates CSV
 // (public/samples/notiflow-sample-aggregates.csv, built by scripts/build_sample_csv.mjs: indices and shares only).
 export const CUSTOM_DATA_LINE =
-  "The market and brand figures you see in the app, as JSON through the API or as a CSV feed. Test against the sample dataset first. Pricing from €500 a month, set by the number of brands and how often you refresh.";
+  "The market and brand figures you see in the app, as JSON through the API or as a CSV feed. Test against the sample dataset first. Priced by the number of brands and how often you refresh.";
 export const SAMPLE_CSV_PATH = "/samples/notiflow-sample-aggregates.csv";
 export const API_DOCS_PATH = "/partner/benchmark-api";
 

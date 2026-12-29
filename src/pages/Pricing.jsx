@@ -306,9 +306,6 @@ function Pricing() {
               <a href={planMailto("report", CONTACT_EMAIL)} className={btn.secondary}>
                 {PLAN_MAIL.report.label}
               </a>
-              <a href={customMailto} className={btn.secondary}>
-                {PLAN_MAIL.custom.label}
-              </a>
             </div>
           ) : null}
         </div>
