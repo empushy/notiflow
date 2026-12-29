@@ -1,7 +1,8 @@
 // /cohort?q=<rival>: the similar-brands cohort for a brand we do not track (REQUEST-2026-12-29-every-persona-buys B;
 // VITE_FEATURE_COHORT, default on; API /web/cohort). "We don't track X yet. Here are similar brands we do track", then
-// the typical brand in that cohort: when they send, offers, tone, subject lines, push next to email.
-// Rules: labelled a similar-brands cohort, never "we track X"; aggregates only (the API leaves a chart out under 5
+// the typical brand in that cohort: when they send, offers, tone, subject lines, push next to email (each only where the cohort has the data).
+// A brand we do track (run 3 item 1) gets "We track X", a link to its page and a cohort of similar brands without it.
+// Rules: labelled a similar-brands cohort, never "we track X" unless X is tracked; aggregates only (the API leaves a chart out under 5
 // members with data and the page says nothing about it); no member count, no per-member figure, no volume.
 // Signed in: add or remove members (5 to 8) and save the cohort as a Watchlist slot ("Your rivals' cohort").
 // Alongside: "Request this brand" and the one-off competitor report for the cohort.
@@ -24,6 +25,7 @@ import {
   addMember,
   cohortExplainer,
   cohortHeadline,
+  COHORT_PROMISE,
   fetchCohortView,
   hourLabel,
   marketLabel,
@@ -98,7 +100,7 @@ function Charts({ v }) {
           )}
           {email?.when && (
             <div className="space-y-3">
-              <h3 className="font-semibold text-slate-900">Email, by time of day</h3>
+              <h3 className="font-semibold text-slate-900">Email, by time of day{email.window === "12w" ? ", last 12 weeks" : ""}</h3>
               <ShareBars rows={email.when.dayparts} label="Share of a typical cohort brand's emails by time of day" />
               <Stat label="Busiest day for email" value={email.when.busiest_day} />
             </div>
@@ -173,7 +175,7 @@ function Charts({ v }) {
       )}
       {!push && mv && (
         <Section title={`Market view: ${marketLabel(mv.key)}`}>
-          <p className="text-base text-slate-700">The cohort&apos;s own push history is still building, so this is the market&apos;s typical brand.</p>
+          <p className="text-base text-slate-700">The typical brand in this market, for comparison.</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <Stat label="Pushes with an offer" value={pct(mv.offer_share)} />
             <Stat label="Pushes with an emoji" value={pct(mv.emoji_share)} />
@@ -294,7 +296,7 @@ export default function Cohort() {
     }
     let live = true;
     fetchCohortView(API_URL, { members, getToken }).then(
-      (body) => live && setView({ status: "done", body: { ...body, label: base.label, query: q } }),
+      (body) => live && setView({ status: "done", body: { ...body, label: base.label, query: q, tracked: base.tracked, brand: base.brand } }),
       () => live && setView((s) => ({ ...s, status: "done" })),
     );
     return () => {
@@ -317,12 +319,12 @@ export default function Cohort() {
   return (
     <AppShell
       title={q ? `Brands similar to ${q}` : "Similar brands"}
-      description="A rival we don't track yet? See similar brands we do track and how they send: timing, offers, tone, subject lines, push next to email."
+      description="See similar brands we track and how they send: timing, offers and copy, for the typical brand in the cohort."
       path="/cohort"
       width="max-w-4xl"
       className="space-y-6"
     >
-      <PageHead kicker="Similar-brands cohort" title={q ? cohortHeadline(q) : "Similar brands"} purpose={v && !tracked ? cohortExplainer(q, v.label) : ""} />
+      <PageHead kicker="Similar-brands cohort" title={q ? cohortHeadline(tracked ? v.brand?.name || q : q, tracked) : "Similar brands"} purpose={v ? cohortExplainer(tracked ? v.brand?.name || q : q, v.label) : ""} />
 
       {!q && (
         <p className="text-base text-slate-700">
@@ -332,17 +334,22 @@ export default function Cohort() {
       {view.status === "loading" && <p className="text-base text-slate-600">Loading…</p>}
       {view.status === "error" && <p role="alert" className="text-base text-red-700">{view.msg}</p>}
 
+      {/* Run 3 item 1: a tracked brand gets its own page link and a cohort of similar brands, never "we don't track". */}
       {view.status === "done" && tracked && (
-        <section className={card.base}>
-          <h2 className="text-xl font-semibold text-slate-900">Good news: we track {v.brand?.name}.</h2>
-          <Link to={`/coverage?q=${encodeURIComponent(q)}`} className={btn.cta}>See its channels&nbsp;→</Link>
-        </section>
+        <p className="text-base text-slate-700">
+          {v.brand?.slug ? (
+            <Link to={`/watch/${v.brand.slug}`} className={btn.link}>See {v.brand?.name || q}&apos;s own page&nbsp;→</Link>
+          ) : (
+            <Link to={`/coverage?q=${encodeURIComponent(q)}`} className={btn.link}>See {v.brand?.name || q}&apos;s channels&nbsp;→</Link>
+          )}
+        </p>
       )}
 
-      {view.status === "done" && !tracked && members.length > 0 && (
+      {view.status === "done" && members.length > 0 && (
         <>
           <section className={`${card.base} space-y-3`}>
             <h2 className="text-lg font-semibold text-slate-900">{v.label || "Similar brands"}</h2>
+            <p className="text-base text-slate-700">{COHORT_PROMISE}</p>
             <MemberEditor members={members} onChange={setMembers} signedIn={isAuthenticated} />
             {isAuthenticated && (
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -364,16 +371,18 @@ export default function Cohort() {
         </>
       )}
 
+      {view.status === "done" && members.length === 0 && v?.push_market_view && <Charts v={v} />}
+
       {view.status === "done" && !tracked && members.length === 0 && v?.basis === "none" && <SimilarBrands query={q} showHeadline={false} />}
 
-      {view.status === "done" && !tracked && (
+      {view.status === "done" && (
         <div className="grid gap-5 md:grid-cols-2">
           <section className={`${card.base} space-y-3`}>
             <h2 className="text-lg font-semibold text-slate-900">Competitor report for this cohort</h2>
             <p className="text-base text-slate-700">{REPORT_LINE}</p>
             <a href={reportMailto(q, members)} className={btn.primary}>Ask for the report</a>
           </section>
-          <AskToAdd initial={q} page="coverage" idPrefix="cohort-req" title={`Request ${q || "this brand"}`} button="Request this brand" />
+          {!tracked && <AskToAdd initial={q} page="coverage" idPrefix="cohort-req" title={`Request ${q || "this brand"}`} button="Request this brand" />}
         </div>
       )}
     </AppShell>

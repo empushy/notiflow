@@ -26,10 +26,14 @@ export function marketLabel(key) {
 }
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export function cohortHeadline(query) {
+export function cohortHeadline(query, tracked = false) {
   const q = String(query || "").trim();
+  if (tracked) return q ? `We track ${q}. Here are similar brands we also track.` : "Similar brands we track.";
   return q ? `We don't track ${q} yet. Here are similar brands we do track.` : "Similar brands we track.";
 }
+
+// What every cohort shows, whatever its channels (run 3 item 2: promise only what each cohort delivers).
+export const COHORT_PROMISE = "See how they send: timing, offers and copy, for the typical brand in the cohort.";
 
 // One line under the headline that says what the charts are (never implies the searched brand is in them).
 export function cohortExplainer(query, label) {

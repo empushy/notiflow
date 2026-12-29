@@ -23,6 +23,36 @@ test("headline and explainer never say the searched brand is tracked", () => {
   for (const s of [h, e]) assert.doesNotMatch(s, /we track Candy Crush|\d+ (?:similar )?brands/i);
 });
 
+test("run 3 item 1: a tracked brand gets 'we track' plus a cohort, never 'we don't track'", () => {
+  const h = C.cohortHeadline("Brown Thomas", true);
+  assert.equal(h, "We track Brown Thomas. Here are similar brands we also track.");
+  assert.doesNotMatch(h, /don't track/);
+  const page = read("./pages/Cohort.jsx");
+  assert.doesNotMatch(page, /Good news/);
+  assert.match(page, /cohortHeadline\(tracked \? v\.brand\?\.name \|\| q : q, tracked\)/);
+  assert.match(page, /to=\{`\/watch\/\$\{v\.brand\.slug\}`\}/);
+  assert.match(page, /view\.status === "done" && members\.length > 0 && \(/);
+  assert.match(page, /\{!tracked && <AskToAdd/);
+});
+
+test("run 3 items 2 + 14: promise only what every cohort shows; market view and email window labelled", () => {
+  assert.doesNotMatch(C.COHORT_PROMISE, /push next to email|subject lines|tone/i);
+  for (const p of ["./pages/Cohort.jsx", "./components/cohort/SimilarBrands.jsx"]) {
+    const src = read(p);
+    assert.match(src, /COHORT_PROMISE/, p);
+    assert.doesNotMatch(src, /push next to email\./, p);
+  }
+  const page = read("./pages/Cohort.jsx");
+  assert.match(page, /members\.length === 0 && v\?\.push_market_view && <Charts v=\{v\} \/>/);
+  assert.match(page, /Market view: \$\{marketLabel\(mv\.key\)\}/);
+  assert.match(page, /last 12 weeks/);
+  assert.match(page, /v\.push_vs_email\?\.push && v\.push_vs_email\?\.email/);
+});
+
+test("run 3 item 3: /coverage lists the similar names once (the cohort card), not twice", () => {
+  assert.match(read("./pages/Coverage.jsx"), /\{!COHORT && a\.similar\?\.length > 0 && \(/);
+});
+
 test("member list edits: no duplicates, capped, removable", () => {
   let m = [];
   for (let i = 0; i < 15; i += 1) m = C.addMember(m, { key: `k${i}`, name: `K${i}` });
@@ -74,7 +104,7 @@ test("cohort page and teaser: labelled, aggregates only, nothing about capture o
     assert.doesNotMatch(src, /too few|not enough data|insufficient/i, p);
   }
   const page = read("./pages/Cohort.jsx");
-  assert.match(page, /cohortHeadline\(q\)/);
+  assert.match(page, /cohortHeadline\(/);
   assert.match(page, /AskToAdd/);
   assert.match(page, /reportMailto/);
   assert.match(page, /saveCohortSlot/);
