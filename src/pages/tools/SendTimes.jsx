@@ -7,6 +7,11 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Banner, Section, AboutData, ToolFooter, ToolHero, ToolShell } from "../../components/tools/ToolParts";
 import { count, directional, hh, loadData, publicNote, useToolData } from "../../utils/tools/toolsCore";
 import { busiestSlotHeadline } from "../../utils/metricHeadline.js";
+import SectorSwitch from "../../components/tools/SectorSwitch";
+import { MARKET_PICKERS } from "../../flags.js";
+
+// Sector switch (audit 2026-12-29, C5): this file is retail; every other market's hours are on Explore > When.
+const sendTimesHref = (k) => `/explore/when?sector=${encodeURIComponent(k)}`;
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -304,6 +309,7 @@ export function SendTimes({ embedded = false }) {
       <ToolHero lead="Each square is one hour of the week, Irish time; darker means a bigger share of retail pushes.">
         When do retail apps <span className="nf-grad">push?</span>
       </ToolHero>
+      {MARKET_PICKERS && <SectorSwitch current="retail" hrefFor={sendTimesHref} />}
       {body}
 
       <ToolFooter />

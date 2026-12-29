@@ -11,12 +11,13 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 
 import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
-import { API_URL } from "../../flags.js";
+import { API_URL, MARKET_PICKERS } from "../../flags.js";
+import { listedMarketsView } from "../../utils/marketList.js";
 import {
-  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, writeFilters,
+  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, sectorServed, writeFilters,
 } from "../../utils/explore";
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
-import { LockedSection } from "./SignUpGate";
+import { LockedSection, SectorGate } from "./SignUpGate";
 import { sparkLabel } from "../../utils/pace";
 import { channelNote } from "../../utils/channels.js";
 import MarketMap from "../viz/MarketMap";
@@ -67,9 +68,12 @@ export function useExplore(path, params, { auth = false, skip = false } = {}) {
 // 402/403 the upgrade prompt, 400/404 a plain note; only a real failure shows the error box with Try again.
 // When the view is wider than the channel picked (e.g. mobile push over all markets before that cut is built), the
 // API says so in its filters block: one line above the figures, never an empty view (channels, 2026-12-20).
-export function Loadable({ state, children }) {
+// sector {key, label}: the one sector the view asked for (R9, audit 2026-12-29). Signed out, a 401 shows that sector's
+// gate; an answer the API did not cut to that sector is never drawn under its name.
+export function Loadable({ state, children, sector = null }) {
   if (state.loading) return <LoadingState label="Loading…" />;
-  if (state.error) return <LoadFailed state={state} />;
+  if (state.error) return <LoadFailed state={state} sector={sector} />;
+  if (sector && !sectorServed(sector.key, state.data)) return <SectorNotServed sector={sector} />;
   const note = channelNote(state.data?.filters);
   if (!note) return children(state.data);
   return (
@@ -80,13 +84,29 @@ export function Loadable({ state, children }) {
   );
 }
 
+// The sector a view asks the API for, for Loadable's check (Web push pins its own market: no sector check there).
+const askedSectorOf = (filters, label) => (filters?.market && filters.market !== "all" && filters.market !== "web" && filters.channel !== "web" ? { key: filters.market, label } : null);
+
 // The push channel as an API parameter (absent = all push, the API's default).
 export const channelParam = (filters) => (filters?.channel && filters.channel !== "all" ? filters.channel : null);
 
-function LoadFailed({ state }) {
+// The API answered without cutting to the sector asked for: signed out that is the account gate, signed in a note.
+function SectorNotServed({ sector }) {
+  const { isAuthenticated, isLoading } = useAuth0();
+  const { pathname, search } = useLocation();
+  if (!isAuthenticated && !isLoading) return <SectorGate label={sector.label} returnTo={pathname + search} />;
+  return (
+    <p role="status" className={`${box} text-sm text-slate-700`}>
+      There are no figures for {sector.label.toLowerCase()} over this look-back. Pick another market or a longer look-back.
+    </p>
+  );
+}
+
+function LoadFailed({ state, sector = null }) {
   const { isAuthenticated, loginWithRedirect } = useAuth0();
   const { pathname, search } = useLocation();
   const kind = errorKind(state.error);
+  if (kind === "sign_in" && !isAuthenticated && sector) return <SectorGate label={sector.label} returnTo={pathname + search} />;
   if (kind === "sign_in" && !isAuthenticated) return <LockedSection section="filters" returnTo={pathname + search} />;
   if (kind === "sign_in") {
     return (
@@ -149,7 +169,9 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
   const BF = brand?.figures || null;
   return (
     <Loadable state={state}>
-      {(d) => {
+      {(raw) => {
+        // one market list (audit 2026-12-29 C10): its names; "coming soon" markets are not shown
+        const d = MARKET_PICKERS ? listedMarketsView(raw) : raw;
         const t = d.tiles || {};
         const yago = filters.compare;
         const mk = one ? (d.markets || []).find((m) => m.key === filters.market) : null;
@@ -350,7 +372,7 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
   const ctx = { filters, meta, brandName };
   const BF = brand?.figures || null;
   return (
-    <Loadable state={state}>
+    <Loadable state={state} sector={askedSectorOf(filters, label)}>
       {(d) => {
         const L = d.live || {};
         const Y = filters.compare && d.year_ago && !d.year_ago.withheld ? d.year_ago : null;
@@ -458,7 +480,7 @@ export function ExploreToneSection({ meta, filters, brand, brandName = "" }) {
   const ctx = { filters, meta, brandName };
   const BT = brand?.figures?.tone || null;
   return (
-    <Loadable state={state}>
+    <Loadable state={state} sector={askedSectorOf(filters, label)}>
       {(d) => {
         const L = d.live || {};
         if (!L.families) return <Withheld reason={L.withheld} />;

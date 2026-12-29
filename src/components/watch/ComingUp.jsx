@@ -7,7 +7,8 @@ import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link } from "react-router-dom";
 
-import { API_URL } from "../../flags.js";
+import { API_URL, MARKET_PICKERS } from "../../flags.js";
+import { COMING_SOON, isComingSoon, marketName } from "../../utils/marketList.js";
 import { FOOTNOTE, NO_BRAND_ITEMS, NO_SECTOR_ITEMS, confidenceText, sectorPayloadOk, shortDay, timeline, watchGet } from "../../utils/comingUp";
 
 function Pill({ children, tone = "slate" }) {
@@ -41,7 +42,12 @@ function Timeline({ cols, brands }) {
 
 export default function ComingUp({ brand = null, className = "" }) {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
-  const [sector, setSector] = useState("");
+  // ?sector= opens a sector's view (the sector switch on /tools/calendar links here, audit 2026-12-29 C5)
+  const [sector, setSector] = useState(() => {
+    if (!MARKET_PICKERS || brand || typeof window === "undefined") return "";
+    const k = (new URLSearchParams(window.location.search).get("sector") || "").trim().toLowerCase();
+    return /^[a-z0-9_-]{1,48}$/.test(k) && !isComingSoon(k) ? k : "";
+  });
   const [state, setState] = useState({ loading: true });
 
   useEffect(() => {
@@ -69,14 +75,14 @@ export default function ComingUp({ brand = null, className = "" }) {
   const cols = timeline(items, b.from);
 
   return (
-    <section className={`min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 ${className}`} aria-labelledby="coming-up-h">
+    <section id="coming-up" className={`min-w-0 scroll-mt-20 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 ${className}`} aria-labelledby="coming-up-h">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="coming-up-h" className="text-lg font-semibold text-slate-950">Coming up</h2>
           <p className="text-sm max-sm:text-base text-slate-700">
             {brands
               ? `What ${brand ? "this brand" : "your rivals"} did at this point last year, on this year's calendar.`
-              : `What ${(b.sector_label || "").toLowerCase() || "these"} brands did at this point last year, on this year's calendar.`}{" "}
+              : `What ${(MARKET_PICKERS ? marketName(b.sector, b.sector_label) : b.sector_label || "").toLowerCase() || "these"} brands did at this point last year, on this year's calendar.`}{" "}
             <span className="text-slate-600">
               {shortDay(b.from)} to {shortDay(b.to)}.
             </span>
@@ -90,11 +96,16 @@ export default function ComingUp({ brand = null, className = "" }) {
               onChange={(e) => setSector(e.target.value)}
               className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 sm:min-h-[36px]"
             >
-              {b.sectors.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
+              {b.sectors.filter((s, i, a) => !MARKET_PICKERS || a.findIndex((x) => marketName(x.key, x.label) === marketName(s.key, s.label)) === i).map((s) => {
+                // one market list (utils/marketList.js): its names; "coming soon" markets listed but not selectable
+                const soon = MARKET_PICKERS && isComingSoon(s.key) && s.key !== b.sector;
+                const label = MARKET_PICKERS ? marketName(s.key, s.label) : s.label;
+                return (
+                  <option key={s.key} value={s.key} disabled={soon || undefined}>
+                    {soon ? `${label} (${COMING_SOON.toLowerCase()})` : label}
+                  </option>
+                );
+              })}
             </select>
           </label>
         ) : null}

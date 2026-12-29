@@ -20,6 +20,8 @@ import TaggerStatus, { useTagger } from "../../components/tools/TaggerStatus";
 import SimilarPushes from "../../components/tools/SimilarPushes";
 import MarketPicker from "../../components/tools/MarketPicker";
 import { MAIN_NAV } from "../../nav.js";
+import { MARKET_PICKERS } from "../../flags.js";
+import { isComingSoon, marketName } from "../../utils/marketList.js";
 import { bench, count, directional, loadData, pctText, reveal, useToolData } from "../../utils/tools/toolsCore";
 import { grade } from "../../utils/tools/gradeCore";
 import { signalList } from "../../utils/tools/lmCore";
@@ -125,7 +127,11 @@ export default function Check() {
       live = false;
     };
   }, []);
-  const markets = S.data ? S.data.markets : [];
+  // one market list (utils/marketList.js, audit 2026-12-29 C10): its names; "coming soon" markets are not offered
+  const markets = useMemo(
+    () => (S.data ? (MARKET_PICKERS ? S.data.markets.filter((m) => !isComingSoon(m.key)).map((m) => ({ ...m, label: marketName(m.key, m.label) })) : S.data.markets) : []),
+    [S.data],
+  );
 
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");

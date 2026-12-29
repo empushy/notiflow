@@ -14,6 +14,8 @@ import PaceBars from "./PaceBars";
 import { API_URL } from "../../flags.js";
 import { WEEKDAYS, hh, loadMeta, pct, writeFilters } from "../../utils/explore";
 import { MARKET_KEY, headline, homeMarkets, pickWindow, weekSummary } from "../../utils/marketWeek";
+import { MARKET_PICKERS } from "../../flags.js";
+import { COMING_SOON, pickerMarkets } from "../../utils/marketList.js";
 import { cutOff, dateSpan, paceSentence, sparkLabel } from "../../utils/pace";
 import { BUSIEST_HOUR_LABEL, BUSIEST_SLOT_LABEL, windowFoot } from "../../utils/metricHeadline.js";
 
@@ -112,7 +114,9 @@ export default function MarketWeek({ defaultMarket = "", onMarket }) {
       live = false;
     };
   }, []);
-  const markets = meta ? homeMarkets(meta) : [];
+  // one market list (utils/marketList.js, audit 2026-12-29 C10): its names and order; "coming soon" shown, not picked
+  const listed = meta ? (MARKET_PICKERS ? pickerMarkets(homeMarkets(meta)) : homeMarkets(meta)) : [];
+  const markets = listed.filter((m) => !m.soon);
   const pick = markets.some((m) => m.key === market) ? market : markets.some((m) => m.key === defaultMarket) ? defaultMarket : markets.find((m) => m.key === "retail")?.key || markets[0]?.key;
   const pickLabel = markets.find((m) => m.key === pick)?.label || "";
   useEffect(() => {
@@ -139,9 +143,9 @@ export default function MarketWeek({ defaultMarket = "", onMarket }) {
               onChange={(e) => choose(e.target.value)}
               className="min-h-[44px] rounded-lg border-slate-300 py-1.5 pl-3 pr-9 text-base font-semibold text-pink-800 focus:border-pink-700 focus:ring-pink-700"
             >
-              {markets.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.label}
+              {listed.map((m) => (
+                <option key={m.key} value={m.key} disabled={m.soon || undefined}>
+                  {m.soon ? `${m.label} (${COMING_SOON.toLowerCase()})` : m.label}
                 </option>
               ))}
             </select>

@@ -114,6 +114,10 @@ export const WATCHLIST_SALE7D = WATCHLIST && onByDefault(() => import.meta.env.V
 // Email signed out (audit 2026-12-29, C8): one real chart on /explore/email (share of a typical brand's emails by time
 // of day, all markets, default look-back). Shows only when the API's public overview carries `dayparts`.
 export const EMAIL_PUBLIC_CHART = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_PUBLIC_CHART);
+// Market pickers (UI/UX audit 2026-12-29, C5 + C10): signed-out market picker on Explore Overview and When, the sector
+// switch on /tools/send-times and /tools/calendar, and one market list (utils/marketList.js) with Games and
+// Lifestyle & health shown "coming soon". Default ON ("0" = off). The R9 sector-link fix is not behind it.
+export const MARKET_PICKERS = onByDefault(() => import.meta.env.VITE_FEATURE_MARKET_PICKERS);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -128,6 +132,7 @@ export const DEFAULT_ON = [
   "MESSAGE_EXPORT", "COMING_UP", "WATCHLIST_SALE7D",
   "CAMPAIGN_INSIGHTS", "DEMO", "PARTNER_KIT", "PUSH_PAGES", "TRACKER_DIGEST", "WEEKLY_BRIEF",
   "EMAIL_PUBLIC_CHART",
+  "MARKET_PICKERS",
 ];
 
 export const FLAGS = {
@@ -159,4 +164,5 @@ export const FLAGS = {
   WEEKLY_BRIEF,
   WATCHLIST_SALE7D,
   EMAIL_PUBLIC_CHART,
+  MARKET_PICKERS,
 };
