@@ -729,7 +729,7 @@ export default function ExploreEmail() {
       <PageHead
         kicker="Explore · Email"
         title={view ? view.title : "What brand newsletters look like"}
-        purpose={view ? null : "Send times, offers, subject lines and the tools behind them, market by market."}
+        purpose={view ? view.intro || null : "Send times, offers, subject lines and the tools behind them, market by market."}
         back={view ? { to: `/explore/email${writeEmailFilters(filters)}`, label: "All email views" } : null}
       />
       <ExploreTabs />

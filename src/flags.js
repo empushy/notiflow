@@ -178,6 +178,9 @@ export const ACADEMIC_FORM = onByDefault(() => import.meta.env.VITE_FEATURE_ACAD
 // brands, indices and shares only). BRAND_API switches /pricing and /partner/benchmark-api to that wording; "0" = the
 // market-level-only wording.
 export const BRAND_API = onByDefault(() => import.meta.env.VITE_FEATURE_BRAND_API);
+// Feature guide (growth docs audit 2026-12-29): /guide, one entry per feature (what, how, why, example), linked from
+// the footer, Pricing and Methodology. Default ON ("0" = off).
+export const GUIDE = onByDefault(() => import.meta.env.VITE_FEATURE_GUIDE);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -212,6 +215,7 @@ export const DEFAULT_ON = [
   "BULK_COVERAGE",
   "ACADEMIC_FORM",
   "BRAND_API",
+  "GUIDE",
 ];
 
 export const FLAGS = {
@@ -264,4 +268,5 @@ export const FLAGS = {
   BULK_COVERAGE,
   ACADEMIC_FORM,
   BRAND_API,
+  GUIDE,
 };

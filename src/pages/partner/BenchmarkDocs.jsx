@@ -37,6 +37,169 @@ const EXAMPLE = `{
   "caveat": "Benchmarks are medians across the apps NotiFlow tracks in each market. ..."
 }`;
 
+// One example request and response per endpoint (growth docs audit 2026-12-29). Illustrative values: indices, shares
+// and bands only, sample brands only, never counts. `id` is the anchor the guide links to (/guide#api).
+const curl = (path, extra = "") => `curl ${extra}-H "X-API-Key: $NOTIFLOW_KEY" \\\n  "${API_URL}${path}"`;
+const post = (path, body) => `curl -X POST -H "X-API-Key: $NOTIFLOW_KEY" -H "Content-Type: application/json" \\\n  "${API_URL}${path}" \\\n  -d '${body}'`;
+
+const BENCH_EXAMPLES = [
+  {
+    id: "ex-meta",
+    title: "GET /bench/v1/meta",
+    what: "Start here: the markets, metrics (with definitions) and windows your key can read, and its limits.",
+    req: curl("/bench/v1/meta"),
+    res: `{
+  "tier": "sandbox",
+  "default_window": "28d",
+  "markets": { "retail": { "label": "Shopping & beauty" }, "...": {} },
+  "metrics": { "emoji_share": { "unit": "share of pushes", "definition": "..." }, "...": {} },
+  "windows": { "28d": { "start": "2026-11-02", "end": "2026-11-29" }, "...": {} },
+  "limits": { "per_day": "...", "per_minute": "..." }
+}`,
+  },
+  {
+    id: "ex-cell",
+    title: "GET /bench/v1/{market}/{metric}",
+    what: "One market and one metric: the median and the middle half, with a coverage label.",
+    req: curl("/bench/v1/retail/emoji_share?window=28d"),
+    res: `{
+  "market": "retail", "market_label": "Shopping & beauty",
+  "metric": "emoji_share", "unit": "share of pushes", "window": "28d",
+  "median": 0.42, "p25": 0.18, "p75": 0.66,
+  "suppressed": false,
+  "coverage": { "label": "good" }
+}`,
+  },
+  {
+    id: "ex-compare",
+    title: "GET /bench/v1/compare/{market}/{metric}?value=",
+    what: "Where one of your own values sits in its market. The value is compared, not stored.",
+    req: curl("/bench/v1/compare/retail/emoji_share?value=0.55"),
+    res: `{
+  "value": 0.55,
+  "band": "median_p75",
+  "band_label": "in the upper middle of the market (between the median and p75)",
+  "market_cell": { "median": 0.42, "p25": 0.18, "p75": 0.66, "...": "..." }
+}`,
+  },
+];
+
+const BRAND_EXAMPLES = [
+  {
+    id: "brands",
+    title: "GET /bench/v1/brands/{name}",
+    what: "One brand, by name, short name or web address. The first call names it for your key.",
+    req: curl("/bench/v1/brands/etsy?window=8w"),
+    res: `{
+  "brand": { "name": "Etsy", "market": "retail", "channels": "...", "since_label": "..." },
+  "window": "8w",
+  "push": {
+    "source": "brand",
+    "figures": { "peak_hour": 19, "offer": 0.31, "emoji": 0.48, "question": 0.07, "quiet_share": 0.04, "cadence_index": 115 },
+    "market": { "label": "Shopping & beauty", "figures": { "peak_hour": 18, "offer": 0.38, "emoji": 0.42, "...": "..." } },
+    "cadence_index_note": "..."
+  },
+  "weekly_index": [ { "week": "2026-11-02", "index": 92 }, { "week": "2026-11-09", "index": 108 } ],
+  "email": { "ready": true, "...": "..." }
+}`,
+  },
+  {
+    id: "brands-mine",
+    title: "GET /bench/v1/brands/mine",
+    what: "The brands your key has named, and when each can be swapped.",
+    req: curl("/bench/v1/brands/mine"),
+    res: `{
+  "brands": [ { "slug": "etsy", "named_on": "2026-12-01", "swap_from": "2026-12-31" } ],
+  "max_brands": 25
+}`,
+  },
+  {
+    id: "brands-delete",
+    title: "DELETE /bench/v1/brands/{name}",
+    what: "Frees a brand slot, 30 days after the brand was named.",
+    req: curl("/bench/v1/brands/etsy", "-X DELETE "),
+    res: `{ "freed": "etsy" }
+
+// Too early: HTTP 409
+{ "error": "swap_locked", "locked_until": "2026-12-31" }`,
+  },
+];
+
+const EMAIL_EXAMPLE = {
+  id: "email",
+  title: "GET /bench/v1/email/{sector}",
+  what: "Market-level email for a sector (or all): day parts, weekday, offers and subject-line traits. Sandbox keys get the overview.",
+  req: curl("/bench/v1/email/retail?window=8w"),
+  res: `{
+  "channel": "email", "sector": "retail", "window": "8w",
+  "overview": { "ready": true, "dayparts": [ { "label": "Morning (6-12)", "share": 0.41 }, { "label": "Evening (18-24)", "share": 0.22 } ],
+                "weekend_share": 0.18, "cadence": { "typical": "1-2 a week" } },
+  "mix": { "ready": true, "percent_share": 0.27, "depth": [ { "label": "30-49%", "share": 0.34 } ] },
+  "subjects": { "ready": true, "typical_length": "31 to 50", "preheader_share": 0.71 }
+}`,
+};
+
+const ML_EXAMPLES = [
+  {
+    id: "ml-lookalikes",
+    title: "POST /v1/brands/lookalikes",
+    what: "Brands whose pushes behave most like a given brand (copy, timing, offers, cadence). For a brand we do not track, send 10 or more of its recent pushes instead of a name.",
+    req: post("/v1/brands/lookalikes", `{"brand": "Zara", "k": 3}`),
+    res: `{
+  "model": "brand-embed-v1",
+  "lookalikes": [ { "rank": 1, "brand": "Example Fashion", "sector": "retail", "sub_market": "retail.fashion", "similarity": 0.61 } ],
+  "definition": "Brands whose recent pushes behave most like the pushes you sent ..."
+}`,
+  },
+  {
+    id: "ml-send-profile",
+    title: "POST /v1/brands/send-profile",
+    what: "Next week's weekday by hour forecast for a brand, from its send times. Shares that add up to 1.",
+    req: post("/v1/brands/send-profile", `{"tz": "Europe/London", "pushes": [{"sent_at": "2026-12-14T18:05:00Z"}, {"sent_at": "2026-12-16T12:00:00Z"}, "..."]}`),
+    res: `{
+  "model": "send-time-v1", "week_of": "2026-12-28", "tz": "Europe/London",
+  "weekday_shares": [0.16, 0.15, 0.14, 0.15, 0.14, 0.13, 0.13],
+  "likely_slots": [ { "weekday": "Tue", "hour": 18, "share": 0.041 } ],
+  "profile": "7 x 24 shares, Monday first"
+}`,
+  },
+  {
+    id: "ml-typicality",
+    title: "POST /v1/copy/typicality",
+    what: "How standard a push is for its sector, as a percentile from 0 (unlike anything) to 100 (the most common style). Mobile and web push.",
+    req: post("/v1/copy/typicality", `{"title": "Black Friday starts now", "body": "40% off everything", "channel": "mobile", "sector": "retail"}`),
+    res: `{
+  "model": "copy-typicality-v1",
+  "typicality": 72, "novelty": 28,
+  "reads_like": [ { "sector": "retail", "typicality": 72 } ],
+  "norms": { "emoji_share": 0.62, "percent_sign_share": 0.17, "question_share": 0.1 }
+}`,
+  },
+  {
+    id: "ml-labels",
+    title: "POST /v1/copy/labels",
+    what: "Labels for one message: marketing or service/editorial, an offer ending within 24 hours, and moments (Christmas on email; back to school and Black Friday on mobile push).",
+    req: post("/v1/copy/labels", `{"title": "Last chance", "body": "Our winter sale ends tonight", "channel": "mobile"}`),
+    res: `{
+  "channel": "mobile",
+  "labels": { "message_type": "marketing", "ends_within_24h": true, "christmas": null, "back_to_school": false, "black_friday": false }
+}`,
+  },
+];
+
+function Example({ ex }) {
+  return (
+    <details id={ex.id} className="scroll-mt-24 border-t border-slate-200 py-3">
+      <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-slate-900">
+        <code>{ex.title}</code>
+      </summary>
+      <p className="text-slate-700 mt-1 mb-2">{ex.what}</p>
+      <pre className={code}>{ex.req}</pre>
+      <pre className={`${code} mt-2`}>{ex.res}</pre>
+    </details>
+  );
+}
+
 const SNIPPET = `<div class="notiflow-bench"
      data-wid="YOUR_WIDGET_ID" data-market="retail" data-metric="cadence"
      data-value="1.4" data-label="Your app"></div>
@@ -121,7 +284,7 @@ export default function BenchmarkDocs() {
         </ol>
       </Card>
 
-      <Card>
+      <Card id="endpoints" className="scroll-mt-24">
         <h2 className={h2}>Endpoints</h2>
         <p className="text-slate-700 mb-3">
           Base URL <code>{API_URL}</code>. Send your key in the <code>X-API-Key</code> header. {BRAND_API ? "Read-only GET, plus DELETE to free a brand slot." : "Read-only, GET only."}
@@ -175,6 +338,29 @@ export default function BenchmarkDocs() {
         <Caveat>Illustrative values, not NotiFlow figures. Your sandbox key returns the real ones.</Caveat>
       </Card>
 
+      <Card id="examples" className="scroll-mt-24">
+        <h2 className={h2}>Examples, endpoint by endpoint</h2>
+        <p className="text-slate-700 mb-2">One request and one response for each. Open the one you need.</p>
+        {BENCH_EXAMPLES.map((ex) => (
+          <Example key={ex.id} ex={ex} />
+        ))}
+        {BRAND_API ? BRAND_EXAMPLES.map((ex) => <Example key={ex.id} ex={ex} />) : null}
+        <Example ex={EMAIL_EXAMPLE} />
+        <Caveat>Illustrative values, not NotiFlow figures. &quot;...&quot; marks fields left out here.</Caveat>
+      </Card>
+
+      <Card id="ml" className="scroll-mt-24">
+        <h2 className={h2}>Model endpoints</h2>
+        <p className="text-slate-700 mb-2">
+          Our own models on your data: POST JSON with your NotiFlow API key (Settings, API keys) on a paid plan. Each call counts
+          against your plan&apos;s daily limit. What you send is not stored.
+        </p>
+        {ML_EXAMPLES.map((ex) => (
+          <Example key={ex.id} ex={ex} />
+        ))}
+        <Caveat>Illustrative values. Errors: 400 bad body, 402 needs a paid plan, 404 unknown brand, 422 channel not supported yet, 429 over a limit.</Caveat>
+      </Card>
+
       <Card>
         <h2 className={h2}>Metrics, and how to compute your side</h2>
         <div className="space-y-4">
@@ -204,7 +390,7 @@ export default function BenchmarkDocs() {
         </p>
       </Card>
 
-      <Card>
+      <Card id="widget" className="scroll-mt-24">
         <h2 className={h2}>The widget: your cadence vs your market</h2>
         <p className="text-slate-700 mb-3">
           Paste this where your customer sees their push stats. The script downloads the market's medians and quartiles and

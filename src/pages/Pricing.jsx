@@ -24,7 +24,7 @@ import {
   planMailto,
   shownPlans,
 } from "../utils/pricingPlans.js";
-import { ACADEMIC_PRICES, BULK_COVERAGE, CUSTOM_DATA_KIT, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../flags.js";
+import { ACADEMIC_PRICES, BULK_COVERAGE, CUSTOM_DATA_KIT, GUIDE, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../flags.js";
 
 const { columns: PLAN_COLUMNS, rows: PLAN_ROWS } = shownPlans(PRICING_CUSTOM_PLANS);
 
@@ -77,6 +77,18 @@ const FAQ = [
     "What does each brand page show?",
     "The brand against its own usual week, its offer mix and a timeline of its campaigns. Shares and indices, never raw totals.",
   ],
+  ...(GUIDE
+    ? [[
+        "What does each feature do?",
+        <>
+          Every feature in a few lines, with an example, in the{" "}
+          <a href="/guide" className={btn.link}>
+            guide
+          </a>
+          .
+        </>,
+      ]]
+    : []),
   // Decisions row 1 (2026-12-22): sale notices are switched off, so this page promises none. Growth's answer
   // (PRICING-PAGE-COPY.md, 20 Dec), reworded; a web test guards the whole file.
   ["Will you tell me when a rival starts a sale?", "Coming soon. We switch that on only when it's right more than 8 times in 10."],

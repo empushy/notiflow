@@ -324,7 +324,7 @@ export default function Cohort() {
       width="max-w-4xl"
       className="space-y-6"
     >
-      <PageHead kicker="Similar-brands cohort" title={q ? cohortHeadline(tracked ? v.brand?.name || q : q, tracked) : "Similar brands"} purpose={v ? cohortExplainer(tracked ? v.brand?.name || q : q, v.label) : ""} />
+      <PageHead kicker="Similar-brands cohort" title={q ? cohortHeadline(tracked ? v.brand?.name || q : q, tracked) : "Similar brands"} purpose={v ? cohortExplainer(tracked ? v.brand?.name || q : q, v.label) : q ? "" : "Type a rival we don't track. See similar brands we do track, and how the typical one sends."} />
 
       {!q && (
         <p className="text-base text-slate-700">
