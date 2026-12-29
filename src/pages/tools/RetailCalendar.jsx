@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from "react";
 import { Banner, Section, AboutData, Msg, ToolFooter, ToolHero, ToolShell, btnPrimary } from "../../components/tools/ToolParts";
 import { count, directional, loadData, publicNote, useToolData } from "../../utils/tools/toolsCore";
-import { addDays, ics, iso, occurrences } from "../../utils/tools/calendarCore";
+import { addDays, ics, iso, occurrences, onNow } from "../../utils/tools/calendarCore";
 import SectorSwitch from "../../components/tools/SectorSwitch";
 import { MARKET_PICKERS } from "../../flags.js";
 
@@ -150,7 +150,9 @@ function RetailCalendar() {
                   <label htmlFor={id} className="font-extrabold text-lg text-slate-950 cursor-pointer">
                     {ev.name}
                   </label>
-                  <div className="font-semibold text-slate-800">{fmt.format(d0)}</div>
+                  <div className="font-semibold text-slate-800">
+                    {onNow(ev, d0, new Date()) ? `On now, since ${fmt.format(d0)}` : fmt.format(d0)}
+                  </div>
                   {lead != null && lead > 0 && (
                     <div className="nf-lead-bar" aria-hidden="true">
                       <div className="fill" style={{ width: `${Math.max(3, Math.round((lead / maxLead) * 100))}%` }} />

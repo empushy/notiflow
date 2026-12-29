@@ -82,10 +82,21 @@ export function parseRule(rule, key) {
   return KEY_RULES[key] || null;
 }
 
-// Upcoming occurrences (Date, UTC midnight) on or after `from`, at most `count`, within ~2 years.
+// Moments that run for weeks after their anchor date (audit 2026-12-29 C6: on 29 Dec the January sales, anchored
+// 26 Dec, jumped to 2027). While a moment is running it stays listed with its current date (`onNow` is true).
+const RUNS_DAYS = { january_sales: 36 }; // 26 Dec to 31 Jan
+export const runsDays = (ev) => +(ev?.runs_days ?? RUNS_DAYS[ev?.key] ?? 0);
+export function onNow(ev, date, from) {
+  const start = ymd(from.getFullYear(), from.getMonth(), from.getDate());
+  return date < start && addDays(date, runsDays(ev)) >= start;
+}
+
+// Upcoming occurrences (Date, UTC midnight) on or after `from` (or still running, see RUNS_DAYS), at most `count`,
+// within ~2 years.
 export function occurrences(ev, from, count = 2) {
   const out = [];
-  const start = ymd(from.getFullYear(), from.getMonth(), from.getDate());
+  const today = ymd(from.getFullYear(), from.getMonth(), from.getDate());
+  const start = addDays(today, -runsDays(ev));
   if (ev.dates) {
     const list = Array.isArray(ev.dates) ? ev.dates : Object.values(ev.dates);
     list.forEach((d) => {
@@ -97,7 +108,7 @@ export function occurrences(ev, from, count = 2) {
   }
   const fn = parseRule(ev.date_rule, ev.key);
   if (!fn) return out;
-  for (let y = start.getUTCFullYear(); y <= start.getUTCFullYear() + 2 && out.length < count; y++) {
+  for (let y = start.getUTCFullYear(); y <= today.getUTCFullYear() + 2 && out.length < count; y++) {
     const dt2 = fn(y);
     if (dt2 >= start) out.push(dt2);
   }
