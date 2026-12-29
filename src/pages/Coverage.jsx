@@ -188,7 +188,8 @@ export default function Coverage() {
               )}
               {/* Similar brands we track (API `similar`, never implying this brand is tracked). The similar-brands
                   cohort view (every-persona B, branch engineer/cohort-1229) plugs in here. */}
-              {a.similar?.length > 0 && (
+              {/* With the cohort card on, the names show once, in the card below (run 3 item 3: listed twice). */}
+              {!COHORT && a.similar?.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 text-base text-slate-800" data-similar>
                   <span>Similar brands we track:</span>
                   {a.similar.slice(0, 8).map((h) => (

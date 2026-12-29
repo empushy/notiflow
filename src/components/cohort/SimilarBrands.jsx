@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 
 import { btn } from "../ui/tokens";
 import { API_URL } from "../../flags.js";
-import { cohortHeadline, cohortHref, fetchSimilar } from "../../utils/cohort.js";
+import { COHORT_PROMISE, cohortHeadline, cohortHref, fetchSimilar } from "../../utils/cohort.js";
 
 export default function SimilarBrands({ query, showHeadline = true }) {
   const [sector, setSector] = useState("");
@@ -37,8 +37,7 @@ export default function SimilarBrands({ query, showHeadline = true }) {
         <>
           {showHeadline && <h2 className="text-xl font-semibold text-slate-900">{cohortHeadline(q)}</h2>}
           <p className="text-base text-slate-700">
-            {b.label ? `${b.label}, a similar-brands cohort` : "A similar-brands cohort"}. See when they send, their offers,
-            tone and subject lines, push next to email.
+            {b.label ? `${b.label}, a similar-brands cohort` : "A similar-brands cohort"}. {COHORT_PROMISE}
           </p>
           <ul className="flex flex-wrap gap-2" aria-label="Similar brands">
             {members.map((m) => (
