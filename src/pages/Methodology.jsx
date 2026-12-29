@@ -39,7 +39,7 @@ function Section({ title, children }) {
 // retail was "Waitlist, not on sale yet" while Pricing sells Watchlist with a Shopping & beauty sample).
 // PROPOSED WORDING, Kieran to confirm. Status only: no app counts, no volumes.
 const MARKETS = [
-  ["Shopping & beauty", "watchlist", "On sale now: follow up to five brands. The sample on Pricing is from this market."],
+  ["Shopping & beauty", "watchlist", "On sale now: follow up to five brands. The Watchlist sample on the home page is from this market."],
   ["News & weather", "watchlist", "An international read: many publishers are outside Ireland and the UK."],
   ["Entertainment & video", "watchlist", "Each figure carries its coverage label."],
   ["Books & comics", "watchlist", "Each figure carries its coverage label."],

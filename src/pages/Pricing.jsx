@@ -2,13 +2,18 @@
 // Watchlist, EUR 99 a month for up to five brands, started at /watchlist. More brands, the data itself and paid API
 // access are "Custom" (contact). The old EUR 0/5/25 API plan cards are gone: they never matched the API's plans
 // (trial/basic/pro request limits, no prices), so paid API access is by email.
-// MINIMAL.md: one block, one pink button, Custom as one line, no feature checklists.
+// MINIMAL.md: one block, one pink button, Custom as one line. UX audit 2026-12-29: plus one free vs paid table (C3,
+// data in utils/pricingPlans.js), its own H1 (not Home's), and no card/checkout promise while the button is an email (R5).
 import React from "react";
 import PublicShell from "../components/layout/PublicShell";
 import { btn, card, eyebrow, ruleList, type } from "../components/ui/tokens";
-import { CONTACT_EMAIL, WATCHLIST_BUY_URL, WATCHLIST_TERMS_PATH } from "../constants.js";
+import { CONTACT_EMAIL, WATCHLIST_BUY_URL, WATCHLIST_MAILTO, WATCHLIST_TERMS_PATH } from "../constants.js";
+import { PLAN_COLUMNS, PLAN_ROWS, planCards } from "../utils/pricingPlans.js";
 
 const customMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow custom")}`;
+// R5 (2026-12-29): the button opens an email until a Stripe Payment Link is pasted into constants.js.
+const BY_EMAIL = WATCHLIST_BUY_URL === WATCHLIST_MAILTO;
+const START_LINE = BY_EMAIL ? "Email us to start; we send a payment link." : "Secure payment through Stripe.";
 
 // Kieran, 8 Dec 2026: "Who you're buying from" is gone; that slot now says what a buyer gets on day one (the trading
 // name stays in the footer and the terms). Decision 19: the product is Watchlist (/watchlist), up to five brands.
@@ -39,7 +44,7 @@ const FAQ = [
   [
     "How do I start?",
     <>
-      Pay by card, then sign in at{" "}
+      {START_LINE} Then sign in at{" "}
       <a href="/watch" className={btn.link}>
         notiflow.empushy.com
       </a>{" "}
@@ -52,7 +57,7 @@ const FAQ = [
   ],
   // Decisions row 1 (2026-12-22): sale notices are switched off, so this page promises none. Growth's answer
   // (PRICING-PAGE-COPY.md, 20 Dec), reworded; a web test guards the whole file.
-  ["Will you tell me when a rival starts a sale?", "Not yet. We switch that on only when it's right more than 8 times in 10."],
+  ["Will you tell me when a rival starts a sale?", "Coming soon. We switch that on only when it's right more than 8 times in 10."],
   [
     "How do I cancel?",
     `Email ${CONTACT_EMAIL}, or use the billing link in your receipt. There is no contract: your plan stops renewing and you keep access to the end of the month you paid for.`,
@@ -69,6 +74,75 @@ const FAQ = [
   ],
 ];
 
+const dash = (
+  <span className="text-slate-400" aria-label="Not included">
+    –
+  </span>
+);
+
+// Free vs Watchlist vs Custom. A real table from sm up; one stacked block per plan on phones (MINIMAL.md "Mobile").
+function PlanTable() {
+  return (
+    <section aria-labelledby="plans-h" className="space-y-4">
+      <h2 id="plans-h" className={type.h2}>
+        What each plan includes
+      </h2>
+      <div className="max-sm:hidden overflow-x-auto">
+        <table className="w-full table-fixed border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-slate-300 align-bottom">
+              <th scope="col" className="w-[22%] py-3 pr-4">
+                <span className="sr-only">Feature</span>
+              </th>
+              {PLAN_COLUMNS.map((c) => (
+                <th key={c.key} scope="col" className={`py-3 pr-4 ${c.featured ? "bg-pink-50 pl-3 text-pink-700" : "text-slate-900"}`}>
+                  <span className="block font-semibold">{c.name}</span>
+                  <span className="block text-lg font-extrabold text-slate-950">
+                    {c.price}
+                    {c.per && <span className="text-sm font-medium text-slate-600"> {c.per}</span>}
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200">
+            {PLAN_ROWS.map(([label, ...cells]) => (
+              <tr key={label} className="align-top">
+                <th scope="row" className="py-3 pr-4 font-semibold text-slate-900">
+                  {label}
+                </th>
+                {cells.map((v, i) => (
+                  <td key={PLAN_COLUMNS[i].key} className={`py-3 pr-4 text-slate-700 ${PLAN_COLUMNS[i].featured ? "bg-pink-50 pl-3" : ""}`}>
+                    {v || dash}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="sm:hidden divide-y divide-slate-200 border-y border-slate-200">
+        {planCards().map((c) => (
+          <div key={c.key} className="py-4">
+            <h3 className={`text-base font-semibold ${c.featured ? "text-pink-700" : "text-slate-900"}`}>
+              {c.name}: <span className="text-slate-950">{c.price}</span>
+              {c.per && <span className="font-medium text-slate-600"> {c.per}</span>}
+            </h3>
+            <dl className="mt-2 space-y-2 text-base">
+              {c.items.map(([label, v]) => (
+                <div key={label}>
+                  <dt className="font-semibold text-slate-900">{label}</dt>
+                  <dd className="text-slate-700">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Pricing() {
   return (
     <PublicShell
@@ -80,8 +154,8 @@ function Pricing() {
     >
       <header className="space-y-3">
         <p className={eyebrow}>Pricing</p>
-        <h1 className={type.pageH1}>See what your competitors push, every week.</h1>
-        <p className={type.lead}>Pick up to five brands. See each one against its own usual week.</p>
+        <h1 className={type.pageH1}>Start free. Pay when you watch rivals.</h1>
+        <p className={type.lead}>A free account opens every market. Watchlist follows up to five brands in full.</p>
       </header>
 
       {/* The Watchlist block comes first at every width (mobile included). */}
@@ -95,7 +169,7 @@ function Pricing() {
             <span className="text-base font-medium text-slate-600"> a month, up to five brands</span>
           </p>
           <p className="text-sm max-sm:text-base text-slate-600">
-            Prices are final: nothing is added at checkout.{" "}
+            {START_LINE}{" "}
             <a href={WATCHLIST_TERMS_PATH} className={btn.link}>
               Watchlist terms
             </a>
@@ -115,6 +189,8 @@ function Pricing() {
           Email {CONTACT_EMAIL}
         </a>
       </p>
+
+      <PlanTable />
 
       <section aria-labelledby="trust-h" className={`grid grid-cols-1 gap-6 sm:grid-cols-3 ${ruleList.wrap}`}>
         <h2 id="trust-h" className="sr-only">

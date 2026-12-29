@@ -1,0 +1,50 @@
+// UX audit 2026-12-29 (R5, C3, C8): /pricing's button is an email, so no card or checkout promise anywhere in the
+// page; the free vs paid table has three columns (free, Watchlist, Custom), states email coverage, and promises no
+// sale notices (coming soon only).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PLAN_COLUMNS, PLAN_ROWS, planCards } from "./utils/pricingPlans.js";
+
+const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+const code = (s) => s.replace(/^\s*\/\/.*$/gm, ""); // visible copy only, not comments
+
+test("Pricing has no card or checkout promise", () => {
+  for (const p of ["./pages/Pricing.jsx", "./utils/pricingPlans.js", "./pages/TrackerPricing.jsx"]) {
+    const src = code(read(p));
+    assert.doesNotMatch(src, /pay by card/i, `${p} says "Pay by card"`);
+    assert.doesNotMatch(src, /added at checkout/i, `${p} promises nothing is added at checkout`);
+  }
+  assert.doesNotMatch(code(read("./pages/Pricing.jsx")), /checkout/i);
+  assert.match(read("./pages/Pricing.jsx"), /Email us to start; we send a payment link\./);
+});
+
+test("plan table has the three columns: free, Watchlist, Custom", () => {
+  assert.deepEqual(PLAN_COLUMNS.map((c) => c.key), ["free", "watchlist", "custom"]);
+  assert.equal(PLAN_COLUMNS[1].price, "€99");
+  assert.equal(PLAN_COLUMNS[2].price, "Contact us");
+  for (const r of PLAN_ROWS) assert.equal(r.length, PLAN_COLUMNS.length + 1, `row "${r[0]}" needs a cell per column`);
+  assert.equal(planCards().length, 3);
+});
+
+test("plan table states email coverage for every plan", () => {
+  const email = PLAN_ROWS.find((r) => r[0] === "Email");
+  assert.ok(email, "an Email row");
+  for (const cell of email.slice(1)) assert.match(cell, /included/i);
+});
+
+test("plan table never promises sale notices", () => {
+  assert.doesNotMatch(read("./utils/pricingPlans.js"), /alert/i);
+  const sale = PLAN_ROWS.find((r) => /sale/i.test(r[0]));
+  for (const cell of sale.slice(1)) assert.ok(cell === "" || cell === "Coming soon", `sale cell "${cell}"`);
+});
+
+test("Pricing H1 is not Home's H1", () => {
+  const h1 = (s) => (s.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]?.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  assert.notEqual(h1(read("./pages/Pricing.jsx")), h1(read("./pages/Dashboard.jsx")));
+  assert.doesNotMatch(h1(read("./pages/Pricing.jsx")), /competitors push/i);
+});
+
+test("Methodology no longer points to a sample on Pricing", () => {
+  assert.doesNotMatch(code(read("./pages/Methodology.jsx")), /sample on Pricing/i);
+});
