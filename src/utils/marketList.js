@@ -74,3 +74,13 @@ export function pickerMarkets(available = null, { soon = true } = {}) {
 
 // The keys a visitor may pick (live options only).
 export const selectableKeys = (options) => options.filter((o) => !o.soon).map((o) => o.key);
+
+// An Explore answer with per-market rows (overview: markets + findings) as the list shows it: "coming soon" markets
+// dropped (no figures under a market the pickers do not offer) and every market under the list's name.
+export function listedMarketsView(d) {
+  if (!d || typeof d !== "object") return d;
+  const out = { ...d };
+  if (Array.isArray(d.markets)) out.markets = d.markets.filter((m) => !isComingSoon(m?.key)).map((m) => ({ ...m, label: marketName(m.key, m.label) }));
+  if (Array.isArray(d.findings)) out.findings = d.findings.filter((f) => !isComingSoon(f?.market));
+  return out;
+}

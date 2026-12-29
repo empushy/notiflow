@@ -3,7 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { ALL_MARKETS_LABEL, MARKETS, isComingSoon, marketEntry, marketName, pickerMarkets, selectableKeys } from "./marketList.js";
+import { ALL_MARKETS_LABEL, MARKETS, isComingSoon, listedMarketsView, marketEntry, marketName, pickerMarkets, selectableKeys } from "./marketList.js";
+import { marketLabel } from "./explore.js";
 
 const META_8W = [
   { key: "books", label: "Books & comics" }, { key: "games", label: "Games" }, { key: "lifestyle", label: "Lifestyle" },
@@ -60,4 +61,18 @@ test("pickers use the one list", () => {
     assert.match(read(f), /marketName\(/, f);
   assert.match(read("../pages/tools/SendTimes.jsx"), /<SectorSwitch /);
   assert.match(read("../pages/tools/RetailCalendar.jsx"), /<SectorSwitch /);
+});
+
+test("Explore answers show the list's names and drop coming-soon markets", () => {
+  const d = { tiles: { emoji: { value: 0.4 } }, markets: META_8W.map((m) => ({ ...m, emoji: 0.5 })), findings: [{ market: "games", text: "g" }, { market: "retail", text: "r" }] };
+  const v = listedMarketsView(d);
+  assert.deepEqual(v.markets.map((m) => m.label), ["Books & comics", "News & weather", "Shopping & beauty", "Entertainment & video", "Web push"]);
+  assert.deepEqual(v.findings.map((f) => f.market), ["retail"]);
+  assert.equal(v.tiles, d.tiles);
+  assert.equal(d.markets.length, 7);                                // the answer itself is untouched
+  assert.equal(listedMarketsView(null), null);
+  const meta = { windows: { "8w": { markets: META_8W } } };
+  assert.equal(marketLabel(meta, "8w", "lifestyle"), "Lifestyle & health");
+  assert.equal(marketLabel(meta, "8w", "web"), "Web push");
+  assert.equal(marketLabel(meta, "8w", "all"), "All markets");
 });

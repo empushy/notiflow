@@ -2,6 +2,8 @@
 // small formatters. Pure except the fetch helpers, so `node --test` can import it.
 import { getCache } from "./getCache.js";
 import { PUSH_CHANNELS, WEB_MARKET, channelLabel, marketFor } from "./channels.js";
+import { MARKET_PICKERS } from "../flags.js";
+import { WEB_MARKET_KEY, marketEntry, marketName } from "./marketList.js";
 
 // Labels for every look-back the builder may publish; the bar lists only the windows meta has.
 export const WINDOW_LABEL = {
@@ -53,6 +55,8 @@ export function writeFilters(f, meta) {
 
 export function marketLabel(meta, window, key) {
   if (!key || key === "all") return "All markets";
+  // one market list (utils/marketList.js, audit 2026-12-29 C10): its name wherever it has one
+  if (MARKET_PICKERS && (marketEntry(key) || key === WEB_MARKET_KEY)) return marketName(key);
   return (meta?.windows?.[window]?.markets || []).find((m) => m.key === key)?.label || key;
 }
 

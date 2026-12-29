@@ -11,7 +11,8 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 
 import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
-import { API_URL } from "../../flags.js";
+import { API_URL, MARKET_PICKERS } from "../../flags.js";
+import { listedMarketsView } from "../../utils/marketList.js";
 import {
   HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, sectorServed, writeFilters,
 } from "../../utils/explore";
@@ -166,7 +167,9 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
   const BF = brand?.figures || null;
   return (
     <Loadable state={state}>
-      {(d) => {
+      {(raw) => {
+        // one market list (audit 2026-12-29 C10): its names; "coming soon" markets are not shown
+        const d = MARKET_PICKERS ? listedMarketsView(raw) : raw;
         const t = d.tiles || {};
         const yago = filters.compare;
         const mk = one ? (d.markets || []).find((m) => m.key === filters.market) : null;
