@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 
 import { API_URL, MARKET_PICKERS } from "../../flags.js";
 import { COMING_SOON, isComingSoon, marketName } from "../../utils/marketList.js";
-import { FOOTNOTE, NO_BRAND_ITEMS, NO_SECTOR_ITEMS, confidenceText, sectorPayloadOk, shortDay, timeline, watchGet } from "../../utils/comingUp";
+import { FOOTNOTE, confidenceText, hasComingItems, sectorPayloadOk, shortDay, timeline, watchGet } from "../../utils/comingUp";
 
 function Pill({ children, tone = "slate" }) {
   const cls = tone === "pink" ? "border-pink-200 bg-pink-50 text-pink-800" : "border-slate-200 bg-slate-50 text-slate-700";
@@ -32,7 +32,7 @@ function Timeline({ cols, brands }) {
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-slate-500">Nothing from last year</p>
+            <p className="mt-2 text-sm text-slate-500" aria-label="Nothing this week">–</p>
           )}
         </li>
       ))}
@@ -40,7 +40,9 @@ function Timeline({ cols, brands }) {
   );
 }
 
-export default function ComingUp({ brand = null, className = "" }) {
+// `sector`: the market picked elsewhere on the page (Watch's "This week in" picker, audit 2026-12-29 row 7). When set,
+// it decides the sector and the card's own sector switch is not shown.
+export default function ComingUp({ brand = null, sector: picked = "", className = "" }) {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   // ?sector= opens a sector's view (the sector switch on /tools/calendar links here, audit 2026-12-29 C5)
   const [sector, setSector] = useState(() => {
@@ -49,12 +51,13 @@ export default function ComingUp({ brand = null, className = "" }) {
     return /^[a-z0-9_-]{1,48}$/.test(k) && !isComingSoon(k) ? k : "";
   });
   const [state, setState] = useState({ loading: true });
+  const active = !brand && picked ? picked : sector;
 
   useEffect(() => {
     let live = true;
     const q = new URLSearchParams();
     if (brand) q.set("brand", brand);
-    if (sector) q.set("sector", sector);
+    if (active) q.set("sector", active);
     const qs = q.toString();
     setState((s) => ({ ...s, loading: true }));
     watchGet(API_URL, `/coming-up${qs ? `?${qs}` : ""}`, isAuthenticated ? () => getAccessTokenSilently() : null)
@@ -63,7 +66,7 @@ export default function ComingUp({ brand = null, className = "" }) {
     return () => {
       live = false;
     };
-  }, [brand, sector, isAuthenticated, getAccessTokenSilently]);
+  }, [brand, active, isAuthenticated, getAccessTokenSilently]);
 
   if (state.loading && !state.body) return null;
   if (!state.ok || !state.body) return null;
@@ -73,6 +76,7 @@ export default function ComingUp({ brand = null, className = "" }) {
   if (!brands && !sectorPayloadOk(b)) return null;
   const items = b.items || [];
   const cols = timeline(items, b.from);
+  if (!hasComingItems(cols)) return null; // nothing in any of the 4 weeks: no card at all
 
   return (
     <section id="coming-up" className={`min-w-0 scroll-mt-20 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 ${className}`} aria-labelledby="coming-up-h">
@@ -88,7 +92,7 @@ export default function ComingUp({ brand = null, className = "" }) {
             </span>
           </p>
         </div>
-        {!brands && (b.sectors || []).length > 1 ? (
+        {!brands && !picked && (b.sectors || []).length > 1 ? (
           <label className="text-sm text-slate-700">
             <span className="mr-2">Sector</span>
             <select
@@ -113,8 +117,7 @@ export default function ComingUp({ brand = null, className = "" }) {
 
       <Timeline cols={cols} brands={brands} />
 
-      {items.length ? (
-        <ul className="divide-y divide-slate-100 border-t border-slate-100">
+      <ul className="divide-y divide-slate-100 border-t border-slate-100">
           {items.map((x) => (
             <li key={`${x.slug || ""}-${x.moment}-l`} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <p className="min-w-0 text-sm max-sm:text-base text-slate-800">{x.line}</p>
@@ -122,9 +125,6 @@ export default function ComingUp({ brand = null, className = "" }) {
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-sm max-sm:text-base text-slate-700">{brands ? NO_BRAND_ITEMS : NO_SECTOR_ITEMS}</p>
-      )}
 
       <p className="text-xs text-slate-600">
         {brands

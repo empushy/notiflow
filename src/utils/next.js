@@ -17,6 +17,13 @@ export function authPath(path) {
   return next && next !== DEFAULT_NEXT ? `/auth?next=${encodeURIComponent(next)}` : "/auth";
 }
 
+// Where "Sign up free" (header, sidebar, landing) returns to after Auth0: the page the visitor was on, except the
+// landing page (it forwards signed-in users anyway), which goes to the default.
+export function signUpReturnTo(path) {
+  const p = safeNext(path);
+  return !p || p === "/" || p.startsWith("/?") || p.startsWith("/#") ? DEFAULT_NEXT : p;
+}
+
 // Gate copy for /auth, keyed by where the user is going.
 export function gateCopy(next) {
   const n = next || "";
@@ -39,6 +46,7 @@ export function gateCopy(next) {
   return {
     title: "Sign in to NotiFlow",
     // Structure B words (UX audit 2026-12-18): "brand insights" was a retired page name.
-    body: "Rankings, tone, brand pages and push search are free with an account.",
+    // Audit 2026-12-29 row 19: say what free actually gets (rankings top 3, compare 2 brands; utils/explore RANK_CAP).
+    body: "Brand pages, the top 3 in every ranking, compare 2 brands and 90 days of push search. Free with an account.",
   };
 }

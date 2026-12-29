@@ -10,24 +10,10 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { btn } from "../ui/tokens";
 import SampleLink from "../ui/SampleLink";
 import { safeNext } from "../../utils/next.js";
+import { LINE, LOCKED_LINE, TITLE } from "../../utils/signUpCopy.js";
 
-export const LOCKED_LINE = "Create a free account to see rankings, compare brands and tone.";
-const TITLE = {
-  tone: "Tone is free with an account",
-  rankings: "Rankings are free with an account",
-  compare: "Comparing brands is free with an account",
-  search: "Search is free with an account",
-  brand: "Brand views are free with an account",
-  filters: "More markets, brands and look-backs are free with an account",
-  star: "Following brands is free with an account",
-  email: "Email insights are free with an account",
-};
-// The filter gate (signed out: all markets, last 8 weeks) has its own line; every other section uses LOCKED_LINE.
-const LINE = {
-  star: "Create a free account to star brands and see each one's rhythm and latest pushes on Watch.",
-  filters: "Create a free account to open every market, brand and look-back, plus rankings, compare brands and tone.",
-  email: "Create a free account to see every email view: send times by market, offers, subject lines and email tools.",
-};
+// Sheet copy per section lives in utils/signUpCopy.js (pure, so node --test checks it against the real limits).
+export { LOCKED_LINE } from "../../utils/signUpCopy.js";
 
 export function LockIcon({ className = "h-3.5 w-3.5" }) {
   return (

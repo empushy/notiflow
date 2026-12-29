@@ -4,6 +4,7 @@
 // Pure, so `node --test` can import it.
 
 import { dateSpan } from "./pace.js";
+import { sendWindowText, sendWindows } from "./vizInsights.js";
 
 export const MARKET_KEY = "nf-home-market";
 const WINDOWS = ["2w", "4w", "8w"];
@@ -69,6 +70,18 @@ export function weekSummary({ meta, overview, when, market }) {
     cadence: L && Number.isFinite(L.cadence) ? L.cadence : null,
     finding,
   };
+}
+
+// "When should I send?" on the same card (audit 2026-12-29 row 7): built from the summary's own `peak`, the field the
+// Busiest hour tile shows, so the two never name different hours ("Busiest hour 19:00" beside "cluster around
+// 09:00"). The heat-map bins only add the least crowded daytime hour. No peak (withheld or no /when): "" and the card
+// keeps its question without an hour.
+export function sendLine(s, when, label = "") {
+  const peak = s?.peak;
+  if (!peak || !Number.isFinite(peak.hour)) return "";
+  const L = when?.live && !when.live.withheld ? when.live : null;
+  const w = sendWindows(L?.bins) || { busy: peak.hour, quiet: null };
+  return sendWindowText(w, label, { hour: peak.hour, holds: !!peak.clear });
 }
 
 // The fallback headline (no pace for this market): the last FULL week, with its dates, never a part-week.

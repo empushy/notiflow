@@ -92,7 +92,7 @@ function Body({ meta, market }) {
           {s.finding}
         </p>
       )}
-      <Intents meta={meta} market={market} label={label} when={when.data || null} />
+      <Intents meta={meta} market={market} label={label} when={when.data || null} summary={s} />
       <p className="text-base sm:text-sm">
         <Link to={`/explore${q}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">
           {label} against every market&nbsp;→
