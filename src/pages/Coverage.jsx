@@ -8,12 +8,14 @@ import { Link, useSearchParams } from "react-router-dom";
 import AppShell from "../components/layout/AppShell";
 import { PageHead } from "../components/ui/PageHead";
 import { btn } from "../components/ui/tokens";
-import { API_URL, COHORT, MARKET_FALLBACK } from "../flags.js";
+import { API_URL, ARCHIVE_VIEW, BRAND_PREVIEW, COHORT, MARKET_FALLBACK } from "../flags.js";
+import { CONTACT_EMAIL } from "../constants.js";
+import { planMailto } from "../utils/pricingPlans.js";
 import { useAuth0 } from "@auth0/auth0-react";
 import AskToAdd from "../components/coverage/AskToAdd";
 import SimilarBrands from "../components/cohort/SimilarBrands";
 import { FreeAccountTag } from "../components/explore/SignUpGate";
-import { archiveLines, archiveNote, channelLines, checkBrand, headline, suggestBrands } from "../utils/coverage.js";
+import { archiveHref, archiveLines, archiveNote, channelLines, checkBrand, headline, suggestBrands } from "../utils/coverage.js";
 import { canonicalName, dedupeBrands, isAlias } from "../utils/brandAliases.js";
 import { coverageHistoryLine, possessive } from "../utils/marketView.js";
 
@@ -149,14 +151,15 @@ export default function Coverage() {
               <Link to="/pricing" className={btn.cta}>Watch {a.brand.name} with Watchlist&nbsp;→</Link>
               {/* The brand page needs a free account: signed out, the link says so (audit 2026-12-29, B). */}
               {/* key null (API contract 2026-12-29): no push page yet (email-only or thin), so no brand-page link */}
-              {a.brand.slug && a.brand.key !== null && (
+              {/* run 3 item 6 (BRAND_PREVIEW): every tracked brand has a page (email-only and thin brands too), open signed out as a preview */}
+              {a.brand.slug && (BRAND_PREVIEW || a.brand.key !== null) && (
                 <Link
                   to={`/watch/${a.brand.slug}`}
-                  aria-label={signedOut ? `Open ${possessive(a.brand.name)} page, free account needed` : undefined}
+                  aria-label={signedOut && !BRAND_PREVIEW ? `Open ${possessive(a.brand.name)} page, free account needed` : undefined}
                   className="inline-flex min-h-[44px] flex-wrap items-center gap-2 font-semibold text-pink-700 underline-offset-4 hover:underline"
                 >
                   Open {possessive(a.brand.name)} page
-                  {signedOut && <FreeAccountTag />}
+                  {signedOut && !BRAND_PREVIEW && <FreeAccountTag />}
                 </Link>
               )}
             </div>
@@ -170,6 +173,13 @@ export default function Coverage() {
                 <ul className="space-y-1 text-base text-slate-900">
                   {archiveLines(a).map((line) => <li key={line}>{line}</li>)}
                 </ul>
+              )}
+              {/* run 3 item 16 (ARCHIVE_VIEW): an archive-only brand is no dead end: how it pushed then, and the report on it */}
+              {ARCHIVE_VIEW && archiveHref(a) && (
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2" data-archive-links>
+                  <Link to={archiveHref(a)} className={btn.cta}>See how {a.brand?.name || a.query} pushed then&nbsp;→</Link>
+                  <a href={planMailto("report", CONTACT_EMAIL, `: ${a.brand?.name || a.query} (archive)`)} className={btn.cta}>Order the €400 report on its archive&nbsp;→</a>
+                </div>
               )}
               {/* Similar brands we track (API `similar`, never implying this brand is tracked). The similar-brands
                   cohort view (every-persona B, branch engineer/cohort-1229) plugs in here. */}

@@ -15,6 +15,7 @@
 import { MARKET_NAMES } from "./emailSenders.js";
 import { COUNTRY_NAMES, SHARED_WINDOWS, apiQuery, isDefaultShared, readShared, writeShared } from "./channelFilters.js";
 import { roundShares, windowText } from "./metricHeadline.js";
+import { getCache } from "./getCache.js";
 
 export const EMAIL_WINDOWS = SHARED_WINDOWS;
 export const DEFAULT_WINDOW = "8w";
@@ -129,10 +130,19 @@ function welcomeWhen(band) {
 // Watchlist rows: where the brand sits against the market band, in words.
 export const POSITION_TEXT = { below: "Below the market", within: "In line with the market", above: "Above the market" };
 
-export async function fetchEmailView(apiUrl, api, filters = {}, { token, fetchImpl = globalThis.fetch } = {}) {
+// Run 3 item 11: answers are shared for a few minutes (utils/getCache: one request in flight per URL and token), so the
+// page's overview probe, the "When brands send" card and a return visit do not each wait on the API again. Only the
+// browser's own fetch is cached (tests pass their own fetchImpl).
+const EMAIL_TTL_MS = 5 * 60 * 1000;
+export function fetchEmailView(apiUrl, api, filters = {}, { token, fetchImpl = globalThis.fetch } = {}) {
   const q = apiQuery(filters);
-  const res = await fetchImpl(`${apiUrl}/web/email/${api}${q ? `?${q}` : ""}`,
-    token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
+  const url = `${apiUrl}/web/email/${api}${q ? `?${q}` : ""}`;
+  const load = () => loadEmailView(url, api, token, fetchImpl);
+  return fetchImpl === globalThis.fetch && fetchImpl ? getCache.cached(`email ${url} ${token || ""}`, EMAIL_TTL_MS, load) : load();
+}
+
+async function loadEmailView(url, api, token, fetchImpl) {
+  const res = await fetchImpl(url, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(`email ${api} ${res.status}`);

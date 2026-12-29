@@ -31,6 +31,8 @@ import {
   WEEKLY_BRIEF,
   SAMPLE_BRAND_PAGE,
   DATA_LICENCE,
+  BRAND_PREVIEW,
+  ARCHIVE_VIEW,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -87,7 +89,10 @@ export const ROUTES = [
   { path: "/watch/brands", auth: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrands") },
   // Weekly competitor brief (off unless VITE_FEATURE_WEEKLY_BRIEF=1): Watchlist customers; before /watch/:slug.
   { path: "/watch/brief", flag: WEEKLY_BRIEF, auth: true, muted: true, Page: page(() => import("./pages/watch/Brief")) },
-  { path: "/watch/:slug", auth: true, preview: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrand") },
+  // Run 3 (BRAND_PREVIEW): signed out, a brand page is a preview with the free-account step (the page handles it).
+  { path: "/watch/:slug", auth: !BRAND_PREVIEW, preview: true, muted: true, Page: page(() => import("./pages/watch/Watch"), "WatchBrand") },
+  // Run 3 item 16: how an archive-only brand pushed then, plus the EUR 400 report on its archive.
+  { path: "/archive/:slug", flag: ARCHIVE_VIEW, muted: true, Page: page(() => import("./pages/ArchiveView")) },
   { path: "/explore", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreOverview") },
   { path: "/explore/when", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreWhen") },
   { path: "/explore/tone", muted: true, Page: page(() => import("./pages/explore/Explore"), "ExploreTone") },

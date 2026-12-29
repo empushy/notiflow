@@ -34,6 +34,24 @@ export function marketEntry(key) {
   return MARKETS.find((m) => m.key === k || (m.aliases || []).includes(k)) || null;
 }
 
+// Persona run 3 item 12: any key or alias of a market ("fitness", "health", "lifestyle") resolves to the key this
+// answer uses (`available`: the keys the API has figures for). Unknown keys come back as they are.
+export function resolveMarketKey(key, available = []) {
+  const k = norm(key);
+  const have = new Set((available || []).map(norm));
+  if (!k || have.has(k)) return k;
+  const e = marketEntry(k);
+  if (!e) return k;
+  return [e.key, ...(e.aliases || [])].find((x) => have.has(x)) || k;
+}
+
+// Same market under two keys ("fitness" and "lifestyle")?
+export function sameMarket(a, b) {
+  if (norm(a) === norm(b)) return true;
+  const ea = marketEntry(a);
+  return !!ea && ea === marketEntry(b);
+}
+
 // "retail" -> "Shopping & beauty". Unknown keys keep the caller's label (e.g. the API's), else the key itself.
 export function marketName(key, fallback = "") {
   const k = norm(key);

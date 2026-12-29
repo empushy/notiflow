@@ -66,7 +66,8 @@ export async function searchCoverage(apiUrl, q, fetchImpl = globalThis.fetch) {
 // One result row per brand, in /coverage's words: channel + since ("Mobile push, since December 2026"), the thin
 // history line only when thin, and the alias ("Penneys -> Primark"). `to`: the brand page when the API has a push
 // page (key), else /coverage for that name.
-export function coverageResults(body, query = "") {
+// brandPages (run 3 item 6, BRAND_PREVIEW): every tracked brand opens its brand page, push page or not.
+export function coverageResults(body, query = "", { brandPages = false } = {}) {
   if (!body || !Array.isArray(body.brands)) return { brands: [], alias: "", miss: null };
   const alias = body.alias_of ? `${String(query).trim()} -> ${body.alias_of}` : "";
   const brands = body.brands
@@ -79,7 +80,7 @@ export function coverageResults(body, query = "") {
       channels: channelLines(b).join(" · "),
       history: b.history?.thin_history && typeof b.history.line === "string" ? b.history.line : "",
       alias: alias && b.name === body.alias_of ? alias : "",
-      to: b.key ? `/watch/${b.slug || b.key}` : `/coverage?q=${encodeURIComponent(b.name)}`,
+      to: brandHref(b, { brandPages }),
     }));
   const m = body.miss;
   const miss =
@@ -90,6 +91,49 @@ export function coverageResults(body, query = "") {
         }
       : null;
   return { brands, alias, miss };
+}
+
+// Where a tracked brand opens: its brand page (/watch/<slug>) when it has push figures or when brandPages is on
+// (email-only and thin brands get a page from their coverage row), else /coverage for the name.
+export function brandHref(b, { brandPages = false } = {}) {
+  if (!b || !b.name) return "";
+  const slug = b.slug || b.key;
+  if (slug && (b.key || brandPages)) return `/watch/${slug}`;
+  return `/coverage?q=${encodeURIComponent(b.name)}`;
+}
+
+// A brand page slug as a coverage query ("the-irish-times" -> "the irish times").
+export const slugQuery = (slug) => String(slug || "").replace(/-+/g, " ").trim();
+
+// Run 3 item 16 (ARCHIVE_VIEW): an archive-only answer (found false, archive months) opens the archive view.
+export function archiveHref(answer) {
+  if (!answer || answer.found || !(answer.archive || []).length) return "";
+  const slug = answer.brand?.slug;
+  return slug ? `/archive/${slug}` : "";
+}
+
+// GET /web/coverage/archive?slug= (api engineer/run3-1229, ARCHIVE_VIEW_ENABLED): how an archive-only brand pushed
+// then (weekday shares, a per-day band, length band, traits, a year index). null when the route is missing or says no.
+export async function fetchArchive(apiUrl, slug, fetchImpl = globalThis.fetch) {
+  if (!slug) return null;
+  try {
+    const body = await getJson(apiUrl, `/web/coverage/archive?slug=${encodeURIComponent(slug)}`, fetchImpl);
+    return body && typeof body === "object" && body.name ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+// GET /web/email/sample-brand?brand=<slug> (public, a fixed list of sample brands): the brand's own email figures
+// when ready, else null.
+export async function fetchSampleEmail(apiUrl, slug, fetchImpl = globalThis.fetch) {
+  if (!slug) return null;
+  try {
+    const body = await getJson(apiUrl, `/web/email/sample-brand?brand=${encodeURIComponent(slug)}`, fetchImpl);
+    return body && body.ready ? body : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function suggestBrands(apiUrl, q, fetchImpl = globalThis.fetch) {

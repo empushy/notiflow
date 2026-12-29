@@ -11,7 +11,7 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 
 import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
-import { API_URL, MARKET_PICKERS, MARKET_TEASERS } from "../../flags.js";
+import { API_URL, MARKET_PICKERS, MARKET_TEASERS, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import { MarketTeaser, TrendTeaser } from "./MarketTeaser";
 import { listedMarketsView } from "../../utils/marketList.js";
 import {
@@ -113,6 +113,7 @@ function GatedPreview({ sector, returnTo }) {
   return (
     <div className="space-y-4">
       <MarketTeaser market={sector.key} label={sector.label} />
+      {SIGNED_OUT_PREVIEWS ? <TrendTeaser market={sector.key} label={sector.label} /> : null}
       <SectorGate label={sector.label} returnTo={returnTo} />
     </div>
   );
@@ -466,6 +467,8 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
                 </div>
               </div>
             </div>
+            {/* run 3 item 10 (SIGNED_OUT_PREVIEWS): the 12-month line, signed out too */}
+            {SIGNED_OUT_PREVIEWS ? <TrendTeaser market={filters.market} label={label} /> : null}
             <Caveat>
               Pushes tracked by NotiFlow, Irish time. Brands segment and personalise sends, so treat this as directional.
               For when campaigns start before Christmas and other moments, see the{" "}

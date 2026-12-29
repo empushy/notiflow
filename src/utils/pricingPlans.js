@@ -78,10 +78,11 @@ export const PLAN_MAIL = {
   },
 };
 
-export function planMailto(key, email) {
+// suffix (run 3 item 16): added to the subject, e.g. ": Homescapes (archive)".
+export function planMailto(key, email, suffix = "") {
   const m = PLAN_MAIL[key];
   if (!m) return "";
-  return `mailto:${email}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+  return `mailto:${email}?subject=${encodeURIComponent(m.subject + (suffix || ""))}&body=${encodeURIComponent(m.body)}`;
 }
 
 // Under the Agency column (growth 1.2). The app has no per-client workspace switcher today, so the note says we set

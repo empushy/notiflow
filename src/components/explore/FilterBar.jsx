@@ -18,7 +18,8 @@ import BrandCombobox from "../ui/BrandCombobox";
 import { LockIcon } from "./SignUpGate";
 import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption, marketLabel, pushCountries } from "../../utils/explore";
 import { CHANNEL_WHY, channelMarkets } from "../../utils/channels.js";
-import { MARKET_PICKERS, MARKET_TEASERS } from "../../flags.js";
+import { MARKET_PICKERS, MARKET_TEASERS, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { Link } from "react-router-dom";
 import { COMING_SOON, pickerMarkets } from "../../utils/marketList.js";
 
 // Market pickers (audit 2026-12-29, C5): signed out, the market list is open on these tabs (Overview and When); the
@@ -192,7 +193,8 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
   const windowOpts = windows.map((w) => ({ value: w, label: WINDOW_LABEL[w] || w, locked: lockedOption("window", w, meta, signedOut) }));
   // Country (MARKET_TEASERS): only once the API lists push countries (utils/explore pushCountries); signed out it is
   // open where the market list is open, the API gates the rest.
-  const countries = MARKET_TEASERS && applies.market === true && channel !== "web" ? pushCountries(meta) : [];
+  // Run 3: a country view is web push sites of that country (API), so the chip also shows under Web push; listed per window.
+  const countries = MARKET_TEASERS && (applies.market === true || channel === "web") ? pushCountries(meta, filters.window) : [];
   const countryOpts = [{ value: "all", label: "All countries" }, ...countries.map((c) => ({ value: c.key, label: c.label, locked: signedOut && !openMarkets }))];
   const set = (patch) => onChange({ ...filters, ...patch });
   const brandLocked = lockedOption("brand", null, meta, signedOut);
@@ -233,6 +235,19 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
               onLocked={(v) => onLocked?.({ country: v })}
               onPick={(v) => set({ country: v })}
             />
+          </>
+        )}
+        {/* Run 3 item 10 (SIGNED_OUT_PREVIEWS): no push country listed yet: say where country views are today (email) */}
+        {countries.length === 0 && SIGNED_OUT_PREVIEWS && (applies.market === true || channel === "web") && (
+          <>
+            <Label>Country</Label>
+            <Link
+              to="/explore/email"
+              className="inline-flex min-h-[44px] sm:min-h-[40px] items-center whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 text-base sm:text-sm font-semibold text-slate-800 hover:border-slate-900"
+              data-country-teaser
+            >
+              By country: see Email&nbsp;→
+            </Link>
           </>
         )}
         <Label>Brand</Label>
