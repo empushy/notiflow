@@ -29,7 +29,7 @@ export default function SimilarBrands({ query, showHeadline = true }) {
   const b = state.body;
   if (state.status !== "done" || !b || b.tracked) return null;
   const members = b.members || [];
-  if (!members.length && !(b.basis === "none" && b.sectors?.length)) return null; // under 5: nothing, no note
+  if (!members.length && !(b.basis === "none" && b.categories?.length)) return null; // under 5: nothing, no note
   const href = `${cohortHref(q)}${sector ? `&sector=${encodeURIComponent(sector)}` : ""}`;
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3" aria-label="Similar brands we track">
@@ -51,12 +51,12 @@ export default function SimilarBrands({ query, showHeadline = true }) {
             See the cohort&apos;s charts&nbsp;→
           </Link>
         </>
-      ) : b.basis === "none" && b.sectors?.length ? (
+      ) : b.basis === "none" && b.categories?.length ? (
         <>
           <h2 className="text-lg font-semibold text-slate-900">What kind of brand is {q}?</h2>
           <p className="text-base text-slate-700">Pick its sector and we show similar brands we track.</p>
           <div className="flex flex-wrap gap-2">
-            {b.sectors.map((s) => (
+            {b.categories.map((s) => (
               <button
                 key={s.key}
                 type="button"

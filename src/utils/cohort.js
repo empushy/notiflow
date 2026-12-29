@@ -9,7 +9,7 @@
 import { CONTACT_EMAIL } from "../constants.js";
 
 export const MIN_MEMBERS = 5;
-export const MAX_MEMBERS = 12;
+export const MAX_MEMBERS = 8; // decision 47: never a list of more than 8 brand names
 export const SLOT_NAME = "Your rivals' cohort";
 export const TONE_LABELS = {
   excitement: "Excitement & joy",

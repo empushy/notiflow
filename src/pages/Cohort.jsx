@@ -3,7 +3,7 @@
 // the typical brand in that cohort: when they send, offers, tone, subject lines, push next to email.
 // Rules: labelled a similar-brands cohort, never "we track X"; aggregates only (the API leaves a chart out under 5
 // members with data and the page says nothing about it); no member count, no per-member figure, no volume.
-// Signed in: add or remove members (5 to 12) and save the cohort as a Watchlist slot ("Your rivals' cohort").
+// Signed in: add or remove members (5 to 8) and save the cohort as a Watchlist slot ("Your rivals' cohort").
 // Alongside: "Request this brand" and the one-off competitor report for the cohort.
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -12,6 +12,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import AppShell from "../components/layout/AppShell";
 import SignUpFree from "../components/layout/SignUpFree";
 import AskToAdd from "../components/coverage/AskToAdd";
+import SimilarBrands from "../components/cohort/SimilarBrands";
 import { PageHead } from "../components/ui/PageHead";
 import { btn, card } from "../components/ui/tokens";
 import { API_URL } from "../flags.js";
@@ -93,8 +94,6 @@ function Charts({ v }) {
                 <Stat label="Typical busiest hour" value={hourLabel(push.when.typical_busiest_hour)} />
                 <Stat label="Night (0-6)" value={pct(push.when.night_share)} />
               </div>
-              <h3 className="font-semibold text-slate-900">Where their busiest hour falls</h3>
-              <ShareBars rows={push.when.busiest_daypart} label="Share of cohort brands by busiest time of day" />
             </div>
           )}
           {email?.when && (
@@ -140,7 +139,7 @@ function Charts({ v }) {
           <ShareBars rows={email.subjects.features} label="Share of subject lines with each feature" />
         </Section>
       )}
-      {v.push_vs_email && (v.push_vs_email.push || v.push_vs_email.email) && (
+      {v.push_vs_email?.push && v.push_vs_email?.email && (
         <Section title="Push next to email">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm max-sm:text-base">
@@ -364,6 +363,8 @@ export default function Cohort() {
           {v.ready ? <Charts v={v} /> : null}
         </>
       )}
+
+      {view.status === "done" && !tracked && members.length === 0 && v?.basis === "none" && <SimilarBrands query={q} showHeadline={false} />}
 
       {view.status === "done" && !tracked && (
         <div className="grid gap-5 md:grid-cols-2">
