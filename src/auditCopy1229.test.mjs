@@ -56,3 +56,9 @@ test("Watchlist sample card is dated and says What changed", () => {
 test("push views no longer show the unused country and language chip", () => {
   assert.equal(/Country and language/.test(read("./components/explore/FilterBar.jsx")), false);
 });
+
+test("brand chart draws an API gap (index null) as a shaded gap, not a zero", () => {
+  const src = read("./components/watch/BrandRhythm.jsx");
+  assert.match(src, /d\.index == null/);
+  assert.match(src, /dataKey="gapBar"/);
+});

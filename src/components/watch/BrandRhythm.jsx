@@ -50,6 +50,9 @@ export function DailyIndexChart({ days, busiest }) {
   const top = Math.max(200, ...data.map((d) => d.index || 0));
   const ticks = [];
   for (let t = 0; t <= Math.ceil(top / 100) * 100; t += 100) ticks.push(t);
+  // Signed-in audit 2026-12-29 row 14: the API sends index null for a coverage gap. Draw it as a shaded gap, not a 0.
+  const hasGap = data.some((d) => d.index == null);
+  if (hasGap) for (const d of data) d.gapBar = d.index == null ? ticks[ticks.length - 1] : null;
   const every = data.length > 31 ? 14 : data.length > 14 ? 7 : data.length > 7 ? 2 : 1;
   const xticks = data.filter((_, i) => (data.length - 1 - i) % every === 0).map((d) => d.label);
   const aria = `Pushes per day against this brand's average day, ${data.length} days.${
@@ -67,8 +70,9 @@ export function DailyIndexChart({ days, busiest }) {
             stroke={REF}
             strokeWidth={1}
           />
-          <Tooltip cursor={{ fill: "rgba(15,23,42,0.05)" }} formatter={(v) => [dayVsAverage(v), "This day"]} labelFormatter={(l, p) => (p && p[0] ? fmtDublinDate(p[0].payload.date) : l)} />
-          <Bar dataKey="index" radius={[4, 4, 0, 0]} minPointSize={0} isAnimationActive={false}>
+          <Tooltip cursor={{ fill: "rgba(15,23,42,0.05)" }} formatter={(v, name) => (name === "gapBar" ? ["Gap in the data", "This day"] : [dayVsAverage(v), "This day"])} labelFormatter={(l, p) => (p && p[0] ? fmtDublinDate(p[0].payload.date) : l)} />
+          {hasGap && <Bar dataKey="gapBar" stackId="day" fill="#f1f5f9" isAnimationActive={false} />}
+          <Bar dataKey="index" stackId="day" radius={[4, 4, 0, 0]} minPointSize={0} isAnimationActive={false}>
             {data.map((d) => (
               <Cell key={d.date} fill={topDays.has(d.date) ? BAR_STRONG : BAR} />
             ))}
@@ -78,7 +82,7 @@ export function DailyIndexChart({ days, busiest }) {
       </div>
       <figcaption className="mt-1 flex items-center gap-2 text-xs text-slate-600">
         <span className="inline-block h-px w-5 bg-slate-700" aria-hidden="true" />
-        The line is this brand's average day.{cut ? " Today joins the chart once it ends." : ""}
+        The line is this brand's average day.{hasGap ? " Shaded days are a gap in the data." : ""}{cut ? " Today joins the chart once it ends." : ""}
       </figcaption>
     </figure>
   );
