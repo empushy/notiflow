@@ -91,7 +91,7 @@ const FAQ = [
     : []),
   // Decisions row 1 (2026-12-22): sale notices are switched off, so this page promises none. Growth's answer
   // (PRICING-PAGE-COPY.md, 20 Dec), reworded; a web test guards the whole file.
-  ["Will you tell me when a rival starts a sale?", "Coming soon. We switch that on only when it's right more than 8 times in 10."],
+  ["Will you tell me when a rival starts a sale?", "Each Watchlist brand shows whether a sale is likely in the next 7 days. An email when a rival starts a sale: coming soon."],
   [
     "How do I cancel?",
     `Email ${CONTACT_EMAIL}, or use the billing link in your receipt. There is no contract: your plan stops renewing and you keep access to the end of the month you paid for.`,

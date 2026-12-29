@@ -27,12 +27,12 @@ const STEPS = [
 const EXAMPLE = `{
   "tier": "sandbox",
   "market": "retail", "market_label": "Shopping & beauty",
-  "metric": "cadence", "unit": "pushes per app per day",
+  "metric": "emoji_share", "unit": "share of pushes",
   "window": "28d", "window_start": "2026-11-02", "window_end": "2026-11-29", "source": "live",
-  "median": 1.9, "p25": 0.7, "p75": 3.4,
-  "suppressed": false, "suppressed_reason": null,
+  "median": 0.42, "p25": 0.18, "p75": 0.66,
+  "suppressed": false,
   "coverage": { "label": "partial", "skewed": true },
-  "definition": "Pushes per app per active day, ...",
+  "definition": "Share of pushes with at least one emoji, ...",
   "standard_line": "NotiFlow tracks the push notifications apps send to their opted-in customers.",
   "caveat": "Benchmarks are medians across the apps NotiFlow tracks in each market. ..."
 }`;
@@ -332,7 +332,7 @@ export default function BenchmarkDocs() {
           </table>
         </div>
         <pre className={`${code} mt-4`}>{`curl -H "X-API-Key: $NOTIFLOW_KEY" \\
-  "${API_URL}/bench/v1/retail/cadence?window=28d"`}</pre>
+  "${API_URL}/bench/v1/retail/emoji_share?window=28d"`}</pre>
         <h3 className="font-bold text-lg text-slate-900 mt-5 mb-2">Example response</h3>
         <pre className={code}>{EXAMPLE}</pre>
         <Caveat>Illustrative values, not NotiFlow figures. Your sandbox key returns the real ones.</Caveat>
@@ -418,9 +418,8 @@ export default function BenchmarkDocs() {
             </>
           ) : null}
           <li>
-            Small or lopsided cells are withheld: <code>suppressed: true</code> with no numbers, and{' '}
-            <code>suppressed_reason</code> says why (<code>too_few_apps</code>, <code>dominance</code> or{' '}
-            <code>time_unreliable</code>).
+            Some cells carry no figure: <code>suppressed: true</code> with no numbers, plus a short reason code in{' '}
+            <code>suppressed_reason</code>. Try a longer window or another market.
           </li>
           <li>Every live figure carries a coverage label (good, partial or thin). Archive figures are labelled archive.</li>
           <li>Apps segment and personalise sends, so read the benchmarks as directional.</li>

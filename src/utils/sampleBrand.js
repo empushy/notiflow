@@ -147,7 +147,7 @@ export function windowText(to) {
   return d ? `4 weeks to ${d}` : "4 weeks";
 }
 
-// "2026-12-27T18:05:00Z" -> "Sun 27 Dec, 18:05" (Irish time: equal to UTC from late October to late March; the
+// "2026-12-27T18:05:00Z" -> "Sun 27 Dec, 18:05" in UTC (labelled UTC on the page, 2026-12-29; equal to Irish time from late October to late March; the
 // snapshot window sits in winter, so no offset is applied).
 export function quoteWhen(iso) {
   const t = new Date(iso);
