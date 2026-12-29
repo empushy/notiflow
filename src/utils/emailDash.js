@@ -33,6 +33,15 @@ export const EMAIL_VIEWS = [
 ];
 export const viewBySlug = (slug) => EMAIL_VIEWS.find((v) => v.slug === slug) || null;
 
+// "Your brands come with Watchlist", "The first week comes with Watchlist": the verb agrees with the view names (persona
+// re-run 2026-12-29, items 3 and 12). Plural when there are several, or the one name ends in a plural ("Your brands").
+export function comeWith(titles = []) {
+  const list = titles.filter(Boolean);
+  if (list.length !== 1) return "come";
+  const last = String(list[0]).trim().split(/\s+/).pop().toLowerCase();
+  return /[^s]s$/.test(last) ? "come" : "comes";
+}
+
 export const marketName = (m) => (m === "all" ? "All markets" : MARKET_NAMES[m] || COUNTRY_NAMES[m] || m);
 export const share = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
 export const dayName = (d) => DAY_NAMES[d] || d || "–";

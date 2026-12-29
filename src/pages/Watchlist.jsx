@@ -36,6 +36,7 @@ import {
   weeklyWithheld,
   withheldText,
 } from "../utils/watchlist";
+import { possessive } from "../utils/marketView.js";
 
 const PREVIEW = import.meta.env.DEV;
 
@@ -216,7 +217,7 @@ function MessageExport({ slug, name }) {
   return (
     <span className="inline-flex items-center gap-3 text-sm">
       <button type="button" onClick={get} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 underline-offset-4 hover:underline">
-        Download {name}&apos;s messages (last 30 days)
+        Download {possessive(name)} messages (last 30 days)
       </button>
       {msg && <span role="status" className="text-slate-600">{msg}</span>}
     </span>

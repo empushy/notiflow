@@ -14,6 +14,7 @@ import AskToAdd from "../components/coverage/AskToAdd";
 import { FreeAccountTag } from "../components/explore/SignUpGate";
 import { archiveLines, archiveNote, channelLines, checkBrand, headline, suggestBrands } from "../utils/coverage.js";
 import { canonicalName, dedupeBrands, isAlias } from "../utils/brandAliases.js";
+import { possessive } from "../utils/marketView.js";
 
 const input =
   "w-full text-base px-3.5 py-2.5 border border-slate-400 rounded-xl bg-white text-slate-900 placeholder:text-slate-500 focus:border-slate-900 focus:ring-0";
@@ -144,10 +145,10 @@ export default function Coverage() {
               {a.brand.slug && (
                 <Link
                   to={`/watch/${a.brand.slug}`}
-                  aria-label={signedOut ? `Open ${a.brand.name}'s page, free account needed` : undefined}
+                  aria-label={signedOut ? `Open ${possessive(a.brand.name)} page, free account needed` : undefined}
                   className="inline-flex min-h-[44px] flex-wrap items-center gap-2 font-semibold text-pink-700 underline-offset-4 hover:underline"
                 >
-                  Open {a.brand.name}&apos;s page
+                  Open {possessive(a.brand.name)} page
                   {signedOut && <FreeAccountTag />}
                 </Link>
               )}

@@ -26,6 +26,7 @@ import SrHeatTable from "../ui/SrHeatTable";
 import { BUSIEST_HOUR_LABEL, NIGHT_LABEL, busiestHourHeadline, shareTexts, windowFoot, windowText } from "../../utils/metricHeadline.js";
 import CsvExport from "../ui/CsvExport";
 import { overviewMarkets, overviewTiles, toneFamilies, toneWeekly, whenHeat, whenTiles, whenWeekday } from "../../utils/exportViews.js";
+import { possessive } from "../../utils/marketView.js";
 
 // One aggregate per (path, params); re-fetches when they change. `auth` sends the token when signed in (Tone tiers).
 // `skip` fetches nothing (state stays empty), e.g. the brand overlay with no brand picked.
@@ -301,7 +302,7 @@ function HeatMap({ block, title, brandPeak = null, brandName = "" }) {
   const label =
     `${title}. Busiest slot of the week ${WEEKDAYS[busiest.weekday]} ${hh(busiest.hour)}.` +
     (block.peak_hour_holds ? ` Busiest hour ${hh(block.peak_hour)}.` : " No single hour leads clearly.") +
-    (brandPeak != null ? ` ${brandName}'s busiest hour: ${hh(brandPeak)}.` : "");
+    (brandPeak != null ? ` ${possessive(brandName)} busiest hour: ${hh(brandPeak)}.` : "");
   return (
     <figure className="w-full">
       <div role="img" aria-label={label} className="grid grid-cols-[2.25rem_repeat(24,minmax(0,1fr))] gap-[2px] text-xs text-slate-600" onMouseLeave={() => setCell(null)}>
@@ -341,7 +342,7 @@ function HeatMap({ block, title, brandPeak = null, brandName = "" }) {
       </div>
       <HeatTable block={block} title={title} />
       <p className="mt-2 min-h-[1.25rem] text-sm text-slate-700" aria-live="polite">
-        {cell ? cellLabel(cell.d, cell.h, cell.b) : brandPeak != null ? `Dark bar under the grid: ${brandName}'s busiest hour, ${hh(brandPeak)}.` : "Point at or tap a square to name it."}
+        {cell ? cellLabel(cell.d, cell.h, cell.b) : brandPeak != null ? `Dark bar under the grid: ${possessive(brandName)} busiest hour, ${hh(brandPeak)}.` : "Point at or tap a square to name it."}
       </p>
       <figcaption className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
         <span>quiet</span>

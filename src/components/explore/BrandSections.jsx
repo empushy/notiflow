@@ -20,6 +20,7 @@ import { PLAN_LIMITS, numberWord } from "../../constants.js";
 import { useStarred } from "../watch/useStarred";
 import { LoadingState } from "../ui/States";
 import { CSV_TIERS } from "../../utils/pricingPlans.js";
+import { possessive } from "../../utils/marketView.js";
 
 // One neutral line for a brand with no figure in the window: no threshold, no withheld wording.
 export const QUIET_BRAND = "Pick a brand with more activity in this window.";
@@ -111,7 +112,7 @@ export function BrandStrip({ meta, filters, state, scope }) {
             <CsvExport table={brandStrip(d, (k) => familyLabel(meta, k))} scope={scope || WINDOW_LABEL[filters.window]} />
             <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm max-sm:text-base">
               <Link to={`/watch/${encodeURIComponent(b.key)}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">
-                Open {b.name}&apos;s page&nbsp;→
+                Open {possessive(b.name)} page&nbsp;→
               </Link>
               <Link to={`/explore/compare?brands=${encodeURIComponent(b.key)}${filters.window !== (meta?.default_window || "8w") ? `&window=${filters.window}` : ""}`}
                 className="font-semibold text-pink-700 hover:underline">

@@ -45,6 +45,7 @@ import {
   useTrackerAlerts,
   useTrackerData,
 } from "../../utils/tracker";
+import { possessive } from "../../utils/marketView.js";
 
 const CONTACT = CONTACT_EMAIL;
 const accessMailto = `mailto:${CONTACT}?subject=${encodeURIComponent("NotiFlow Watchlist")}`;
@@ -428,7 +429,7 @@ function BrandTimeline({ page, getToken }) {
 
       {!sparse && (
         <>
-          <h3 className="mt-6 text-sm font-semibold text-slate-800">Each day against {page.name}'s average day, {span}</h3>
+          <h3 className="mt-6 text-sm font-semibold text-slate-800">Each day against {possessive(page.name)} average day, {span}</h3>
           <p className="mb-2 text-xs text-slate-600">100 = an average day for this brand; 200 = twice as busy.</p>
           <Bars
             values={page.per_day_index || []}
@@ -455,7 +456,7 @@ function BrandTimeline({ page, getToken }) {
       {FEATURE_PUSH_PAGES && page.public_page !== false && (
         <p className="mt-3 text-sm">
           <Link to={`/brand/${page.slug}`} className="text-pink-700 font-semibold hover:underline">
-            {page.name}'s public page
+            {possessive(page.name)} public page
           </Link>
         </p>
       )}
@@ -485,7 +486,7 @@ function HourShares({ page }) {
         height={80}
         format={(v) => `${Math.round(v * 100)}% of pushes`}
         highlight={top3}
-        summary={`Share of ${page.name}'s pushes by hour of day (Irish time) over ${(page.days || []).length} days. Busiest: ${busiest || "none"}.`}
+        summary={`Share of ${possessive(page.name)} pushes by hour of day (Irish time) over ${(page.days || []).length} days. Busiest: ${busiest || "none"}.`}
       />
     </>
   );

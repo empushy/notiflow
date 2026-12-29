@@ -26,6 +26,7 @@ import { ExploreTabs } from "./Explore";
 import { API_URL, EMAIL_PUBLIC_CHART } from "../../flags.js";
 import SrHeatTable from "../../components/ui/SrHeatTable";
 import { DEFAULT_SEGMENT, LANGUAGE_NAMES, SECTOR_NAMES, SEGMENT_NAMES, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
+import { emailSectorOptions } from "../../utils/marketList.js";
 import { SAMPLE, fetchLabelsAccess, labelRows, sampleAllowed } from "../../utils/emailLabels.js";
 import { HEAT_RAMP } from "../../utils/explore";
 import CsvExport from "../../components/ui/CsvExport";
@@ -41,6 +42,7 @@ import {
   heatBin,
   hourText,
   isOpenView,
+  comeWith,
   marketName,
   message,
   publicDayparts,
@@ -63,7 +65,10 @@ function useEmailView(api, filters, { skip = false, needToken = false } = {}) {
   const [state, setState] = useState({ loading: true });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (skip || isLoading) return undefined;
+    // Persona re-run 2026-12-29 (item 3): public views no longer wait for Auth0 to settle. While it is still loading
+    // (or never settles, e.g. blocked third-party storage) the request goes out without a token; once a session is
+    // known the effect runs again with it. Before, a stalled Auth0 left "When brands send" on Loading with no request.
+    if (skip || (isLoading && needToken)) return undefined;
     if (needToken && !isAuthenticated) {
       setState({ error: { code: "sign_up" } });
       return undefined;
@@ -72,7 +77,7 @@ function useEmailView(api, filters, { skip = false, needToken = false } = {}) {
     setState({ loading: true });
     (async () => {
       let token;
-      if (isAuthenticated) {
+      if (isAuthenticated && !isLoading) {
         try {
           token = await getAccessTokenSilently();
         } catch {
@@ -115,7 +120,8 @@ function MoreFilters({ filters, onPick, signedOut }) {
       <label className="sr-only" htmlFor="email-sector">Sector</label>
       <select id="email-sector" className={select} value={filters.sector} onChange={pickSelect("sector")}>
         <option value="all">All sectors</option>
-        {Object.entries(SECTOR_NAMES).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        {/* one market list (persona re-run item 10): the push names and order first, then the email-only sectors */}
+        {emailSectorOptions(SECTOR_NAMES).map(({ key: k, label }) => <option key={k} value={k}>{label}</option>)}
       </select>
       <label className="sr-only" htmlFor="email-segment">Kind of sender</label>
       <select id="email-segment" className={select} value={filters.segment || DEFAULT_SEGMENT}
@@ -257,6 +263,13 @@ function SummaryCard({ view, filters, signedOut, paid, beta, labels }) {
   else if (view.need === "paid") body = <p className="text-sm max-sm:text-base text-slate-700">Your own and followed brands against the market.</p>;
   else if (state.loading) body = <p className="text-sm max-sm:text-base text-slate-600">Loading…</p>;
   else if (state.error?.code === "off") body = null;
+  else if (state.error?.code === "sign_up")
+    body = (
+      <p className="flex items-center gap-1.5 text-base text-slate-700 sm:text-sm max-sm:text-base">
+        <LockIcon className="h-3.5 w-3.5 flex-none text-slate-600" />
+        Free with an account
+      </p>
+    );
   else if (state.error) body = <p className="text-sm max-sm:text-base text-slate-600">Please try again in a moment.</p>;
   else body = message(view.slug, state.data) ? <Message>{message(view.slug, state.data)}</Message> : null;
   if (!body) return null;
@@ -320,7 +333,7 @@ function Summary({ filters, signedOut, paid, beta, labels, teaser = null }) {
         </div>
         {isOpenView(filters) && <PublicChart d={teaser} />}
         <p className="text-base text-slate-700">
-          With a free account: {links(more)}.{watch.length ? <> {links(watch)} {watch.length > 1 ? "come" : "comes"} with Watchlist.</> : null}
+          With a free account: {links(more)}.{watch.length ? <> {links(watch)} {comeWith(watch.map((v) => v.title))} with Watchlist.</> : null}
         </p>
       </div>
     );
@@ -648,7 +661,7 @@ export default function ExploreEmail() {
   // The overview call tells the page the markets, the caller's tier and whether beta views are on.
   const [info, setInfo] = useState({ markets: FALLBACK_MARKETS, tier: "public", beta: false });
   const filters = readEmailFilters(search, info.markets);
-  const probe = useEmailView("overview", { market: "all", window: "8w" }, { skip: isLoading });
+  const probe = useEmailView("overview", { market: "all", window: "8w" });
   useEffect(() => {
     if (probe.data) setInfo({ markets: probe.data.markets || FALLBACK_MARKETS, tier: probe.data.tier || "public", beta: !!probe.data.beta });
   }, [probe.data]);
