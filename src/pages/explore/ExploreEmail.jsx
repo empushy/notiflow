@@ -18,7 +18,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { Meter, Tile, box } from "../../components/explore/parts";
 import ChannelSwitch from "../../components/explore/ChannelSwitch";
-import { LockedSection, useSignUp } from "../../components/explore/SignUpGate";
+import { LockIcon, LockedSection, useSignUp } from "../../components/explore/SignUpGate";
 import BrandCombobox from "../../components/ui/BrandCombobox";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
@@ -244,7 +244,13 @@ function SummaryCard({ view, filters, signedOut, paid, beta, labels }) {
     );
   }
   let body;
-  if (locked) body = <p className="text-base text-slate-700 sm:text-sm max-sm:text-base">{view.need === "paid" ? "Part of Watchlist" : "Free with an account"}</p>;
+  if (locked)
+    body = (
+      <p className="flex items-center gap-1.5 text-base text-slate-700 sm:text-sm max-sm:text-base">
+        <LockIcon className="h-3.5 w-3.5 flex-none text-slate-600" />
+        {view.need === "paid" ? "Part of Watchlist" : "Free with an account"}
+      </p>
+    );
   else if (view.need === "paid" && !paid) body = <p className="text-sm max-sm:text-base text-slate-700">Your own and followed brands against the market. Part of Watchlist.</p>;
   else if (view.need === "paid") body = <p className="text-sm max-sm:text-base text-slate-700">Your own and followed brands against the market.</p>;
   else if (state.loading) body = <p className="text-sm max-sm:text-base text-slate-600">Loading…</p>;
@@ -271,11 +277,20 @@ function Summary({ filters, signedOut, paid, beta, labels }) {
     const more = EMAIL_VIEWS.filter((v) => v.need === "free" && (v.slug !== "welcome" || beta));
     const watch = EMAIL_VIEWS.filter((v) => v.need === "paid");
     const q = writeEmailFilters(filters);
+    // Audit 2026-12-29 (B): each gated view carries a small lock and says what it needs, before the click (still one
+    // line, no padlocked card per view).
     const links = (list) =>
       list.map((v, i) => (
         <React.Fragment key={v.slug}>
           {i ? (i === list.length - 1 ? " and " : ", ") : ""}
-          <Link to={`/explore/email/${v.slug}${q}`} className="font-semibold text-pink-700 underline-offset-4 hover:underline">{v.title}</Link>
+          <Link
+            to={`/explore/email/${v.slug}${q}`}
+            aria-label={`${v.title}, ${v.need === "paid" ? "part of Watchlist" : "free account needed"}`}
+            className="inline-flex items-center gap-1 font-semibold text-pink-700 underline-offset-4 hover:underline"
+          >
+            <LockIcon className="h-3 w-3 flex-none text-slate-600" />
+            {v.title}
+          </Link>
         </React.Fragment>
       ));
     return (

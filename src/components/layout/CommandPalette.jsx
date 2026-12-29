@@ -4,11 +4,18 @@
 //   Brands     server typeahead (/web/explore/brands?q=, at most 8 matches, never a list or a total) -> brand page
 //   Pages      every sidebar page plus pricing, methodology and settings
 // Keyboard: arrows move, Enter opens, Escape closes and returns focus to where it was. ARIA combobox + listbox.
+// Audit 2026-12-29: signed out, a result that needs a free account carries a lock and "Free account" (B); brand
+// aliases (Penneys -> Primark) are searched too, and a brand miss offers the coverage check (C2, SEARCH_COVERAGE).
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
+import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, TRACKER } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
+import { FreeAccountTag } from "../explore/SignUpGate";
+import { needsAccount } from "../../utils/gated";
+import { searchWithAliases } from "../../utils/brandAliases";
+import { coverageHref } from "../../utils/searchMiss";
 import { navGroups } from "../../nav.js";
 import { loadMeta, searchExploreBrands } from "../../utils/explore";
 import { matchPages } from "../../utils/vizInsights";
@@ -35,6 +42,9 @@ export default function CommandPalette() {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const [brands, setBrands] = useState([]);
+  const [brandsFor, setBrandsFor] = useState("");   // the text the brand list answers (a miss only once it's back)
+  const { isAuthenticated, isLoading } = useAuth0();
+  const signedOut = !isAuthenticated && !isLoading;
   const nav = useNavigate();
   const input = useRef(null);
   const back = useRef(null);
@@ -76,14 +86,18 @@ export default function CommandPalette() {
     const text = q.trim();
     if (!open || text.length < 2) {
       setBrands([]);
+      setBrandsFor("");
       return undefined;
     }
     let live = true;
     const t = setTimeout(() => {
       loadMeta(API_URL)
         .catch(() => null)
-        .then((meta) => searchExploreBrands(API_URL, meta, text))
-        .then((rows) => live && setBrands((rows || []).slice(0, 6)), () => live && setBrands([]));
+        .then((meta) => searchWithAliases((s) => searchExploreBrands(API_URL, meta, s), text))
+        .then(
+          (rows) => live && (setBrands((rows || []).slice(0, 6)), setBrandsFor(text)),
+          () => live && (setBrands([]), setBrandsFor(text)),
+        );
     }, 180);
     return () => {
       live = false;
@@ -98,8 +112,12 @@ export default function CommandPalette() {
     if (brands.length) out.push({ label: "Brands", items: brands.map((b) => ({ label: b.name, hint: b.market, to: `/watch/${b.slug}`, id: `b-${b.slug}`, brand: true })) });
     const ps = matchPages(pages, q, q.trim() ? 6 : 5);
     if (ps.length) out.push({ label: "Pages", items: ps.map((x) => ({ ...x, id: `p-${x.to}` })) });
+    // nothing matches the text (no brand, question or page): check whether we track it, or ask for it (open to all)
+    const text = q.trim();
+    if (SEARCH_COVERAGE && text.length >= 2 && brandsFor === text && !brands.length && !out.length)
+      out.push({ label: "Brands", items: [{ label: `Request ${text}`, hint: "Not tracked yet? Check or ask", to: coverageHref(text), id: "coverage" }] });
     return out;
-  }, [q, brands, pages]);
+  }, [q, brands, brandsFor, pages]);
   const flat = groups.flatMap((g) => g.items);
   const cur = flat[Math.min(active, flat.length - 1)] || null;
 
@@ -168,6 +186,7 @@ export default function CommandPalette() {
               <ul role="group" aria-label={g.label}>
                 {g.items.map((it) => {
                   const on = cur && cur.id === it.id;
+                  const locked = signedOut && needsAccount(it.to);
                   return (
                     <li
                       key={it.id}
@@ -179,7 +198,10 @@ export default function CommandPalette() {
                       className={`mx-2 flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-lg px-3 text-sm ${on ? "bg-pink-50 text-pink-900" : "text-slate-800"}`}
                     >
                       <span className="min-w-0 truncate font-semibold">{it.label}</span>
-                      <span className={`shrink-0 truncate text-xs ${on ? "text-pink-900" : "text-slate-600"}`}>{it.hint}</span>
+                      <span className="flex min-w-0 shrink items-center gap-2">
+                        <span className={`min-w-0 truncate text-xs ${on ? "text-pink-900" : "text-slate-600"}`}>{it.hint}</span>
+                        {locked && <FreeAccountTag className="shrink-0" />}
+                      </span>
                     </li>
                   );
                 })}

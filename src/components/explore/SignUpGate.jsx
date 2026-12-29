@@ -37,6 +37,19 @@ export function LockIcon({ className = "h-3.5 w-3.5" }) {
   );
 }
 
+// The marker on a link or card that needs a free account (audit 2026-12-29, B): a lock plus visible words, so a
+// signed-out visitor knows before the click. Give the link an aria-label that names the target and says "free
+// account" (the label replaces the visible text for screen readers).
+export const FREE_ACCOUNT = "Free account";
+export function FreeAccountTag({ text = FREE_ACCOUNT, className = "" }) {
+  return (
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 no-underline ${className}`}>
+      <LockIcon className="h-3 w-3 flex-none" />
+      {text}
+    </span>
+  );
+}
+
 // A static, blurred stand-in for the section: shapes only, no numbers or names.
 export function BlurredPreview({ section, className = "" }) {
   const bars = [78, 61, 47, 33, 20];

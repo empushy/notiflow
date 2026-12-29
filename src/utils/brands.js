@@ -41,6 +41,11 @@ export function filterBrands(brands, query, { perGroup = 8, total = 40, exclude 
     if (skip.has(b.slug)) continue;
     const n = fold(b.name);
     const at = n.indexOf(q);
+    // b.alias: the server row for an alias of the text (Penneys -> Primark, utils/brandAliases.js): kept, first
+    if (b.alias) {
+      hits.push({ b, rank: -1 });
+      continue;
+    }
     if (at < 0) continue;
     const wordStart = at === 0 || /[^a-z0-9]/.test(n[at - 1]);
     hits.push({ b, rank: at === 0 ? 0 : wordStart ? 1 : 2 });

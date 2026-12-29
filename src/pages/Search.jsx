@@ -12,6 +12,13 @@ import { searchBrands } from "../utils/brands";
 import { cleanJoin } from "../utils/explore";
 import Loader from "../partials/dashboard/Loader";
 import PushDetail from "../components/push/PushDetail";
+import AskToAdd from "../components/coverage/AskToAdd";
+import { brandKey, brandNames, canonicalName, isAlias } from "../utils/brandAliases";
+import { coverageHref, searchTerm } from "../utils/searchMiss";
+import { SEARCH_COVERAGE } from "../flags.js";
+import { btn } from "../components/ui/tokens";
+
+const btnSecondary = btn.secondary;
 
 const API_URL = import.meta.env.VITE_NOTIFLOW_API_URL;
 
@@ -365,6 +372,8 @@ function Search({ embedded = false }) {
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchError, setSearchError] = useState(false);   // the API failed: say so, never "no pushes found"
+  const [aliasNote, setAliasNote] = useState(null);         // {typed, name}: "Penneys is Primark" (audit 2026-12-29)
+  const [requestOpen, setRequestOpen] = useState(false);    // "Request this brand" form on a miss
   const resultsTop = useRef(null);
   const { getAccessTokenSilently } = useAuth0();
 
@@ -420,9 +429,10 @@ function Search({ embedded = false }) {
     let filtered = [...allNotifications];
 
     // Apply brand filter
+    // (one brand under two names, e.g. Irish Times / The Irish Times, matches either: utils/brandAliases.js)
     if (selectedBrands.length > 0) {
-      const selectedLower = selectedBrands.map((b) => b.toLowerCase());
-      filtered = filtered.filter((notif) => selectedLower.includes((notif.displayAppName || notif.appName || "").toLowerCase()));
+      const selectedKeys = selectedBrands.map(brandKey);
+      filtered = filtered.filter((notif) => selectedKeys.includes(brandKey(notif.displayAppName || notif.appName || "")));
     }
 
     // Apply genre filter
@@ -463,7 +473,15 @@ function Search({ embedded = false }) {
 
   // UX audit 2026-12-18: an API error used to show "No notifications found", and the query was not in the URL (a
   // reload or a shared link lost it). Now an error says so with a retry, and ?q= (plus ?brand=) is kept.
+  // Audit 2026-12-29 (C2): a brand alias typed as the query (Penneys) opens the brand we track (Primark): its latest
+  // pushes, as from a brand page. A brand filter matches every name of the brand (Irish Times / The Irish Times).
   const performSearch = async (query, brandFilter = []) => {
+    const alias = isAlias(query) ? canonicalName(query) : null;
+    setAliasNote(alias ? { typed: query.trim(), name: alias } : null);
+    if (alias) setSelectedBrands([alias]);
+    const apiQuery = alias ? "*" : query;
+    const apiBrands = [...new Set((alias ? [alias] : brandFilter).flatMap(brandNames))];
+    setRequestOpen(false);
     setSearchQuery(query);
     setHasSearched(true);
     setSearchError(false);
@@ -475,7 +493,7 @@ function Search({ embedded = false }) {
 
     try {
       const at = await getAccessTokenSilently();
-      const params = buildSearchParams(query, brandFilter);
+      const params = buildSearchParams(apiQuery, apiBrands);
       const response = await fetch(`${API_URL}/web/notification-text?${params}`, {
         method: "GET",
         headers: { Authorization: `Bearer ${at}` },
@@ -517,6 +535,9 @@ function Search({ embedded = false }) {
     setSelectedType("");
     setSortBy("relevance");
   };
+
+  // what a miss offers to check or request: the alias target, the brand of a ?brand= view, else the words searched
+  const missTerm = searchTerm(aliasNote ? aliasNote.name : searchQuery === "*" ? selectedBrands[0] : searchQuery);
 
   const hasActiveFilters = (selectedBrands.length > 0) || (selectedGenres.length > 0) || selectedType || sortBy !== "relevance";
 
@@ -565,6 +586,11 @@ function Search({ embedded = false }) {
                   <p className="text-sm text-slate-600 mt-2">
                     Tip: Use wildcards like sale* or *discount for pattern matching. Wrap in quotes for exact phrases.
                   </p>
+                  {SEARCH_COVERAGE && (
+                    <p className="text-sm text-slate-700">
+                      <Link to="/coverage" className={btn.link}>Which brands do we track?&nbsp;→</Link>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -615,12 +641,13 @@ function Search({ embedded = false }) {
               {!loading && !searchError && allNotifications.length === 0 && (
                 <div className="text-center py-16">
                   <p className="text-slate-600 text-lg">
-                    No pushes found for "<span className="font-semibold">{searchQuery}</span>"
+                    No pushes found for "<span className="font-semibold">{missTerm || searchQuery}</span>"
                   </p>
                   <button
                     onClick={() => {
                       setHasSearched(false);
                       setSearchQuery("");
+                      setAliasNote(null);
                       clearFilters();
                       setUrlParams(new URLSearchParams(), { replace: true });
                     }}
@@ -628,6 +655,25 @@ function Search({ embedded = false }) {
                   >
                     Try another search
                   </button>
+                  {/* A miss may be a brand we don't track yet (audit 2026-12-29, C2): check it or ask for it. */}
+                  {SEARCH_COVERAGE && (
+                    <div className="mx-auto mt-8 max-w-xl space-y-4 border-t border-slate-200 pt-6">
+                      <p className="text-base text-slate-700">Looking for a brand?</p>
+                      <div className="flex flex-wrap items-center justify-center gap-3">
+                        <Link to={coverageHref(missTerm)} className={btnSecondary}>
+                          Check which brands we track
+                        </Link>
+                        {!requestOpen && (
+                          <button type="button" onClick={() => setRequestOpen(true)} className={btnSecondary}>
+                            Request this brand
+                          </button>
+                        )}
+                      </div>
+                      {requestOpen && (
+                        <AskToAdd initial={missTerm} page="search" idPrefix="search-req" title="Request this brand" button="Request this brand" />
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -731,6 +777,11 @@ function Search({ embedded = false }) {
                   {/* Results line: never a count of pushes (outward rule: no absolute push counts; real-data UX
                       test 2026-12-19 found "Found 64 pushes" here). */}
                   <div ref={resultsTop} className="mb-6 scroll-mt-20 text-center">
+                    {aliasNote && (
+                      <p className="mb-1 text-base text-slate-800">
+                        {aliasNote.typed} is {aliasNote.name}: its latest pushes.
+                      </p>
+                    )}
                     {filteredNotifications.length > 0 && (
                       <p className="text-slate-600 text-sm">
                         {sortBy === "date" ? "Newest first" : "Closest matches first"}{selectedBrands.length || selectedGenres.length || selectedType ? ", filters applied" : ""}.
