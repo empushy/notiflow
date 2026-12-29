@@ -45,7 +45,7 @@ export function pct(v, digits = 0) {
   return `${p.toFixed(digits)}%`;
 }
 
-// 15 -> "15:00", 19.5 -> "19:30" (Irish time)
+// 15 -> "15:00", 19.5 -> "19:30" (UTC)
 export function hour(v) {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return "-";
   const h = Math.floor(Number(v));
@@ -97,14 +97,6 @@ export function middleHalf(cell, fmt) {
   return `middle half ${fmt(cell.p25)} to ${fmt(cell.p75)}`;
 }
 
-const REASONS = {
-  min_apps: "withheld: too few apps in this market and window",
-  dominance: "withheld: one sender dominates",
-  time_unreliable: "withheld: send times are not reliable in this period",
-};
-export function withheld(reason) {
-  return REASONS[reason] || "withheld for this market and window";
-}
 
 // ------------------------------------------------------------------ key + API
 export function keyFromHash(hash) {

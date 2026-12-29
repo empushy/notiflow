@@ -20,7 +20,6 @@ import {
   range,
   saveKey,
   times,
-  withheld,
 } from "../../utils/demo";
 
 const h2 = "font-extrabold text-xl sm:text-2xl text-slate-950";
@@ -90,7 +89,7 @@ function HourProfile({ hours, peak }) {
   const max = Math.max(...hours, 0.0001);
   return (
     <div>
-      <div className="flex items-end gap-[2px] h-24" role="img" aria-label={`Send-hour profile, busiest hour ${hour(peak)} Irish time`}>
+      <div className="flex items-end gap-[2px] h-24" role="img" aria-label={`Send-hour profile, busiest hour ${hour(peak)} UTC`}>
         {hours.map((s, h) => (
           <div key={h} className={`flex-1 rounded-t ${h === peak ? "bg-pink-700" : "bg-slate-300"}`} style={{ height: `${Math.max(2, (100 * s) / max)}%` }} title={`${hour(h)}: ${pct(s)}`} />
         ))}
@@ -111,7 +110,7 @@ function Pulse({ snap, market }) {
   const o = snap.overview?.[market];
   const ref = snap.overview?.[snap.reference?.key];
   if (!o) return <Missing />;
-  const keys = Object.keys(METRIC_LABELS).filter((k) => o.metrics?.[k]);
+  const keys = Object.keys(METRIC_LABELS).filter((k) => o.metrics?.[k] && !o.metrics[k].suppressed);
   const sh = o.metrics?.send_hour;
   return (
     <div className="space-y-4">
@@ -125,8 +124,8 @@ function Pulse({ snap, market }) {
               <Stat
                 key={k}
                 label={METRIC_LABELS[k].title}
-                value={c.suppressed ? "withheld" : f(c.median)}
-                sub={k === "length" && !c.suppressed ? `middle half ${Math.round(c.p25)}-${Math.round(c.p75)} characters` : middleHalf(c, f)}
+                value={f(c.median)}
+                sub={k === "length" ? `middle half ${Math.round(c.p25)}-${Math.round(c.p75)} characters` : middleHalf(c, f)}
                 compare={r && !r.suppressed ? `${snap.reference.label}: ${f(r.median)}` : null}
               />
             );
@@ -134,7 +133,7 @@ function Pulse({ snap, market }) {
         </div>
       </Panel>
       {sh?.hours && (
-        <Panel title="When the average app sends (Irish time)" cov={o.coverage} note={`Busiest hour: ${hour(sh.peak_hour)}. Each app counts equally.`}>
+        <Panel title="When the average app sends (UTC)" cov={o.coverage} note={`Busiest hour: ${hour(sh.peak_hour)}. Each app counts equally.`}>
           <HourProfile hours={sh.hours} peak={sh.peak_hour} />
         </Panel>
       )}
@@ -145,7 +144,7 @@ function Pulse({ snap, market }) {
 function Offers({ snap, market }) {
   const o = snap.offers?.[market];
   if (!o) return <Missing />;
-  if (!o.available) return <Panel title="Offers" cov={o.coverage}><p className="text-slate-800">{o.reason}</p></Panel>;
+  if (!o.available) return null;
   const types = Object.entries(OFFER_TYPES).map(([k, label]) => ({ label, share: o.type_share?.[k] || 0 }));
   const depth = o.discount_depth || {};
   return (
@@ -161,13 +160,9 @@ function Offers({ snap, market }) {
       </Panel>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {["28d", "2025-26"].map((w) =>
-          depth[w] ? (
+          depth[w] && !depth[w].suppressed ? (
             <Panel key={w} title={`Discount depth, ${range(depth[w].window_start, depth[w].window_end)}`} cov={depth[w].coverage}>
-              {depth[w].suppressed ? (
-                <p className="text-slate-800">{withheld(depth[w].suppressed_reason)}</p>
-              ) : (
-                <Stat label="Median % off named" value={`${depth[w].median}%`} sub={`middle half ${depth[w].p25}% to ${depth[w].p75}%`} />
-              )}
+              <Stat label="Median % off named" value={`${depth[w].median}%`} sub={`middle half ${depth[w].p25}% to ${depth[w].p75}%`} />
             </Panel>
           ) : null
         )}
@@ -185,14 +180,14 @@ function Patterns({ snap, market }) {
     <div className="space-y-4">
       <Panel title="Templates" cov={t.coverage} note="A template is wording an app reuses with only names, numbers, prices, products or dates changed.">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Stat label="Pushes from a template (median app)" value={ts.suppressed ? "withheld" : pct(ts.median)} sub={middleHalf(ts, (v) => pct(v))} />
+          {!ts.suppressed && <Stat label="Pushes from a template (median app)" value={pct(ts.median)} sub={middleHalf(ts, (v) => pct(v))} />}
           <Stat label="Pushes repeating a template word for word" value={pct(t.verbatim_share_median)} sub="median app" />
           <Stat label="Distinct templates per push" value={t.templates_per_100_median == null ? "-" : (t.templates_per_100_median / 100).toFixed(2)} sub="median app" />
         </div>
       </Panel>
-      {c && (
+      {c && c.available && (
         <Panel title="Campaigns" beta cov={c.coverage} note="Beta: campaigns are grouped automatically and the grouping misses some, so read these as lower bounds.">
-          {c.available ? (
+          {(
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Stat label="Pushes per campaign" value={c.touches_median?.toFixed(1)} sub="median campaign" />
               <Stat label="Campaign length" value={`${c.duration_days_median?.toFixed(1)} days`} sub="median campaign" />
@@ -201,8 +196,6 @@ function Patterns({ snap, market }) {
               <Stat label="Apps testing copy variants" value={pct(c.apps_with_copy_variants_share)} sub="share of apps" />
               <Stat label="Campaigns using variants" value={pct(c.variant_campaign_share_median)} sub="median app" />
             </div>
-          ) : (
-            <p className="text-slate-800">{c.reason}</p>
           )}
         </Panel>
       )}
@@ -233,7 +226,7 @@ function IndexChart({ index, rule }) {
 function Alerts({ snap, market }) {
   const a = snap.alerts?.[market];
   if (!a) return <Missing />;
-  if (!a.available) return <Panel title="Market alerts"><p className="text-slate-800">{a.reason}</p></Panel>;
+  if (!a.available) return null;
   return (
     <div className="space-y-4">
       <Panel
@@ -276,7 +269,7 @@ function Example({ e }) {
       <div className="flex flex-wrap items-baseline gap-x-2 text-[13px] text-slate-600">
         <span className="font-bold text-slate-900">{e.brand}</span>
         <span>
-          {e.date}, {e.local_time}
+          {e.date}, {e.time_utc} UTC
         </span>
         <span className="ml-auto uppercase font-semibold">{e.lang}</span>
       </div>
@@ -311,7 +304,9 @@ function Language({ snap, examples, market }) {
         </Panel>
       )}
       <Panel title="Example pushes" badge="approved example set" note={examples.examples_note}>
-        <p className="text-sm text-slate-700 mb-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">{examples.repeat_labels?.note}</p>
+        {examples.repeat_labels?.note && (
+          <p className="text-sm text-slate-700 mb-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">{examples.repeat_labels.note}</p>
+        )}
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {(examples.examples || []).map((e) => (
             <Example key={e.id} e={e} />

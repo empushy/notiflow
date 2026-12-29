@@ -1,7 +1,7 @@
 // Unit tests for the demo dashboard helpers (no browser, no data): node --test src/utils/demo.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { coverageText, day, hour, indexText, keyFromHash, middleHalf, pct, range, times, withheld } from "./demo.js";
+import { coverageText, day, hour, indexText, keyFromHash, middleHalf, pct, range, times } from "./demo.js";
 
 test("percentages and hours", () => {
   assert.equal(pct(0.3973), "40%");
@@ -29,14 +29,12 @@ test("dates and ranges", () => {
   assert.equal(range("2025-01-27", "2026-04-24"), "27 Jan 2025-24 Apr 2026");
 });
 
-test("coverage labels and withheld cells", () => {
+test("coverage labels", () => {
   assert.equal(coverageText({ label: "partial", skewed: true }), "coverage: partial, skewed");
   assert.equal(coverageText({ label: "good", skewed: false }), "coverage: good");
   assert.equal(coverageText(null), "coverage: not graded");
   assert.equal(middleHalf({ suppressed: true }, pct), null);
   assert.equal(middleHalf({ suppressed: false, p25: 0.1, p75: 0.5 }, (v) => pct(v)), "middle half 10% to 50%");
-  assert.match(withheld("dominance"), /one sender dominates/);
-  assert.match(withheld("anything"), /withheld/);
 });
 
 test("key from the link fragment", () => {
