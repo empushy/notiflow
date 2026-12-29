@@ -37,9 +37,13 @@ test("landing: one message plus one supporting section; the detail moved, not de
   assert.match(src("./components/ui/LandingDetail.jsx"), /Four ways in/);
 });
 
-test("Explore > Email signed out: one sign-up chip and one line, no padlock per chip or card", () => {
+test("Explore > Email signed out: one sign-up chip and one line, no padlock per filter chip", () => {
   const page = src("./pages/explore/ExploreEmail.jsx");
-  assert.ok(!page.includes("LockIcon"), "no padlocks on the email page");
+  // Audit 2026-12-29 (B): gated views show a small lock before the click (in the one line and on a locked card's
+  // "Free with an account"), but the filter chips stay one sign-up chip with no padlocks.
+  const filters = page.slice(page.indexOf("function Filters("), page.indexOf("function Message("));
+  assert.ok(!filters.includes("LockIcon"), "no padlocks on the filter chips");
+  assert.match(page, /aria-label=\{`\$\{v\.title\}, \$\{v\.need === "paid" \? "part of Watchlist" : "free account needed"\}`\}/);
   assert.match(page, /export const MORE_WITH_ACCOUNT = "More markets and look-backs with a free account";/);
   assert.match(page, /With a free account: \{links\(more\)\}/);
 });

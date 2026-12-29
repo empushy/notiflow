@@ -8,8 +8,14 @@
 // - Keyboard: arrows move, Enter picks, Escape closes. Rows are 44 px tall for touch. The list never grows past
 //   the viewport (max-height from the dynamic viewport, scrolls inside).
 //   <BrandCombobox id="x" label="Brand" search={(q) => Promise<[{name, slug, market}]>} onPick={(b) => ...} exclude={[slug]} />
+// - Aliases (audit 2026-12-29): "Penneys" also finds Primark, and one brand under two names (Irish Times / The Irish
+//   Times) shows once (utils/brandAliases.js). On a miss, a link to /coverage to check or request the brand
+//   (SEARCH_COVERAGE).
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { filterBrands, recentBrands } from "../../utils/brands";
+import { dedupeBrands, searchWithAliases } from "../../utils/brandAliases";
+import { SEARCH_COVERAGE } from "../../flags.js";
 
 export default function BrandCombobox({
   id,
@@ -60,7 +66,7 @@ export default function BrandCombobox({
     let live = true;
     setSearching(true);
     const t = setTimeout(() => {
-      Promise.resolve(search(text))
+      searchWithAliases(search, text)
         .then((items) => live && setHits({ q: text, items: items || [] }))
         .catch(() => live && setHits({ q: text, items: [] }))
         .finally(() => live && setSearching(false));
@@ -92,7 +98,8 @@ export default function BrandCombobox({
   }, [open, q, hasSuggest, suggestKey]);
 
   const groups = useMemo(() => {
-    if (q.trim()) return filterBrands(hasSearch ? hits.items : brands, q, { exclude });
+    // Alias hits (flagged `alias`) pass the letter filter: "Penneys" lists Primark.
+    if (q.trim()) return filterBrands(hasSearch ? hits.items : dedupeBrands(brands), q, { exclude });
     if (hasSuggest) {
       const items = tops.key === suggestKey ? tops.items.filter((b) => !exclude.includes(b.slug)) : [];
       return items.length ? [{ market: suggestLabel, items }] : [];
@@ -149,6 +156,7 @@ export default function BrandCombobox({
   else if (!text && hasSuggest && (tops.loading || tops.key !== suggestKey)) hint = "Loading brands…";
   else if (text && hasSearch && text.length < minChars) hint = "Keep typing…";
   else if (text) hint = "No brand matches. Try other letters.";
+  const missed = hint === "No brand matches. Try other letters.";
 
   return (
     <div ref={wrap} className={`relative ${className}`}>
@@ -186,6 +194,15 @@ export default function BrandCombobox({
           className="absolute left-0 right-0 top-full z-50 mt-1 max-h-[min(22rem,calc(100dvh-12rem))] overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
         >
           {hint ? <p className="px-3 py-2.5 text-sm text-slate-600">{hint}</p> : null}
+          {SEARCH_COVERAGE && missed ? (
+            <Link
+              to={`/coverage?q=${encodeURIComponent(text)}`}
+              onMouseDown={(e) => e.preventDefault()}
+              className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-semibold text-pink-700 hover:bg-pink-50 hover:underline"
+            >
+              Not tracked yet? Request {text}&nbsp;→
+            </Link>
+          ) : null}
           {groups.map((g) => (
             <div key={g.market} role="group" aria-labelledby={`${listId}-g-${g.market.replace(/\W+/g, "")}`}>
               <p id={`${listId}-g-${g.market.replace(/\W+/g, "")}`} className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-600">

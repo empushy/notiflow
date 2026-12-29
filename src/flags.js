@@ -99,6 +99,9 @@ export const EMAIL_INSIGHTS = onByDefault(() => import.meta.env.VITE_FEATURE_EMA
 export const COVERAGE_CHECK = onByDefault(() => import.meta.env.VITE_FEATURE_COVERAGE_CHECK);
 export const CSV_EXPORT = onByDefault(() => import.meta.env.VITE_FEATURE_CSV_EXPORT);
 export const MESSAGE_EXPORT = onByDefault(() => import.meta.env.VITE_FEATURE_MESSAGE_EXPORT);
+// Search coverage (audit 2026-12-29, C2): links from Search and brand pickers to /coverage, and "Request this brand"
+// on a search miss (POST /web/coverage/request). Needs COVERAGE_CHECK. Default ON ("0" = off).
+export const SEARCH_COVERAGE = COVERAGE_CHECK && onByDefault(() => import.meta.env.VITE_FEATURE_SEARCH_COVERAGE);
 // Coming up (2026-12-20): a card on Watch home and watched brand pages with what brands did at this point last year,
 // on this year's calendar (next 4 weeks). Watchlist: the watched brands; free and signed out: a sector view without
 // brand names. Off unless "1"; the API's WATCH_COMING_UP_ENABLED decides whether there is data.
@@ -133,6 +136,7 @@ export const DEFAULT_ON = [
   "CAMPAIGN_INSIGHTS", "DEMO", "PARTNER_KIT", "PUSH_PAGES", "TRACKER_DIGEST", "WEEKLY_BRIEF",
   "EMAIL_PUBLIC_CHART",
   "MARKET_PICKERS",
+  "SEARCH_COVERAGE",
 ];
 
 export const FLAGS = {
@@ -165,4 +169,5 @@ export const FLAGS = {
   WATCHLIST_SALE7D,
   EMAIL_PUBLIC_CHART,
   MARKET_PICKERS,
+  SEARCH_COVERAGE,
 };

@@ -11,7 +11,7 @@ test("outside a Vite build (env unset) only the launched flags are on", () => {
     ["CAMPAIGN_INSIGHTS", "COMING_UP", "COPY_CHECK", "COVERAGE_CHECK", "CSV_EXPORT", "DATA_CARD", "DEMO", "EMAIL_INSIGHTS",
       "EMAIL_SENDERS", "GLANCE", "MESSAGE_EXPORT", "METHODOLOGY", "PARTNER_KIT", "PUSH_PAGES", "TRACKER", "TRACKER_COPY_CHECK",
       "TRACKER_DIGEST", "TRACKER_EXPORT", "WATCHLIST", "WATCHLIST_HIDE_SHORT_BASELINE", "WATCHLIST_SALE7D", "WEEKLY_BRIEF",
-      "MARKET_PICKERS", "EMAIL_PUBLIC_CHART"].sort(),
+      "MARKET_PICKERS", "EMAIL_PUBLIC_CHART", "SEARCH_COVERAGE"].sort(),
   );
   // 2026-12-19 (Kieran): the brand tracker is live in code; export and copy check passed the real-data check and are
   // on with it. Alerts (failed the quality check), the digest preview, billing and the market tracker stay off.

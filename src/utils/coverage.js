@@ -54,11 +54,13 @@ export async function suggestBrands(apiUrl, q, fetchImpl = globalThis.fetch) {
   return (body.brands || []).slice(0, 8);
 }
 
-export async function askToAdd(apiUrl, { brand, market, email, consent, query, honeypot }, fetchImpl = globalThis.fetch) {
+// `page` says where the request was made ("coverage" or "search", audit 2026-12-29); an API that does not know the
+// field ignores it.
+export async function askToAdd(apiUrl, { brand, market, email, consent, query, honeypot, page }, fetchImpl = globalThis.fetch) {
   const r = await fetchImpl(`${apiUrl}/web/coverage/request`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ brand, market, email: email || undefined, consent: Boolean(consent), query, company_site: honeypot || undefined }),
+    body: JSON.stringify({ brand, market, email: email || undefined, consent: Boolean(consent), query, company_site: honeypot || undefined, page: page || undefined }),
   });
   if (r.ok) return { ok: true };
   let msg = "";

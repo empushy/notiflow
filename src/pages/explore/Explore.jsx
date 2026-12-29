@@ -26,7 +26,7 @@ import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../..
 import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExplore } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
-import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS, SEARCH_COVERAGE } from "../../flags.js";
 import { EXPLORE_TABS, MAIN_NAV, exploreTabs, withKeptFilters } from "../../nav.js";
 import {
   TAB_FILTERS, askedSector, cardScope, exploreBrandByKey, loadMeta, readFilters, retryText, searchExploreBrands, sectorLinkState, signedOutView,
@@ -301,8 +301,12 @@ export function ExploreRankings() {
 export function ExploreSearch() {
   const { isAuthenticated, isLoading } = useAuth0();
   const { pathname, search } = useLocation();
+  // Signed out (audit 2026-12-29, C2): the coverage check is open to everyone, so it is the next step from the gate
+  // (the brand pages need an account).
+  const openCoverage = SEARCH_COVERAGE && !isAuthenticated && !isLoading;
+  const next = openCoverage ? { to: "/coverage", label: "Check which brands we track" } : { to: "/watch/brands", label: "Open one brand's page" };
   return (
-    <ExploreShell path="/explore/search" title="Explore: search pushes" next={{ to: "/watch/brands", label: "Open one brand's page" }}>
+    <ExploreShell path="/explore/search" title="Explore: search pushes" next={next}>
       {isLoading ? (
         <LoadingState label="Loading…" />
       ) : isAuthenticated ? (
