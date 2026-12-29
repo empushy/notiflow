@@ -221,12 +221,14 @@
           "at": "2026-12-03T17:03:12.000Z",
           "text": "Mícheál Lehane. Minister holding on by her fingertips as CUH chief's closing words at PAC send shiver through spine of Government."
         }
-      ]
+      ],
+      "busiest_note": null,
+      "every_day": true
     },
     {
       "name": "The Irish Times",
       "slug": "the-irish-times",
-      "active_day_share": 0.5,
+      "active_day_share": 1,
       "coverage_label": "Coverage: fair (pushes on at least half the days); read as directional",
       "busiest_hour": 13,
       "busiest_day": {
@@ -430,7 +432,9 @@
           "at": "2026-12-19T20:23:34.000Z",
           "text": "Citizenship Bill Debate. If Ireland wants lower immigration, will it accept lower foreign investment along with it?."
         }
-      ]
+      ],
+      "busiest_note": null,
+      "every_day": true
     }
   ]
 }

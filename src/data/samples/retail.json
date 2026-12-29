@@ -647,7 +647,9 @@
           "at": "2026-12-04T18:01:28.000Z",
           "text": "Etsy's most sought-after-gifts 🎁. Snap up original presents from the Top 100 Holiday Gifts collection."
         }
-      ]
+      ],
+      "busiest_note": "steady",
+      "every_day": false
     }
   ]
 }

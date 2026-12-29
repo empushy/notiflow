@@ -1,89 +1,206 @@
-channel,market,metric,period,value,unit
-mobile and web push,Books & comics,weekly_index,week of 2026-11-02,109,"index, 100 = the market's usual week"
-mobile and web push,Books & comics,weekly_index,week of 2026-11-09,94,"index, 100 = the market's usual week"
-mobile and web push,Books & comics,weekly_index,week of 2026-11-16,112,"index, 100 = the market's usual week"
-mobile and web push,Books & comics,weekly_index,week of 2026-11-23,99,"index, 100 = the market's usual week"
-mobile and web push,Books & comics,weekly_index,week of 2026-11-30,103,"index, 100 = the market's usual week"
-mobile and web push,Books & comics,weekly_index,week of 2026-12-07,77,"index, 100 = the market's usual week"
-mobile and web push,Books & comics,weekly_index,week of 2026-12-14,87,"index, 100 = the market's usual week"
-mobile and web push,Books & comics,weekly_index,week of 2026-12-21,118,"index, 100 = the market's usual week"
-mobile and web push,Books & comics,offer_share,last 8w,0.017,"share of pushes naming a price, % off or code"
-mobile and web push,Books & comics,emoji_share,last 8w,0.568,share of pushes with an emoji
-mobile and web push,Games,weekly_index,week of 2026-11-02,104,"index, 100 = the market's usual week"
-mobile and web push,Games,weekly_index,week of 2026-11-09,116,"index, 100 = the market's usual week"
-mobile and web push,Games,weekly_index,week of 2026-11-16,118,"index, 100 = the market's usual week"
-mobile and web push,Games,weekly_index,week of 2026-11-23,101,"index, 100 = the market's usual week"
-mobile and web push,Games,weekly_index,week of 2026-11-30,91,"index, 100 = the market's usual week"
-mobile and web push,Games,weekly_index,week of 2026-12-07,89,"index, 100 = the market's usual week"
-mobile and web push,Games,weekly_index,week of 2026-12-14,95,"index, 100 = the market's usual week"
-mobile and web push,Games,weekly_index,week of 2026-12-21,86,"index, 100 = the market's usual week"
-mobile and web push,Games,offer_share,last 8w,0.005,"share of pushes naming a price, % off or code"
-mobile and web push,Games,emoji_share,last 8w,0.639,share of pushes with an emoji
-mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-02,114,"index, 100 = the market's usual week"
-mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-09,89,"index, 100 = the market's usual week"
-mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-16,95,"index, 100 = the market's usual week"
-mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-23,103,"index, 100 = the market's usual week"
-mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-30,95,"index, 100 = the market's usual week"
-mobile and web push,Lifestyle & health,weekly_index,week of 2026-12-07,96,"index, 100 = the market's usual week"
-mobile and web push,Lifestyle & health,weekly_index,week of 2026-12-14,107,"index, 100 = the market's usual week"
-mobile and web push,Lifestyle & health,weekly_index,week of 2026-12-21,103,"index, 100 = the market's usual week"
-mobile and web push,Lifestyle & health,offer_share,last 8w,0.003,"share of pushes naming a price, % off or code"
-mobile and web push,Lifestyle & health,emoji_share,last 8w,0.708,share of pushes with an emoji
-mobile and web push,News & weather,weekly_index,week of 2026-11-02,118,"index, 100 = the market's usual week"
-mobile and web push,News & weather,weekly_index,week of 2026-11-09,106,"index, 100 = the market's usual week"
-mobile and web push,News & weather,weekly_index,week of 2026-11-16,111,"index, 100 = the market's usual week"
-mobile and web push,News & weather,weekly_index,week of 2026-11-23,106,"index, 100 = the market's usual week"
-mobile and web push,News & weather,weekly_index,week of 2026-11-30,93,"index, 100 = the market's usual week"
-mobile and web push,News & weather,weekly_index,week of 2026-12-07,100,"index, 100 = the market's usual week"
-mobile and web push,News & weather,weekly_index,week of 2026-12-14,90,"index, 100 = the market's usual week"
-mobile and web push,News & weather,weekly_index,week of 2026-12-21,77,"index, 100 = the market's usual week"
-mobile and web push,News & weather,offer_share,last 8w,0.033,"share of pushes naming a price, % off or code"
-mobile and web push,News & weather,emoji_share,last 8w,0.005,share of pushes with an emoji
-mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-02,107,"index, 100 = the market's usual week"
-mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-09,94,"index, 100 = the market's usual week"
-mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-16,91,"index, 100 = the market's usual week"
-mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-23,93,"index, 100 = the market's usual week"
-mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-30,90,"index, 100 = the market's usual week"
-mobile and web push,Shopping & beauty,weekly_index,week of 2026-12-07,115,"index, 100 = the market's usual week"
-mobile and web push,Shopping & beauty,weekly_index,week of 2026-12-14,104,"index, 100 = the market's usual week"
-mobile and web push,Shopping & beauty,weekly_index,week of 2026-12-21,106,"index, 100 = the market's usual week"
-mobile and web push,Shopping & beauty,offer_share,last 8w,0.339,"share of pushes naming a price, % off or code"
-mobile and web push,Shopping & beauty,emoji_share,last 8w,0.656,share of pushes with an emoji
-mobile and web push,Entertainment & video,weekly_index,week of 2026-11-02,96,"index, 100 = the market's usual week"
-mobile and web push,Entertainment & video,weekly_index,week of 2026-11-09,94,"index, 100 = the market's usual week"
-mobile and web push,Entertainment & video,weekly_index,week of 2026-11-16,103,"index, 100 = the market's usual week"
-mobile and web push,Entertainment & video,weekly_index,week of 2026-11-23,97,"index, 100 = the market's usual week"
-mobile and web push,Entertainment & video,weekly_index,week of 2026-11-30,106,"index, 100 = the market's usual week"
-mobile and web push,Entertainment & video,weekly_index,week of 2026-12-07,97,"index, 100 = the market's usual week"
-mobile and web push,Entertainment & video,weekly_index,week of 2026-12-14,97,"index, 100 = the market's usual week"
-mobile and web push,Entertainment & video,weekly_index,week of 2026-12-21,111,"index, 100 = the market's usual week"
-mobile and web push,Entertainment & video,offer_share,last 8w,0.088,"share of pushes naming a price, % off or code"
-mobile and web push,Entertainment & video,emoji_share,last 8w,0.761,share of pushes with an emoji
-mobile and web push,All markets,hour_share,"00:00 Irish time, last 8w",0.009,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"01:00 Irish time, last 8w",0.012,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"02:00 Irish time, last 8w",0.019,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"03:00 Irish time, last 8w",0.015,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"04:00 Irish time, last 8w",0.018,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"05:00 Irish time, last 8w",0.025,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"06:00 Irish time, last 8w",0.033,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"07:00 Irish time, last 8w",0.041,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"08:00 Irish time, last 8w",0.064,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"09:00 Irish time, last 8w",0.065,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"10:00 Irish time, last 8w",0.057,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"11:00 Irish time, last 8w",0.056,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"12:00 Irish time, last 8w",0.058,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"13:00 Irish time, last 8w",0.056,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"14:00 Irish time, last 8w",0.054,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"15:00 Irish time, last 8w",0.052,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"16:00 Irish time, last 8w",0.057,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"17:00 Irish time, last 8w",0.048,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"18:00 Irish time, last 8w",0.044,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"19:00 Irish time, last 8w",0.073,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"20:00 Irish time, last 8w",0.073,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"21:00 Irish time, last 8w",0.035,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"22:00 Irish time, last 8w",0.023,share of pushes sent in this hour
-mobile and web push,All markets,hour_share,"23:00 Irish time, last 8w",0.015,share of pushes sent in this hour
-email,All markets,daypart_share,"Night (0-6), last 8w",0.105,share of emails landing in this part of the day
-email,All markets,daypart_share,"Morning (6-12), last 8w",0.56,share of emails landing in this part of the day
-email,All markets,daypart_share,"Afternoon (12-18), last 8w",0.221,share of emails landing in this part of the day
-email,All markets,daypart_share,"Evening (18-24), last 8w",0.114,share of emails landing in this part of the day
+channel,market,metric,period,value,unit,brand
+mobile and web push,Books & comics,weekly_index,week of 2026-11-02,109,"index, 100 = the market's usual week",
+mobile and web push,Books & comics,weekly_index,week of 2026-11-09,94,"index, 100 = the market's usual week",
+mobile and web push,Books & comics,weekly_index,week of 2026-11-16,112,"index, 100 = the market's usual week",
+mobile and web push,Books & comics,weekly_index,week of 2026-11-23,99,"index, 100 = the market's usual week",
+mobile and web push,Books & comics,weekly_index,week of 2026-11-30,103,"index, 100 = the market's usual week",
+mobile and web push,Books & comics,weekly_index,week of 2026-12-07,77,"index, 100 = the market's usual week",
+mobile and web push,Books & comics,weekly_index,week of 2026-12-14,87,"index, 100 = the market's usual week",
+mobile and web push,Books & comics,weekly_index,week of 2026-12-21,118,"index, 100 = the market's usual week",
+mobile and web push,Books & comics,offer_share,last 8w,0.017,"share of pushes naming a price, % off or code",
+mobile and web push,Books & comics,emoji_share,last 8w,0.568,share of pushes with an emoji,
+mobile and web push,Games,weekly_index,week of 2026-11-02,104,"index, 100 = the market's usual week",
+mobile and web push,Games,weekly_index,week of 2026-11-09,116,"index, 100 = the market's usual week",
+mobile and web push,Games,weekly_index,week of 2026-11-16,118,"index, 100 = the market's usual week",
+mobile and web push,Games,weekly_index,week of 2026-11-23,101,"index, 100 = the market's usual week",
+mobile and web push,Games,weekly_index,week of 2026-11-30,91,"index, 100 = the market's usual week",
+mobile and web push,Games,weekly_index,week of 2026-12-07,89,"index, 100 = the market's usual week",
+mobile and web push,Games,weekly_index,week of 2026-12-14,95,"index, 100 = the market's usual week",
+mobile and web push,Games,weekly_index,week of 2026-12-21,86,"index, 100 = the market's usual week",
+mobile and web push,Games,offer_share,last 8w,0.005,"share of pushes naming a price, % off or code",
+mobile and web push,Games,emoji_share,last 8w,0.639,share of pushes with an emoji,
+mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-02,114,"index, 100 = the market's usual week",
+mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-09,89,"index, 100 = the market's usual week",
+mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-16,95,"index, 100 = the market's usual week",
+mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-23,103,"index, 100 = the market's usual week",
+mobile and web push,Lifestyle & health,weekly_index,week of 2026-11-30,95,"index, 100 = the market's usual week",
+mobile and web push,Lifestyle & health,weekly_index,week of 2026-12-07,96,"index, 100 = the market's usual week",
+mobile and web push,Lifestyle & health,weekly_index,week of 2026-12-14,107,"index, 100 = the market's usual week",
+mobile and web push,Lifestyle & health,weekly_index,week of 2026-12-21,103,"index, 100 = the market's usual week",
+mobile and web push,Lifestyle & health,offer_share,last 8w,0.003,"share of pushes naming a price, % off or code",
+mobile and web push,Lifestyle & health,emoji_share,last 8w,0.708,share of pushes with an emoji,
+mobile and web push,News & weather,weekly_index,week of 2026-11-02,118,"index, 100 = the market's usual week",
+mobile and web push,News & weather,weekly_index,week of 2026-11-09,106,"index, 100 = the market's usual week",
+mobile and web push,News & weather,weekly_index,week of 2026-11-16,111,"index, 100 = the market's usual week",
+mobile and web push,News & weather,weekly_index,week of 2026-11-23,106,"index, 100 = the market's usual week",
+mobile and web push,News & weather,weekly_index,week of 2026-11-30,93,"index, 100 = the market's usual week",
+mobile and web push,News & weather,weekly_index,week of 2026-12-07,100,"index, 100 = the market's usual week",
+mobile and web push,News & weather,weekly_index,week of 2026-12-14,90,"index, 100 = the market's usual week",
+mobile and web push,News & weather,weekly_index,week of 2026-12-21,77,"index, 100 = the market's usual week",
+mobile and web push,News & weather,offer_share,last 8w,0.033,"share of pushes naming a price, % off or code",
+mobile and web push,News & weather,emoji_share,last 8w,0.005,share of pushes with an emoji,
+mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-02,107,"index, 100 = the market's usual week",
+mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-09,94,"index, 100 = the market's usual week",
+mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-16,91,"index, 100 = the market's usual week",
+mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-23,93,"index, 100 = the market's usual week",
+mobile and web push,Shopping & beauty,weekly_index,week of 2026-11-30,90,"index, 100 = the market's usual week",
+mobile and web push,Shopping & beauty,weekly_index,week of 2026-12-07,115,"index, 100 = the market's usual week",
+mobile and web push,Shopping & beauty,weekly_index,week of 2026-12-14,104,"index, 100 = the market's usual week",
+mobile and web push,Shopping & beauty,weekly_index,week of 2026-12-21,106,"index, 100 = the market's usual week",
+mobile and web push,Shopping & beauty,offer_share,last 8w,0.339,"share of pushes naming a price, % off or code",
+mobile and web push,Shopping & beauty,emoji_share,last 8w,0.656,share of pushes with an emoji,
+mobile and web push,Entertainment & video,weekly_index,week of 2026-11-02,96,"index, 100 = the market's usual week",
+mobile and web push,Entertainment & video,weekly_index,week of 2026-11-09,94,"index, 100 = the market's usual week",
+mobile and web push,Entertainment & video,weekly_index,week of 2026-11-16,103,"index, 100 = the market's usual week",
+mobile and web push,Entertainment & video,weekly_index,week of 2026-11-23,97,"index, 100 = the market's usual week",
+mobile and web push,Entertainment & video,weekly_index,week of 2026-11-30,106,"index, 100 = the market's usual week",
+mobile and web push,Entertainment & video,weekly_index,week of 2026-12-07,97,"index, 100 = the market's usual week",
+mobile and web push,Entertainment & video,weekly_index,week of 2026-12-14,97,"index, 100 = the market's usual week",
+mobile and web push,Entertainment & video,weekly_index,week of 2026-12-21,111,"index, 100 = the market's usual week",
+mobile and web push,Entertainment & video,offer_share,last 8w,0.088,"share of pushes naming a price, % off or code",
+mobile and web push,Entertainment & video,emoji_share,last 8w,0.761,share of pushes with an emoji,
+mobile and web push,All markets,hour_share,"00:00 Irish time, last 8w",0.009,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"01:00 Irish time, last 8w",0.012,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"02:00 Irish time, last 8w",0.019,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"03:00 Irish time, last 8w",0.015,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"04:00 Irish time, last 8w",0.018,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"05:00 Irish time, last 8w",0.025,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"06:00 Irish time, last 8w",0.033,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"07:00 Irish time, last 8w",0.041,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"08:00 Irish time, last 8w",0.064,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"09:00 Irish time, last 8w",0.065,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"10:00 Irish time, last 8w",0.057,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"11:00 Irish time, last 8w",0.056,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"12:00 Irish time, last 8w",0.058,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"13:00 Irish time, last 8w",0.056,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"14:00 Irish time, last 8w",0.054,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"15:00 Irish time, last 8w",0.052,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"16:00 Irish time, last 8w",0.057,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"17:00 Irish time, last 8w",0.048,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"18:00 Irish time, last 8w",0.044,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"19:00 Irish time, last 8w",0.073,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"20:00 Irish time, last 8w",0.073,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"21:00 Irish time, last 8w",0.035,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"22:00 Irish time, last 8w",0.023,share of pushes sent in this hour,
+mobile and web push,All markets,hour_share,"23:00 Irish time, last 8w",0.015,share of pushes sent in this hour,
+email,All markets,daypart_share,"Night (0-6), last 8w",0.105,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Morning (6-12), last 8w",0.56,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Afternoon (12-18), last 8w",0.221,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Evening (18-24), last 8w",0.114,share of emails landing in this part of the day,
+mobile push,News & weather,daily_index,2026-12-01,200,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-02,133,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-03,156,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-04,133,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-05,133,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-06,67,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-07,89,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-08,178,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-09,178,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-10,111,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-11,111,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-12,67,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-13,67,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-14,111,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-15,67,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-16,111,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-17,222,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-18,133,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-19,133,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-20,22,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-21,111,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-22,89,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-23,67,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-24,22,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-25,22,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-26,44,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-27,22,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,daily_index,2026-12-28,111,"index, 100 = the brand's own average day",RTÉ News
+mobile push,News & weather,days_with_a_push,last 4 weeks,1,share of days with at least one push,RTÉ News
+mobile push,News & weather,busiest_hour,last 4 weeks,11,"hour of day, Irish time",RTÉ News
+mobile push,News & weather,types_share,last 4 weeks,0.7,share of pushes: News / editorial (at least),RTÉ News
+mobile push,News & weather,context_share,last 4 weeks,0.24,share of pushes: Person,RTÉ News
+mobile push,News & weather,context_share,last 4 weeks,0.18,share of pushes: Event,RTÉ News
+mobile push,News & weather,context_share,last 4 weeks,0.09,share of pushes: Crime,RTÉ News
+mobile push,News & weather,triggers_share,last 4 weeks,0.63,share of pushes: Breaking News,RTÉ News
+mobile push,News & weather,triggers_share,last 4 weeks,0.19,share of pushes: News,RTÉ News
+mobile push,News & weather,triggers_share,last 4 weeks,0.04,share of pushes: Event Reminder,RTÉ News
+mobile push,News & weather,tone_points,last 4 weeks,15,tone preview in 5-point steps: Alert,RTÉ News
+mobile push,News & weather,tone_points,last 4 weeks,5,tone preview in 5-point steps: Awareness,RTÉ News
+mobile push,News & weather,tone_points,last 4 weeks,5,tone preview in 5-point steps: Informative,RTÉ News
+mobile push,Games,daily_index,2026-12-01,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-02,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-03,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-04,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-05,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-06,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-07,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-08,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-09,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-10,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-11,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-12,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-13,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-14,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-15,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-16,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-17,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-18,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-19,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-20,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-21,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-22,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-23,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-24,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-25,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-26,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-27,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,daily_index,2026-12-28,103,"index, 100 = the brand's own average day",Woodoku
+mobile push,Games,days_with_a_push,last 4 weeks,1,share of days with at least one push,Woodoku
+mobile push,Games,busiest_hour,last 4 weeks,17,"hour of day, Irish time",Woodoku
+mobile push,Games,context_share,last 4 weeks,0.59,share of pushes: Activity,Woodoku
+mobile push,Games,context_share,last 4 weeks,0.14,share of pushes: Time,Woodoku
+mobile push,Games,triggers_share,last 4 weeks,0.72,share of pushes: Engagement,Woodoku
+mobile push,Games,triggers_share,last 4 weeks,0.14,share of pushes: Content Update,Woodoku
+mobile push,Games,triggers_share,last 4 weeks,0.14,share of pushes: Time-based,Woodoku
+mobile push,Games,tone_points,last 4 weeks,45,tone preview in 5-point steps: Call to Action,Woodoku
+mobile push,Games,tone_points,last 4 weeks,30,tone preview in 5-point steps: Excitement,Woodoku
+mobile push,Games,tone_points,last 4 weeks,15,tone preview in 5-point steps: Challenge,Woodoku
+mobile push,Shopping & beauty,daily_index,2026-12-01,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-03,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-04,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-05,0,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-06,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-07,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-08,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-09,0,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-10,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-11,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-12,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-13,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-14,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-15,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-16,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-17,0,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-18,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-19,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-20,0,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-21,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-22,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-23,0,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-24,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-25,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-26,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-27,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-28,120,"index, 100 = the brand's own average day",Etsy
+mobile push,Shopping & beauty,days_with_a_push,last 4 weeks,0.79,share of days with at least one push,Etsy
+mobile push,Shopping & beauty,busiest_hour,last 4 weeks,17,"hour of day, Irish time",Etsy
+mobile push,Shopping & beauty,types_share,last 4 weeks,0.1,share of pushes: Discount (at least),Etsy
+mobile push,Shopping & beauty,context_share,last 4 weeks,0.16,share of pushes: Holiday,Etsy
+mobile push,Shopping & beauty,context_share,last 4 weeks,0.12,share of pushes: Product,Etsy
+mobile push,Shopping & beauty,context_share,last 4 weeks,0.08,share of pushes: Gift,Etsy
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.32,share of pushes: Promotion,Etsy
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.08,share of pushes: Content Update,Etsy
+mobile push,Shopping & beauty,tone_points,last 4 weeks,25,tone preview in 5-point steps: Excitement,Etsy
+mobile push,Shopping & beauty,tone_points,last 4 weeks,20,tone preview in 5-point steps: Opportunity,Etsy
+mobile push,Shopping & beauty,tone_points,last 4 weeks,15,tone preview in 5-point steps: Curiosity,Etsy

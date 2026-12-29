@@ -334,7 +334,9 @@
           "at": "2026-12-25T17:34:30.000Z",
           "text": "Victory is yours!. Beat your highscore today! 🏆."
         }
-      ]
+      ],
+      "busiest_note": "steady",
+      "every_day": true
     },
     {
       "name": "F1 Clash",
@@ -521,7 +523,9 @@
           "at": "2026-12-17T12:08:28.000Z",
           "text": "Festive Pit Pass 🎄. The second Festive Pit Pass is here! Upgrade to Premium for elite rewards, VIP perks, Crate Queuing, and more."
         }
-      ]
+      ],
+      "busiest_note": "tied",
+      "every_day": false
     }
   ]
 }

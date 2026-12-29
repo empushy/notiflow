@@ -325,7 +325,9 @@
           "at": "2026-12-26T09:00:03.000Z",
           "text": "💪 Every step matters."
         }
-      ]
+      ],
+      "busiest_note": "steady",
+      "every_day": true
     }
   ]
 }

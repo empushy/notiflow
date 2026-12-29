@@ -5,7 +5,7 @@
     {
       "name": "lookfantastic",
       "slug": "lookfantastic",
-      "active_day_share": 0.71,
+      "active_day_share": 1,
       "coverage_label": "Coverage: fair (pushes on at least half the days); read as directional",
       "busiest_hour": 10,
       "busiest_day": null,
@@ -210,7 +210,9 @@
           "at": "2026-12-12T10:00:40.000Z",
           "text": "Secret Santa Sorted 🎁. Discover stocking fillers they’ll love from YSL, Clinique & more..."
         }
-      ]
+      ],
+      "busiest_note": "tied",
+      "every_day": true
     }
   ]
 }

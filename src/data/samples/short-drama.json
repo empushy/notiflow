@@ -211,7 +211,9 @@
           "at": "2026-12-03T21:00:31.000Z",
           "text": "⏰️Unlock 5+ Eps For FREE. ✅️Watch Uncut Drama ❌️Ignore."
         }
-      ]
+      ],
+      "busiest_note": null,
+      "every_day": false
     },
     {
       "name": "ReelShort",
@@ -425,7 +427,9 @@
           "at": "2026-12-05T20:31:29.000Z",
           "text": "All 87 Eps Free | I Swapped Bodies with My Nemesis. You wake up in your nemesis’ body. Is this a disaster, or the start of unexpected romance? — All 87 episodes free for a limited time. Streaming now!."
         }
-      ]
+      ],
+      "busiest_note": null,
+      "every_day": true
     }
   ]
 }

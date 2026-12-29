@@ -215,7 +215,9 @@
           "at": "2026-12-05T10:10:21.000Z",
           "text": "That's another year almost gone😫. That bucket list won't finish itself."
         }
-      ]
+      ],
+      "busiest_note": null,
+      "every_day": true
     },
     {
       "name": "Fever",
@@ -418,7 +420,9 @@
           "at": "2026-12-03T19:13:45.000Z",
           "text": "Ho, ho, ho! 🎁. Still looking for the right gift? Candlelight awaits!."
         }
-      ]
+      ],
+      "busiest_note": "tied",
+      "every_day": false
     },
     {
       "name": "Smartbox",

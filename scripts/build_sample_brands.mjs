@@ -112,6 +112,22 @@ async function sinceLabel(name) {
   }
 }
 
+// Days with a push over the days with data only (a gap day, index null, is not a day without a push).
+function activeShare(days) {
+  const v = (days || []).filter((d) => typeof d.index === "number");
+  return v.length ? v.filter((d) => d.index > 0).length / v.length : null;
+}
+
+// Run 3 item 17: busiestDay (src/utils/sampleBrand.js) is the one rule, also applied at render; when no day stands
+// out the note says why: "tied" (several days share the top index) or "steady".
+function busiestNote(days, busiest) {
+  if (busiest) return null;
+  const v = (days || []).filter((d) => typeof d.index === "number" && d.index > 0);
+  if (!v.length) return null;
+  const top = Math.max(...v.map((d) => d.index));
+  return v.filter((d) => d.index === top).length > 1 ? "tied" : "steady";
+}
+
 async function brand(name, slug, to, display, opts = {}) {
   if (opts.emailOnly) {
     const email = await brandEmail(slug, display || name);
@@ -136,7 +152,8 @@ async function brand(name, slug, to, display, opts = {}) {
     process.stdout.write(`  ${name} ${start}..${end}: ok\n`);
   }
   const busiest = busiestDay(days);
-  const active = days.length ? days.filter((d) => d.index > 0).length / days.length : null;
+  const busiest_note = busiestNote(days, busiest);
+  const active = activeShare(days);
   const tabs = cleanTabs(
     (bd.tabs || [])
       .filter((t) => ["types", "context", "triggers"].includes(t.key))
@@ -149,7 +166,9 @@ async function brand(name, slug, to, display, opts = {}) {
     active_day_share: active == null ? null : Math.round(active * 100) / 100,
     coverage_label: coverageLabel(active),
     busiest_hour: bd.busiest_hour ? bd.busiest_hour.hour : null,
-    busiest_day: busiest ? { date: busiest.date, index: busiest.index } : null,
+    busiest_day: busiest,
+    busiest_note,
+    every_day: active === 1,
     days,
     tabs,
     tone: emotion ? toneTeaser(emotion.items) : [],
