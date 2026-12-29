@@ -21,6 +21,10 @@ const READINESS = {
   building: { word: "Building", ...COVERAGE_STYLES.partial },
   waitlist: { word: "Waitlist", cls: "bg-pink-50 text-pink-800 ring-pink-200", icon: "…" },
   none: { word: "Not covered yet", ...COVERAGE_STYLES.none },
+  // Persona re-run 2026-12-29: the per-channel words on /methodology.
+  live: { word: "Live", ...COVERAGE_STYLES.good },
+  thin: { word: "Thin history: market view", ...COVERAGE_STYLES.partial },
+  soon: { word: "Coming soon", ...COVERAGE_STYLES.none },
 };
 
 export function ReadinessChip({ status }) {

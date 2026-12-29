@@ -57,6 +57,54 @@ export function shownPlans(showCustom = false, columns = PLAN_COLUMNS, rows = PL
   return { columns: cols, rows: rws };
 }
 
+// Persona re-run 2026-12-29 (item 2, PRICING_BUY_CTAS): one button per plan. Agency, the report and Custom open an
+// email with the plan in the subject (growth REPLY-2026-12-29-persona-growth 1.1) until Kieran approves a Payment
+// Link per plan. Watchlist keeps its own button (constants.js WATCHLIST_BUY_URL).
+export const PLAN_MAIL = {
+  agency: {
+    label: "Email us about Agency",
+    subject: "NotiFlow Agency, €249 a month",
+    body: "Agency name:\nYour clients (up to five) and the five brands for each:\n\nWe check we cover them and send you a payment link.",
+  },
+  report: {
+    label: "Order the €400 report",
+    subject: "NotiFlow competitor report, €400",
+    body: "Your five brands:\nMarket and countries:\nDate you need it by:\n\nWe confirm coverage within one working day and send a payment link.",
+  },
+  custom: {
+    label: "Email us about Custom",
+    subject: "NotiFlow Custom, from €500 a month",
+    body: "What you need (more brands, the data, or API access):\n\nWe reply within one working day.",
+  },
+};
+
+export function planMailto(key, email) {
+  const m = PLAN_MAIL[key];
+  if (!m) return "";
+  return `mailto:${email}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+}
+
+// Under the Agency column (growth 1.2). The app has no per-client workspace switcher today, so the note says we set
+// a Watchlist login up for each client (growth's own fallback wording). The white-label PDF line commits Kieran to
+// one PDF per client per month on request: Kieran approves it with the push order.
+export const AGENCY_NOTES = [
+  {
+    q: "How do client workspaces work?",
+    a: "We set up a Watchlist login for each client, up to five, each following five brands, with its own brand pages, weekly brief and CSV export. You see them all from one email. Tell us your clients and their brands when you start; to swap a client, email us.",
+  },
+  {
+    q: "White-label and export",
+    a: "Every chart exports as CSV. Each month you can have a PDF brief per client with your logo and no NotiFlow branding; we make it for you on request. Coverage labels stay on every figure, so your clients see how far to trust each one.",
+  },
+];
+
+// Under Custom (growth 1.3, CUSTOM_DATA_KIT): what the API and data deal is, the docs and the sample aggregates CSV
+// (public/samples/notiflow-sample-aggregates.csv, built by scripts/build_sample_csv.mjs: indices and shares only).
+export const CUSTOM_DATA_LINE =
+  "The market and brand figures you see in the app, as JSON through the API or as a CSV feed. Test against the sample dataset first. Pricing from €500 a month, set by the number of brands and how often you refresh.";
+export const SAMPLE_CSV_PATH = "/samples/notiflow-sample-aggregates.csv";
+export const API_DOCS_PATH = "/partner/benchmark-api";
+
 // Each column as {..column, items: [[label, value], ...]} for the stacked phone layout (empty cells dropped).
 export function planCards(columns = PLAN_COLUMNS, rows = PLAN_ROWS) {
   return columns.map((c, i) => ({ ...c, items: rows.filter((r) => r[i + 1]).map((r) => [r[0], r[i + 1]]) }));

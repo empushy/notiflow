@@ -29,6 +29,7 @@ import {
   COVERAGE_CHECK,
   WEEKLY_BRIEF,
   SAMPLE_BRAND_PAGE,
+  DATA_LICENCE,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -42,6 +43,9 @@ export const ROUTES = [
   { path: "/about", Page: page(() => import("./pages/About")) },
   { path: "/newsletter", Page: page(() => import("./pages/Newsletter")) },
   { path: "/terms/watchlist", Page: page(() => import("./pages/WatchlistTerms")) },
+  // Terms of use + data licence (persona re-run 2026-12-29 item 13): off until Kieran approves the legal text.
+  { path: "/terms/use", flag: DATA_LICENCE, Page: page(() => import("./pages/LegalText"), "TermsOfUse") },
+  { path: "/terms/data", flag: DATA_LICENCE, Page: page(() => import("./pages/LegalText"), "DataLicence") },
   // /terms lists the published legal pages, /privacy opens the privacy policy on empushy.com (UX round 2, 2026-12-19).
   { path: "/terms", Page: page(() => import("./pages/Legal"), "Terms") },
   { path: "/privacy", Page: page(() => import("./pages/Legal"), "Privacy") },

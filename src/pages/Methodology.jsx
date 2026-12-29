@@ -14,7 +14,18 @@ import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
 import { MARKET_PICKERS, PII_STORAGE_LIVE } from "../flags.js";
 import { marketName } from "../utils/marketList.js";
-const VERSION = "Version 1.1, 6 Dec 2026";
+import { DATA_LICENCE } from "../flags.js";
+// 1.2 (persona re-run 2026-12-29, items 5 + 13): the page covers email too, cites, and offers non-commercial research.
+const VERSION = "Version 1.2, 29 Dec 2026";
+const VERSION_NO = "1.2";
+const NONCOMMERCIAL_MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow non-commercial research")}`;
+const BIBTEX = `@misc{notiflow_methodology,
+  author       = {{EmPushy}},
+  title        = {NotiFlow: push and email notification intelligence. Methodology, version ${VERSION_NO}},
+  year         = {2026},
+  howpublished = {\\url{https://notiflow.empushy.com/methodology}},
+  note         = {Accessed <date>}
+}`;
 
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
 const li = "flex gap-3";
@@ -22,9 +33,9 @@ const dot = "mt-2 h-2 w-2 flex-none rounded-full bg-pink-500";
 
 // MINIMAL.md: the page's message is the market table and the coverage timeline; every detail section is a closed
 // <details> the reader opens on demand.
-function Section({ title, children }) {
+function Section({ title, children, open = false }) {
   return (
-    <details className="group border-b border-slate-200 py-4">
+    <details className="group border-b border-slate-200 py-4" open={open}>
       <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 py-2 text-xl font-bold text-slate-950">
         <h2 className="text-xl font-bold">{title}</h2>
         <svg className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -39,16 +50,21 @@ function Section({ title, children }) {
 // Which markets NotiFlow covers, in the product's market names (UX audit 2026-12-18 C3: the old tracker table said
 // retail was "Waitlist, not on sale yet" while Pricing sells Watchlist with a Shopping & beauty sample).
 // PROPOSED WORDING, Kieran to confirm. Status only: no app counts, no volumes.
-// Names from the one market list (utils/marketList.js, audit 2026-12-29 C10); Games and Lifestyle & health are
-// "coming soon" there, so they are not offered in any picker.
+// Names from the one market list (utils/marketList.js, audit 2026-12-29 C10).
+// Persona re-run 2026-12-29 (item 5): one status per channel, Push and Email, in the app's words (Live / Thin history:
+// market view / Coming soon). Games and Lifestyle & health are push-live (API /web/explore/markets); travel, finance
+// and sport have email figures (Explore > Email) and no push market yet.
 const MARKETS = [
-  [marketName("retail"), "watchlist", "On sale now: follow up to five brands. The Watchlist sample on the home page is from this market."],
-  [marketName("news"), "watchlist", "An international read: many publishers are outside Ireland and the UK."],
-  [marketName("streaming"), "watchlist", MARKET_PICKERS ? "Includes short drama. Each figure carries its coverage label." : "Each figure carries its coverage label."],
-  [marketName("books"), "watchlist", "Each figure carries its coverage label."],
-  [marketName("games"), "building", MARKET_PICKERS ? "Coming soon." : "Market figures in Explore only. Each figure carries its coverage label."],
-  ...(MARKET_PICKERS ? [[marketName("lifestyle"), "building", "Coming soon."]] : []),
-  ["Home and fintech", "none", "Tell us if you need one of these."],
+  [marketName("retail"), "live", "live", "On sale now: follow up to five brands. The Watchlist sample on the home page is from this market."],
+  [marketName("news"), "live", "live", "An international read: many publishers are outside Ireland and the UK."],
+  [marketName("streaming"), "live", "live", MARKET_PICKERS ? "Includes short drama. Each figure carries its coverage label." : "Each figure carries its coverage label."],
+  [marketName("books"), "live", "live", "Each figure carries its coverage label."],
+  [marketName("games"), "live", "live", "Each figure carries its coverage label."],
+  [marketName("lifestyle"), "live", "live", "Includes health and fitness apps. Each figure carries its coverage label."],
+  ["Travel", "soon", "live", "Email figures in Explore > Email; push coming soon."],
+  ["Finance", "soon", "live", "Email figures in Explore > Email; push coming soon."],
+  ["Sport", "soon", "live", "Email figures in Explore > Email; push coming soon."],
+  ["Home", "none", "none", "Tell us if you need it."],
 ];
 
 // Coverage timeline: months since Oct 2020 (0) to Dec 2026 (74). Gaps are striped and labelled, never drawn as zero.
@@ -174,7 +190,8 @@ export default function Methodology() {
           How NotiFlow data is built
         </h1>
         <p className="text-[17px] leading-normal text-slate-700 sm:text-lg">
-          NotiFlow tracks the push notifications apps send to their opted-in users. Here is which markets we cover, and
+          NotiFlow follows what brands send on three channels: mobile push, web push and email. Push history goes back to
+          2020; email history starts in late 2026 and grows every week. Below: which markets we cover on each channel, and
           how far to trust each figure.
         </p>
         <p className="text-[13px] text-slate-500 mt-2 sm:text-sm">{VERSION}. Changes to these rules are dated here.</p>
@@ -187,16 +204,20 @@ export default function Methodology() {
             <thead>
               <tr className="text-slate-500">
                 <th className="py-2 pr-4 font-semibold">Market</th>
-                <th className="py-2 pr-4 font-semibold">Status</th>
+                <th className="py-2 pr-4 font-semibold">Push</th>
+                <th className="py-2 pr-4 font-semibold">Email</th>
                 <th className="py-2 font-semibold">Notes</th>
               </tr>
             </thead>
             <tbody className="text-slate-700">
-              {MARKETS.map(([m, s, n]) => (
+              {MARKETS.map(([m, push, email, n]) => (
                 <tr key={m} className="border-t border-slate-200">
                   <td className="py-2 pr-4 font-semibold text-slate-900 whitespace-nowrap">{m}</td>
-                  <td className="py-2 pr-4">
-                    <ReadinessChip status={s} />
+                  <td className="py-2 pr-4" data-label="Push">
+                    <ReadinessChip status={push} />
+                  </td>
+                  <td className="py-2 pr-4" data-label="Email">
+                    <ReadinessChip status={email} />
                   </td>
                   <td className="py-2">{n}</td>
                 </tr>
@@ -220,7 +241,7 @@ export default function Methodology() {
         </p>
         <List
           items={[
-            ["Who and when:", "brand or app, store category, market, date, hour and weekday (Europe/Dublin time)."],
+            ["Who and when:", "brand or app, store category, market, date, hour and weekday (Irish time)."],
             ["Copy:", "title and body, length, emoji, questions, personalisation markers, seasonal moments."],
             ["Offers:", "offer type, % or amount off, \"up to\", minimum spend, whether a code is used (never the code itself)."],
             ["Patterns:", "template reuse, campaign sequences (beta), repeat-send labels."],
@@ -234,10 +255,11 @@ export default function Methodology() {
       </Section>
 
       {/* audit 2026-12-29 (C8): email had no methodology. What it covers in plain words; no capture method. */}
-      <Section title="Email">
+      <Section title="Email" open>
         <p className="text-slate-700 mb-4">
-          The marketing emails and newsletters brands send to their subscribers, in European markets. Explore &gt; Email
-          shows what a typical brand in each market sends.
+          Brand marketing emails and newsletters in European markets, read for when they arrive, how deep the offer goes
+          and what the subject line does. Same coverage labels as push. Email history is shorter than push, so long
+          look-backs use push only. Explore &gt; Email shows what a typical brand in each market sends.
         </p>
         <List
           items={[
@@ -372,6 +394,37 @@ export default function Methodology() {
         </Caveat>
       </Section>
       </div>
+
+      {/* Persona re-run 2026-12-29 (item 13, growth 1.4): citation wording and a non-commercial research line. No price. */}
+      <section aria-labelledby="cite-h" id="cite" className="pt-4">
+        <h2 id="cite-h" className={h2}>How to cite</h2>
+        <p className="text-slate-700">
+          If you use NotiFlow figures in a paper, report or thesis, please cite the methodology version at the top of this
+          page:
+        </p>
+        <p className="mt-3 text-slate-800">
+          EmPushy (2026). <em>NotiFlow: push and email notification intelligence. Methodology, version {VERSION_NO}.</em>{" "}
+          https://notiflow.empushy.com/methodology (accessed &lt;date&gt;).
+        </p>
+        <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-[13px] text-slate-800">
+          <code>{BIBTEX}</code>
+        </pre>
+        <p className="mt-3 text-slate-700">
+          Non-commercial research or teaching?{" "}
+          <a href={NONCOMMERCIAL_MAILTO} className={btn.link}>
+            Ask us
+          </a>
+          : tell us the project and what you need.
+          {DATA_LICENCE ? (
+            <>
+              {" "}
+              <a href="/terms/data" className={btn.link}>
+                Data licence
+              </a>
+            </>
+          ) : null}
+        </p>
+      </section>
 
       <section aria-labelledby="cta-h" className="pt-4">
         <h2 id="cta-h" className={h2}>See it applied</h2>

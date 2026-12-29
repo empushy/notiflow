@@ -27,13 +27,13 @@ function Hero() {
       <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 py-10 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
         <div className="space-y-5">
           <p className={eyebrow}>
-            Push notification intelligence<span className="max-sm:hidden">, since 2020</span>
+            Push and email intelligence<span className="max-sm:hidden">, push since 2020</span>
           </p>
           <h1 className={type.display}>
-            See what your competitors push, <span className="nf-grad">every week</span>.
+            See what your competitors send, <span className="nf-grad">every week</span>.
           </h1>
           <p className={`${type.lead} max-w-xl`}>
-            NotiFlow tracks the push notifications brands send. Check your own pushes for free, explore what is normal in
+            NotiFlow follows what brands send by mobile push, web push and email. Check your own pushes for free, explore what is normal in
             your market, and watch up to five rivals, each against its own usual week.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

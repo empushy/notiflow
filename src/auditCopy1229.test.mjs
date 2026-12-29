@@ -50,7 +50,8 @@ test("/watch/brief sign-in prompt names the brief, not a brand", () => {
 test("Watchlist sample card is dated and says What changed", () => {
   const d = JSON.parse(read("./data/watchlistSample.json"));
   assert.equal(d.alerts_heading, "What changed");
-  assert.match(d.caption, /Cyber Monday 2026/);
+  assert.match(d.caption, /\d{1,2} [A-Z][a-z]{2} 2026/);   // dated (refreshed 2026-12-29: the 4 weeks to 28 Dec)
+  assert.doesNotMatch(JSON.stringify(d), /Cyber Monday/);
 });
 
 test("push views no longer show the unused country and language chip", () => {

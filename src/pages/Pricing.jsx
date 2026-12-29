@@ -9,12 +9,26 @@ import PublicShell from "../components/layout/PublicShell";
 import SampleLink from "../components/ui/SampleLink";
 import { btn, card, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { CONTACT_EMAIL, WATCHLIST_BUY_URL, WATCHLIST_MAILTO, WATCHLIST_TERMS_PATH } from "../constants.js";
-import { CUSTOM_LINE, REPORT_LINE, planCards, shownPlans } from "../utils/pricingPlans.js";
-import { PRICING_CUSTOM_PLANS } from "../flags.js";
+import SignUpFree from "../components/layout/SignUpFree";
+import {
+  AGENCY_NOTES,
+  API_DOCS_PATH,
+  CUSTOM_DATA_LINE,
+  CUSTOM_LINE,
+  PLAN_MAIL,
+  REPORT_LINE,
+  SAMPLE_CSV_PATH,
+  planCards,
+  planMailto,
+  shownPlans,
+} from "../utils/pricingPlans.js";
+import { CUSTOM_DATA_KIT, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2 } from "../flags.js";
 
 const { columns: PLAN_COLUMNS, rows: PLAN_ROWS } = shownPlans(PRICING_CUSTOM_PLANS);
 
-const customMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow custom")}`;
+const customMailto = PRICING_BUY_CTAS
+  ? planMailto("custom", CONTACT_EMAIL)
+  : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow custom")}`;
 // R5 (2026-12-29): the button opens an email until a Stripe Payment Link is pasted into constants.js.
 const BY_EMAIL = WATCHLIST_BUY_URL === WATCHLIST_MAILTO;
 // Growth copy (REPLY-2026-12-29-audit-fixes-growth.md items 2 and 7).
@@ -86,6 +100,39 @@ const dash = (
   </span>
 );
 
+// Persona re-run 2026-12-29 (PRICING_BUY_CTAS): a button under every plan. Outline style, so the Watchlist block
+// above keeps the page's one pink button.
+function PlanCta({ planKey }) {
+  const cls = `${btn.secondary} w-full text-sm sm:text-sm`;
+  if (planKey === "free") return <SignUpFree className={cls} returnTo="/explore" />;
+  if (planKey === "watchlist")
+    return (
+      <a href={WATCHLIST_BUY_URL} className={cls}>
+        {BUY_LABEL}
+      </a>
+    );
+  if (PLAN_MAIL[planKey])
+    return (
+      <a href={planMailto(planKey, CONTACT_EMAIL)} className={cls}>
+        {PLAN_MAIL[planKey].label}
+      </a>
+    );
+  return null;
+}
+
+function AgencyNotes() {
+  return (
+    <div className="divide-y divide-slate-200 border-y border-slate-200">
+      {AGENCY_NOTES.map((n) => (
+        <details key={n.q} className="py-1">
+          <summary className="min-h-[44px] cursor-pointer py-3 font-semibold text-slate-900">{n.q}</summary>
+          <p className="pb-3 text-slate-700 max-sm:text-base">{n.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 // Free vs Watchlist vs Custom. A real table from sm up; one stacked block per plan on phones (MINIMAL.md "Mobile").
 function PlanTable() {
   return (
@@ -125,6 +172,20 @@ function PlanTable() {
               </tr>
             ))}
           </tbody>
+          {PRICING_BUY_CTAS ? (
+            <tfoot>
+              <tr className="border-t border-slate-300 align-top">
+                <th scope="row" className="py-3 pr-4">
+                  <span className="sr-only">Start</span>
+                </th>
+                {PLAN_COLUMNS.map((c) => (
+                  <td key={c.key} className={`py-3 pr-4 ${c.featured ? "bg-pink-50 pl-3" : ""}`}>
+                    <PlanCta planKey={c.key} />
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          ) : null}
         </table>
       </div>
       <div className="sm:hidden divide-y divide-slate-200 border-y border-slate-200">
@@ -142,9 +203,27 @@ function PlanTable() {
                 </div>
               ))}
             </dl>
+            {PRICING_BUY_CTAS ? (
+              <div className="mt-3">
+                <PlanCta planKey={c.key} />
+              </div>
+            ) : null}
           </div>
         ))}
       </div>
+      {PRICING_BUY_CTAS && PRICING_CUSTOM_PLANS ? (
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold text-slate-900">Agency</h3>
+          <AgencyNotes />
+        </div>
+      ) : null}
+      {SAMPLE_PAGES_V2 ? (
+        <p className="text-sm text-slate-700 max-sm:text-base">
+          <a href="/sample/brief" className={btn.link}>
+            See a sample weekly brief
+          </a>
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -199,9 +278,39 @@ function Pricing() {
               Email {CONTACT_EMAIL}
             </a>
           </p>
+          {CUSTOM_DATA_KIT ? (
+            <p className="text-sm max-sm:text-base">
+              <span className="font-semibold text-slate-900">API and data.</span> {CUSTOM_DATA_LINE}{" "}
+              <a href={API_DOCS_PATH} className={btn.link}>
+                Read the API docs
+              </a>
+              {" · "}
+              <a href={SAMPLE_CSV_PATH} download className={btn.link}>
+                Download the sample dataset (CSV)
+              </a>
+              {DATA_LICENCE ? (
+                <>
+                  {" · "}
+                  <a href="/terms/data" className={btn.link}>
+                    Data licence
+                  </a>
+                </>
+              ) : null}
+            </p>
+          ) : null}
           <p>
             <span className="font-semibold text-slate-900">Competitor report,</span> {REPORT_LINE}
           </p>
+          {PRICING_BUY_CTAS ? (
+            <div className="flex flex-wrap gap-3 pt-1">
+              <a href={planMailto("report", CONTACT_EMAIL)} className={btn.secondary}>
+                {PLAN_MAIL.report.label}
+              </a>
+              <a href={customMailto} className={btn.secondary}>
+                {PLAN_MAIL.custom.label}
+              </a>
+            </div>
+          ) : null}
         </div>
       ) : (
         <p className="text-slate-700">

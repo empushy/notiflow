@@ -9,8 +9,16 @@ import { Link } from "react-router-dom";
 import PublicShell from "../components/layout/PublicShell";
 import { btn, ruleList, type } from "../components/ui/tokens";
 import { COOKIE_POLICY_URL, PRIVACY_POLICY_URL } from "../constants.js";
+import { DATA_LICENCE } from "../flags.js";
 
 export const LEGAL_PAGES = [
+  // Persona re-run 2026-12-29: listed only with DATA_LICENCE on (Kieran approves the legal text first).
+  ...(DATA_LICENCE
+    ? [
+        { title: "Terms of use", to: "/terms/use", line: "The terms for using NotiFlow, with or without an account." },
+        { title: "Data licence", to: "/terms/data", line: "How you may use NotiFlow exports, Custom data and API responses." },
+      ]
+    : []),
   { title: "Watchlist terms of sale", to: "/terms/watchlist", line: "The terms for buying NotiFlow Watchlist." },
   { title: "Privacy policy", href: PRIVACY_POLICY_URL, line: "EmPushy's privacy policy, on empushy.com." },
   { title: "Cookie policy", href: COOKIE_POLICY_URL, line: "EmPushy's cookie policy, on empushy.com." },
