@@ -82,3 +82,12 @@ test("our own copy holds no banned words, counts or promises", () => {
     assert.doesNotMatch(text, /click[- ]?rates?|open[- ]?rates?/i, f);
   }
 });
+
+test("a running moment (API running: true, date already passed) shows in week 1 as on now", async () => {
+  const { timeline } = await import("./comingUp.js");
+  const cols = timeline([{ moment: "january_sales", date: "2026-12-26", dated: true, running: true, line: "x" }], "2026-12-29");
+  assert.equal(cols[0].items.length, 1);
+  assert.equal(cols[0].items[0].chip, "on now");
+  const old = timeline([{ moment: "x", date: "2026-12-14", dated: true, line: "x" }], "2026-12-29");
+  assert.equal(old.flatMap((c) => c.items).length, 0);
+});

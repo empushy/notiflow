@@ -52,10 +52,12 @@ export function timeline(items, from, weeks = WEEKS) {
     return { start, end: iso(addDays(parse(start), 6)), label: weekLabel(start), items: [] };
   });
   for (const x of items || []) {
-    const wk = mondayOf(x.date);
+    // A moment already under way (API `running`, audit 2026-12-29 C6: January sales in January) sits in week 1.
+    const on = x.running === true && mondayOf(x.date) < first;
+    const wk = on ? first : mondayOf(x.date);
     const col = cols.find((c) => c.start === wk);
     if (!col) continue;
-    col.items.push({ ...x, chip: x.dated ? dayLabel(x.date) : "this week" });
+    col.items.push({ ...x, chip: on ? "on now" : x.dated ? dayLabel(x.date) : "this week" });
   }
   for (const c of cols) c.items.sort((a, b) => (a.dated === b.dated ? a.date.localeCompare(b.date) : a.dated ? -1 : 1));
   return cols;
