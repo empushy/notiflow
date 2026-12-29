@@ -68,7 +68,7 @@ export default function WatchBrief() {
   else if (state.status === 404 && b.error === "no_brief")
     body = (
       <section className="max-w-2xl space-y-2 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <p className="text-base text-slate-800">There is no brief for these rivals yet. Each brief covers Monday to Sunday, Irish time.</p>
+        <p className="text-base text-slate-800">There is no brief for these rivals yet. Each brief covers Monday to Sunday (UTC).</p>
         <Link to="/watch#edit" className={btn.cta}>
           Check your rivals&nbsp;→
         </Link>
