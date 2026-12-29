@@ -35,6 +35,7 @@ import {
   ACADEMIC_PRICES,
   BRAND_PREVIEW,
   ARCHIVE_VIEW,
+  GUIDE,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
