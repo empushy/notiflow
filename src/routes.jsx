@@ -27,6 +27,7 @@ import {
   EMAIL_SENDERS,
   EMAIL_INSIGHTS,
   COVERAGE_CHECK,
+  BULK_COVERAGE,
   COHORT,
   WEEKLY_BRIEF,
   SAMPLE_BRAND_PAGE,
@@ -105,6 +106,8 @@ export const ROUTES = [
   { path: "/explore/email/:view", flag: EMAIL_INSIGHTS, muted: true, Page: page(() => import("./pages/explore/ExploreEmail")) },
   { path: "/check", muted: true, Page: page(() => import("./pages/check/Check")) },
   // "Do you track my rivals?" (REQUEST-2026-12-20 item 3); off unless VITE_FEATURE_COVERAGE_CHECK=1
+  // Bulk coverage check (persona run 3, Priya): paste up to 25 brands, one row each.
+  { path: "/coverage/bulk", flag: COVERAGE_CHECK && BULK_COVERAGE, muted: true, Page: page(() => import("./pages/BulkCoverage")) },
   { path: "/coverage", flag: COVERAGE_CHECK, muted: true, Page: page(() => import("./pages/Coverage")) },
   // Similar-brands cohort for a rival we don't track (REQUEST-2026-12-29 B); public, editing needs a free account.
   { path: "/cohort", flag: COHORT, muted: true, Page: page(() => import("./pages/Cohort")) },

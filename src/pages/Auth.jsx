@@ -7,6 +7,7 @@ import { LoadingState } from "../components/ui/States";
 import SampleLink from "../components/ui/SampleLink";
 import { btn, small } from "../components/ui/tokens";
 import { DEFAULT_NEXT, gateCopy, safeNext } from "../utils/next.js";
+import { DATA_LICENCE } from "../flags.js";
 
 // /auth?next=/watchlist/acme : sign in (or sign up free: Auth0's sign-up screen) and come back to `next`.
 // Wording everywhere (UX round 2, 2026-12-19): Sign in, Sign up free, Sign out (the older log-in words are gone).
@@ -49,15 +50,33 @@ const Auth = () => {
             New here? Sign up free
           </button>
           <p className={`${small} text-slate-600 sm:text-center`}>
-            By signing in or signing up, you agree to our{" "}
-            <a href="/terms" className={btn.link}>
-              Terms
-            </a>{" "}
-            and{" "}
-            <a href="/privacy" className={btn.link}>
-              Privacy Policy
-            </a>
-            .
+            {/* Run 3 item 21: link only documents that exist. The terms of use go live with DATA_LICENCE (Kieran
+                approves the legal text first); until then the privacy policy and the Watchlist terms of sale. */}
+            {DATA_LICENCE ? (
+              <>
+                By signing in you agree to our{" "}
+                <a href="/terms/use" className={btn.link}>
+                  terms of use
+                </a>{" "}
+                and{" "}
+                <a href="/privacy" className={btn.link}>
+                  privacy policy
+                </a>
+                .
+              </>
+            ) : (
+              <>
+                By signing in you accept our{" "}
+                <a href="/privacy" className={btn.link}>
+                  privacy policy
+                </a>
+                . Buying Watchlist adds our{" "}
+                <a href="/terms/watchlist" className={btn.link}>
+                  terms of sale
+                </a>
+                .
+              </>
+            )}
           </p>
           <p className="sm:text-center">
             <SampleLink />

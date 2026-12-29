@@ -14,6 +14,7 @@ import {
   AGENCY_NOTES,
   API_DOCS_PATH,
   CUSTOM_DATA_LINE,
+  SANDBOX_LINE,
   CUSTOM_LINE,
   PLAN_MAIL,
   REPORT_LINE,
@@ -22,7 +23,7 @@ import {
   planMailto,
   shownPlans,
 } from "../utils/pricingPlans.js";
-import { CUSTOM_DATA_KIT, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../flags.js";
+import { BULK_COVERAGE, CUSTOM_DATA_KIT, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../flags.js";
 
 const { columns: PLAN_COLUMNS, rows: PLAN_ROWS } = shownPlans(PRICING_CUSTOM_PLANS);
 
@@ -137,6 +138,13 @@ function AgencyNotes() {
           ) : null}
         </details>
       ))}
+      {BULK_COVERAGE ? (
+        <p className="py-3 text-slate-700 max-sm:text-base">
+          <a href="/coverage/bulk" className={btn.link}>
+            Check your clients&apos; rivals, up to 25 at once
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -304,6 +312,14 @@ function Pricing() {
                   </a>
                 </>
               ) : null}
+            </p>
+          ) : null}
+          {CUSTOM_DATA_KIT ? (
+            <p className="text-sm max-sm:text-base">
+              {SANDBOX_LINE}{" "}
+              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow API test key")}`} className={btn.link}>
+                Ask for a test key
+              </a>
             </p>
           ) : null}
           <p>

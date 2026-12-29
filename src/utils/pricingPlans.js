@@ -105,8 +105,13 @@ export const WHITE_LABEL_PDF = "/samples/notiflow-sample-brief.pdf";
 
 // Under Custom (growth 1.3, CUSTOM_DATA_KIT): what the API and data deal is, the docs and the sample aggregates CSV
 // (public/samples/notiflow-sample-aggregates.csv, built by scripts/build_sample_csv.mjs: indices and shares only).
+// Run 3 item 9 (growth REPLY-2026-12-30-run3-growth 1.2): the API is market-level only until Kieran decides on
+// brand-level data, the same sentence as the API page (pages/partner/BenchmarkDocs.jsx API_SCOPE_LINE).
+export const API_SCOPE_LINE = "Market-level figures only: by market, country and channel. Brand detail stays in the app and in reports.";
 export const CUSTOM_DATA_LINE =
-  "The market and brand figures you see in the app, as JSON through the API or as a CSV feed. Test against the sample dataset first. Priced by the number of brands and how often you refresh.";
+  "Market-level figures by market, country and channel, as JSON through the API or as a CSV feed. Brand detail stays in the app and in reports. Test against the sample dataset first.";
+// Marco (run 3): how to try the API before buying. No price and no free-key promise until Kieran approves growth 2.3.
+export const SANDBOX_LINE = "Want to try the API first? Ask for a test key on the market endpoints.";
 export const SAMPLE_CSV_PATH = "/samples/notiflow-sample-aggregates.csv";
 export const API_DOCS_PATH = "/partner/benchmark-api";
 

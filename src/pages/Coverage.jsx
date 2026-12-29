@@ -8,7 +8,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import AppShell from "../components/layout/AppShell";
 import { PageHead } from "../components/ui/PageHead";
 import { btn } from "../components/ui/tokens";
-import { API_URL, ARCHIVE_VIEW, BRAND_PREVIEW, COHORT, MARKET_FALLBACK } from "../flags.js";
+import { API_URL, ARCHIVE_VIEW, BRAND_PREVIEW, BULK_COVERAGE, COHORT, MARKET_FALLBACK } from "../flags.js";
 import { CONTACT_EMAIL } from "../constants.js";
 import { planMailto } from "../utils/pricingPlans.js";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -80,6 +80,11 @@ export default function Coverage() {
       index
     >
       <PageHead kicker="Coverage" title="Do you track my rivals?" purpose="Type a brand or its website. We say which channels we have and since when." />
+      {BULK_COVERAGE && (
+        <p className="text-sm text-slate-700 max-sm:text-base">
+          <Link to="/coverage/bulk" className={btn.link}>Checking many brands? Check up to 25 at once&nbsp;→</Link>
+        </p>
+      )}
 
       <form
         noValidate
