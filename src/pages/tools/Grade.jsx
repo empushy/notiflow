@@ -119,8 +119,9 @@ function Grade() {
         <TaggerStatus state={lm.state} />
         <Msg msg={error ? { text: "Sorry, the benchmarks didn't load. Please refresh the page.", err: true } : msg} />
         <PrivateNote>
-          <strong>Your push is not stored.</strong> The grading happens on this page; our language model checks the wording
-          on our server and keeps nothing. We only count, anonymously, that the grader was used.
+          <strong>Your push is not stored.</strong> Length, emoji and send time are graded in your browser. To read the
+          offer and wording, the title and message are sent to our server, where our own model reads them; they are not
+          logged or kept. We only count, anonymously, that the grader was used.
         </PrivateNote>
       </Section>
 

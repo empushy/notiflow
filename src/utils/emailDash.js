@@ -14,6 +14,7 @@
 // Pure helpers (node --test).
 import { MARKET_NAMES } from "./emailSenders.js";
 import { COUNTRY_NAMES, SHARED_WINDOWS, apiQuery, isDefaultShared, readShared, writeShared } from "./channelFilters.js";
+import { roundShares, windowText } from "./metricHeadline.js";
 
 export const EMAIL_WINDOWS = SHARED_WINDOWS;
 export const DEFAULT_WINDOW = "8w";
@@ -144,6 +145,19 @@ export async function fetchEmailBrands(apiUrl, filters = {}, { q = "", token, fe
   if (!res.ok) return [];
   const body = await res.json().catch(() => ({}));
   return (body.brands || []).slice(0, 8).map((b) => ({ name: b.name, slug: b.key, market: "Brands" }));
+}
+
+// The one chart signed out (audit 2026-12-29, C8; flag EMAIL_PUBLIC_CHART): a typical brand's emails by time of day,
+// all markets, the default look-back, from the public overview's `dayparts` [{label, share}]. Whole % that add up to
+// 100. Null unless every part carries a share (the API leaves the field out below its public floor; nothing says why).
+export function publicDayparts(d) {
+  const parts = Array.isArray(d?.dayparts) ? d.dayparts : [];
+  if (parts.length < 2 || !parts.every((p) => p && p.label && Number.isFinite(p.share) && p.share >= 0 && p.share <= 1)) return null;
+  const pcts = roundShares(parts.map((p) => p.share));
+  return {
+    rows: parts.map((p, i) => ({ label: p.label, share: p.share, text: `${pcts[i]}%` })),
+    window: windowText({ from: d.from, to: d.to }),
+  };
 }
 
 // Words this page must never use (capture method; decision 50 / spec section 0). Tested over the page sources.

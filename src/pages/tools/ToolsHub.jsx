@@ -51,6 +51,37 @@ export const HUB = [
 ];
 
 // The tools as one list of rows (Check renders it; decision 33).
+// Audit 2026-12-29: on /check the six tools are a grid of labelled cards (2 columns on phones, 3 on desktop); each
+// card's link is named by its visible title, with the one-line blurb as its description.
+export function ToolGrid({ labelledBy }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-labelledby={labelledBy}>
+      {HUB.map((t) => (
+        <li key={t.key} className="min-w-0">
+          <Link
+            to={t.href}
+            aria-labelledby={`tool-${t.key}-name`}
+            aria-describedby={`tool-${t.key}-blurb`}
+            className="group flex h-full min-h-[44px] flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-pink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-700 sm:p-4"
+          >
+            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-pink-100" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                {ICONS[t.key]}
+              </svg>
+            </span>
+            <span id={`tool-${t.key}-name`} className="block text-base font-bold leading-snug text-slate-950 [overflow-wrap:anywhere] group-hover:text-pink-700">
+              {t.name}
+            </span>
+            <span id={`tool-${t.key}-blurb`} className="block text-sm text-slate-600 max-sm:text-[15px]">
+              {t.blurb}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function ToolList() {
   return (
     <ul className="divide-y divide-slate-200 border-y border-slate-200">

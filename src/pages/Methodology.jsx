@@ -229,6 +229,27 @@ export default function Methodology() {
         </Caveat>
       </Section>
 
+      {/* audit 2026-12-29 (C8): email had no methodology. What it covers in plain words; no capture method. */}
+      <Section title="Email">
+        <p className="text-slate-700 mb-4">
+          The marketing emails and newsletters brands send to their subscribers, in European markets. Explore &gt; Email
+          shows what a typical brand in each market sends.
+        </p>
+        <List
+          items={[
+            ["When:", "the weekday and time of day emails land, in each market's local time, and how often a brand sends."],
+            ["Subject lines:", "length, emoji, questions and other features of the subject line and preheader."],
+            ["Offers:", "how often an email states a % off, how deep it goes and whether it is framed as \"up to\"."],
+            ["The first week:", "how soon the first email arrives after sign-up and whether the brand asks you to confirm."],
+            ["Email tools:", "the email, CRM and cookie consent tools seen on brands' websites (read as at least)."],
+          ]}
+        />
+        <Caveat>
+          Each brand counts once, and figures are shares and bands. There are no open or click figures and no email text is
+          shown. Brands segment their lists, so treat every figure as directional.
+        </Caveat>
+      </Section>
+
       <Section title="Three labelled periods">
         <div className="overflow-x-auto">
           <table className="nf-stack w-full text-left text-sm max-sm:text-base">

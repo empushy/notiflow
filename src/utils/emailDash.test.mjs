@@ -130,3 +130,19 @@ test("no capture words in the page copy (spec section 0)", () => {
     for (const re of BANNED_WORDS) assert.doesNotMatch(src, re, String(re));
   }
 });
+
+test("signed-out email chart: day parts as whole % adding to 100, with the window; null when incomplete", async () => {
+  const { publicDayparts } = await import("./emailDash.js");
+  const d = {
+    from: "2026-11-03", to: "2026-12-28",
+    dayparts: [{ label: "Night (0-6)", share: 0.045 }, { label: "Morning (6-12)", share: 0.415 }, { label: "Afternoon (12-18)", share: 0.335 }, { label: "Evening (18-24)", share: 0.205 }],
+  };
+  const c = publicDayparts(d);
+  assert.equal(c.window, "8 weeks to 28 Dec");
+  assert.deepEqual(c.rows.map((r) => r.label), ["Night (0-6)", "Morning (6-12)", "Afternoon (12-18)", "Evening (18-24)"]);
+  assert.equal(c.rows.reduce((s, r) => s + parseInt(r.text, 10), 0), 100);
+  assert.equal(publicDayparts({ ...d, dayparts: undefined }), null);
+  assert.equal(publicDayparts({ ...d, dayparts: [{ label: "Night (0-6)", share: 0.4 }, { label: "Morning (6-12)", share: null }] }), null);
+  assert.equal(publicDayparts({ ...d, dayparts: [{ label: "x", count: 12 }] }), null);
+  assert.equal(publicDayparts(null), null);
+});

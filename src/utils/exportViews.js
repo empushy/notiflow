@@ -19,7 +19,7 @@ export function overviewTiles(d, { yago = false, marketName = "", mk = null, bra
   const t = d?.tiles || {};
   const ph = t.peak_hour || {};
   const rows = [
-    { measure: "Busiest hour (Irish time)", value: ph.holds ? hh(ph.value) : "No clear peak", year_ago: yago && ph.year_ago_holds ? hh(ph.year_ago) : "",
+    { measure: "Busiest hour (Irish time)", value: ph.holds ? hh(ph.value) : "No single hour leads", year_ago: yago && ph.year_ago_holds ? hh(ph.year_ago) : "",
       market: mk ? shown(hh(mk.peak_hour)) : "", brand: BF ? shown(hh(BF.peak_hour)) : "" },
     ...[["emoji", "Pushes with an emoji"], ["offer", "Name a price, % off or code"], ["question", "Pushes asking a question"]].map(([k, label]) => ({
       measure: label, value: shown(pct(t[k]?.value)), year_ago: yago ? shown(pct(t[k]?.year_ago)) : "",
@@ -83,7 +83,7 @@ export function whenTiles(L, { Y = null, BF = null, brandName = "" } = {}) {
   const rows = [
     { measure: "Pushes per app per day", value: rate(L?.cadence), year_ago: Y ? rate(Y.cadence) : "", brand: BF ? shown(BF.per_day == null ? "" : Number(BF.per_day).toFixed(2)) : "" },
     { measure: "Typical length (characters)", value: shown(L?.chars), year_ago: Y ? shown(Y.chars) : "", brand: BF ? shown(BF.chars) : "" },
-    { measure: "Sent 23:00 to 07:00", value: shown(pct(L?.quiet_share)), year_ago: Y ? shown(pct(Y.quiet_share)) : "", brand: BF ? shown(pct(BF.quiet_share)) : "" },
+    { measure: "Late-night share (23:00 to 06:59)", value: shown(pct(L?.quiet_share)), year_ago: Y ? shown(pct(Y.quiet_share)) : "", brand: BF ? shown(pct(BF.quiet_share)) : "" },
   ];
   return {
     name: "explore-when-figures", title: "When: median app figures",
