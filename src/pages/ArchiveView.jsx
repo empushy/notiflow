@@ -28,6 +28,60 @@ export function reportHref(name) {
   return planMailto("report", CONTACT_EMAIL, name ? `: ${name} (archive)` : "");
 }
 
+// The archive figures block: tiles, weekday shares, copy traits. Used for the brand's own figures (source "brand") and,
+// under a market heading, for market_figures (source "market": the market's average archive app).
+function ArchiveFigures({ f, title = "" }) {
+  const days = (f?.weekdays || []).filter((d) => d && d.day && Number.isFinite(d.share));
+  const max = Math.max(0.01, ...days.map((d) => d.share)) * 1.15;
+  const traits = (f?.traits || []).filter((t) => t && t.label);
+  return (
+    <>
+      {title ? <h2 className="text-base font-semibold text-slate-900">{title}</h2> : null}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {f.busiest_weekday ? (
+          <div>
+            <p className="text-xl font-bold text-slate-950">{f.busiest_weekday}</p>
+            <p className="text-sm text-slate-600">busiest weekday</p>
+          </div>
+        ) : null}
+        {Number.isFinite(f.days_with_a_push) ? (
+          <div>
+            <p className="text-xl font-bold text-slate-950">{pct(f.days_with_a_push)}</p>
+            <p className="text-sm text-slate-600">of days had a push</p>
+          </div>
+        ) : null}
+        {f.per_day ? (
+          <div>
+            <p className="text-xl font-bold text-slate-950">{f.per_day}</p>
+            <p className="text-sm text-slate-600">on a day it pushed</p>
+          </div>
+        ) : null}
+        {f.length ? (
+          <div>
+            <p className="text-xl font-bold text-slate-950">{f.length}</p>
+            <p className="text-sm text-slate-600">typical length</p>
+          </div>
+        ) : null}
+      </div>
+      {days.length ? (
+        <div>
+          <h3 className="mb-2 text-sm font-semibold text-slate-700">Share of the week by day</h3>
+          <ul>
+            {days.map((d) => (
+              <Meter key={d.day} label={d.day} value={d.share} max={max} valueText={pct(d.share)} />
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {traits.length ? (
+        <p className="text-sm text-slate-700">
+          Copy: {traits.map((t) => (Number.isFinite(t.share) ? `${t.label} ${pct(t.share)}` : t.label)).join(" · ")}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 export default function ArchiveView() {
   const { slug = "" } = useParams();
   const [state, setState] = useState({ loading: true });
@@ -45,16 +99,16 @@ export default function ArchiveView() {
   const name = view?.name || answer?.brand?.name || slugQuery(slug);
   const lines = archiveLines(answer);
   const span = view?.from && view?.to ? `${ym(view.from)} to ${ym(view.to)}` : "";
-  const days = (view?.weekdays || []).filter((d) => d && d.day && Number.isFinite(d.share));
-  const max = Math.max(0.01, ...days.map((d) => d.share)) * 1.15;
-  const traits = (view?.traits || []).filter((t) => t && t.label);
+  const marketOnly = view?.source === "market" || view?.detail === false;
+  const marketKey = view?.brand?.market?.key || view?.market || "";
+  const marketLabel = marketKey ? marketName(marketKey) : "Its market";
 
   return (
     <AppShell title={`${name}: archive view`} path={`/archive/${slug}`} width="max-w-4xl" className="space-y-6">
       <PageHead
         kicker="Archive view"
         title={name}
-        purpose={span ? `How ${name} pushed, ${span}${view?.market ? ` · ${marketName(view.market)}` : ""}.` : "How this brand pushed when we last had it."}
+        purpose={span ? `${marketOnly ? `${name} in our archive` : `How ${name} pushed`}, ${span}${view?.market ? ` · ${marketName(view.market)}` : ""}.` : "How this brand pushed when we last had it."}
       />
       {state.loading ? (
         <LoadingState label="Loading the archive…" />
@@ -62,47 +116,14 @@ export default function ArchiveView() {
         <>
           {view ? (
             <section className={`${box} space-y-4`} data-archive-view>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {view.busiest_weekday ? (
-                  <div>
-                    <p className="text-xl font-bold text-slate-950">{view.busiest_weekday}</p>
-                    <p className="text-sm text-slate-600">busiest weekday</p>
-                  </div>
-                ) : null}
-                {Number.isFinite(view.days_with_a_push) ? (
-                  <div>
-                    <p className="text-xl font-bold text-slate-950">{pct(view.days_with_a_push)}</p>
-                    <p className="text-sm text-slate-600">of days had a push</p>
-                  </div>
-                ) : null}
-                {view.per_day ? (
-                  <div>
-                    <p className="text-xl font-bold text-slate-950">{view.per_day}</p>
-                    <p className="text-sm text-slate-600">on a day it pushed</p>
-                  </div>
-                ) : null}
-                {view.length ? (
-                  <div>
-                    <p className="text-xl font-bold text-slate-950">{view.length}</p>
-                    <p className="text-sm text-slate-600">typical length</p>
-                  </div>
-                ) : null}
-              </div>
-              {days.length ? (
-                <div>
-                  <h2 className="mb-2 text-sm font-semibold text-slate-700">Share of the week by day</h2>
-                  <ul>
-                    {days.map((d) => (
-                      <Meter key={d.day} label={d.day} value={d.share} max={max} valueText={pct(d.share)} />
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {traits.length ? (
-                <p className="text-sm text-slate-700">
-                  Copy: {traits.map((t) => (Number.isFinite(t.share) ? `${t.label} ${pct(t.share)}` : t.label)).join(" · ")}
-                </p>
-              ) : null}
+              {marketOnly ? (
+                <>
+                  {view.line ? <p className="text-sm font-semibold text-pink-800">{view.line}</p> : null}
+                  {view.market_figures ? <ArchiveFigures f={view.market_figures} title={`Market view: ${marketLabel} in the archive`} /> : null}
+                </>
+              ) : (
+                <ArchiveFigures f={view} />
+              )}
             </section>
           ) : lines.length ? (
             <section className={`${box} space-y-1`}>

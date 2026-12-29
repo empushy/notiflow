@@ -11,8 +11,8 @@ import { MarketFallback } from "../explore/MarketTeaser";
 import BrandRhythm from "./BrandRhythm";
 import SignUpFree from "../layout/SignUpFree";
 import { btn } from "../ui/tokens";
-import { API_URL } from "../../flags.js";
-import { channelLines, checkBrand, fetchSampleEmail, slugQuery } from "../../utils/coverage.js";
+import { API_URL, ARCHIVE_VIEW } from "../../flags.js";
+import { channelLines, checkBrand, fetchCoverageBrand, fetchSampleEmail, pageEmailBlock, slugQuery } from "../../utils/coverage.js";
 import { coverageHistoryLine, possessive } from "../../utils/marketView.js";
 import { marketEntry } from "../../utils/marketList.js";
 
@@ -29,10 +29,13 @@ export function useCoverageBrand(slug, { skip = false } = {}) {
     }
     let live = true;
     setBrand(undefined);
-    checkBrand(API_URL, slugQuery(slug)).then(
-      (a) => live && setBrand(a && a.found && a.brand ? a.brand : null),
-      () => live && setBrand(null),
-    );
+    // The brand page payload first (GET /web/coverage/brand); the coverage check while that route is not deployed.
+    fetchCoverageBrand(API_URL, slug)
+      .then((b) => b || checkBrand(API_URL, slugQuery(slug)).then((a) => (a && a.found && a.brand ? a.brand : null)))
+      .then(
+        (b) => live && setBrand(b),
+        () => live && setBrand(null),
+      );
     return () => {
       live = false;
     };
@@ -67,15 +70,19 @@ export function CoverageSummary({ brand }) {
 }
 
 // The brand's own email figures (sample brands only, when the API has enough of its emails); else nothing.
-export function EmailSampleBlock({ slug, name }) {
-  const [d, setD] = useState(null);
+export function EmailSampleBlock({ slug, name, block = null }) {
+  const [d, setD] = useState(block);
   useEffect(() => {
+    if (block) {
+      setD(block);
+      return undefined;
+    }
     let live = true;
     fetchSampleEmail(API_URL, slug).then((x) => live && setD(x));
     return () => {
       live = false;
     };
-  }, [slug]);
+  }, [slug, block]);
   if (!d) return null;
   const parts = (d.dayparts || []).filter((p) => p && p.label && Number.isFinite(p.share));
   const traits = (d.traits || []).filter((t) => t && t.label && Number.isFinite(t.share)).slice(0, 3);
@@ -125,7 +132,17 @@ export function CoverageBrandBody({ brand, slug, preview = false }) {
       ) : thin && market ? (
         <MarketFallback market={market} brand={brand.name} since={brand.history?.since || brand.since || ""} />
       ) : null}
-      <EmailSampleBlock slug={slug} name={brand.name} />
+      <EmailSampleBlock slug={slug} name={brand.name} block={pageEmailBlock(brand)} />
+      {brand?.page?.email?.source === "market" && brand.page.email.line ? (
+        <p className="text-sm font-semibold text-pink-800">{brand.page.email.line}</p>
+      ) : null}
+      {ARCHIVE_VIEW && brand?.page?.archive && slug ? (
+        <p className="text-base sm:text-sm">
+          <Link to={`/archive/${slug}`} className={btn.link}>
+            See how {brand.name} pushed in our archive&nbsp;→
+          </Link>
+        </p>
+      ) : null}
       {!(brand?.channels || []).some((c) => c.channel !== "email") && brand?.market?.key ? (
         <p className="text-base sm:text-sm">
           <Link to={`/explore/email?sector=${encodeURIComponent(brand.market.key)}`} className={btn.link}>

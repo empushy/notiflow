@@ -4,28 +4,75 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { API_SCOPE_LINE, CUSTOM_DATA_LINE, SANDBOX_LINE } from "./utils/pricingPlans.js";
+import { API_SCOPE_LINE, API_SCOPE_LINES, CUSTOM_DATA_LINE, CUSTOM_DATA_LINES, SANDBOX_LINE, SANDBOX_LINES } from "./utils/pricingPlans.js";
+import { fetchCoverageBrand, pageEmailBlock } from "./utils/coverage.js";
 import { academicMailto } from "./utils/academic.js";
 import { BULK_MAX, agencyMailto, checkBulk, parseNames, rowFromCheck, tableCsv, tableRow } from "./utils/bulkCoverage.js";
-import { ACADEMIC_FORM, BULK_COVERAGE, DATA_LICENCE } from "./flags.js";
+import { ACADEMIC_FORM, BRAND_API, BULK_COVERAGE, DATA_LICENCE } from "./flags.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 
-test("/auth names no Terms page that does not exist (21)", () => {
-  assert.equal(DATA_LICENCE, false);
+test("/auth names no Terms page that does not exist (21); legal wording kept (9a88d44)", () => {
+  assert.equal(DATA_LICENCE, true);
   const src = read("./pages/Auth.jsx");
   assert.doesNotMatch(src, /href="\/terms"/);
   assert.match(src, /href="\/privacy"/);
-  assert.match(src, /href="\/terms\/watchlist"/);
-  assert.match(src, /DATA_LICENCE \?/);
+  assert.match(src, /href="\/terms\/use"/);
+  assert.match(src, /By signing in or signing up, you agree to our/);
 });
 
-test("Pricing and the API page say market-level only (9)", () => {
-  assert.doesNotMatch(CUSTOM_DATA_LINE, /brand figures/);
-  assert.match(CUSTOM_DATA_LINE, /Market-level/);
-  assert.match(API_SCOPE_LINE, /^Market-level figures only/);
-  assert.match(read("./pages/partner/BenchmarkDocs.jsx"), /\{API_SCOPE_LINE\}/);
-  assert.doesNotMatch(SANDBOX_LINE, /€|free|\d+ days/);
+test("decision A: the paid API offers brand figures by name, within the data rules (9)", () => {
+  assert.equal(BRAND_API, true);
+  assert.equal(API_SCOPE_LINE, API_SCOPE_LINES.brand);
+  assert.equal(CUSTOM_DATA_LINE, CUSTOM_DATA_LINES.brand);
+  assert.equal(SANDBOX_LINE, SANDBOX_LINES.brand);
+  for (const l of [API_SCOPE_LINES.brand, CUSTOM_DATA_LINES.brand]) {
+    assert.match(l, /by name/);
+    assert.match(l, /up to 25/);
+    assert.match(l, /Indices and shares only/);
+  }
+  assert.match(API_SCOPE_LINES.brand, /30 days/);
+  assert.match(SANDBOX_LINES.brand, /sample brands/);
+  // off: the run 3 market-level wording
+  assert.match(API_SCOPE_LINES.market, /^Market-level figures only/);
+  assert.match(CUSTOM_DATA_LINES.market, /Market-level/);
+  for (const l of [...Object.values(API_SCOPE_LINES), ...Object.values(CUSTOM_DATA_LINES), ...Object.values(SANDBOX_LINES)]) {
+    assert.doesNotMatch(l, /€|free|\bapps\b|panel|\bcounts?\b|rank/i);
+  }
+  const docs = read("./pages/partner/BenchmarkDocs.jsx");
+  assert.match(docs, /\{API_SCOPE_LINE\}/);
+  assert.match(docs, /\/bench\/v1\/brands\/&#123;name&#125;/);
+  assert.match(docs, /\/bench\/v1\/brands\/mine/);
+  assert.match(docs, /brand_limit/);
+  assert.match(docs, /swap_locked/);
+  assert.match(docs, /Sandbox keys read the sample brands only/);
+  assert.match(docs, /there is no list of brands/);
+});
+
+test("brand pages read GET /web/coverage/brand first, the check while it is not deployed", async () => {
+  const calls = [];
+  const ok = (body) => ({ ok: true, status: 200, json: async () => body });
+  const f = async (u) => {
+    calls.push(u);
+    return ok({ found: true, brand: { name: "Wonderbox", slug: "wonderbox", channels: [] }, push: null, email: { source: "brand", block: { ready: true, busiest_hour: 9 } }, archive: true });
+  };
+  const b = await fetchCoverageBrand("https://x", "wonderbox", f);
+  assert.match(calls[0], /\/web\/coverage\/brand\?slug=wonderbox$/);
+  assert.equal(b.name, "Wonderbox");
+  assert.equal(b.page.archive, true);
+  assert.equal(pageEmailBlock(b).busiest_hour, 9);
+  assert.equal(pageEmailBlock({ page: { email: { source: "market", line: "Market view" } } }), null);
+  assert.equal(await fetchCoverageBrand("https://x", "nope", async () => ({ ok: false, status: 404, json: async () => ({ found: false }) })), null);
+  assert.equal(await fetchCoverageBrand("https://x", "x", async () => { throw new Error("down"); }), null);
+  const src = read("./components/watch/BrandPreview.jsx");
+  assert.match(src, /fetchCoverageBrand\(API_URL, slug\)[\s\S]*checkBrand\(API_URL, slugQuery\(slug\)\)/);
+});
+
+test("archive view labels market_figures as the market, never as how the brand pushed (api item 16)", () => {
+  const src = read("./pages/ArchiveView.jsx");
+  assert.match(src, /view\?\.source === "market"/);
+  assert.match(src, /f=\{view\.market_figures\} title=\{`Market view: \$\{marketLabel\} in the archive`\}/);
+  assert.match(src, /marketOnly \? `\$\{name\} in our archive` : `How \$\{name\} pushed`/);
 });
 
 test("academic form: email with every answer, no price", () => {

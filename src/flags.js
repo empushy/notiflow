@@ -173,6 +173,11 @@ export const SIGNED_OUT_PREVIEWS = onByDefault(() => import.meta.env.VITE_FEATUR
 export const ARCHIVE_VIEW = onByDefault(() => import.meta.env.VITE_FEATURE_ARCHIVE_VIEW);
 export const BULK_COVERAGE = onByDefault(() => import.meta.env.VITE_FEATURE_BULK_COVERAGE);
 export const ACADEMIC_FORM = onByDefault(() => import.meta.env.VITE_FEATURE_ACADEMIC_FORM);
+// Kieran decision A (2026-12-29, REPLY-2026-12-30-run3-api.md): the paid API offers brand-level figures within the data
+// rules (GET /bench/v1/brands/<name>, by name only, up to 25 brands per key, 30-day swap lock, sandbox = the sample
+// brands, indices and shares only). BRAND_API switches /pricing and /partner/benchmark-api to that wording; "0" = the
+// market-level-only wording.
+export const BRAND_API = onByDefault(() => import.meta.env.VITE_FEATURE_BRAND_API);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -206,6 +211,7 @@ export const DEFAULT_ON = [
   "ARCHIVE_VIEW",
   "BULK_COVERAGE",
   "ACADEMIC_FORM",
+  "BRAND_API",
 ];
 
 export const FLAGS = {
@@ -257,4 +263,5 @@ export const FLAGS = {
   ARCHIVE_VIEW,
   BULK_COVERAGE,
   ACADEMIC_FORM,
+  BRAND_API,
 };

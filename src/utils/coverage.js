@@ -124,6 +124,27 @@ export async function fetchArchive(apiUrl, slug, fetchImpl = globalThis.fetch) {
   }
 }
 
+// GET /web/coverage/brand?slug= (api engineer/run3-1229, COVERAGE_BRAND_PAGE_ENABLED): the brand page payload for
+// every tracked brand, {found, brand (the /check brand row), push {source, explore_key, market, card, line},
+// email {source: brand | market, market, block, line} | null, archive: bool, alias_of}. Returns the brand row with
+// `page: {push, email, archive}` attached, or null (404 = not tracked, or the route is not deployed yet).
+export async function fetchCoverageBrand(apiUrl, slug, fetchImpl = globalThis.fetch) {
+  if (!slug) return null;
+  try {
+    const body = await getJson(apiUrl, `/web/coverage/brand?slug=${encodeURIComponent(slug)}`, fetchImpl);
+    if (!body || !body.found || !body.brand || !body.brand.name) return null;
+    return { ...body.brand, page: { push: body.push || null, email: body.email || null, archive: !!body.archive } };
+  } catch {
+    return null;
+  }
+}
+
+// The email block the brand page payload already carries: the brand's own figures when source is "brand", else null.
+export function pageEmailBlock(brand) {
+  const e = brand?.page?.email;
+  return e && e.source === "brand" && e.block && e.block.ready !== false ? e.block : null;
+}
+
 // GET /web/email/sample-brand?brand=<slug> (public, a fixed list of sample brands): the brand's own email figures
 // when ready, else null.
 export async function fetchSampleEmail(apiUrl, slug, fetchImpl = globalThis.fetch) {

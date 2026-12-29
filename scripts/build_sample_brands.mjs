@@ -5,6 +5,9 @@
 // and masking as the page (src/utils/sampleBrand.js). Sequential and small: the list route is slow, be gentle.
 //   node scripts/build_sample_brands.mjs [YYYY-MM-DD]   (last full day of data; default: yesterday, UTC)
 // Review the output by eye before committing (every quote, and that no count appears).
+// NEXT RUN (integrate/run3-1229, 2026-12-29): run this ONLY against prod AFTER api engineer/run3-1229 is deployed, so
+// the sample-brand allowlist (zara, shein, fishdom, female-workout) and GET /web/email/sample-market answer; then
+// rerun `node scripts/build_sample_csv.mjs --brands-only` and review. The committed snapshot was not rebuilt here.
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";

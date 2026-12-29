@@ -56,7 +56,7 @@ export function brandRows(root = ROOT) {
 }
 
 if (process.argv.includes("--brands-only")) {
-  const lines = fs.readFileSync(OUT, "utf8").trimEnd().split("\n");
+  const lines = fs.readFileSync(OUT, "utf8").trimEnd().split(/\r?\n/); // a CRLF checkout left "unit\r,brand" (fixed 2026-12-29)
   const head = lines[0].endsWith(",brand") ? lines[0] : `${lines[0]},brand`;
   const had = lines[0].endsWith(",brand");
   const keep = had ? lines.slice(1).filter((l) => l.endsWith(",")) : lines.slice(1).map((l) => `${l},`);

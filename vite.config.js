@@ -70,6 +70,7 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_ARCHIVE_VIEW',
   'VITE_FEATURE_BULK_COVERAGE',
   'VITE_FEATURE_ACADEMIC_FORM',
+  'VITE_FEATURE_BRAND_API',
 ]
 
 export default defineConfig(({ mode }) => {

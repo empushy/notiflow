@@ -9,6 +9,8 @@
 //                  "paid"); weekly brief (/watch/brief). Sale notices are not live: "Coming soon" only (R4).
 //   Custom         more than five brands, the data itself, paid API access: by email, no published price.
 // CSV (audit 2026-12-29 row 20): free downloads a top-3 CSV of what it sees; Watchlist the full CSV (CSV_TIERS).
+import { BRAND_API } from "../flags.js";
+
 export const CSV_TIERS = "Free: top-3 CSV. Watchlist: full CSV.";
 // Pure data (node --test reads it; src/pricingTable.test.mjs). Pricing.jsx renders these strings, so the same
 // no-sale-notice-promise guard as Pricing.jsx applies to this file (see the test).
@@ -105,13 +107,27 @@ export const WHITE_LABEL_PDF = "/samples/notiflow-sample-brief.pdf";
 
 // Under Custom (growth 1.3, CUSTOM_DATA_KIT): what the API and data deal is, the docs and the sample aggregates CSV
 // (public/samples/notiflow-sample-aggregates.csv, built by scripts/build_sample_csv.mjs: indices and shares only).
-// Run 3 item 9 (growth REPLY-2026-12-30-run3-growth 1.2): the API is market-level only until Kieran decides on
-// brand-level data, the same sentence as the API page (pages/partner/BenchmarkDocs.jsx API_SCOPE_LINE).
-export const API_SCOPE_LINE = "Market-level figures only: by market, country and channel. Brand detail stays in the app and in reports.";
-export const CUSTOM_DATA_LINE =
-  "Market-level figures by market, country and channel, as JSON through the API or as a CSV feed. Brand detail stays in the app and in reports. Test against the sample dataset first.";
+// Run 3 item 9 (growth REPLY-2026-12-30-run3-growth 1.2): one scope sentence, shared with the API page
+// (pages/partner/BenchmarkDocs.jsx). Kieran decision A (2026-12-29, flag BRAND_API): paid keys add brand-level
+// figures, looked up by name (GET /bench/v1/brands/<name>), up to 25 brands per key, a brand swappable after 30 days,
+// indices and shares only; test keys read the sample brands. Off: the market-level-only wording of run 3.
+export const API_SCOPE_LINES = {
+  brand: "Market figures by market, country and channel, plus brand figures on paid keys: look a brand up by name, up to 25 brands per key, each swappable after 30 days. Indices and shares only.",
+  market: "Market-level figures only: by market, country and channel. Brand detail stays in the app and in reports.",
+};
+export const CUSTOM_DATA_LINES = {
+  brand: "Market and brand figures as JSON through the API or as a CSV feed: markets by country and channel, brands by name, up to 25 per key. Indices and shares only. Test against the sample dataset first.",
+  market: "Market-level figures by market, country and channel, as JSON through the API or as a CSV feed. Brand detail stays in the app and in reports. Test against the sample dataset first.",
+};
 // Marco (run 3): how to try the API before buying. No price and no free-key promise until Kieran approves growth 2.3.
-export const SANDBOX_LINE = "Want to try the API first? Ask for a test key on the market endpoints.";
+export const SANDBOX_LINES = {
+  brand: "Want to try the API first? A test key reads the market endpoints and the sample brands.",
+  market: "Want to try the API first? Ask for a test key on the market endpoints.",
+};
+const SCOPE = BRAND_API ? "brand" : "market";
+export const API_SCOPE_LINE = API_SCOPE_LINES[SCOPE];
+export const CUSTOM_DATA_LINE = CUSTOM_DATA_LINES[SCOPE];
+export const SANDBOX_LINE = SANDBOX_LINES[SCOPE];
 export const SAMPLE_CSV_PATH = "/samples/notiflow-sample-aggregates.csv";
 // The sample dataset's README (columns, units, licence and citation), public/samples/README.txt.
 export const SAMPLE_README_PATH = "/samples/README.txt";

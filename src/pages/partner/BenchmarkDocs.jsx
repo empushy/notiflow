@@ -1,11 +1,14 @@
 // /partner/benchmark-api: docs for vendors evaluating the benchmark API sandbox and the embeddable widget
 // (vendor partner kit, M2). Behind VITE_FEATURE_PARTNER_KIT (src/utils/partnerKit.js). No data in this file: the
 // example response uses made-up values and says so; the live demo iframe loads from the API at view time.
+// Kieran decision A (2026-12-29, flag BRAND_API): brand endpoints on paid keys, contract in
+// marketing/social/queue/REPLY-2026-12-30-run3-api.md (by name only, no list route, up to 25 brands per key, 30-day
+// swap lock, sandbox = the sample brands, indices and shares only).
 import React, { useState } from "react";
 import { Card, Caveat, ToolShell } from "../../components/tools/ToolParts";
 import { API_URL, MARKETS, METRICS, WIDGET_ID, WINDOWS, widgetSrc } from "../../utils/partnerKit";
 import { CONTACT_EMAIL } from "../../constants.js";
-import { DATA_LICENCE } from "../../flags.js";
+import { BRAND_API, DATA_LICENCE } from "../../flags.js";
 import { API_SCOPE_LINE } from "../../utils/pricingPlans.js";
 
 const code = "block whitespace-pre overflow-x-auto max-w-[calc(100vw-4.5rem)] sm:max-w-full rounded-xl bg-slate-900 text-slate-100 text-[13px] leading-relaxed p-4";
@@ -14,7 +17,7 @@ const td = "py-2 pr-4 align-top";
 const tdCode = "py-2 pr-4 align-top break-all w-2/5";
 
 const STEPS = [
-  ["Get a sandbox key", `Email ${CONTACT_EMAIL} from your work address. Sandbox keys are free and return market medians and quartiles only.`],
+  ["Get a sandbox key", `Email ${CONTACT_EMAIL} from your work address. Sandbox keys are free and return market medians and quartiles${BRAND_API ? ", and the sample brands" : " only"}.`],
   ["Call two endpoints", "List the markets, metrics and windows with /meta, then read one cell, such as Shopping & beauty cadence."],
   ["Compare one of your customers", "Send your customer's own number to /compare and see which part of its market it falls in."],
   ["Drop the widget into a staging page", "Two lines of HTML. Your customer's number stays in the browser."],
@@ -99,7 +102,8 @@ export default function BenchmarkDocs() {
         </h1>
         <p className="text-lg text-slate-700">
           Show your customers how their push cadence, timing and copy compare with their market. Market medians and quartiles
-          from NotiFlow, by app category and time window. Aggregates only.
+          from NotiFlow, by app category and time window.{" "}
+          {BRAND_API ? "Paid keys add brand figures, looked up by name. Indices and shares only." : "Aggregates only."}
         </p>
       </header>
 
@@ -120,7 +124,7 @@ export default function BenchmarkDocs() {
       <Card>
         <h2 className={h2}>Endpoints</h2>
         <p className="text-slate-700 mb-3">
-          Base URL <code>{API_URL}</code>. Send your key in the <code>X-API-Key</code> header. Read-only, GET only.
+          Base URL <code>{API_URL}</code>. Send your key in the <code>X-API-Key</code> header. {BRAND_API ? "Read-only GET, plus DELETE to free a brand slot." : "Read-only, GET only."}
         </p>
         <div>
           <table className="text-[15px] text-slate-800 w-full table-fixed">
@@ -140,6 +144,27 @@ export default function BenchmarkDocs() {
                   <code>above_p75</code>. The value is compared, not stored.
                 </td>
               </tr>
+              {BRAND_API ? (
+                <>
+                  <tr className="border-t border-slate-200">
+                    <td className={tdCode}><code>/bench/v1/brands/&#123;name&#125;?window=8w</code></td>
+                    <td className={td}>
+                      One brand by name, short name or domain (paid keys): send-hour peak and consistency, weekday, offer,
+                      emoji and question shares, offer depth, length, quiet hours, tone and a cadence index against its
+                      market, its email when ready, and a 12-week index against its own average week. Windows 2w, 4w, 8w.
+                      A brand with too little history returns its market view, labelled.
+                    </td>
+                  </tr>
+                  <tr className="border-t border-slate-200">
+                    <td className={tdCode}><code>/bench/v1/brands/mine</code></td>
+                    <td className={td}>The brands your key has named, the date each was named and when it can be swapped.</td>
+                  </tr>
+                  <tr className="border-t border-slate-200">
+                    <td className={tdCode}><code>DELETE /bench/v1/brands/&#123;name&#125;</code></td>
+                    <td className={td}>Frees a brand slot, 30 days after the brand was named.</td>
+                  </tr>
+                </>
+              ) : null}
             </tbody>
           </table>
         </div>
@@ -196,6 +221,16 @@ export default function BenchmarkDocs() {
         <ul className="list-disc pl-5 space-y-2 text-slate-700">
           <li>Sandbox keys have a daily cap and a per-minute cap; <code>/meta</code> shows both. Over a cap: HTTP 429 with Retry-After.</li>
           <li>{API_SCOPE_LINE}</li>
+          {BRAND_API ? (
+            <>
+              <li>
+                Brands are looked up by name only; there is no list of brands. The first call on a brand names it for your key and
+                re-reads are free. Over the limit: HTTP 403 <code>brand_limit</code> with <code>next_swap</code>. Swapping early: HTTP
+                409 <code>swap_locked</code> with <code>locked_until</code>. An unknown name: HTTP 404.
+              </li>
+              <li>Sandbox keys read the sample brands only.</li>
+            </>
+          ) : null}
           <li>
             Small or lopsided cells are withheld: <code>suppressed: true</code> with no numbers, and{' '}
             <code>suppressed_reason</code> says why (<code>too_few_apps</code>, <code>dominance</code> or{' '}
@@ -210,7 +245,7 @@ export default function BenchmarkDocs() {
       <Card>
         <h2 className={h2}>Partner terms</h2>
         <p className="text-slate-700">
-          Licensed keys add the full send-hour profile and higher limits. Co-branded benchmark reports are available.
+          Licensed keys add {BRAND_API ? "brand lookups, " : ""}the full send-hour profile and higher limits. Co-branded benchmark reports are available.
           {DATA_LICENCE ? (
             <>
               API responses are covered by our <a href="/terms/data" className="font-semibold text-pink-700 hover:underline">data licence</a> (section 7 for keys and rate limits). Questions: {CONTACT_EMAIL}.
