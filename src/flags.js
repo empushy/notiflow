@@ -127,6 +127,8 @@ export const SAMPLE_BRAND_PAGE = onByDefault(() => import.meta.env.VITE_FEATURE_
 // Cookie consent banner (audit R7/R8, 2026-12-29; Kieran decides). Off unless "1": analytics load exactly as today.
 // "1": GA4 is stripped from index.html at build time and loads only after Accept (src/analytics/consent.js).
 export const COOKIE_CONSENT = on(() => import.meta.env.VITE_FEATURE_COOKIE_CONSENT);
+// Pricing table's Custom/agency column (audit 2026-12-29): held until Kieran approves those prices. Off unless "1".
+export const PRICING_CUSTOM_PLANS = on(() => import.meta.env.VITE_FEATURE_PRICING_CUSTOM_PLANS);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -179,4 +181,5 @@ export const FLAGS = {
   SEARCH_COVERAGE,
   SAMPLE_BRAND_PAGE,
   COOKIE_CONSENT,
+  PRICING_CUSTOM_PLANS,
 };

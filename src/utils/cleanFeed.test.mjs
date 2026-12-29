@@ -1,7 +1,7 @@
 // Audit 2026-12-29 R2/R3 (web side): the public Latest pushes feed drops personalised pushes and masks codes.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanFeed, fetchRecentPushes } from "./starred.js";
+import { cleanFeed, cleanPushes, fetchRecentPushes } from "./starred.js";
 
 test("personalised pushes are dropped", () => {
   const out = cleanFeed([
@@ -31,4 +31,18 @@ test("fetchRecentPushes applies the filter", async () => {
   const fetchImpl = async () => ({ ok: true, json: async () => ({ notifications: [{ id: "x", text: "Recommended for you" }, { id: "y", text: "News." }] }) });
   const out = await fetchRecentPushes(4, fetchImpl);
   assert.deepEqual(out.map((n) => n.id), ["y"]);
+});
+
+test("signed-in audit row 1: order, name-slot and other people's posts are dropped (feed and search)", () => {
+  const items = [
+    { id: "a", text: "AliExpress. It showed up - Right on time. (1piece)100% New UP9025P" },
+    { id: "b", title: "Hey <NAME>!", text: "Your seats are waiting" },
+    { id: "c", text: "Reddit. To the dpd guy who delivered my sons Christmas gift" },
+    { id: "d", text: "Zalando. Your order has been shipped" },
+    { id: "e", title: "Sale", text: "Use code SAVE20NOW today" },
+  ];
+  assert.deepEqual(cleanFeed(items).map((n) => n.id), ["e"]);
+  const s = cleanPushes(items);
+  assert.deepEqual(s.map((n) => n.id), ["e"]);
+  assert.match(s[0].text, /\{CODE\}/);
 });

@@ -76,7 +76,7 @@ function PlanCard({ view, onPortal, portalState }) {
       <section className={card.featured}>
         <p className={type.kicker}>Your plan</p>
         <h2 className={`${type.h3} mt-1`}>Watchlist</h2>
-        <p className={`${type.body} mt-1`}>Up to five brands, with alerts when a campaign or sale starts.</p>
+        <p className={`${type.body} mt-1`}>Up to five brands, each against its own usual week.</p>
         <div className="mt-4 flex flex-col sm:flex-row gap-3">
           {WATCHLIST && (
             <Link to="/watch" className={btn.primary}>
@@ -96,8 +96,7 @@ function PlanCard({ view, onPortal, portalState }) {
       <h2 className={`${type.h3} mt-1`}>Free</h2>
       <p className={`${type.body} mt-1`}>Free tools, search and your API key (rate-limited).</p>
       <p className={`${type.body} mt-3`}>
-        Want to follow your competitors? Watchlist shows up to five brands against their own usual week, with alerts
-        when a campaign or sale starts. {PLANS.monthly.price} a month, cancel any time.
+        Want to follow your competitors? Watchlist shows up to five brands against their own usual week. {PLANS.monthly.price} a month, cancel any time.
       </p>
       <div className="mt-4 flex flex-col sm:flex-row gap-3">
         {TRACKER_BILLING ? (

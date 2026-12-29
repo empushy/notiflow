@@ -68,8 +68,8 @@ export function isStale(asOf, apiStale = false, now = new Date()) {
 // Plain wording for the page header when the data is stale (null when fresh).
 export function staleNotice(asOf, apiStale = false, now = new Date()) {
   if (!isStale(asOf, apiStale, now)) return null;
-  if (dataAgeHours(asOf, now) === null) return "We can't confirm how recent this data is. Alerts are paused until it is refreshed.";
-  return `This data runs to ${fmtDay(asOf)} and has not been refreshed since. Alerts are paused until it is.`;
+  if (dataAgeHours(asOf, now) === null) return "We can't confirm how recent this data is.";
+  return `This data runs to ${fmtDay(asOf)} and has not been refreshed since.`;
 }
 
 // Short baselines: with the flag on, the weekly bars are hidden until a brand has MIN_BASELINE_WEEKS baseline weeks.

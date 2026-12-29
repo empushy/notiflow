@@ -93,7 +93,8 @@ test("stale notice: fresh, 49 h old and missing data", () => {
   assert.equal(dataAgeHours("2026-12-09", old), 49);
   const msg = staleNotice("2026-12-09", false, old);
   assert.match(msg, /runs to Wed,? 9 Dec/);
-  assert.match(msg, /Alerts are paused/);
+  // Audit 2026-12-29 R4: alerts are not live, so the notice no longer mentions them.
+  assert.equal(/alert/i.test(msg), false);
   for (const missing of [null, undefined, "", "soon"]) {
     assert.equal(isStale(missing, false, now), true);
     assert.match(staleNotice(missing, false, now), /can't confirm how recent/);

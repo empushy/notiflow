@@ -250,7 +250,7 @@ function Alerts({ snap, market }) {
           <p className="text-slate-800">No day crossed the alert lines this month.</p>
         )}
       </Panel>
-      <p className={small}>Subscribers also get alerts on the brands they track. The demo shows the market level only.</p>
+      <p className={small}>The demo shows the market level only.</p>
     </div>
   );
 }

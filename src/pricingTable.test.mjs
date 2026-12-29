@@ -4,7 +4,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PLAN_COLUMNS, PLAN_ROWS, planCards } from "./utils/pricingPlans.js";
+import { PLAN_COLUMNS, PLAN_ROWS, planCards, shownPlans } from "./utils/pricingPlans.js";
+import { PRICING_CUSTOM_PLANS } from "./flags.js";
+
+test("the Custom/agency column is held behind PRICING_CUSTOM_PLANS (default off)", () => {
+  assert.equal(PRICING_CUSTOM_PLANS, false);
+  const off = shownPlans(false);
+  assert.deepEqual(off.columns.map((c) => c.key), ["free", "watchlist"]);
+  for (const r of off.rows) assert.equal(r.length, 3);
+  assert.equal(off.rows.some((r) => r[0] === "Data and API"), false);
+  assert.equal(shownPlans(true).columns.length, 3);
+});
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const code = (s) => s.replace(/^\s*\/\/.*$/gm, ""); // visible copy only, not comments

@@ -16,6 +16,7 @@ import AskToAdd from "../components/coverage/AskToAdd";
 import { brandKey, brandNames, canonicalName, isAlias } from "../utils/brandAliases";
 import { coverageHref, searchTerm } from "../utils/searchMiss";
 import { SEARCH_COVERAGE } from "../flags.js";
+import { cleanPushes } from "../utils/starred.js";
 import { btn } from "../components/ui/tokens";
 
 const btnSecondary = btn.secondary;
@@ -500,7 +501,8 @@ function Search({ embedded = false }) {
       });
       if (!response.ok) throw new Error(`search ${response.status}`);
       const data = await response.json();
-      const normalized = (data.data || []).map(normalizeNotification);
+      // Signed-in audit 2026-12-29 row 1: never show a personal push or a code (the API filters too).
+      const normalized = cleanPushes(data.data || []).map(normalizeNotification);
       setAllNotifications(normalized);
     } catch (error) {
       console.error("Error searching pushes:", error);

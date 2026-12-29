@@ -25,7 +25,7 @@ test("outside a Vite build (env unset) only the launched flags are on", () => {
   // 2026-12-29: held (billing, PII copy), failed (alerts), promises an unsent email (market tracker) or needs Vercel
   // function env first (push alerts, State of Push sign-ups).
   for (const name of ["TRACKER_BILLING", "TRACKER_ALERTS", "MARKET_TRACKER", "PII_STORAGE_LIVE", "PUSH_ALERTS",
-    "STATE_OF_PUSH", "COOKIE_CONSENT"]) {
+    "STATE_OF_PUSH", "COOKIE_CONSENT", "PRICING_CUSTOM_PLANS"]) {
     assert.equal(flags.FLAGS[name], false, name);
     assert.ok(!flags.DEFAULT_ON.includes(name), name);
   }

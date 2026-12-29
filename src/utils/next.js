@@ -39,7 +39,7 @@ export function gateCopy(next) {
   if (n.startsWith("/watchlist") || n.startsWith("/watch"))
     return {
       title: "Sign in to see your watchlist",
-      body: "Your watched brands, what changed this week and your alert settings.",
+      body: "Your watched brands and what changed this week.",
     };
   if (n.startsWith("/tracker")) return { title: "Sign in to open your tracker", body: "Your market, your picks and the Monday digest." };
   if (n.startsWith("/settings")) return { title: "Sign in to manage your account", body: "Your plan, billing and API key." };

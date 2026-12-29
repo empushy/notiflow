@@ -45,6 +45,15 @@ export const PLAN_ROWS = [
   ["Data and API", "", "", "The data itself or paid API access"],
 ];
 
+// The columns shown: Custom/agency only when PRICING_CUSTOM_PLANS is on (audit 2026-12-29: prices wait for Kieran).
+// Rows left with no cell in the shown columns are dropped.
+export function shownPlans(showCustom = false, columns = PLAN_COLUMNS, rows = PLAN_ROWS) {
+  const keep = columns.map((c, i) => (showCustom || c.key !== "custom" ? i : -1)).filter((i) => i >= 0);
+  const cols = keep.map((i) => columns[i]);
+  const rws = rows.map((r) => [r[0], ...keep.map((i) => r[i + 1])]).filter((r) => r.slice(1).some(Boolean));
+  return { columns: cols, rows: rws };
+}
+
 // Each column as {..column, items: [[label, value], ...]} for the stacked phone layout (empty cells dropped).
 export function planCards(columns = PLAN_COLUMNS, rows = PLAN_ROWS) {
   return columns.map((c, i) => ({ ...c, items: rows.filter((r) => r[i + 1]).map((r) => [r[0], r[i + 1]]) }));

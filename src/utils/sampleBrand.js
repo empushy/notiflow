@@ -32,6 +32,15 @@ const PERSONAL = [
   /\bcheck-in\b/i,
   /\byou'?re officially in\b/i,
   /\bwelcome to\b/i,
+  // Signed-in audit 2026-12-29 row 1: order/delivery pushes, name slots and other people's posts are personal too.
+  /<\s*name\s*>/i,
+  /\byour (order|parcel|package|delivery|shipment|items?)\b/i,
+  /\b(has|have|was|were|is|are) (been )?(shipped|dispatched|delivered)\b/i,
+  /\bout for delivery\b/i,
+  /\bshowed up\b/i,
+  /\bright on time\b/i,
+  /\(\s*\d+\s*pieces?\s*\)/i,
+  /\bmy (sons?|daughters?|kids?|child|children|wife|husband|mum|mom|dad|partner)'?s?\b/i,
 ];
 
 export function isPersonalised(text) {

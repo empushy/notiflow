@@ -72,7 +72,7 @@ function About() {
             Kieran Fraser, PhD, founder.
           </h2>
           <p className="mt-1 max-w-2xl text-slate-700">
-            Kieran has worked on push notifications since his PhD at Trinity College Dublin.
+            Kieran has worked on push notifications since his PhD.
           </p>
         </div>
       </section>

@@ -76,13 +76,21 @@ export async function fetchRecentPushes(limit = 4, fetchImpl = globalThis.fetch,
 // ("For you", recommendations, baskets) and never a voucher code itself ({CODE}).
 // A bare code ("OMIOX10NC": 6+ capitals and digits, both present) is masked too.
 const BARE_CODE = /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6,}\b/g;
-export function cleanFeed(list) {
+// Search results carry title + text/message: drop the push if any part is personal, mask codes in each part.
+export function cleanPushes(list, fields = ["title", "text", "message"]) {
   const out = [];
   for (const n of list || []) {
-    const text = quotable(n?.text)?.replace(BARE_CODE, "{CODE}");
-    if (text) out.push({ ...n, text });
+    const parts = fields.filter((f) => typeof n?.[f] === "string" && n[f].trim());
+    if (parts.some((f) => quotable(n[f]) === null)) continue;
+    const next = { ...n };
+    for (const f of parts) next[f] = quotable(n[f]).replace(BARE_CODE, "{CODE}");
+    out.push(next);
   }
   return out;
+}
+
+export function cleanFeed(list) {
+  return cleanPushes(list);
 }
 
 // A brand's latest pushes, kept for a minute (Watch remounts the rows on every visit; the strip above polls the newest

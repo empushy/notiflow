@@ -54,6 +54,7 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_MARKET_PICKERS',
   'VITE_FEATURE_SAMPLE_BRAND_PAGE',
   'VITE_FEATURE_COOKIE_CONSENT',
+  'VITE_FEATURE_PRICING_CUSTOM_PLANS',
 ]
 
 export default defineConfig(({ mode }) => {

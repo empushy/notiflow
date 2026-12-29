@@ -9,7 +9,10 @@ import PublicShell from "../components/layout/PublicShell";
 import SampleLink from "../components/ui/SampleLink";
 import { btn, card, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { CONTACT_EMAIL, WATCHLIST_BUY_URL, WATCHLIST_MAILTO, WATCHLIST_TERMS_PATH } from "../constants.js";
-import { PLAN_COLUMNS, PLAN_ROWS, planCards } from "../utils/pricingPlans.js";
+import { planCards, shownPlans } from "../utils/pricingPlans.js";
+import { PRICING_CUSTOM_PLANS } from "../flags.js";
+
+const { columns: PLAN_COLUMNS, rows: PLAN_ROWS } = shownPlans(PRICING_CUSTOM_PLANS);
 
 const customMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow custom")}`;
 // R5 (2026-12-29): the button opens an email until a Stripe Payment Link is pasted into constants.js.
@@ -125,7 +128,7 @@ function PlanTable() {
         </table>
       </div>
       <div className="sm:hidden divide-y divide-slate-200 border-y border-slate-200">
-        {planCards().map((c) => (
+        {planCards(PLAN_COLUMNS, PLAN_ROWS).map((c) => (
           <div key={c.key} className="py-4">
             <h3 className={`text-base font-semibold ${c.featured ? "text-pink-700" : "text-slate-900"}`}>
               {c.name}: <span className="text-slate-950">{c.price}</span>
