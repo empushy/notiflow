@@ -111,6 +111,10 @@ export const WEEKLY_BRIEF = WATCHLIST && onByDefault(() => import.meta.env.VITE_
 // the API's WATCHLIST_SALE7D_ENABLED decides whether pages carry it.
 export const WATCHLIST_SALE7D = WATCHLIST && onByDefault(() => import.meta.env.VITE_FEATURE_WATCHLIST_SALE7D);
 
+// Cookie consent banner (audit R7/R8, 2026-12-29; Kieran decides). Off unless "1": analytics load exactly as today.
+// "1": GA4 is stripped from index.html at build time and loads only after Accept (src/analytics/consent.js).
+export const COOKIE_CONSENT = on(() => import.meta.env.VITE_FEATURE_COOKIE_CONSENT);
+
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
 
@@ -153,4 +157,5 @@ export const FLAGS = {
   COMING_UP,
   WEEKLY_BRIEF,
   WATCHLIST_SALE7D,
+  COOKIE_CONSENT,
 };
