@@ -58,7 +58,20 @@ export const IS_DEV = (() => {
 })();
 
 // Public API base URL (not a secret). Empty under node.
-export const API_URL = str(() => import.meta.env.VITE_NOTIFLOW_API_URL);
+// Run 6 item 14 (RUN6_WEB): one API host everywhere. The Vercel env var still named the Render host on 30 Dec 2026, so
+// the site's own calls went to notiflow-api.onrender.com while docs, curl examples, widget.js and CSV links said
+// api.notiflow.empushy.com (the same service). That host is mapped to the public one; any other value (a local API)
+// is kept, and the Render host stays a hidden fallback only by setting VITE_FEATURE_RUN6_WEB=0.
+export const PUBLIC_API_HOST = "https://api.notiflow.empushy.com";
+const RENDER_API_HOST = /^https?:\/\/notiflow-api\.onrender\.com\/?$/i;
+export function publicApiUrl(raw, run6 = true) {
+  const v = String(raw || "").trim();
+  return run6 && RENDER_API_HOST.test(v) ? PUBLIC_API_HOST : v;
+}
+export const API_URL = publicApiUrl(
+  str(() => import.meta.env.VITE_NOTIFLOW_API_URL),
+  onByDefault(() => import.meta.env.VITE_FEATURE_RUN6_WEB),
+);
 
 export const TRACKER = onByDefault(() => import.meta.env.VITE_FEATURE_TRACKER);
 export const TRACKER_BILLING = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_BILLING);

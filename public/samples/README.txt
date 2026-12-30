@@ -26,7 +26,7 @@ metric   market rows:
                               its usual day; 0 = no push that day)
          days_with_a_push     share of the 4 weeks' days with at least one push (1 = every day)
          busiest_hour         the hour of day (Irish time) with the most of the brand's pushes; for email
-                              brands, the hour their emails land most (UTC)
+                              brands, the hour their emails land most (each sender's local time)
          types_share, context_share, triggers_share
                               share of the brand's pushes of each campaign type, context or trigger
                               ("(at least)" in the unit: the figure is a floor)
@@ -44,27 +44,38 @@ brand    the sample brand's name; empty on market rows
 Example: RTÉ News, daily_index for 2026-12-17 = 222: it sent a little over twice its usual day's pushes.
 
 ----------------------------------------------------------------------------------------------------
-2. notiflow-market-history.csv
+2. notiflow-market-history.csv (the same rows as the API's history.csv)
 
 What it is
-Each market's weekly push index from October 2020, in three eras, each with its own baseline.
+Each market's weekly push index from October 2020 to now, in three eras, each with its own baseline. This file
+holds every market; the API serves one market per file at
+https://api.notiflow.empushy.com/web/explore/history.csv?market=all (downloads as
+notiflow-market-history-<market>.csv). Same columns, same eras, same statuses.
 
 Columns
 week_start    the Monday the week starts
 market        the market key (all = All markets)
 market_label  the market's name
-era           archive (Oct 2020 to Oct 2024), panel_2025 (2025), live (Dec 2025 on)
-index         the week against the era's usual week for that market (100 = usual); empty when withheld
-status        ok, withheld (no figure that week) or break (an era starts here: compare within an era)
-note          why a week is withheld, or where a series breaks
+era           archive       Oct 2020 to Oct 2024 (archive; title and body joined, send hours indicative)
+              archive_2025  Jan 2025 to Apr 2026 (2025-26 archive; short gaps in Sep-Oct 2025 and Feb 2026)
+              gap           weeks with no daily figures (Oct 2024 to Jan 2025, and Apr to Oct 2026)
+              live          from 17 Oct 2026, refreshed daily
+              Older files said "panel_2025" for archive_2025: it is the same era.
+index         the week against the era's usual week for that market (100 = usual); empty unless status is ok
+status        ok            a figure for the week
+              withheld      no figure that week (the note says why)
+              break         a new era or a gap starts here: compare within an era, never across a break
+              gap           the week falls in a period with no daily figures
+              no_live_data  the market has no live-era figures yet (one row, dated 17 Oct 2026)
+note          why a week is withheld, where a series breaks, or what a gap or no_live_data row means
 
 An index is never a count: compare shapes and seasons within an era, not levels across eras.
 
 Read every figure as directional: brands segment and personalise what they send. How the data is built:
 https://notiflow.empushy.com/methodology
 
-Long history
-Weekly market index from October 2020 to now, with archive and live eras labelled and gaps marked (indices only):
+Long history (API)
+One market per file, the same columns as notiflow-market-history.csv:
 https://api.notiflow.empushy.com/web/explore/history.csv?market=all
 Use a market key instead of "all" for one market (for example retail, news, games, lifestyle).
 

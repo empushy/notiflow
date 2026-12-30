@@ -1,6 +1,7 @@
 week_start,market,market_label,era,index,status,note
-2020-10-19,all,All markets,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
-2020-10-19,all,All markets,archive,,withheld,gap in the data
+2020-10-19,all,All markets,gap,,break,series break: no daily figures in this period
+2020-10-19,all,All markets,gap,,gap,no daily figures in this period
+2020-10-26,all,All markets,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2020-10-26,all,All markets,archive,99,ok,
 2020-11-02,all,All markets,archive,,withheld,gap in the data
 2020-11-09,all,All markets,archive,,withheld,gap in the data
@@ -208,109 +209,110 @@ week_start,market,market_label,era,index,status,note
 2024-09-23,all,All markets,archive,,withheld,no figure this week
 2024-09-30,all,All markets,archive,,withheld,no figure this week
 2024-10-07,all,All markets,archive,,withheld,gap in the data
-2025-01-27,all,All markets,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,all,All markets,panel_2025,,withheld,no figure this week
-2025-02-03,all,All markets,panel_2025,,withheld,no figure this week
-2025-02-10,all,All markets,panel_2025,,withheld,no figure this week
-2025-02-17,all,All markets,panel_2025,,withheld,no figure this week
-2025-02-24,all,All markets,panel_2025,,withheld,no figure this week
-2025-03-03,all,All markets,panel_2025,,withheld,no figure this week
-2025-03-10,all,All markets,panel_2025,,withheld,no figure this week
-2025-03-17,all,All markets,panel_2025,,withheld,no figure this week
-2025-03-24,all,All markets,panel_2025,101,ok,
-2025-03-31,all,All markets,panel_2025,92,ok,
-2025-04-07,all,All markets,panel_2025,79,ok,
-2025-04-14,all,All markets,panel_2025,21,ok,
-2025-04-21,all,All markets,panel_2025,,withheld,gap in the data
-2025-04-28,all,All markets,panel_2025,115,ok,
-2025-05-05,all,All markets,panel_2025,99,ok,
-2025-05-12,all,All markets,panel_2025,96,ok,
-2025-05-19,all,All markets,panel_2025,96,ok,
-2025-05-26,all,All markets,panel_2025,99,ok,
-2025-06-02,all,All markets,panel_2025,99,ok,
-2025-06-09,all,All markets,panel_2025,106,ok,
-2025-06-16,all,All markets,panel_2025,106,ok,
-2025-06-23,all,All markets,panel_2025,86,ok,
-2025-06-30,all,All markets,panel_2025,110,ok,
-2025-07-07,all,All markets,panel_2025,111,ok,
-2025-07-14,all,All markets,panel_2025,98,ok,
-2025-07-21,all,All markets,panel_2025,102,ok,
-2025-07-28,all,All markets,panel_2025,109,ok,
-2025-08-04,all,All markets,panel_2025,98,ok,
-2025-08-11,all,All markets,panel_2025,103,ok,
-2025-08-18,all,All markets,panel_2025,94,ok,
-2025-08-25,all,All markets,panel_2025,99,ok,
-2025-09-01,all,All markets,panel_2025,106,ok,
-2025-09-08,all,All markets,panel_2025,107,ok,
-2025-09-15,all,All markets,panel_2025,90,ok,
-2025-09-22,all,All markets,panel_2025,,withheld,gap in the data
-2025-09-29,all,All markets,panel_2025,,withheld,gap in the data
-2025-10-06,all,All markets,panel_2025,85,ok,
-2025-10-13,all,All markets,panel_2025,111,ok,
-2025-10-20,all,All markets,panel_2025,111,ok,
-2025-10-27,all,All markets,panel_2025,106,ok,
-2025-11-03,all,All markets,panel_2025,118,ok,
-2025-11-10,all,All markets,panel_2025,107,ok,
-2025-11-17,all,All markets,panel_2025,118,ok,
-2025-11-24,all,All markets,panel_2025,120,ok,
-2025-12-01,all,All markets,live,,break,series break: Live panel (Dec 2025 onwards) starts; 100 = this era's usual week
-2025-12-01,all,All markets,live,107,ok,
-2025-12-08,all,All markets,live,103,ok,
-2025-12-15,all,All markets,live,105,ok,
-2025-12-22,all,All markets,live,97,ok,
-2025-12-29,all,All markets,live,,withheld,gap in the data
-2026-01-05,all,All markets,live,100,ok,
-2026-01-12,all,All markets,live,101,ok,
-2026-01-19,all,All markets,live,97,ok,
-2026-01-26,all,All markets,live,,withheld,gap in the data
-2026-02-02,all,All markets,live,,withheld,gap in the data
-2026-02-09,all,All markets,live,105,ok,
-2026-02-16,all,All markets,live,93,ok,
-2026-02-23,all,All markets,live,107,ok,
-2026-03-02,all,All markets,live,98,ok,
-2026-03-09,all,All markets,live,100,ok,
-2026-03-16,all,All markets,live,103,ok,
-2026-03-23,all,All markets,live,98,ok,
-2026-03-30,all,All markets,live,99,ok,
-2026-04-06,all,All markets,live,96,ok,
-2026-04-13,all,All markets,live,100,ok,
-2026-04-20,all,All markets,live,70,ok,
-2026-04-27,all,All markets,live,,withheld,gap in the data
-2026-05-04,all,All markets,live,,withheld,gap in the data
-2026-05-11,all,All markets,live,,withheld,gap in the data
-2026-05-18,all,All markets,live,,withheld,gap in the data
-2026-05-25,all,All markets,live,,withheld,gap in the data
-2026-06-01,all,All markets,live,,withheld,gap in the data
-2026-06-08,all,All markets,live,,withheld,gap in the data
-2026-06-15,all,All markets,live,,withheld,gap in the data
-2026-06-22,all,All markets,live,,withheld,gap in the data
-2026-06-29,all,All markets,live,99,ok,
-2026-07-06,all,All markets,live,82,ok,
-2026-07-13,all,All markets,live,102,ok,
-2026-07-20,all,All markets,live,,withheld,gap in the data
-2026-07-27,all,All markets,live,,withheld,gap in the data
-2026-08-03,all,All markets,live,,withheld,gap in the data
-2026-08-10,all,All markets,live,,withheld,gap in the data
-2026-08-17,all,All markets,live,,withheld,gap in the data
-2026-08-24,all,All markets,live,,withheld,gap in the data
-2026-08-31,all,All markets,live,,withheld,gap in the data
-2026-09-07,all,All markets,live,,withheld,gap in the data
-2026-09-14,all,All markets,live,,withheld,gap in the data
-2026-09-21,all,All markets,live,,withheld,gap in the data
-2026-09-28,all,All markets,live,,withheld,gap in the data
-2026-10-05,all,All markets,live,,withheld,gap in the data
-2026-10-12,all,All markets,live,,withheld,gap in the data
+2025-01-27,all,All markets,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,all,All markets,archive_2025,,withheld,no figure this week
+2025-02-03,all,All markets,archive_2025,,withheld,no figure this week
+2025-02-10,all,All markets,archive_2025,,withheld,no figure this week
+2025-02-17,all,All markets,archive_2025,,withheld,no figure this week
+2025-02-24,all,All markets,archive_2025,,withheld,no figure this week
+2025-03-03,all,All markets,archive_2025,,withheld,no figure this week
+2025-03-10,all,All markets,archive_2025,,withheld,no figure this week
+2025-03-17,all,All markets,archive_2025,,withheld,no figure this week
+2025-03-24,all,All markets,archive_2025,101,ok,
+2025-03-31,all,All markets,archive_2025,92,ok,
+2025-04-07,all,All markets,archive_2025,79,ok,
+2025-04-14,all,All markets,archive_2025,21,ok,
+2025-04-21,all,All markets,archive_2025,,withheld,gap in the data
+2025-04-28,all,All markets,archive_2025,115,ok,
+2025-05-05,all,All markets,archive_2025,99,ok,
+2025-05-12,all,All markets,archive_2025,96,ok,
+2025-05-19,all,All markets,archive_2025,96,ok,
+2025-05-26,all,All markets,archive_2025,99,ok,
+2025-06-02,all,All markets,archive_2025,99,ok,
+2025-06-09,all,All markets,archive_2025,106,ok,
+2025-06-16,all,All markets,archive_2025,106,ok,
+2025-06-23,all,All markets,archive_2025,86,ok,
+2025-06-30,all,All markets,archive_2025,110,ok,
+2025-07-07,all,All markets,archive_2025,111,ok,
+2025-07-14,all,All markets,archive_2025,98,ok,
+2025-07-21,all,All markets,archive_2025,102,ok,
+2025-07-28,all,All markets,archive_2025,109,ok,
+2025-08-04,all,All markets,archive_2025,98,ok,
+2025-08-11,all,All markets,archive_2025,103,ok,
+2025-08-18,all,All markets,archive_2025,94,ok,
+2025-08-25,all,All markets,archive_2025,99,ok,
+2025-09-01,all,All markets,archive_2025,106,ok,
+2025-09-08,all,All markets,archive_2025,107,ok,
+2025-09-15,all,All markets,archive_2025,90,ok,
+2025-09-22,all,All markets,archive_2025,,withheld,gap in the data
+2025-09-29,all,All markets,archive_2025,,withheld,gap in the data
+2025-10-06,all,All markets,archive_2025,85,ok,
+2025-10-13,all,All markets,archive_2025,111,ok,
+2025-10-20,all,All markets,archive_2025,111,ok,
+2025-10-27,all,All markets,archive_2025,106,ok,
+2025-11-03,all,All markets,archive_2025,118,ok,
+2025-11-10,all,All markets,archive_2025,107,ok,
+2025-11-17,all,All markets,archive_2025,118,ok,
+2025-11-24,all,All markets,archive_2025,120,ok,
+2025-12-01,all,All markets,archive_2025,107,ok,
+2025-12-08,all,All markets,archive_2025,103,ok,
+2025-12-15,all,All markets,archive_2025,105,ok,
+2025-12-22,all,All markets,archive_2025,96,ok,
+2025-12-29,all,All markets,archive_2025,,withheld,gap in the data
+2026-01-05,all,All markets,archive_2025,101,ok,
+2026-01-12,all,All markets,archive_2025,101,ok,
+2026-01-19,all,All markets,archive_2025,96,ok,
+2026-01-26,all,All markets,archive_2025,,withheld,gap in the data
+2026-02-02,all,All markets,archive_2025,,withheld,gap in the data
+2026-02-09,all,All markets,archive_2025,105,ok,
+2026-02-16,all,All markets,archive_2025,92,ok,
+2026-02-23,all,All markets,archive_2025,107,ok,
+2026-03-02,all,All markets,archive_2025,98,ok,
+2026-03-09,all,All markets,archive_2025,100,ok,
+2026-03-16,all,All markets,archive_2025,102,ok,
+2026-03-23,all,All markets,archive_2025,97,ok,
+2026-03-30,all,All markets,archive_2025,98,ok,
+2026-04-06,all,All markets,archive_2025,96,ok,
+2026-04-13,all,All markets,archive_2025,100,ok,
+2026-04-20,all,All markets,archive_2025,71,ok,
+2026-04-27,all,All markets,gap,,break,series break: no daily figures in this period
+2026-04-27,all,All markets,gap,,gap,no daily figures in this period
+2026-05-04,all,All markets,gap,,gap,no daily figures in this period
+2026-05-11,all,All markets,gap,,gap,no daily figures in this period
+2026-05-18,all,All markets,gap,,gap,no daily figures in this period
+2026-05-25,all,All markets,gap,,gap,no daily figures in this period
+2026-06-01,all,All markets,gap,,gap,no daily figures in this period
+2026-06-08,all,All markets,gap,,gap,no daily figures in this period
+2026-06-15,all,All markets,gap,,gap,no daily figures in this period
+2026-06-22,all,All markets,gap,,gap,no daily figures in this period
+2026-06-29,all,All markets,gap,,gap,no daily figures in this period
+2026-07-06,all,All markets,gap,,gap,no daily figures in this period
+2026-07-13,all,All markets,gap,,gap,no daily figures in this period
+2026-07-20,all,All markets,gap,,gap,no daily figures in this period
+2026-07-27,all,All markets,gap,,gap,no daily figures in this period
+2026-08-03,all,All markets,gap,,gap,no daily figures in this period
+2026-08-10,all,All markets,gap,,gap,no daily figures in this period
+2026-08-17,all,All markets,gap,,gap,no daily figures in this period
+2026-08-24,all,All markets,gap,,gap,no daily figures in this period
+2026-08-31,all,All markets,gap,,gap,no daily figures in this period
+2026-09-07,all,All markets,gap,,gap,no daily figures in this period
+2026-09-14,all,All markets,gap,,gap,no daily figures in this period
+2026-09-21,all,All markets,gap,,gap,no daily figures in this period
+2026-09-28,all,All markets,gap,,gap,no daily figures in this period
+2026-10-05,all,All markets,gap,,gap,no daily figures in this period
+2026-10-12,all,All markets,gap,,gap,no daily figures in this period
+2026-10-19,all,All markets,live,,break,series break: Live (from 17 Oct 2026) starts; 100 = this series' usual week
 2026-10-19,all,All markets,live,102,ok,
-2026-10-26,all,All markets,live,107,ok,
-2026-11-02,all,All markets,live,105,ok,
+2026-10-26,all,All markets,live,108,ok,
+2026-11-02,all,All markets,live,106,ok,
 2026-11-09,all,All markets,live,101,ok,
-2026-11-16,all,All markets,live,107,ok,
-2026-11-23,all,All markets,live,103,ok,
-2026-11-30,all,All markets,live,101,ok,
-2026-12-07,all,All markets,live,102,ok,
-2026-12-14,all,All markets,live,102,ok,
-2026-12-21,all,All markets,live,104,ok,
-2020-10-26,retail,Shopping & beauty,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
+2026-11-16,all,All markets,live,108,ok,
+2026-11-23,all,All markets,live,104,ok,
+2026-11-30,all,All markets,live,103,ok,
+2026-12-07,all,All markets,live,104,ok,
+2026-12-14,all,All markets,live,103,ok,
+2026-12-21,all,All markets,live,106,ok,
+2020-10-26,retail,Shopping & beauty,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2020-10-26,retail,Shopping & beauty,archive,,withheld,no figure this week
 2020-11-02,retail,Shopping & beauty,archive,,withheld,gap in the data
 2020-11-09,retail,Shopping & beauty,archive,,withheld,gap in the data
@@ -518,98 +520,99 @@ week_start,market,market_label,era,index,status,note
 2024-09-23,retail,Shopping & beauty,archive,,withheld,gap in the data
 2024-09-30,retail,Shopping & beauty,archive,,withheld,no figure this week
 2024-10-07,retail,Shopping & beauty,archive,,withheld,gap in the data
-2025-01-27,retail,Shopping & beauty,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,retail,Shopping & beauty,panel_2025,120,ok,
-2025-02-03,retail,Shopping & beauty,panel_2025,119,ok,
-2025-02-10,retail,Shopping & beauty,panel_2025,100,ok,
-2025-02-17,retail,Shopping & beauty,panel_2025,129,ok,
-2025-02-24,retail,Shopping & beauty,panel_2025,135,ok,
-2025-03-03,retail,Shopping & beauty,panel_2025,112,ok,
-2025-03-10,retail,Shopping & beauty,panel_2025,111,ok,
-2025-03-17,retail,Shopping & beauty,panel_2025,93,ok,
-2025-03-24,retail,Shopping & beauty,panel_2025,105,ok,
-2025-03-31,retail,Shopping & beauty,panel_2025,92,ok,
-2025-04-07,retail,Shopping & beauty,panel_2025,76,ok,
-2025-04-14,retail,Shopping & beauty,panel_2025,,withheld,no figure this week
-2025-04-21,retail,Shopping & beauty,panel_2025,,withheld,gap in the data
-2025-04-28,retail,Shopping & beauty,panel_2025,142,ok,
-2025-05-05,retail,Shopping & beauty,panel_2025,83,ok,
-2025-05-12,retail,Shopping & beauty,panel_2025,76,ok,
-2025-05-19,retail,Shopping & beauty,panel_2025,89,ok,
-2025-05-26,retail,Shopping & beauty,panel_2025,89,ok,
-2025-06-02,retail,Shopping & beauty,panel_2025,94,ok,
-2025-06-09,retail,Shopping & beauty,panel_2025,99,ok,
-2025-06-16,retail,Shopping & beauty,panel_2025,105,ok,
-2025-06-23,retail,Shopping & beauty,panel_2025,84,ok,
-2025-06-30,retail,Shopping & beauty,panel_2025,120,ok,
-2025-07-07,retail,Shopping & beauty,panel_2025,98,ok,
-2025-07-14,retail,Shopping & beauty,panel_2025,82,ok,
-2025-07-21,retail,Shopping & beauty,panel_2025,95,ok,
-2025-07-28,retail,Shopping & beauty,panel_2025,108,ok,
-2025-08-04,retail,Shopping & beauty,panel_2025,102,ok,
-2025-08-11,retail,Shopping & beauty,panel_2025,97,ok,
-2025-08-18,retail,Shopping & beauty,panel_2025,72,ok,
-2025-08-25,retail,Shopping & beauty,panel_2025,82,ok,
-2025-09-01,retail,Shopping & beauty,panel_2025,84,ok,
-2025-09-08,retail,Shopping & beauty,panel_2025,91,ok,
-2025-09-15,retail,Shopping & beauty,panel_2025,76,ok,
-2025-09-22,retail,Shopping & beauty,panel_2025,,withheld,gap in the data
-2025-09-29,retail,Shopping & beauty,panel_2025,,withheld,gap in the data
-2025-10-06,retail,Shopping & beauty,panel_2025,77,ok,
-2025-10-13,retail,Shopping & beauty,panel_2025,87,ok,
-2025-10-20,retail,Shopping & beauty,panel_2025,98,ok,
-2025-10-27,retail,Shopping & beauty,panel_2025,103,ok,
-2025-11-03,retail,Shopping & beauty,panel_2025,130,ok,
-2025-11-10,retail,Shopping & beauty,panel_2025,112,ok,
-2025-11-17,retail,Shopping & beauty,panel_2025,107,ok,
-2025-11-24,retail,Shopping & beauty,panel_2025,129,ok,
-2025-12-01,retail,Shopping & beauty,live,,break,series break: Live panel (Dec 2025 onwards) starts; 100 = this era's usual week
-2025-12-01,retail,Shopping & beauty,live,122,ok,
-2025-12-08,retail,Shopping & beauty,live,108,ok,
-2025-12-15,retail,Shopping & beauty,live,112,ok,
-2025-12-22,retail,Shopping & beauty,live,112,ok,
-2025-12-29,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-01-05,retail,Shopping & beauty,live,99,ok,
-2026-01-12,retail,Shopping & beauty,live,104,ok,
-2026-01-19,retail,Shopping & beauty,live,89,ok,
-2026-01-26,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-02-02,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-02-09,retail,Shopping & beauty,live,112,ok,
-2026-02-16,retail,Shopping & beauty,live,104,ok,
-2026-02-23,retail,Shopping & beauty,live,123,ok,
-2026-03-02,retail,Shopping & beauty,live,102,ok,
-2026-03-09,retail,Shopping & beauty,live,108,ok,
-2026-03-16,retail,Shopping & beauty,live,100,ok,
-2026-03-23,retail,Shopping & beauty,live,98,ok,
-2026-03-30,retail,Shopping & beauty,live,118,ok,
-2026-04-06,retail,Shopping & beauty,live,97,ok,
-2026-04-13,retail,Shopping & beauty,live,108,ok,
-2026-04-20,retail,Shopping & beauty,live,74,ok,
-2026-04-27,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-05-04,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-05-11,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-05-18,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-05-25,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-06-01,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-06-08,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-06-15,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-06-22,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-06-29,retail,Shopping & beauty,live,103,ok,
-2026-07-06,retail,Shopping & beauty,live,74,ok,
-2026-07-13,retail,Shopping & beauty,live,98,ok,
-2026-07-20,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-07-27,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-08-03,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-08-10,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-08-17,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-08-24,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-08-31,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-09-07,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-09-14,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-09-21,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-09-28,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-10-05,retail,Shopping & beauty,live,,withheld,gap in the data
-2026-10-12,retail,Shopping & beauty,live,,withheld,gap in the data
+2025-01-27,retail,Shopping & beauty,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,retail,Shopping & beauty,archive_2025,120,ok,
+2025-02-03,retail,Shopping & beauty,archive_2025,119,ok,
+2025-02-10,retail,Shopping & beauty,archive_2025,100,ok,
+2025-02-17,retail,Shopping & beauty,archive_2025,129,ok,
+2025-02-24,retail,Shopping & beauty,archive_2025,135,ok,
+2025-03-03,retail,Shopping & beauty,archive_2025,112,ok,
+2025-03-10,retail,Shopping & beauty,archive_2025,111,ok,
+2025-03-17,retail,Shopping & beauty,archive_2025,93,ok,
+2025-03-24,retail,Shopping & beauty,archive_2025,105,ok,
+2025-03-31,retail,Shopping & beauty,archive_2025,92,ok,
+2025-04-07,retail,Shopping & beauty,archive_2025,76,ok,
+2025-04-14,retail,Shopping & beauty,archive_2025,,withheld,no figure this week
+2025-04-21,retail,Shopping & beauty,archive_2025,,withheld,gap in the data
+2025-04-28,retail,Shopping & beauty,archive_2025,142,ok,
+2025-05-05,retail,Shopping & beauty,archive_2025,83,ok,
+2025-05-12,retail,Shopping & beauty,archive_2025,76,ok,
+2025-05-19,retail,Shopping & beauty,archive_2025,89,ok,
+2025-05-26,retail,Shopping & beauty,archive_2025,89,ok,
+2025-06-02,retail,Shopping & beauty,archive_2025,94,ok,
+2025-06-09,retail,Shopping & beauty,archive_2025,99,ok,
+2025-06-16,retail,Shopping & beauty,archive_2025,105,ok,
+2025-06-23,retail,Shopping & beauty,archive_2025,84,ok,
+2025-06-30,retail,Shopping & beauty,archive_2025,120,ok,
+2025-07-07,retail,Shopping & beauty,archive_2025,98,ok,
+2025-07-14,retail,Shopping & beauty,archive_2025,82,ok,
+2025-07-21,retail,Shopping & beauty,archive_2025,95,ok,
+2025-07-28,retail,Shopping & beauty,archive_2025,108,ok,
+2025-08-04,retail,Shopping & beauty,archive_2025,102,ok,
+2025-08-11,retail,Shopping & beauty,archive_2025,97,ok,
+2025-08-18,retail,Shopping & beauty,archive_2025,72,ok,
+2025-08-25,retail,Shopping & beauty,archive_2025,82,ok,
+2025-09-01,retail,Shopping & beauty,archive_2025,84,ok,
+2025-09-08,retail,Shopping & beauty,archive_2025,91,ok,
+2025-09-15,retail,Shopping & beauty,archive_2025,76,ok,
+2025-09-22,retail,Shopping & beauty,archive_2025,,withheld,gap in the data
+2025-09-29,retail,Shopping & beauty,archive_2025,,withheld,gap in the data
+2025-10-06,retail,Shopping & beauty,archive_2025,77,ok,
+2025-10-13,retail,Shopping & beauty,archive_2025,87,ok,
+2025-10-20,retail,Shopping & beauty,archive_2025,98,ok,
+2025-10-27,retail,Shopping & beauty,archive_2025,103,ok,
+2025-11-03,retail,Shopping & beauty,archive_2025,130,ok,
+2025-11-10,retail,Shopping & beauty,archive_2025,112,ok,
+2025-11-17,retail,Shopping & beauty,archive_2025,107,ok,
+2025-11-24,retail,Shopping & beauty,archive_2025,129,ok,
+2025-12-01,retail,Shopping & beauty,archive_2025,122,ok,
+2025-12-08,retail,Shopping & beauty,archive_2025,108,ok,
+2025-12-15,retail,Shopping & beauty,archive_2025,112,ok,
+2025-12-22,retail,Shopping & beauty,archive_2025,112,ok,
+2025-12-29,retail,Shopping & beauty,archive_2025,,withheld,gap in the data
+2026-01-05,retail,Shopping & beauty,archive_2025,99,ok,
+2026-01-12,retail,Shopping & beauty,archive_2025,104,ok,
+2026-01-19,retail,Shopping & beauty,archive_2025,89,ok,
+2026-01-26,retail,Shopping & beauty,archive_2025,,withheld,gap in the data
+2026-02-02,retail,Shopping & beauty,archive_2025,,withheld,gap in the data
+2026-02-09,retail,Shopping & beauty,archive_2025,112,ok,
+2026-02-16,retail,Shopping & beauty,archive_2025,104,ok,
+2026-02-23,retail,Shopping & beauty,archive_2025,123,ok,
+2026-03-02,retail,Shopping & beauty,archive_2025,102,ok,
+2026-03-09,retail,Shopping & beauty,archive_2025,108,ok,
+2026-03-16,retail,Shopping & beauty,archive_2025,100,ok,
+2026-03-23,retail,Shopping & beauty,archive_2025,98,ok,
+2026-03-30,retail,Shopping & beauty,archive_2025,118,ok,
+2026-04-06,retail,Shopping & beauty,archive_2025,97,ok,
+2026-04-13,retail,Shopping & beauty,archive_2025,108,ok,
+2026-04-20,retail,Shopping & beauty,archive_2025,74,ok,
+2026-04-27,retail,Shopping & beauty,gap,,break,series break: no daily figures in this period
+2026-04-27,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-05-04,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-05-11,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-05-18,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-05-25,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-06-01,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-06-08,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-06-15,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-06-22,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-06-29,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-07-06,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-07-13,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-07-20,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-07-27,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-08-03,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-08-10,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-08-17,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-08-24,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-08-31,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-09-07,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-09-14,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-09-21,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-09-28,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-10-05,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-10-12,retail,Shopping & beauty,gap,,gap,no daily figures in this period
+2026-10-19,retail,Shopping & beauty,live,,break,series break: Live (from 17 Oct 2026) starts; 100 = this series' usual week
 2026-10-19,retail,Shopping & beauty,live,92,ok,
 2026-10-26,retail,Shopping & beauty,live,89,ok,
 2026-11-02,retail,Shopping & beauty,live,94,ok,
@@ -620,7 +623,7 @@ week_start,market,market_label,era,index,status,note
 2026-12-07,retail,Shopping & beauty,live,113,ok,
 2026-12-14,retail,Shopping & beauty,live,101,ok,
 2026-12-21,retail,Shopping & beauty,live,99,ok,
-2021-01-04,streaming,Entertainment & video,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
+2021-01-04,streaming,Entertainment & video,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2021-01-04,streaming,Entertainment & video,archive,,withheld,gap in the data
 2021-01-11,streaming,Entertainment & video,archive,,withheld,gap in the data
 2021-01-18,streaming,Entertainment & video,archive,,withheld,gap in the data
@@ -818,98 +821,99 @@ week_start,market,market_label,era,index,status,note
 2024-09-23,streaming,Entertainment & video,archive,,withheld,gap in the data
 2024-09-30,streaming,Entertainment & video,archive,,withheld,gap in the data
 2024-10-07,streaming,Entertainment & video,archive,,withheld,gap in the data
-2025-01-27,streaming,Entertainment & video,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,streaming,Entertainment & video,panel_2025,144,ok,
-2025-02-03,streaming,Entertainment & video,panel_2025,150,ok,
-2025-02-10,streaming,Entertainment & video,panel_2025,138,ok,
-2025-02-17,streaming,Entertainment & video,panel_2025,99,ok,
-2025-02-24,streaming,Entertainment & video,panel_2025,110,ok,
-2025-03-03,streaming,Entertainment & video,panel_2025,112,ok,
-2025-03-10,streaming,Entertainment & video,panel_2025,82,ok,
-2025-03-17,streaming,Entertainment & video,panel_2025,72,ok,
-2025-03-24,streaming,Entertainment & video,panel_2025,102,ok,
-2025-03-31,streaming,Entertainment & video,panel_2025,81,ok,
-2025-04-07,streaming,Entertainment & video,panel_2025,67,ok,
-2025-04-14,streaming,Entertainment & video,panel_2025,,withheld,no figure this week
-2025-04-21,streaming,Entertainment & video,panel_2025,,withheld,gap in the data
-2025-04-28,streaming,Entertainment & video,panel_2025,101,ok,
-2025-05-05,streaming,Entertainment & video,panel_2025,87,ok,
-2025-05-12,streaming,Entertainment & video,panel_2025,81,ok,
-2025-05-19,streaming,Entertainment & video,panel_2025,75,ok,
-2025-05-26,streaming,Entertainment & video,panel_2025,72,ok,
-2025-06-02,streaming,Entertainment & video,panel_2025,85,ok,
-2025-06-09,streaming,Entertainment & video,panel_2025,82,ok,
-2025-06-16,streaming,Entertainment & video,panel_2025,96,ok,
-2025-06-23,streaming,Entertainment & video,panel_2025,91,ok,
-2025-06-30,streaming,Entertainment & video,panel_2025,113,ok,
-2025-07-07,streaming,Entertainment & video,panel_2025,119,ok,
-2025-07-14,streaming,Entertainment & video,panel_2025,90,ok,
-2025-07-21,streaming,Entertainment & video,panel_2025,115,ok,
-2025-07-28,streaming,Entertainment & video,panel_2025,94,ok,
-2025-08-04,streaming,Entertainment & video,panel_2025,93,ok,
-2025-08-11,streaming,Entertainment & video,panel_2025,92,ok,
-2025-08-18,streaming,Entertainment & video,panel_2025,88,ok,
-2025-08-25,streaming,Entertainment & video,panel_2025,104,ok,
-2025-09-01,streaming,Entertainment & video,panel_2025,103,ok,
-2025-09-08,streaming,Entertainment & video,panel_2025,94,ok,
-2025-09-15,streaming,Entertainment & video,panel_2025,82,ok,
-2025-09-22,streaming,Entertainment & video,panel_2025,,withheld,gap in the data
-2025-09-29,streaming,Entertainment & video,panel_2025,,withheld,gap in the data
-2025-10-06,streaming,Entertainment & video,panel_2025,85,ok,
-2025-10-13,streaming,Entertainment & video,panel_2025,105,ok,
-2025-10-20,streaming,Entertainment & video,panel_2025,110,ok,
-2025-10-27,streaming,Entertainment & video,panel_2025,93,ok,
-2025-11-03,streaming,Entertainment & video,panel_2025,110,ok,
-2025-11-10,streaming,Entertainment & video,panel_2025,111,ok,
-2025-11-17,streaming,Entertainment & video,panel_2025,128,ok,
-2025-11-24,streaming,Entertainment & video,panel_2025,145,ok,
-2025-12-01,streaming,Entertainment & video,live,,break,series break: Live panel (Dec 2025 onwards) starts; 100 = this era's usual week
-2025-12-01,streaming,Entertainment & video,live,94,ok,
-2025-12-08,streaming,Entertainment & video,live,98,ok,
-2025-12-15,streaming,Entertainment & video,live,112,ok,
-2025-12-22,streaming,Entertainment & video,live,97,ok,
-2025-12-29,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-01-05,streaming,Entertainment & video,live,95,ok,
-2026-01-12,streaming,Entertainment & video,live,104,ok,
-2026-01-19,streaming,Entertainment & video,live,105,ok,
-2026-01-26,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-02-02,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-02-09,streaming,Entertainment & video,live,114,ok,
-2026-02-16,streaming,Entertainment & video,live,104,ok,
-2026-02-23,streaming,Entertainment & video,live,114,ok,
-2026-03-02,streaming,Entertainment & video,live,107,ok,
-2026-03-09,streaming,Entertainment & video,live,107,ok,
-2026-03-16,streaming,Entertainment & video,live,103,ok,
-2026-03-23,streaming,Entertainment & video,live,114,ok,
-2026-03-30,streaming,Entertainment & video,live,107,ok,
-2026-04-06,streaming,Entertainment & video,live,115,ok,
-2026-04-13,streaming,Entertainment & video,live,104,ok,
-2026-04-20,streaming,Entertainment & video,live,70,ok,
-2026-04-27,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-05-04,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-05-11,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-05-18,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-05-25,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-06-01,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-06-08,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-06-15,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-06-22,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-06-29,streaming,Entertainment & video,live,99,ok,
-2026-07-06,streaming,Entertainment & video,live,76,ok,
-2026-07-13,streaming,Entertainment & video,live,97,ok,
-2026-07-20,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-07-27,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-08-03,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-08-10,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-08-17,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-08-24,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-08-31,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-09-07,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-09-14,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-09-21,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-09-28,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-10-05,streaming,Entertainment & video,live,,withheld,gap in the data
-2026-10-12,streaming,Entertainment & video,live,,withheld,gap in the data
+2025-01-27,streaming,Entertainment & video,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,streaming,Entertainment & video,archive_2025,144,ok,
+2025-02-03,streaming,Entertainment & video,archive_2025,150,ok,
+2025-02-10,streaming,Entertainment & video,archive_2025,138,ok,
+2025-02-17,streaming,Entertainment & video,archive_2025,99,ok,
+2025-02-24,streaming,Entertainment & video,archive_2025,110,ok,
+2025-03-03,streaming,Entertainment & video,archive_2025,112,ok,
+2025-03-10,streaming,Entertainment & video,archive_2025,82,ok,
+2025-03-17,streaming,Entertainment & video,archive_2025,72,ok,
+2025-03-24,streaming,Entertainment & video,archive_2025,102,ok,
+2025-03-31,streaming,Entertainment & video,archive_2025,81,ok,
+2025-04-07,streaming,Entertainment & video,archive_2025,67,ok,
+2025-04-14,streaming,Entertainment & video,archive_2025,,withheld,no figure this week
+2025-04-21,streaming,Entertainment & video,archive_2025,,withheld,gap in the data
+2025-04-28,streaming,Entertainment & video,archive_2025,101,ok,
+2025-05-05,streaming,Entertainment & video,archive_2025,87,ok,
+2025-05-12,streaming,Entertainment & video,archive_2025,81,ok,
+2025-05-19,streaming,Entertainment & video,archive_2025,75,ok,
+2025-05-26,streaming,Entertainment & video,archive_2025,72,ok,
+2025-06-02,streaming,Entertainment & video,archive_2025,85,ok,
+2025-06-09,streaming,Entertainment & video,archive_2025,82,ok,
+2025-06-16,streaming,Entertainment & video,archive_2025,96,ok,
+2025-06-23,streaming,Entertainment & video,archive_2025,91,ok,
+2025-06-30,streaming,Entertainment & video,archive_2025,113,ok,
+2025-07-07,streaming,Entertainment & video,archive_2025,119,ok,
+2025-07-14,streaming,Entertainment & video,archive_2025,90,ok,
+2025-07-21,streaming,Entertainment & video,archive_2025,115,ok,
+2025-07-28,streaming,Entertainment & video,archive_2025,94,ok,
+2025-08-04,streaming,Entertainment & video,archive_2025,93,ok,
+2025-08-11,streaming,Entertainment & video,archive_2025,92,ok,
+2025-08-18,streaming,Entertainment & video,archive_2025,88,ok,
+2025-08-25,streaming,Entertainment & video,archive_2025,104,ok,
+2025-09-01,streaming,Entertainment & video,archive_2025,103,ok,
+2025-09-08,streaming,Entertainment & video,archive_2025,94,ok,
+2025-09-15,streaming,Entertainment & video,archive_2025,82,ok,
+2025-09-22,streaming,Entertainment & video,archive_2025,,withheld,gap in the data
+2025-09-29,streaming,Entertainment & video,archive_2025,,withheld,gap in the data
+2025-10-06,streaming,Entertainment & video,archive_2025,85,ok,
+2025-10-13,streaming,Entertainment & video,archive_2025,105,ok,
+2025-10-20,streaming,Entertainment & video,archive_2025,110,ok,
+2025-10-27,streaming,Entertainment & video,archive_2025,93,ok,
+2025-11-03,streaming,Entertainment & video,archive_2025,110,ok,
+2025-11-10,streaming,Entertainment & video,archive_2025,111,ok,
+2025-11-17,streaming,Entertainment & video,archive_2025,128,ok,
+2025-11-24,streaming,Entertainment & video,archive_2025,145,ok,
+2025-12-01,streaming,Entertainment & video,archive_2025,94,ok,
+2025-12-08,streaming,Entertainment & video,archive_2025,98,ok,
+2025-12-15,streaming,Entertainment & video,archive_2025,112,ok,
+2025-12-22,streaming,Entertainment & video,archive_2025,97,ok,
+2025-12-29,streaming,Entertainment & video,archive_2025,,withheld,gap in the data
+2026-01-05,streaming,Entertainment & video,archive_2025,95,ok,
+2026-01-12,streaming,Entertainment & video,archive_2025,104,ok,
+2026-01-19,streaming,Entertainment & video,archive_2025,105,ok,
+2026-01-26,streaming,Entertainment & video,archive_2025,,withheld,gap in the data
+2026-02-02,streaming,Entertainment & video,archive_2025,,withheld,gap in the data
+2026-02-09,streaming,Entertainment & video,archive_2025,114,ok,
+2026-02-16,streaming,Entertainment & video,archive_2025,104,ok,
+2026-02-23,streaming,Entertainment & video,archive_2025,114,ok,
+2026-03-02,streaming,Entertainment & video,archive_2025,107,ok,
+2026-03-09,streaming,Entertainment & video,archive_2025,107,ok,
+2026-03-16,streaming,Entertainment & video,archive_2025,103,ok,
+2026-03-23,streaming,Entertainment & video,archive_2025,114,ok,
+2026-03-30,streaming,Entertainment & video,archive_2025,107,ok,
+2026-04-06,streaming,Entertainment & video,archive_2025,115,ok,
+2026-04-13,streaming,Entertainment & video,archive_2025,104,ok,
+2026-04-20,streaming,Entertainment & video,archive_2025,70,ok,
+2026-04-27,streaming,Entertainment & video,gap,,break,series break: no daily figures in this period
+2026-04-27,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-05-04,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-05-11,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-05-18,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-05-25,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-06-01,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-06-08,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-06-15,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-06-22,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-06-29,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-07-06,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-07-13,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-07-20,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-07-27,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-08-03,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-08-10,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-08-17,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-08-24,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-08-31,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-09-07,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-09-14,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-09-21,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-09-28,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-10-05,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-10-12,streaming,Entertainment & video,gap,,gap,no daily figures in this period
+2026-10-19,streaming,Entertainment & video,live,,break,series break: Live (from 17 Oct 2026) starts; 100 = this series' usual week
 2026-10-19,streaming,Entertainment & video,live,93,ok,
 2026-10-26,streaming,Entertainment & video,live,98,ok,
 2026-11-02,streaming,Entertainment & video,live,99,ok,
@@ -920,8 +924,9 @@ week_start,market,market_label,era,index,status,note
 2026-12-07,streaming,Entertainment & video,live,100,ok,
 2026-12-14,streaming,Entertainment & video,live,93,ok,
 2026-12-21,streaming,Entertainment & video,live,106,ok,
-2020-10-19,news,News & weather,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
-2020-10-19,news,News & weather,archive,,withheld,gap in the data
+2020-10-19,news,News & weather,gap,,break,series break: no daily figures in this period
+2020-10-19,news,News & weather,gap,,gap,no daily figures in this period
+2020-10-26,news,News & weather,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2020-10-26,news,News & weather,archive,102,ok,
 2020-11-02,news,News & weather,archive,,withheld,gap in the data
 2020-11-09,news,News & weather,archive,,withheld,gap in the data
@@ -1129,98 +1134,99 @@ week_start,market,market_label,era,index,status,note
 2024-09-23,news,News & weather,archive,,withheld,gap in the data
 2024-09-30,news,News & weather,archive,,withheld,no figure this week
 2024-10-07,news,News & weather,archive,,withheld,gap in the data
-2025-01-27,news,News & weather,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,news,News & weather,panel_2025,76,ok,
-2025-02-03,news,News & weather,panel_2025,89,ok,
-2025-02-10,news,News & weather,panel_2025,96,ok,
-2025-02-17,news,News & weather,panel_2025,94,ok,
-2025-02-24,news,News & weather,panel_2025,,withheld,no figure this week
-2025-03-03,news,News & weather,panel_2025,98,ok,
-2025-03-10,news,News & weather,panel_2025,82,ok,
-2025-03-17,news,News & weather,panel_2025,72,ok,
-2025-03-24,news,News & weather,panel_2025,83,ok,
-2025-03-31,news,News & weather,panel_2025,94,ok,
-2025-04-07,news,News & weather,panel_2025,93,ok,
-2025-04-14,news,News & weather,panel_2025,,withheld,gap in the data
-2025-04-21,news,News & weather,panel_2025,,withheld,gap in the data
-2025-04-28,news,News & weather,panel_2025,85,ok,
-2025-05-05,news,News & weather,panel_2025,,withheld,no figure this week
-2025-05-12,news,News & weather,panel_2025,86,ok,
-2025-05-19,news,News & weather,panel_2025,,withheld,no figure this week
-2025-05-26,news,News & weather,panel_2025,,withheld,no figure this week
-2025-06-02,news,News & weather,panel_2025,96,ok,
-2025-06-09,news,News & weather,panel_2025,132,ok,
-2025-06-16,news,News & weather,panel_2025,127,ok,
-2025-06-23,news,News & weather,panel_2025,94,ok,
-2025-06-30,news,News & weather,panel_2025,111,ok,
-2025-07-07,news,News & weather,panel_2025,124,ok,
-2025-07-14,news,News & weather,panel_2025,93,ok,
-2025-07-21,news,News & weather,panel_2025,86,ok,
-2025-07-28,news,News & weather,panel_2025,115,ok,
-2025-08-04,news,News & weather,panel_2025,80,ok,
-2025-08-11,news,News & weather,panel_2025,98,ok,
-2025-08-18,news,News & weather,panel_2025,98,ok,
-2025-08-25,news,News & weather,panel_2025,105,ok,
-2025-09-01,news,News & weather,panel_2025,113,ok,
-2025-09-08,news,News & weather,panel_2025,109,ok,
-2025-09-15,news,News & weather,panel_2025,82,ok,
-2025-09-22,news,News & weather,panel_2025,,withheld,gap in the data
-2025-09-29,news,News & weather,panel_2025,,withheld,gap in the data
-2025-10-06,news,News & weather,panel_2025,121,ok,
-2025-10-13,news,News & weather,panel_2025,110,ok,
-2025-10-20,news,News & weather,panel_2025,108,ok,
-2025-10-27,news,News & weather,panel_2025,121,ok,
-2025-11-03,news,News & weather,panel_2025,107,ok,
-2025-11-10,news,News & weather,panel_2025,103,ok,
-2025-11-17,news,News & weather,panel_2025,108,ok,
-2025-11-24,news,News & weather,panel_2025,110,ok,
-2025-12-01,news,News & weather,live,,break,series break: Live panel (Dec 2025 onwards) starts; 100 = this era's usual week
-2025-12-01,news,News & weather,live,102,ok,
-2025-12-08,news,News & weather,live,113,ok,
-2025-12-15,news,News & weather,live,99,ok,
-2025-12-22,news,News & weather,live,87,ok,
-2025-12-29,news,News & weather,live,,withheld,gap in the data
-2026-01-05,news,News & weather,live,92,ok,
-2026-01-12,news,News & weather,live,102,ok,
-2026-01-19,news,News & weather,live,109,ok,
-2026-01-26,news,News & weather,live,,withheld,gap in the data
-2026-02-02,news,News & weather,live,,withheld,gap in the data
-2026-02-09,news,News & weather,live,108,ok,
-2026-02-16,news,News & weather,live,111,ok,
-2026-02-23,news,News & weather,live,115,ok,
-2026-03-02,news,News & weather,live,115,ok,
-2026-03-09,news,News & weather,live,106,ok,
-2026-03-16,news,News & weather,live,101,ok,
-2026-03-23,news,News & weather,live,92,ok,
-2026-03-30,news,News & weather,live,95,ok,
-2026-04-06,news,News & weather,live,104,ok,
-2026-04-13,news,News & weather,live,104,ok,
-2026-04-20,news,News & weather,live,63,ok,
-2026-04-27,news,News & weather,live,,withheld,gap in the data
-2026-05-04,news,News & weather,live,,withheld,gap in the data
-2026-05-11,news,News & weather,live,,withheld,gap in the data
-2026-05-18,news,News & weather,live,,withheld,gap in the data
-2026-05-25,news,News & weather,live,,withheld,gap in the data
-2026-06-01,news,News & weather,live,,withheld,gap in the data
-2026-06-08,news,News & weather,live,,withheld,gap in the data
-2026-06-15,news,News & weather,live,,withheld,gap in the data
-2026-06-22,news,News & weather,live,,withheld,gap in the data
-2026-06-29,news,News & weather,live,108,ok,
-2026-07-06,news,News & weather,live,87,ok,
-2026-07-13,news,News & weather,live,113,ok,
-2026-07-20,news,News & weather,live,,withheld,gap in the data
-2026-07-27,news,News & weather,live,,withheld,gap in the data
-2026-08-03,news,News & weather,live,,withheld,gap in the data
-2026-08-10,news,News & weather,live,,withheld,gap in the data
-2026-08-17,news,News & weather,live,,withheld,gap in the data
-2026-08-24,news,News & weather,live,,withheld,gap in the data
-2026-08-31,news,News & weather,live,,withheld,gap in the data
-2026-09-07,news,News & weather,live,,withheld,gap in the data
-2026-09-14,news,News & weather,live,,withheld,gap in the data
-2026-09-21,news,News & weather,live,,withheld,gap in the data
-2026-09-28,news,News & weather,live,,withheld,gap in the data
-2026-10-05,news,News & weather,live,,withheld,gap in the data
-2026-10-12,news,News & weather,live,,withheld,gap in the data
+2025-01-27,news,News & weather,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,news,News & weather,archive_2025,76,ok,
+2025-02-03,news,News & weather,archive_2025,89,ok,
+2025-02-10,news,News & weather,archive_2025,96,ok,
+2025-02-17,news,News & weather,archive_2025,94,ok,
+2025-02-24,news,News & weather,archive_2025,,withheld,no figure this week
+2025-03-03,news,News & weather,archive_2025,98,ok,
+2025-03-10,news,News & weather,archive_2025,82,ok,
+2025-03-17,news,News & weather,archive_2025,72,ok,
+2025-03-24,news,News & weather,archive_2025,83,ok,
+2025-03-31,news,News & weather,archive_2025,94,ok,
+2025-04-07,news,News & weather,archive_2025,93,ok,
+2025-04-14,news,News & weather,archive_2025,,withheld,gap in the data
+2025-04-21,news,News & weather,archive_2025,,withheld,gap in the data
+2025-04-28,news,News & weather,archive_2025,85,ok,
+2025-05-05,news,News & weather,archive_2025,,withheld,no figure this week
+2025-05-12,news,News & weather,archive_2025,86,ok,
+2025-05-19,news,News & weather,archive_2025,,withheld,no figure this week
+2025-05-26,news,News & weather,archive_2025,,withheld,no figure this week
+2025-06-02,news,News & weather,archive_2025,96,ok,
+2025-06-09,news,News & weather,archive_2025,132,ok,
+2025-06-16,news,News & weather,archive_2025,127,ok,
+2025-06-23,news,News & weather,archive_2025,94,ok,
+2025-06-30,news,News & weather,archive_2025,111,ok,
+2025-07-07,news,News & weather,archive_2025,124,ok,
+2025-07-14,news,News & weather,archive_2025,93,ok,
+2025-07-21,news,News & weather,archive_2025,86,ok,
+2025-07-28,news,News & weather,archive_2025,115,ok,
+2025-08-04,news,News & weather,archive_2025,80,ok,
+2025-08-11,news,News & weather,archive_2025,98,ok,
+2025-08-18,news,News & weather,archive_2025,98,ok,
+2025-08-25,news,News & weather,archive_2025,105,ok,
+2025-09-01,news,News & weather,archive_2025,113,ok,
+2025-09-08,news,News & weather,archive_2025,109,ok,
+2025-09-15,news,News & weather,archive_2025,82,ok,
+2025-09-22,news,News & weather,archive_2025,,withheld,gap in the data
+2025-09-29,news,News & weather,archive_2025,,withheld,gap in the data
+2025-10-06,news,News & weather,archive_2025,121,ok,
+2025-10-13,news,News & weather,archive_2025,110,ok,
+2025-10-20,news,News & weather,archive_2025,108,ok,
+2025-10-27,news,News & weather,archive_2025,121,ok,
+2025-11-03,news,News & weather,archive_2025,107,ok,
+2025-11-10,news,News & weather,archive_2025,103,ok,
+2025-11-17,news,News & weather,archive_2025,108,ok,
+2025-11-24,news,News & weather,archive_2025,110,ok,
+2025-12-01,news,News & weather,archive_2025,102,ok,
+2025-12-08,news,News & weather,archive_2025,113,ok,
+2025-12-15,news,News & weather,archive_2025,99,ok,
+2025-12-22,news,News & weather,archive_2025,87,ok,
+2025-12-29,news,News & weather,archive_2025,,withheld,gap in the data
+2026-01-05,news,News & weather,archive_2025,92,ok,
+2026-01-12,news,News & weather,archive_2025,102,ok,
+2026-01-19,news,News & weather,archive_2025,109,ok,
+2026-01-26,news,News & weather,archive_2025,,withheld,gap in the data
+2026-02-02,news,News & weather,archive_2025,,withheld,gap in the data
+2026-02-09,news,News & weather,archive_2025,108,ok,
+2026-02-16,news,News & weather,archive_2025,111,ok,
+2026-02-23,news,News & weather,archive_2025,115,ok,
+2026-03-02,news,News & weather,archive_2025,115,ok,
+2026-03-09,news,News & weather,archive_2025,106,ok,
+2026-03-16,news,News & weather,archive_2025,101,ok,
+2026-03-23,news,News & weather,archive_2025,92,ok,
+2026-03-30,news,News & weather,archive_2025,95,ok,
+2026-04-06,news,News & weather,archive_2025,104,ok,
+2026-04-13,news,News & weather,archive_2025,104,ok,
+2026-04-20,news,News & weather,archive_2025,63,ok,
+2026-04-27,news,News & weather,gap,,break,series break: no daily figures in this period
+2026-04-27,news,News & weather,gap,,gap,no daily figures in this period
+2026-05-04,news,News & weather,gap,,gap,no daily figures in this period
+2026-05-11,news,News & weather,gap,,gap,no daily figures in this period
+2026-05-18,news,News & weather,gap,,gap,no daily figures in this period
+2026-05-25,news,News & weather,gap,,gap,no daily figures in this period
+2026-06-01,news,News & weather,gap,,gap,no daily figures in this period
+2026-06-08,news,News & weather,gap,,gap,no daily figures in this period
+2026-06-15,news,News & weather,gap,,gap,no daily figures in this period
+2026-06-22,news,News & weather,gap,,gap,no daily figures in this period
+2026-06-29,news,News & weather,gap,,gap,no daily figures in this period
+2026-07-06,news,News & weather,gap,,gap,no daily figures in this period
+2026-07-13,news,News & weather,gap,,gap,no daily figures in this period
+2026-07-20,news,News & weather,gap,,gap,no daily figures in this period
+2026-07-27,news,News & weather,gap,,gap,no daily figures in this period
+2026-08-03,news,News & weather,gap,,gap,no daily figures in this period
+2026-08-10,news,News & weather,gap,,gap,no daily figures in this period
+2026-08-17,news,News & weather,gap,,gap,no daily figures in this period
+2026-08-24,news,News & weather,gap,,gap,no daily figures in this period
+2026-08-31,news,News & weather,gap,,gap,no daily figures in this period
+2026-09-07,news,News & weather,gap,,gap,no daily figures in this period
+2026-09-14,news,News & weather,gap,,gap,no daily figures in this period
+2026-09-21,news,News & weather,gap,,gap,no daily figures in this period
+2026-09-28,news,News & weather,gap,,gap,no daily figures in this period
+2026-10-05,news,News & weather,gap,,gap,no daily figures in this period
+2026-10-12,news,News & weather,gap,,gap,no daily figures in this period
+2026-10-19,news,News & weather,live,,break,series break: Live (from 17 Oct 2026) starts; 100 = this series' usual week
 2026-10-19,news,News & weather,live,108,ok,
 2026-10-26,news,News & weather,live,100,ok,
 2026-11-02,news,News & weather,live,105,ok,
@@ -1231,7 +1237,7 @@ week_start,market,market_label,era,index,status,note
 2026-12-07,news,News & weather,live,102,ok,
 2026-12-14,news,News & weather,live,92,ok,
 2026-12-21,news,News & weather,live,81,ok,
-2021-04-19,books,Books & comics,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
+2021-04-19,books,Books & comics,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2021-04-19,books,Books & comics,archive,,withheld,gap in the data
 2021-04-26,books,Books & comics,archive,,withheld,gap in the data
 2021-05-03,books,Books & comics,archive,,withheld,gap in the data
@@ -1414,98 +1420,99 @@ week_start,market,market_label,era,index,status,note
 2024-09-23,books,Books & comics,archive,,withheld,gap in the data
 2024-09-30,books,Books & comics,archive,,withheld,gap in the data
 2024-10-07,books,Books & comics,archive,,withheld,gap in the data
-2025-01-27,books,Books & comics,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,books,Books & comics,panel_2025,134,ok,
-2025-02-03,books,Books & comics,panel_2025,163,ok,
-2025-02-10,books,Books & comics,panel_2025,126,ok,
-2025-02-17,books,Books & comics,panel_2025,134,ok,
-2025-02-24,books,Books & comics,panel_2025,133,ok,
-2025-03-03,books,Books & comics,panel_2025,,withheld,no figure this week
-2025-03-10,books,Books & comics,panel_2025,,withheld,no figure this week
-2025-03-17,books,Books & comics,panel_2025,80,ok,
-2025-03-24,books,Books & comics,panel_2025,89,ok,
-2025-03-31,books,Books & comics,panel_2025,84,ok,
-2025-04-07,books,Books & comics,panel_2025,67,ok,
-2025-04-14,books,Books & comics,panel_2025,,withheld,no figure this week
-2025-04-21,books,Books & comics,panel_2025,,withheld,gap in the data
-2025-04-28,books,Books & comics,panel_2025,109,ok,
-2025-05-05,books,Books & comics,panel_2025,83,ok,
-2025-05-12,books,Books & comics,panel_2025,99,ok,
-2025-05-19,books,Books & comics,panel_2025,91,ok,
-2025-05-26,books,Books & comics,panel_2025,94,ok,
-2025-06-02,books,Books & comics,panel_2025,94,ok,
-2025-06-09,books,Books & comics,panel_2025,114,ok,
-2025-06-16,books,Books & comics,panel_2025,120,ok,
-2025-06-23,books,Books & comics,panel_2025,101,ok,
-2025-06-30,books,Books & comics,panel_2025,106,ok,
-2025-07-07,books,Books & comics,panel_2025,103,ok,
-2025-07-14,books,Books & comics,panel_2025,80,ok,
-2025-07-21,books,Books & comics,panel_2025,78,ok,
-2025-07-28,books,Books & comics,panel_2025,86,ok,
-2025-08-04,books,Books & comics,panel_2025,81,ok,
-2025-08-11,books,Books & comics,panel_2025,78,ok,
-2025-08-18,books,Books & comics,panel_2025,89,ok,
-2025-08-25,books,Books & comics,panel_2025,86,ok,
-2025-09-01,books,Books & comics,panel_2025,100,ok,
-2025-09-08,books,Books & comics,panel_2025,111,ok,
-2025-09-15,books,Books & comics,panel_2025,88,ok,
-2025-09-22,books,Books & comics,panel_2025,,withheld,gap in the data
-2025-09-29,books,Books & comics,panel_2025,,withheld,gap in the data
-2025-10-06,books,Books & comics,panel_2025,75,ok,
-2025-10-13,books,Books & comics,panel_2025,97,ok,
-2025-10-20,books,Books & comics,panel_2025,104,ok,
-2025-10-27,books,Books & comics,panel_2025,94,ok,
-2025-11-03,books,Books & comics,panel_2025,104,ok,
-2025-11-10,books,Books & comics,panel_2025,109,ok,
-2025-11-17,books,Books & comics,panel_2025,114,ok,
-2025-11-24,books,Books & comics,panel_2025,99,ok,
-2025-12-01,books,Books & comics,live,,break,series break: Live panel (Dec 2025 onwards) starts; 100 = this era's usual week
-2025-12-01,books,Books & comics,live,116,ok,
-2025-12-08,books,Books & comics,live,111,ok,
-2025-12-15,books,Books & comics,live,111,ok,
-2025-12-22,books,Books & comics,live,110,ok,
-2025-12-29,books,Books & comics,live,,withheld,gap in the data
-2026-01-05,books,Books & comics,live,110,ok,
-2026-01-12,books,Books & comics,live,100,ok,
-2026-01-19,books,Books & comics,live,103,ok,
-2026-01-26,books,Books & comics,live,,withheld,gap in the data
-2026-02-02,books,Books & comics,live,,withheld,gap in the data
-2026-02-09,books,Books & comics,live,114,ok,
-2026-02-16,books,Books & comics,live,94,ok,
-2026-02-23,books,Books & comics,live,107,ok,
-2026-03-02,books,Books & comics,live,115,ok,
-2026-03-09,books,Books & comics,live,97,ok,
-2026-03-16,books,Books & comics,live,104,ok,
-2026-03-23,books,Books & comics,live,91,ok,
-2026-03-30,books,Books & comics,live,77,ok,
-2026-04-06,books,Books & comics,live,91,ok,
-2026-04-13,books,Books & comics,live,84,ok,
-2026-04-20,books,Books & comics,live,77,ok,
-2026-04-27,books,Books & comics,live,,withheld,gap in the data
-2026-05-04,books,Books & comics,live,,withheld,gap in the data
-2026-05-11,books,Books & comics,live,,withheld,gap in the data
-2026-05-18,books,Books & comics,live,,withheld,gap in the data
-2026-05-25,books,Books & comics,live,,withheld,gap in the data
-2026-06-01,books,Books & comics,live,,withheld,gap in the data
-2026-06-08,books,Books & comics,live,,withheld,gap in the data
-2026-06-15,books,Books & comics,live,,withheld,gap in the data
-2026-06-22,books,Books & comics,live,,withheld,gap in the data
-2026-06-29,books,Books & comics,live,92,ok,
-2026-07-06,books,Books & comics,live,72,ok,
-2026-07-13,books,Books & comics,live,99,ok,
-2026-07-20,books,Books & comics,live,,withheld,gap in the data
-2026-07-27,books,Books & comics,live,,withheld,gap in the data
-2026-08-03,books,Books & comics,live,,withheld,gap in the data
-2026-08-10,books,Books & comics,live,,withheld,gap in the data
-2026-08-17,books,Books & comics,live,,withheld,gap in the data
-2026-08-24,books,Books & comics,live,,withheld,gap in the data
-2026-08-31,books,Books & comics,live,,withheld,gap in the data
-2026-09-07,books,Books & comics,live,,withheld,gap in the data
-2026-09-14,books,Books & comics,live,,withheld,gap in the data
-2026-09-21,books,Books & comics,live,,withheld,gap in the data
-2026-09-28,books,Books & comics,live,,withheld,gap in the data
-2026-10-05,books,Books & comics,live,,withheld,gap in the data
-2026-10-12,books,Books & comics,live,,withheld,gap in the data
+2025-01-27,books,Books & comics,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,books,Books & comics,archive_2025,134,ok,
+2025-02-03,books,Books & comics,archive_2025,163,ok,
+2025-02-10,books,Books & comics,archive_2025,126,ok,
+2025-02-17,books,Books & comics,archive_2025,134,ok,
+2025-02-24,books,Books & comics,archive_2025,133,ok,
+2025-03-03,books,Books & comics,archive_2025,,withheld,no figure this week
+2025-03-10,books,Books & comics,archive_2025,,withheld,no figure this week
+2025-03-17,books,Books & comics,archive_2025,80,ok,
+2025-03-24,books,Books & comics,archive_2025,89,ok,
+2025-03-31,books,Books & comics,archive_2025,84,ok,
+2025-04-07,books,Books & comics,archive_2025,67,ok,
+2025-04-14,books,Books & comics,archive_2025,,withheld,no figure this week
+2025-04-21,books,Books & comics,archive_2025,,withheld,gap in the data
+2025-04-28,books,Books & comics,archive_2025,109,ok,
+2025-05-05,books,Books & comics,archive_2025,83,ok,
+2025-05-12,books,Books & comics,archive_2025,99,ok,
+2025-05-19,books,Books & comics,archive_2025,91,ok,
+2025-05-26,books,Books & comics,archive_2025,94,ok,
+2025-06-02,books,Books & comics,archive_2025,94,ok,
+2025-06-09,books,Books & comics,archive_2025,114,ok,
+2025-06-16,books,Books & comics,archive_2025,120,ok,
+2025-06-23,books,Books & comics,archive_2025,101,ok,
+2025-06-30,books,Books & comics,archive_2025,106,ok,
+2025-07-07,books,Books & comics,archive_2025,103,ok,
+2025-07-14,books,Books & comics,archive_2025,80,ok,
+2025-07-21,books,Books & comics,archive_2025,78,ok,
+2025-07-28,books,Books & comics,archive_2025,86,ok,
+2025-08-04,books,Books & comics,archive_2025,81,ok,
+2025-08-11,books,Books & comics,archive_2025,78,ok,
+2025-08-18,books,Books & comics,archive_2025,89,ok,
+2025-08-25,books,Books & comics,archive_2025,86,ok,
+2025-09-01,books,Books & comics,archive_2025,100,ok,
+2025-09-08,books,Books & comics,archive_2025,111,ok,
+2025-09-15,books,Books & comics,archive_2025,88,ok,
+2025-09-22,books,Books & comics,archive_2025,,withheld,gap in the data
+2025-09-29,books,Books & comics,archive_2025,,withheld,gap in the data
+2025-10-06,books,Books & comics,archive_2025,75,ok,
+2025-10-13,books,Books & comics,archive_2025,97,ok,
+2025-10-20,books,Books & comics,archive_2025,104,ok,
+2025-10-27,books,Books & comics,archive_2025,94,ok,
+2025-11-03,books,Books & comics,archive_2025,104,ok,
+2025-11-10,books,Books & comics,archive_2025,109,ok,
+2025-11-17,books,Books & comics,archive_2025,114,ok,
+2025-11-24,books,Books & comics,archive_2025,99,ok,
+2025-12-01,books,Books & comics,archive_2025,116,ok,
+2025-12-08,books,Books & comics,archive_2025,111,ok,
+2025-12-15,books,Books & comics,archive_2025,111,ok,
+2025-12-22,books,Books & comics,archive_2025,110,ok,
+2025-12-29,books,Books & comics,archive_2025,,withheld,gap in the data
+2026-01-05,books,Books & comics,archive_2025,110,ok,
+2026-01-12,books,Books & comics,archive_2025,100,ok,
+2026-01-19,books,Books & comics,archive_2025,103,ok,
+2026-01-26,books,Books & comics,archive_2025,,withheld,gap in the data
+2026-02-02,books,Books & comics,archive_2025,,withheld,gap in the data
+2026-02-09,books,Books & comics,archive_2025,114,ok,
+2026-02-16,books,Books & comics,archive_2025,94,ok,
+2026-02-23,books,Books & comics,archive_2025,107,ok,
+2026-03-02,books,Books & comics,archive_2025,115,ok,
+2026-03-09,books,Books & comics,archive_2025,97,ok,
+2026-03-16,books,Books & comics,archive_2025,104,ok,
+2026-03-23,books,Books & comics,archive_2025,91,ok,
+2026-03-30,books,Books & comics,archive_2025,77,ok,
+2026-04-06,books,Books & comics,archive_2025,91,ok,
+2026-04-13,books,Books & comics,archive_2025,84,ok,
+2026-04-20,books,Books & comics,archive_2025,77,ok,
+2026-04-27,books,Books & comics,gap,,break,series break: no daily figures in this period
+2026-04-27,books,Books & comics,gap,,gap,no daily figures in this period
+2026-05-04,books,Books & comics,gap,,gap,no daily figures in this period
+2026-05-11,books,Books & comics,gap,,gap,no daily figures in this period
+2026-05-18,books,Books & comics,gap,,gap,no daily figures in this period
+2026-05-25,books,Books & comics,gap,,gap,no daily figures in this period
+2026-06-01,books,Books & comics,gap,,gap,no daily figures in this period
+2026-06-08,books,Books & comics,gap,,gap,no daily figures in this period
+2026-06-15,books,Books & comics,gap,,gap,no daily figures in this period
+2026-06-22,books,Books & comics,gap,,gap,no daily figures in this period
+2026-06-29,books,Books & comics,gap,,gap,no daily figures in this period
+2026-07-06,books,Books & comics,gap,,gap,no daily figures in this period
+2026-07-13,books,Books & comics,gap,,gap,no daily figures in this period
+2026-07-20,books,Books & comics,gap,,gap,no daily figures in this period
+2026-07-27,books,Books & comics,gap,,gap,no daily figures in this period
+2026-08-03,books,Books & comics,gap,,gap,no daily figures in this period
+2026-08-10,books,Books & comics,gap,,gap,no daily figures in this period
+2026-08-17,books,Books & comics,gap,,gap,no daily figures in this period
+2026-08-24,books,Books & comics,gap,,gap,no daily figures in this period
+2026-08-31,books,Books & comics,gap,,gap,no daily figures in this period
+2026-09-07,books,Books & comics,gap,,gap,no daily figures in this period
+2026-09-14,books,Books & comics,gap,,gap,no daily figures in this period
+2026-09-21,books,Books & comics,gap,,gap,no daily figures in this period
+2026-09-28,books,Books & comics,gap,,gap,no daily figures in this period
+2026-10-05,books,Books & comics,gap,,gap,no daily figures in this period
+2026-10-12,books,Books & comics,gap,,gap,no daily figures in this period
+2026-10-19,books,Books & comics,live,,break,series break: Live (from 17 Oct 2026) starts; 100 = this series' usual week
 2026-10-19,books,Books & comics,live,105,ok,
 2026-10-26,books,Books & comics,live,125,ok,
 2026-11-02,books,Books & comics,live,104,ok,
@@ -1516,7 +1523,7 @@ week_start,market,market_label,era,index,status,note
 2026-12-07,books,Books & comics,live,75,ok,
 2026-12-14,books,Books & comics,live,88,ok,
 2026-12-21,books,Books & comics,live,121,ok,
-2021-05-31,games,Games,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
+2021-05-31,games,Games,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2021-05-31,games,Games,archive,,withheld,gap in the data
 2021-06-07,games,Games,archive,,withheld,gap in the data
 2021-06-14,games,Games,archive,,withheld,gap in the data
@@ -1679,110 +1686,112 @@ week_start,market,market_label,era,index,status,note
 2024-06-17,games,Games,archive,,withheld,gap in the data
 2024-06-24,games,Games,archive,,withheld,gap in the data
 2024-07-01,games,Games,archive,,withheld,gap in the data
-2025-01-27,games,Games,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,games,Games,panel_2025,89,ok,
-2025-02-03,games,Games,panel_2025,93,ok,
-2025-02-10,games,Games,panel_2025,111,ok,
-2025-02-17,games,Games,panel_2025,96,ok,
-2025-02-24,games,Games,panel_2025,100,ok,
-2025-03-03,games,Games,panel_2025,109,ok,
-2025-03-10,games,Games,panel_2025,100,ok,
-2025-03-17,games,Games,panel_2025,79,ok,
-2025-03-24,games,Games,panel_2025,96,ok,
-2025-03-31,games,Games,panel_2025,88,ok,
-2025-04-07,games,Games,panel_2025,77,ok,
-2025-04-14,games,Games,panel_2025,,withheld,no figure this week
-2025-04-21,games,Games,panel_2025,,withheld,gap in the data
-2025-04-28,games,Games,panel_2025,125,ok,
-2025-05-05,games,Games,panel_2025,100,ok,
-2025-05-12,games,Games,panel_2025,106,ok,
-2025-05-19,games,Games,panel_2025,109,ok,
-2025-05-26,games,Games,panel_2025,107,ok,
-2025-06-02,games,Games,panel_2025,103,ok,
-2025-06-09,games,Games,panel_2025,98,ok,
-2025-06-16,games,Games,panel_2025,102,ok,
-2025-06-23,games,Games,panel_2025,75,ok,
-2025-06-30,games,Games,panel_2025,104,ok,
-2025-07-07,games,Games,panel_2025,112,ok,
-2025-07-14,games,Games,panel_2025,104,ok,
-2025-07-21,games,Games,panel_2025,105,ok,
-2025-07-28,games,Games,panel_2025,110,ok,
-2025-08-04,games,Games,panel_2025,97,ok,
-2025-08-11,games,Games,panel_2025,104,ok,
-2025-08-18,games,Games,panel_2025,94,ok,
-2025-08-25,games,Games,panel_2025,95,ok,
-2025-09-01,games,Games,panel_2025,103,ok,
-2025-09-08,games,Games,panel_2025,106,ok,
-2025-09-15,games,Games,panel_2025,83,ok,
-2025-09-22,games,Games,panel_2025,,withheld,gap in the data
-2025-09-29,games,Games,panel_2025,,withheld,gap in the data
-2025-10-06,games,Games,panel_2025,76,ok,
-2025-10-13,games,Games,panel_2025,108,ok,
-2025-10-20,games,Games,panel_2025,106,ok,
-2025-10-27,games,Games,panel_2025,102,ok,
-2025-11-03,games,Games,panel_2025,112,ok,
-2025-11-10,games,Games,panel_2025,89,ok,
-2025-11-17,games,Games,panel_2025,116,ok,
-2025-11-24,games,Games,panel_2025,113,ok,
-2025-12-01,games,Games,live,,break,series break: Live panel (Dec 2025 onwards) starts; 100 = this era's usual week
-2025-12-01,games,Games,live,109,ok,
-2025-12-08,games,Games,live,104,ok,
-2025-12-15,games,Games,live,110,ok,
-2025-12-22,games,Games,live,110,ok,
-2025-12-29,games,Games,live,,withheld,gap in the data
-2026-01-05,games,Games,live,105,ok,
-2026-01-12,games,Games,live,102,ok,
-2026-01-19,games,Games,live,102,ok,
-2026-01-26,games,Games,live,,withheld,gap in the data
-2026-02-02,games,Games,live,,withheld,gap in the data
-2026-02-09,games,Games,live,112,ok,
-2026-02-16,games,Games,live,92,ok,
-2026-02-23,games,Games,live,105,ok,
-2026-03-02,games,Games,live,91,ok,
-2026-03-09,games,Games,live,111,ok,
-2026-03-16,games,Games,live,112,ok,
-2026-03-23,games,Games,live,111,ok,
-2026-03-30,games,Games,live,111,ok,
-2026-04-06,games,Games,live,103,ok,
-2026-04-13,games,Games,live,121,ok,
-2026-04-20,games,Games,live,70,ok,
-2026-04-27,games,Games,live,,withheld,gap in the data
-2026-05-04,games,Games,live,,withheld,gap in the data
-2026-05-11,games,Games,live,,withheld,gap in the data
-2026-05-18,games,Games,live,,withheld,gap in the data
-2026-05-25,games,Games,live,,withheld,gap in the data
-2026-06-01,games,Games,live,,withheld,gap in the data
-2026-06-08,games,Games,live,,withheld,gap in the data
-2026-06-15,games,Games,live,,withheld,gap in the data
-2026-06-22,games,Games,live,,withheld,gap in the data
-2026-06-29,games,Games,live,81,ok,
-2026-07-06,games,Games,live,75,ok,
-2026-07-13,games,Games,live,101,ok,
-2026-07-20,games,Games,live,,withheld,gap in the data
-2026-07-27,games,Games,live,,withheld,gap in the data
-2026-08-03,games,Games,live,,withheld,gap in the data
-2026-08-10,games,Games,live,,withheld,gap in the data
-2026-08-17,games,Games,live,,withheld,gap in the data
-2026-08-24,games,Games,live,,withheld,gap in the data
-2026-08-31,games,Games,live,,withheld,gap in the data
-2026-09-07,games,Games,live,,withheld,gap in the data
-2026-09-14,games,Games,live,,withheld,gap in the data
-2026-09-21,games,Games,live,,withheld,gap in the data
-2026-09-28,games,Games,live,,withheld,gap in the data
-2026-10-05,games,Games,live,,withheld,gap in the data
-2026-10-12,games,Games,live,,withheld,gap in the data
-2026-10-19,games,Games,live,102,ok,
-2026-10-26,games,Games,live,108,ok,
-2026-11-02,games,Games,live,97,ok,
-2026-11-09,games,Games,live,105,ok,
+2025-01-27,games,Games,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,games,Games,archive_2025,89,ok,
+2025-02-03,games,Games,archive_2025,93,ok,
+2025-02-10,games,Games,archive_2025,111,ok,
+2025-02-17,games,Games,archive_2025,96,ok,
+2025-02-24,games,Games,archive_2025,100,ok,
+2025-03-03,games,Games,archive_2025,109,ok,
+2025-03-10,games,Games,archive_2025,100,ok,
+2025-03-17,games,Games,archive_2025,79,ok,
+2025-03-24,games,Games,archive_2025,96,ok,
+2025-03-31,games,Games,archive_2025,88,ok,
+2025-04-07,games,Games,archive_2025,77,ok,
+2025-04-14,games,Games,archive_2025,,withheld,no figure this week
+2025-04-21,games,Games,archive_2025,,withheld,gap in the data
+2025-04-28,games,Games,archive_2025,125,ok,
+2025-05-05,games,Games,archive_2025,100,ok,
+2025-05-12,games,Games,archive_2025,106,ok,
+2025-05-19,games,Games,archive_2025,109,ok,
+2025-05-26,games,Games,archive_2025,107,ok,
+2025-06-02,games,Games,archive_2025,103,ok,
+2025-06-09,games,Games,archive_2025,98,ok,
+2025-06-16,games,Games,archive_2025,102,ok,
+2025-06-23,games,Games,archive_2025,75,ok,
+2025-06-30,games,Games,archive_2025,104,ok,
+2025-07-07,games,Games,archive_2025,112,ok,
+2025-07-14,games,Games,archive_2025,104,ok,
+2025-07-21,games,Games,archive_2025,105,ok,
+2025-07-28,games,Games,archive_2025,110,ok,
+2025-08-04,games,Games,archive_2025,97,ok,
+2025-08-11,games,Games,archive_2025,104,ok,
+2025-08-18,games,Games,archive_2025,94,ok,
+2025-08-25,games,Games,archive_2025,95,ok,
+2025-09-01,games,Games,archive_2025,103,ok,
+2025-09-08,games,Games,archive_2025,106,ok,
+2025-09-15,games,Games,archive_2025,83,ok,
+2025-09-22,games,Games,archive_2025,,withheld,gap in the data
+2025-09-29,games,Games,archive_2025,,withheld,gap in the data
+2025-10-06,games,Games,archive_2025,76,ok,
+2025-10-13,games,Games,archive_2025,108,ok,
+2025-10-20,games,Games,archive_2025,106,ok,
+2025-10-27,games,Games,archive_2025,102,ok,
+2025-11-03,games,Games,archive_2025,112,ok,
+2025-11-10,games,Games,archive_2025,89,ok,
+2025-11-17,games,Games,archive_2025,116,ok,
+2025-11-24,games,Games,archive_2025,113,ok,
+2025-12-01,games,Games,archive_2025,104,ok,
+2025-12-08,games,Games,archive_2025,102,ok,
+2025-12-15,games,Games,archive_2025,111,ok,
+2025-12-22,games,Games,archive_2025,107,ok,
+2025-12-29,games,Games,archive_2025,,withheld,gap in the data
+2026-01-05,games,Games,archive_2025,104,ok,
+2026-01-12,games,Games,archive_2025,105,ok,
+2026-01-19,games,Games,archive_2025,104,ok,
+2026-01-26,games,Games,archive_2025,,withheld,gap in the data
+2026-02-02,games,Games,archive_2025,,withheld,gap in the data
+2026-02-09,games,Games,archive_2025,113,ok,
+2026-02-16,games,Games,archive_2025,88,ok,
+2026-02-23,games,Games,archive_2025,101,ok,
+2026-03-02,games,Games,archive_2025,88,ok,
+2026-03-09,games,Games,archive_2025,109,ok,
+2026-03-16,games,Games,archive_2025,110,ok,
+2026-03-23,games,Games,archive_2025,108,ok,
+2026-03-30,games,Games,archive_2025,108,ok,
+2026-04-06,games,Games,archive_2025,102,ok,
+2026-04-13,games,Games,archive_2025,123,ok,
+2026-04-20,games,Games,archive_2025,70,ok,
+2026-04-27,games,Games,gap,,break,series break: no daily figures in this period
+2026-04-27,games,Games,gap,,gap,no daily figures in this period
+2026-05-04,games,Games,gap,,gap,no daily figures in this period
+2026-05-11,games,Games,gap,,gap,no daily figures in this period
+2026-05-18,games,Games,gap,,gap,no daily figures in this period
+2026-05-25,games,Games,gap,,gap,no daily figures in this period
+2026-06-01,games,Games,gap,,gap,no daily figures in this period
+2026-06-08,games,Games,gap,,gap,no daily figures in this period
+2026-06-15,games,Games,gap,,gap,no daily figures in this period
+2026-06-22,games,Games,gap,,gap,no daily figures in this period
+2026-06-29,games,Games,gap,,gap,no daily figures in this period
+2026-07-06,games,Games,gap,,gap,no daily figures in this period
+2026-07-13,games,Games,gap,,gap,no daily figures in this period
+2026-07-20,games,Games,gap,,gap,no daily figures in this period
+2026-07-27,games,Games,gap,,gap,no daily figures in this period
+2026-08-03,games,Games,gap,,gap,no daily figures in this period
+2026-08-10,games,Games,gap,,gap,no daily figures in this period
+2026-08-17,games,Games,gap,,gap,no daily figures in this period
+2026-08-24,games,Games,gap,,gap,no daily figures in this period
+2026-08-31,games,Games,gap,,gap,no daily figures in this period
+2026-09-07,games,Games,gap,,gap,no daily figures in this period
+2026-09-14,games,Games,gap,,gap,no daily figures in this period
+2026-09-21,games,Games,gap,,gap,no daily figures in this period
+2026-09-28,games,Games,gap,,gap,no daily figures in this period
+2026-10-05,games,Games,gap,,gap,no daily figures in this period
+2026-10-12,games,Games,gap,,gap,no daily figures in this period
+2026-10-19,games,Games,live,,break,series break: Live (from 17 Oct 2026) starts; 100 = this series' usual week
+2026-10-19,games,Games,live,99,ok,
+2026-10-26,games,Games,live,111,ok,
+2026-11-02,games,Games,live,101,ok,
+2026-11-09,games,Games,live,104,ok,
 2026-11-16,games,Games,live,112,ok,
-2026-11-23,games,Games,live,95,ok,
-2026-11-30,games,Games,live,85,ok,
-2026-12-07,games,Games,live,79,ok,
-2026-12-14,games,Games,live,94,ok,
-2026-12-21,games,Games,live,86,ok,
-2020-10-19,lifestyle,Lifestyle & health,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
-2020-10-19,lifestyle,Lifestyle & health,archive,,withheld,gap in the data
+2026-11-23,games,Games,live,98,ok,
+2026-11-30,games,Games,live,91,ok,
+2026-12-07,games,Games,live,82,ok,
+2026-12-14,games,Games,live,97,ok,
+2026-12-21,games,Games,live,92,ok,
+2020-10-19,lifestyle,Lifestyle & health,gap,,break,series break: no daily figures in this period
+2020-10-19,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2020-10-26,lifestyle,Lifestyle & health,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2020-10-26,lifestyle,Lifestyle & health,archive,,withheld,no figure this week
 2020-11-02,lifestyle,Lifestyle & health,archive,,withheld,gap in the data
 2020-11-09,lifestyle,Lifestyle & health,archive,,withheld,gap in the data
@@ -1989,109 +1998,110 @@ week_start,market,market_label,era,index,status,note
 2024-09-16,lifestyle,Lifestyle & health,archive,,withheld,gap in the data
 2024-09-23,lifestyle,Lifestyle & health,archive,,withheld,gap in the data
 2024-09-30,lifestyle,Lifestyle & health,archive,,withheld,gap in the data
-2025-01-27,lifestyle,Lifestyle & health,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,lifestyle,Lifestyle & health,panel_2025,120,ok,
-2025-02-03,lifestyle,Lifestyle & health,panel_2025,117,ok,
-2025-02-10,lifestyle,Lifestyle & health,panel_2025,109,ok,
-2025-02-17,lifestyle,Lifestyle & health,panel_2025,107,ok,
-2025-02-24,lifestyle,Lifestyle & health,panel_2025,116,ok,
-2025-03-03,lifestyle,Lifestyle & health,panel_2025,116,ok,
-2025-03-10,lifestyle,Lifestyle & health,panel_2025,103,ok,
-2025-03-17,lifestyle,Lifestyle & health,panel_2025,87,ok,
-2025-03-24,lifestyle,Lifestyle & health,panel_2025,98,ok,
-2025-03-31,lifestyle,Lifestyle & health,panel_2025,96,ok,
-2025-04-07,lifestyle,Lifestyle & health,panel_2025,88,ok,
-2025-04-14,lifestyle,Lifestyle & health,panel_2025,45,ok,
-2025-04-21,lifestyle,Lifestyle & health,panel_2025,,withheld,gap in the data
-2025-04-28,lifestyle,Lifestyle & health,panel_2025,90,ok,
-2025-05-05,lifestyle,Lifestyle & health,panel_2025,99,ok,
-2025-05-12,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-05-19,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-05-26,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-06-02,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-06-09,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-06-16,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-06-23,lifestyle,Lifestyle & health,panel_2025,72,ok,
-2025-06-30,lifestyle,Lifestyle & health,panel_2025,93,ok,
-2025-07-07,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-07-14,lifestyle,Lifestyle & health,panel_2025,92,ok,
-2025-07-21,lifestyle,Lifestyle & health,panel_2025,95,ok,
-2025-07-28,lifestyle,Lifestyle & health,panel_2025,111,ok,
-2025-08-04,lifestyle,Lifestyle & health,panel_2025,104,ok,
-2025-08-11,lifestyle,Lifestyle & health,panel_2025,102,ok,
-2025-08-18,lifestyle,Lifestyle & health,panel_2025,99,ok,
-2025-08-25,lifestyle,Lifestyle & health,panel_2025,105,ok,
-2025-09-01,lifestyle,Lifestyle & health,panel_2025,107,ok,
-2025-09-08,lifestyle,Lifestyle & health,panel_2025,97,ok,
-2025-09-15,lifestyle,Lifestyle & health,panel_2025,90,ok,
-2025-09-22,lifestyle,Lifestyle & health,panel_2025,,withheld,gap in the data
-2025-09-29,lifestyle,Lifestyle & health,panel_2025,,withheld,gap in the data
-2025-10-06,lifestyle,Lifestyle & health,panel_2025,87,ok,
-2025-10-13,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-10-20,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-10-27,lifestyle,Lifestyle & health,panel_2025,,withheld,no figure this week
-2025-11-03,lifestyle,Lifestyle & health,panel_2025,117,ok,
-2025-11-10,lifestyle,Lifestyle & health,panel_2025,113,ok,
-2025-11-17,lifestyle,Lifestyle & health,panel_2025,112,ok,
-2025-11-24,lifestyle,Lifestyle & health,panel_2025,116,ok,
-2025-12-01,lifestyle,Lifestyle & health,live,,break,series break: Live panel (Dec 2025 onwards) starts; 100 = this era's usual week
-2025-12-01,lifestyle,Lifestyle & health,live,120,ok,
-2025-12-08,lifestyle,Lifestyle & health,live,113,ok,
-2025-12-15,lifestyle,Lifestyle & health,live,122,ok,
-2025-12-22,lifestyle,Lifestyle & health,live,91,ok,
-2025-12-29,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-01-05,lifestyle,Lifestyle & health,live,80,ok,
-2026-01-12,lifestyle,Lifestyle & health,live,96,ok,
-2026-01-19,lifestyle,Lifestyle & health,live,75,ok,
-2026-01-26,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-02-02,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-02-09,lifestyle,Lifestyle & health,live,91,ok,
-2026-02-16,lifestyle,Lifestyle & health,live,76,ok,
-2026-02-23,lifestyle,Lifestyle & health,live,102,ok,
-2026-03-02,lifestyle,Lifestyle & health,live,95,ok,
-2026-03-09,lifestyle,Lifestyle & health,live,94,ok,
-2026-03-16,lifestyle,Lifestyle & health,live,86,ok,
-2026-03-23,lifestyle,Lifestyle & health,live,90,ok,
-2026-03-30,lifestyle,Lifestyle & health,live,94,ok,
-2026-04-06,lifestyle,Lifestyle & health,live,89,ok,
-2026-04-13,lifestyle,Lifestyle & health,live,84,ok,
-2026-04-20,lifestyle,Lifestyle & health,live,65,ok,
-2026-04-27,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-05-04,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-05-11,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-05-18,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-05-25,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-06-01,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-06-08,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-06-15,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-06-22,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-06-29,lifestyle,Lifestyle & health,live,111,ok,
-2026-07-06,lifestyle,Lifestyle & health,live,88,ok,
-2026-07-13,lifestyle,Lifestyle & health,live,119,ok,
-2026-07-20,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-07-27,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-08-03,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-08-10,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-08-17,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-08-24,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-08-31,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-09-07,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-09-14,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-09-21,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-09-28,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-10-05,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-10-12,lifestyle,Lifestyle & health,live,,withheld,gap in the data
-2026-10-19,lifestyle,Lifestyle & health,live,108,ok,
-2026-10-26,lifestyle,Lifestyle & health,live,113,ok,
-2026-11-02,lifestyle,Lifestyle & health,live,132,ok,
+2025-01-27,lifestyle,Lifestyle & health,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,lifestyle,Lifestyle & health,archive_2025,120,ok,
+2025-02-03,lifestyle,Lifestyle & health,archive_2025,117,ok,
+2025-02-10,lifestyle,Lifestyle & health,archive_2025,109,ok,
+2025-02-17,lifestyle,Lifestyle & health,archive_2025,107,ok,
+2025-02-24,lifestyle,Lifestyle & health,archive_2025,116,ok,
+2025-03-03,lifestyle,Lifestyle & health,archive_2025,116,ok,
+2025-03-10,lifestyle,Lifestyle & health,archive_2025,103,ok,
+2025-03-17,lifestyle,Lifestyle & health,archive_2025,87,ok,
+2025-03-24,lifestyle,Lifestyle & health,archive_2025,98,ok,
+2025-03-31,lifestyle,Lifestyle & health,archive_2025,96,ok,
+2025-04-07,lifestyle,Lifestyle & health,archive_2025,88,ok,
+2025-04-14,lifestyle,Lifestyle & health,archive_2025,45,ok,
+2025-04-21,lifestyle,Lifestyle & health,archive_2025,,withheld,gap in the data
+2025-04-28,lifestyle,Lifestyle & health,archive_2025,90,ok,
+2025-05-05,lifestyle,Lifestyle & health,archive_2025,99,ok,
+2025-05-12,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-05-19,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-05-26,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-06-02,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-06-09,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-06-16,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-06-23,lifestyle,Lifestyle & health,archive_2025,72,ok,
+2025-06-30,lifestyle,Lifestyle & health,archive_2025,93,ok,
+2025-07-07,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-07-14,lifestyle,Lifestyle & health,archive_2025,92,ok,
+2025-07-21,lifestyle,Lifestyle & health,archive_2025,95,ok,
+2025-07-28,lifestyle,Lifestyle & health,archive_2025,111,ok,
+2025-08-04,lifestyle,Lifestyle & health,archive_2025,104,ok,
+2025-08-11,lifestyle,Lifestyle & health,archive_2025,102,ok,
+2025-08-18,lifestyle,Lifestyle & health,archive_2025,99,ok,
+2025-08-25,lifestyle,Lifestyle & health,archive_2025,105,ok,
+2025-09-01,lifestyle,Lifestyle & health,archive_2025,107,ok,
+2025-09-08,lifestyle,Lifestyle & health,archive_2025,97,ok,
+2025-09-15,lifestyle,Lifestyle & health,archive_2025,90,ok,
+2025-09-22,lifestyle,Lifestyle & health,archive_2025,,withheld,gap in the data
+2025-09-29,lifestyle,Lifestyle & health,archive_2025,,withheld,gap in the data
+2025-10-06,lifestyle,Lifestyle & health,archive_2025,87,ok,
+2025-10-13,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-10-20,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-10-27,lifestyle,Lifestyle & health,archive_2025,,withheld,no figure this week
+2025-11-03,lifestyle,Lifestyle & health,archive_2025,117,ok,
+2025-11-10,lifestyle,Lifestyle & health,archive_2025,113,ok,
+2025-11-17,lifestyle,Lifestyle & health,archive_2025,112,ok,
+2025-11-24,lifestyle,Lifestyle & health,archive_2025,116,ok,
+2025-12-01,lifestyle,Lifestyle & health,archive_2025,120,ok,
+2025-12-08,lifestyle,Lifestyle & health,archive_2025,113,ok,
+2025-12-15,lifestyle,Lifestyle & health,archive_2025,123,ok,
+2025-12-22,lifestyle,Lifestyle & health,archive_2025,89,ok,
+2025-12-29,lifestyle,Lifestyle & health,archive_2025,,withheld,gap in the data
+2026-01-05,lifestyle,Lifestyle & health,archive_2025,78,ok,
+2026-01-12,lifestyle,Lifestyle & health,archive_2025,93,ok,
+2026-01-19,lifestyle,Lifestyle & health,archive_2025,72,ok,
+2026-01-26,lifestyle,Lifestyle & health,archive_2025,,withheld,gap in the data
+2026-02-02,lifestyle,Lifestyle & health,archive_2025,,withheld,gap in the data
+2026-02-09,lifestyle,Lifestyle & health,archive_2025,88,ok,
+2026-02-16,lifestyle,Lifestyle & health,archive_2025,73,ok,
+2026-02-23,lifestyle,Lifestyle & health,archive_2025,100,ok,
+2026-03-02,lifestyle,Lifestyle & health,archive_2025,92,ok,
+2026-03-09,lifestyle,Lifestyle & health,archive_2025,92,ok,
+2026-03-16,lifestyle,Lifestyle & health,archive_2025,82,ok,
+2026-03-23,lifestyle,Lifestyle & health,archive_2025,87,ok,
+2026-03-30,lifestyle,Lifestyle & health,archive_2025,91,ok,
+2026-04-06,lifestyle,Lifestyle & health,archive_2025,86,ok,
+2026-04-13,lifestyle,Lifestyle & health,archive_2025,82,ok,
+2026-04-20,lifestyle,Lifestyle & health,archive_2025,64,ok,
+2026-04-27,lifestyle,Lifestyle & health,gap,,break,series break: no daily figures in this period
+2026-04-27,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-05-04,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-05-11,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-05-18,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-05-25,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-06-01,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-06-08,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-06-15,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-06-22,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-06-29,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-07-06,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-07-13,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-07-20,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-07-27,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-08-03,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-08-10,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-08-17,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-08-24,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-08-31,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-09-07,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-09-14,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-09-21,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-09-28,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-10-05,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-10-12,lifestyle,Lifestyle & health,gap,,gap,no daily figures in this period
+2026-10-19,lifestyle,Lifestyle & health,live,,break,series break: Live (from 17 Oct 2026) starts; 100 = this series' usual week
+2026-10-19,lifestyle,Lifestyle & health,live,109,ok,
+2026-10-26,lifestyle,Lifestyle & health,live,114,ok,
+2026-11-02,lifestyle,Lifestyle & health,live,134,ok,
 2026-11-09,lifestyle,Lifestyle & health,live,114,ok,
-2026-11-16,lifestyle,Lifestyle & health,live,110,ok,
-2026-11-23,lifestyle,Lifestyle & health,live,102,ok,
-2026-11-30,lifestyle,Lifestyle & health,live,110,ok,
-2026-12-07,lifestyle,Lifestyle & health,live,105,ok,
-2026-12-14,lifestyle,Lifestyle & health,live,119,ok,
-2026-12-21,lifestyle,Lifestyle & health,live,108,ok,
-2020-12-14,travel,Travel & experiences,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
+2026-11-16,lifestyle,Lifestyle & health,live,111,ok,
+2026-11-23,lifestyle,Lifestyle & health,live,105,ok,
+2026-11-30,lifestyle,Lifestyle & health,live,118,ok,
+2026-12-07,lifestyle,Lifestyle & health,live,111,ok,
+2026-12-14,lifestyle,Lifestyle & health,live,122,ok,
+2026-12-21,lifestyle,Lifestyle & health,live,119,ok,
+2020-12-14,travel,Travel & experiences,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2020-12-14,travel,Travel & experiences,archive,,withheld,gap in the data
 2020-12-21,travel,Travel & experiences,archive,,withheld,gap in the data
 2020-12-28,travel,Travel & experiences,archive,,withheld,gap in the data
@@ -2292,52 +2302,53 @@ week_start,market,market_label,era,index,status,note
 2024-09-23,travel,Travel & experiences,archive,,withheld,gap in the data
 2024-09-30,travel,Travel & experiences,archive,,withheld,gap in the data
 2024-10-07,travel,Travel & experiences,archive,,withheld,gap in the data
-2025-01-27,travel,Travel & experiences,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,travel,Travel & experiences,panel_2025,94,ok,
-2025-02-03,travel,Travel & experiences,panel_2025,97,ok,
-2025-02-10,travel,Travel & experiences,panel_2025,137,ok,
-2025-02-17,travel,Travel & experiences,panel_2025,91,ok,
-2025-02-24,travel,Travel & experiences,panel_2025,133,ok,
-2025-03-03,travel,Travel & experiences,panel_2025,109,ok,
-2025-03-10,travel,Travel & experiences,panel_2025,109,ok,
-2025-03-17,travel,Travel & experiences,panel_2025,79,ok,
-2025-03-24,travel,Travel & experiences,panel_2025,90,ok,
-2025-03-31,travel,Travel & experiences,panel_2025,,withheld,no figure this week
-2025-04-07,travel,Travel & experiences,panel_2025,,withheld,no figure this week
-2025-04-14,travel,Travel & experiences,panel_2025,,withheld,gap in the data
-2025-04-21,travel,Travel & experiences,panel_2025,,withheld,gap in the data
-2025-04-28,travel,Travel & experiences,panel_2025,123,ok,
-2025-05-05,travel,Travel & experiences,panel_2025,112,ok,
-2025-05-12,travel,Travel & experiences,panel_2025,102,ok,
-2025-05-19,travel,Travel & experiences,panel_2025,87,ok,
-2025-05-26,travel,Travel & experiences,panel_2025,102,ok,
-2025-06-02,travel,Travel & experiences,panel_2025,,withheld,no figure this week
-2025-06-09,travel,Travel & experiences,panel_2025,94,ok,
-2025-06-16,travel,Travel & experiences,panel_2025,93,ok,
-2025-06-23,travel,Travel & experiences,panel_2025,85,ok,
-2025-06-30,travel,Travel & experiences,panel_2025,97,ok,
-2025-07-07,travel,Travel & experiences,panel_2025,82,ok,
-2025-07-14,travel,Travel & experiences,panel_2025,96,ok,
-2025-07-21,travel,Travel & experiences,panel_2025,88,ok,
-2025-07-28,travel,Travel & experiences,panel_2025,116,ok,
-2025-08-04,travel,Travel & experiences,panel_2025,92,ok,
-2025-08-11,travel,Travel & experiences,panel_2025,104,ok,
-2025-08-18,travel,Travel & experiences,panel_2025,81,ok,
-2025-08-25,travel,Travel & experiences,panel_2025,,withheld,no figure this week
-2025-09-01,travel,Travel & experiences,panel_2025,102,ok,
-2025-09-08,travel,Travel & experiences,panel_2025,98,ok,
-2025-09-15,travel,Travel & experiences,panel_2025,97,ok,
-2025-09-22,travel,Travel & experiences,panel_2025,,withheld,gap in the data
-2025-09-29,travel,Travel & experiences,panel_2025,,withheld,gap in the data
-2025-10-06,travel,Travel & experiences,panel_2025,77,ok,
-2025-10-13,travel,Travel & experiences,panel_2025,110,ok,
-2025-10-20,travel,Travel & experiences,panel_2025,121,ok,
-2025-10-27,travel,Travel & experiences,panel_2025,,withheld,no figure this week
-2025-11-03,travel,Travel & experiences,panel_2025,99,ok,
-2025-11-10,travel,Travel & experiences,panel_2025,104,ok,
-2025-11-17,travel,Travel & experiences,panel_2025,,withheld,no figure this week
-2025-11-24,travel,Travel & experiences,panel_2025,99,ok,
-2020-12-28,finance,Finance,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
+2025-01-27,travel,Travel & experiences,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,travel,Travel & experiences,archive_2025,94,ok,
+2025-02-03,travel,Travel & experiences,archive_2025,97,ok,
+2025-02-10,travel,Travel & experiences,archive_2025,137,ok,
+2025-02-17,travel,Travel & experiences,archive_2025,91,ok,
+2025-02-24,travel,Travel & experiences,archive_2025,133,ok,
+2025-03-03,travel,Travel & experiences,archive_2025,109,ok,
+2025-03-10,travel,Travel & experiences,archive_2025,109,ok,
+2025-03-17,travel,Travel & experiences,archive_2025,79,ok,
+2025-03-24,travel,Travel & experiences,archive_2025,90,ok,
+2025-03-31,travel,Travel & experiences,archive_2025,,withheld,no figure this week
+2025-04-07,travel,Travel & experiences,archive_2025,,withheld,no figure this week
+2025-04-14,travel,Travel & experiences,archive_2025,,withheld,gap in the data
+2025-04-21,travel,Travel & experiences,archive_2025,,withheld,gap in the data
+2025-04-28,travel,Travel & experiences,archive_2025,123,ok,
+2025-05-05,travel,Travel & experiences,archive_2025,112,ok,
+2025-05-12,travel,Travel & experiences,archive_2025,102,ok,
+2025-05-19,travel,Travel & experiences,archive_2025,87,ok,
+2025-05-26,travel,Travel & experiences,archive_2025,102,ok,
+2025-06-02,travel,Travel & experiences,archive_2025,,withheld,no figure this week
+2025-06-09,travel,Travel & experiences,archive_2025,94,ok,
+2025-06-16,travel,Travel & experiences,archive_2025,93,ok,
+2025-06-23,travel,Travel & experiences,archive_2025,85,ok,
+2025-06-30,travel,Travel & experiences,archive_2025,97,ok,
+2025-07-07,travel,Travel & experiences,archive_2025,82,ok,
+2025-07-14,travel,Travel & experiences,archive_2025,96,ok,
+2025-07-21,travel,Travel & experiences,archive_2025,88,ok,
+2025-07-28,travel,Travel & experiences,archive_2025,116,ok,
+2025-08-04,travel,Travel & experiences,archive_2025,92,ok,
+2025-08-11,travel,Travel & experiences,archive_2025,104,ok,
+2025-08-18,travel,Travel & experiences,archive_2025,81,ok,
+2025-08-25,travel,Travel & experiences,archive_2025,,withheld,no figure this week
+2025-09-01,travel,Travel & experiences,archive_2025,102,ok,
+2025-09-08,travel,Travel & experiences,archive_2025,98,ok,
+2025-09-15,travel,Travel & experiences,archive_2025,97,ok,
+2025-09-22,travel,Travel & experiences,archive_2025,,withheld,gap in the data
+2025-09-29,travel,Travel & experiences,archive_2025,,withheld,gap in the data
+2025-10-06,travel,Travel & experiences,archive_2025,77,ok,
+2025-10-13,travel,Travel & experiences,archive_2025,110,ok,
+2025-10-20,travel,Travel & experiences,archive_2025,121,ok,
+2025-10-27,travel,Travel & experiences,archive_2025,,withheld,no figure this week
+2025-11-03,travel,Travel & experiences,archive_2025,99,ok,
+2025-11-10,travel,Travel & experiences,archive_2025,104,ok,
+2025-11-17,travel,Travel & experiences,archive_2025,,withheld,no figure this week
+2025-11-24,travel,Travel & experiences,archive_2025,99,ok,
+2026-10-17,travel,Travel & experiences,live,,no_live_data,no live data for this market yet: market figures start once enough brands have history
+2020-12-28,finance,Finance,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2020-12-28,finance,Finance,archive,,withheld,gap in the data
 2021-01-04,finance,Finance,archive,,withheld,gap in the data
 2021-01-11,finance,Finance,archive,,withheld,no figure this week
@@ -2527,52 +2538,53 @@ week_start,market,market_label,era,index,status,note
 2024-07-22,finance,Finance,archive,,withheld,gap in the data
 2024-07-29,finance,Finance,archive,,withheld,gap in the data
 2024-08-05,finance,Finance,archive,,withheld,gap in the data
-2025-01-27,finance,Finance,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,finance,Finance,panel_2025,,withheld,no figure this week
-2025-02-03,finance,Finance,panel_2025,,withheld,no figure this week
-2025-02-10,finance,Finance,panel_2025,,withheld,no figure this week
-2025-02-17,finance,Finance,panel_2025,,withheld,no figure this week
-2025-02-24,finance,Finance,panel_2025,,withheld,no figure this week
-2025-03-03,finance,Finance,panel_2025,,withheld,no figure this week
-2025-03-10,finance,Finance,panel_2025,,withheld,no figure this week
-2025-03-17,finance,Finance,panel_2025,,withheld,no figure this week
-2025-03-24,finance,Finance,panel_2025,,withheld,no figure this week
-2025-03-31,finance,Finance,panel_2025,,withheld,no figure this week
-2025-04-07,finance,Finance,panel_2025,,withheld,no figure this week
-2025-04-14,finance,Finance,panel_2025,,withheld,gap in the data
-2025-04-21,finance,Finance,panel_2025,,withheld,gap in the data
-2025-04-28,finance,Finance,panel_2025,,withheld,no figure this week
-2025-05-05,finance,Finance,panel_2025,,withheld,no figure this week
-2025-05-12,finance,Finance,panel_2025,,withheld,no figure this week
-2025-05-19,finance,Finance,panel_2025,,withheld,no figure this week
-2025-05-26,finance,Finance,panel_2025,,withheld,no figure this week
-2025-06-02,finance,Finance,panel_2025,,withheld,no figure this week
-2025-06-09,finance,Finance,panel_2025,,withheld,no figure this week
-2025-06-16,finance,Finance,panel_2025,,withheld,no figure this week
-2025-06-23,finance,Finance,panel_2025,,withheld,no figure this week
-2025-06-30,finance,Finance,panel_2025,,withheld,no figure this week
-2025-07-07,finance,Finance,panel_2025,,withheld,no figure this week
-2025-07-14,finance,Finance,panel_2025,,withheld,no figure this week
-2025-07-21,finance,Finance,panel_2025,,withheld,no figure this week
-2025-07-28,finance,Finance,panel_2025,,withheld,no figure this week
-2025-08-04,finance,Finance,panel_2025,,withheld,no figure this week
-2025-08-11,finance,Finance,panel_2025,,withheld,no figure this week
-2025-08-18,finance,Finance,panel_2025,,withheld,no figure this week
-2025-08-25,finance,Finance,panel_2025,,withheld,no figure this week
-2025-09-01,finance,Finance,panel_2025,,withheld,no figure this week
-2025-09-08,finance,Finance,panel_2025,,withheld,no figure this week
-2025-09-15,finance,Finance,panel_2025,,withheld,no figure this week
-2025-09-22,finance,Finance,panel_2025,,withheld,gap in the data
-2025-09-29,finance,Finance,panel_2025,,withheld,gap in the data
-2025-10-06,finance,Finance,panel_2025,,withheld,no figure this week
-2025-10-13,finance,Finance,panel_2025,,withheld,no figure this week
-2025-10-20,finance,Finance,panel_2025,,withheld,no figure this week
-2025-10-27,finance,Finance,panel_2025,,withheld,no figure this week
-2025-11-03,finance,Finance,panel_2025,,withheld,no figure this week
-2025-11-10,finance,Finance,panel_2025,,withheld,no figure this week
-2025-11-17,finance,Finance,panel_2025,,withheld,no figure this week
-2025-11-24,finance,Finance,panel_2025,,withheld,no figure this week
-2021-03-08,sports,Sport,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
+2025-01-27,finance,Finance,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,finance,Finance,archive_2025,,withheld,no figure this week
+2025-02-03,finance,Finance,archive_2025,,withheld,no figure this week
+2025-02-10,finance,Finance,archive_2025,,withheld,no figure this week
+2025-02-17,finance,Finance,archive_2025,,withheld,no figure this week
+2025-02-24,finance,Finance,archive_2025,,withheld,no figure this week
+2025-03-03,finance,Finance,archive_2025,,withheld,no figure this week
+2025-03-10,finance,Finance,archive_2025,,withheld,no figure this week
+2025-03-17,finance,Finance,archive_2025,,withheld,no figure this week
+2025-03-24,finance,Finance,archive_2025,,withheld,no figure this week
+2025-03-31,finance,Finance,archive_2025,,withheld,no figure this week
+2025-04-07,finance,Finance,archive_2025,,withheld,no figure this week
+2025-04-14,finance,Finance,archive_2025,,withheld,gap in the data
+2025-04-21,finance,Finance,archive_2025,,withheld,gap in the data
+2025-04-28,finance,Finance,archive_2025,,withheld,no figure this week
+2025-05-05,finance,Finance,archive_2025,,withheld,no figure this week
+2025-05-12,finance,Finance,archive_2025,,withheld,no figure this week
+2025-05-19,finance,Finance,archive_2025,,withheld,no figure this week
+2025-05-26,finance,Finance,archive_2025,,withheld,no figure this week
+2025-06-02,finance,Finance,archive_2025,,withheld,no figure this week
+2025-06-09,finance,Finance,archive_2025,,withheld,no figure this week
+2025-06-16,finance,Finance,archive_2025,,withheld,no figure this week
+2025-06-23,finance,Finance,archive_2025,,withheld,no figure this week
+2025-06-30,finance,Finance,archive_2025,,withheld,no figure this week
+2025-07-07,finance,Finance,archive_2025,,withheld,no figure this week
+2025-07-14,finance,Finance,archive_2025,,withheld,no figure this week
+2025-07-21,finance,Finance,archive_2025,,withheld,no figure this week
+2025-07-28,finance,Finance,archive_2025,,withheld,no figure this week
+2025-08-04,finance,Finance,archive_2025,,withheld,no figure this week
+2025-08-11,finance,Finance,archive_2025,,withheld,no figure this week
+2025-08-18,finance,Finance,archive_2025,,withheld,no figure this week
+2025-08-25,finance,Finance,archive_2025,,withheld,no figure this week
+2025-09-01,finance,Finance,archive_2025,,withheld,no figure this week
+2025-09-08,finance,Finance,archive_2025,,withheld,no figure this week
+2025-09-15,finance,Finance,archive_2025,,withheld,no figure this week
+2025-09-22,finance,Finance,archive_2025,,withheld,gap in the data
+2025-09-29,finance,Finance,archive_2025,,withheld,gap in the data
+2025-10-06,finance,Finance,archive_2025,,withheld,no figure this week
+2025-10-13,finance,Finance,archive_2025,,withheld,no figure this week
+2025-10-20,finance,Finance,archive_2025,,withheld,no figure this week
+2025-10-27,finance,Finance,archive_2025,,withheld,no figure this week
+2025-11-03,finance,Finance,archive_2025,,withheld,no figure this week
+2025-11-10,finance,Finance,archive_2025,,withheld,no figure this week
+2025-11-17,finance,Finance,archive_2025,,withheld,no figure this week
+2025-11-24,finance,Finance,archive_2025,,withheld,no figure this week
+2026-10-17,finance,Finance,live,,no_live_data,no live data for this market yet: market figures start once enough brands have history
+2021-03-08,sports,Sport,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2021-03-08,sports,Sport,archive,,withheld,gap in the data
 2021-03-15,sports,Sport,archive,131,ok,
 2021-03-22,sports,Sport,archive,96,ok,
@@ -2760,52 +2772,53 @@ week_start,market,market_label,era,index,status,note
 2024-09-16,sports,Sport,archive,,withheld,gap in the data
 2024-09-23,sports,Sport,archive,,withheld,gap in the data
 2024-09-30,sports,Sport,archive,,withheld,no figure this week
-2025-01-27,sports,Sport,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,sports,Sport,panel_2025,,withheld,no figure this week
-2025-02-03,sports,Sport,panel_2025,,withheld,no figure this week
-2025-02-10,sports,Sport,panel_2025,,withheld,no figure this week
-2025-02-17,sports,Sport,panel_2025,,withheld,no figure this week
-2025-02-24,sports,Sport,panel_2025,,withheld,no figure this week
-2025-03-03,sports,Sport,panel_2025,,withheld,no figure this week
-2025-03-10,sports,Sport,panel_2025,,withheld,no figure this week
-2025-03-17,sports,Sport,panel_2025,,withheld,no figure this week
-2025-03-24,sports,Sport,panel_2025,,withheld,no figure this week
-2025-03-31,sports,Sport,panel_2025,,withheld,no figure this week
-2025-04-07,sports,Sport,panel_2025,,withheld,no figure this week
-2025-04-14,sports,Sport,panel_2025,,withheld,gap in the data
-2025-04-21,sports,Sport,panel_2025,,withheld,gap in the data
-2025-04-28,sports,Sport,panel_2025,,withheld,no figure this week
-2025-05-05,sports,Sport,panel_2025,,withheld,no figure this week
-2025-05-12,sports,Sport,panel_2025,,withheld,no figure this week
-2025-05-19,sports,Sport,panel_2025,,withheld,no figure this week
-2025-05-26,sports,Sport,panel_2025,,withheld,no figure this week
-2025-06-02,sports,Sport,panel_2025,,withheld,no figure this week
-2025-06-09,sports,Sport,panel_2025,,withheld,no figure this week
-2025-06-16,sports,Sport,panel_2025,,withheld,no figure this week
-2025-06-23,sports,Sport,panel_2025,,withheld,gap in the data
-2025-06-30,sports,Sport,panel_2025,,withheld,no figure this week
-2025-07-07,sports,Sport,panel_2025,,withheld,no figure this week
-2025-07-14,sports,Sport,panel_2025,,withheld,no figure this week
-2025-07-21,sports,Sport,panel_2025,,withheld,no figure this week
-2025-07-28,sports,Sport,panel_2025,,withheld,no figure this week
-2025-08-04,sports,Sport,panel_2025,,withheld,no figure this week
-2025-08-11,sports,Sport,panel_2025,,withheld,no figure this week
-2025-08-18,sports,Sport,panel_2025,,withheld,no figure this week
-2025-08-25,sports,Sport,panel_2025,,withheld,no figure this week
-2025-09-01,sports,Sport,panel_2025,,withheld,no figure this week
-2025-09-08,sports,Sport,panel_2025,,withheld,no figure this week
-2025-09-15,sports,Sport,panel_2025,,withheld,gap in the data
-2025-09-22,sports,Sport,panel_2025,,withheld,gap in the data
-2025-09-29,sports,Sport,panel_2025,,withheld,gap in the data
-2025-10-06,sports,Sport,panel_2025,,withheld,gap in the data
-2025-10-13,sports,Sport,panel_2025,,withheld,no figure this week
-2025-10-20,sports,Sport,panel_2025,,withheld,no figure this week
-2025-10-27,sports,Sport,panel_2025,,withheld,no figure this week
-2025-11-03,sports,Sport,panel_2025,,withheld,no figure this week
-2025-11-10,sports,Sport,panel_2025,,withheld,no figure this week
-2025-11-17,sports,Sport,panel_2025,,withheld,no figure this week
-2025-11-24,sports,Sport,panel_2025,,withheld,no figure this week
-2021-03-08,education,Education,archive,,break,series break: Archive panel (Oct 2020 to Oct 2024) starts; 100 = this era's usual week
+2025-01-27,sports,Sport,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,sports,Sport,archive_2025,,withheld,no figure this week
+2025-02-03,sports,Sport,archive_2025,,withheld,no figure this week
+2025-02-10,sports,Sport,archive_2025,,withheld,no figure this week
+2025-02-17,sports,Sport,archive_2025,,withheld,no figure this week
+2025-02-24,sports,Sport,archive_2025,,withheld,no figure this week
+2025-03-03,sports,Sport,archive_2025,,withheld,no figure this week
+2025-03-10,sports,Sport,archive_2025,,withheld,no figure this week
+2025-03-17,sports,Sport,archive_2025,,withheld,no figure this week
+2025-03-24,sports,Sport,archive_2025,,withheld,no figure this week
+2025-03-31,sports,Sport,archive_2025,,withheld,no figure this week
+2025-04-07,sports,Sport,archive_2025,,withheld,no figure this week
+2025-04-14,sports,Sport,archive_2025,,withheld,gap in the data
+2025-04-21,sports,Sport,archive_2025,,withheld,gap in the data
+2025-04-28,sports,Sport,archive_2025,,withheld,no figure this week
+2025-05-05,sports,Sport,archive_2025,,withheld,no figure this week
+2025-05-12,sports,Sport,archive_2025,,withheld,no figure this week
+2025-05-19,sports,Sport,archive_2025,,withheld,no figure this week
+2025-05-26,sports,Sport,archive_2025,,withheld,no figure this week
+2025-06-02,sports,Sport,archive_2025,,withheld,no figure this week
+2025-06-09,sports,Sport,archive_2025,,withheld,no figure this week
+2025-06-16,sports,Sport,archive_2025,,withheld,no figure this week
+2025-06-23,sports,Sport,archive_2025,,withheld,gap in the data
+2025-06-30,sports,Sport,archive_2025,,withheld,no figure this week
+2025-07-07,sports,Sport,archive_2025,,withheld,no figure this week
+2025-07-14,sports,Sport,archive_2025,,withheld,no figure this week
+2025-07-21,sports,Sport,archive_2025,,withheld,no figure this week
+2025-07-28,sports,Sport,archive_2025,,withheld,no figure this week
+2025-08-04,sports,Sport,archive_2025,,withheld,no figure this week
+2025-08-11,sports,Sport,archive_2025,,withheld,no figure this week
+2025-08-18,sports,Sport,archive_2025,,withheld,no figure this week
+2025-08-25,sports,Sport,archive_2025,,withheld,no figure this week
+2025-09-01,sports,Sport,archive_2025,,withheld,no figure this week
+2025-09-08,sports,Sport,archive_2025,,withheld,no figure this week
+2025-09-15,sports,Sport,archive_2025,,withheld,gap in the data
+2025-09-22,sports,Sport,archive_2025,,withheld,gap in the data
+2025-09-29,sports,Sport,archive_2025,,withheld,gap in the data
+2025-10-06,sports,Sport,archive_2025,,withheld,gap in the data
+2025-10-13,sports,Sport,archive_2025,,withheld,no figure this week
+2025-10-20,sports,Sport,archive_2025,,withheld,no figure this week
+2025-10-27,sports,Sport,archive_2025,,withheld,no figure this week
+2025-11-03,sports,Sport,archive_2025,,withheld,no figure this week
+2025-11-10,sports,Sport,archive_2025,,withheld,no figure this week
+2025-11-17,sports,Sport,archive_2025,,withheld,no figure this week
+2025-11-24,sports,Sport,archive_2025,,withheld,no figure this week
+2026-10-17,sports,Sport,live,,no_live_data,no live data for this market yet: market figures start once enough brands have history
+2021-03-08,education,Education,archive,,break,series break: Archive (Oct 2020 to Oct 2024) starts; 100 = the archive's usual week
 2021-03-08,education,Education,archive,,withheld,gap in the data
 2021-03-15,education,Education,archive,,withheld,no figure this week
 2021-03-22,education,Education,archive,,withheld,no figure this week
@@ -2994,48 +3007,49 @@ week_start,market,market_label,era,index,status,note
 2024-09-23,education,Education,archive,,withheld,gap in the data
 2024-09-30,education,Education,archive,,withheld,no figure this week
 2024-10-07,education,Education,archive,,withheld,gap in the data
-2025-01-27,education,Education,panel_2025,,break,series break: 2025 panel (Jan to Nov 2025) starts; 100 = this era's usual week
-2025-01-27,education,Education,panel_2025,,withheld,no figure this week
-2025-02-03,education,Education,panel_2025,,withheld,no figure this week
-2025-02-10,education,Education,panel_2025,,withheld,no figure this week
-2025-02-17,education,Education,panel_2025,,withheld,no figure this week
-2025-02-24,education,Education,panel_2025,,withheld,no figure this week
-2025-03-03,education,Education,panel_2025,,withheld,no figure this week
-2025-03-10,education,Education,panel_2025,,withheld,no figure this week
-2025-03-17,education,Education,panel_2025,,withheld,no figure this week
-2025-03-24,education,Education,panel_2025,,withheld,no figure this week
-2025-03-31,education,Education,panel_2025,,withheld,no figure this week
-2025-04-07,education,Education,panel_2025,,withheld,no figure this week
-2025-04-14,education,Education,panel_2025,,withheld,gap in the data
-2025-04-21,education,Education,panel_2025,,withheld,gap in the data
-2025-04-28,education,Education,panel_2025,,withheld,no figure this week
-2025-05-05,education,Education,panel_2025,,withheld,no figure this week
-2025-05-12,education,Education,panel_2025,,withheld,no figure this week
-2025-05-19,education,Education,panel_2025,,withheld,no figure this week
-2025-05-26,education,Education,panel_2025,,withheld,no figure this week
-2025-06-02,education,Education,panel_2025,,withheld,no figure this week
-2025-06-09,education,Education,panel_2025,,withheld,no figure this week
-2025-06-16,education,Education,panel_2025,,withheld,no figure this week
-2025-06-23,education,Education,panel_2025,,withheld,gap in the data
-2025-06-30,education,Education,panel_2025,,withheld,no figure this week
-2025-07-07,education,Education,panel_2025,,withheld,no figure this week
-2025-07-14,education,Education,panel_2025,,withheld,no figure this week
-2025-07-21,education,Education,panel_2025,,withheld,no figure this week
-2025-07-28,education,Education,panel_2025,,withheld,no figure this week
-2025-08-04,education,Education,panel_2025,,withheld,no figure this week
-2025-08-11,education,Education,panel_2025,,withheld,no figure this week
-2025-08-18,education,Education,panel_2025,,withheld,no figure this week
-2025-08-25,education,Education,panel_2025,,withheld,no figure this week
-2025-09-01,education,Education,panel_2025,,withheld,no figure this week
-2025-09-08,education,Education,panel_2025,,withheld,no figure this week
-2025-09-15,education,Education,panel_2025,,withheld,no figure this week
-2025-09-22,education,Education,panel_2025,,withheld,gap in the data
-2025-09-29,education,Education,panel_2025,,withheld,gap in the data
-2025-10-06,education,Education,panel_2025,,withheld,no figure this week
-2025-10-13,education,Education,panel_2025,,withheld,no figure this week
-2025-10-20,education,Education,panel_2025,,withheld,no figure this week
-2025-10-27,education,Education,panel_2025,,withheld,no figure this week
-2025-11-03,education,Education,panel_2025,,withheld,no figure this week
-2025-11-10,education,Education,panel_2025,,withheld,no figure this week
-2025-11-17,education,Education,panel_2025,,withheld,no figure this week
-2025-11-24,education,Education,panel_2025,,withheld,no figure this week
+2025-01-27,education,Education,archive_2025,,break,series break: 2025-26 archive (Jan 2025 to Apr 2026) starts; 100 = the 2025-26 archive's usual week
+2025-01-27,education,Education,archive_2025,,withheld,no figure this week
+2025-02-03,education,Education,archive_2025,,withheld,no figure this week
+2025-02-10,education,Education,archive_2025,,withheld,no figure this week
+2025-02-17,education,Education,archive_2025,,withheld,no figure this week
+2025-02-24,education,Education,archive_2025,,withheld,no figure this week
+2025-03-03,education,Education,archive_2025,,withheld,no figure this week
+2025-03-10,education,Education,archive_2025,,withheld,no figure this week
+2025-03-17,education,Education,archive_2025,,withheld,no figure this week
+2025-03-24,education,Education,archive_2025,,withheld,no figure this week
+2025-03-31,education,Education,archive_2025,,withheld,no figure this week
+2025-04-07,education,Education,archive_2025,,withheld,no figure this week
+2025-04-14,education,Education,archive_2025,,withheld,gap in the data
+2025-04-21,education,Education,archive_2025,,withheld,gap in the data
+2025-04-28,education,Education,archive_2025,,withheld,no figure this week
+2025-05-05,education,Education,archive_2025,,withheld,no figure this week
+2025-05-12,education,Education,archive_2025,,withheld,no figure this week
+2025-05-19,education,Education,archive_2025,,withheld,no figure this week
+2025-05-26,education,Education,archive_2025,,withheld,no figure this week
+2025-06-02,education,Education,archive_2025,,withheld,no figure this week
+2025-06-09,education,Education,archive_2025,,withheld,no figure this week
+2025-06-16,education,Education,archive_2025,,withheld,no figure this week
+2025-06-23,education,Education,archive_2025,,withheld,gap in the data
+2025-06-30,education,Education,archive_2025,,withheld,no figure this week
+2025-07-07,education,Education,archive_2025,,withheld,no figure this week
+2025-07-14,education,Education,archive_2025,,withheld,no figure this week
+2025-07-21,education,Education,archive_2025,,withheld,no figure this week
+2025-07-28,education,Education,archive_2025,,withheld,no figure this week
+2025-08-04,education,Education,archive_2025,,withheld,no figure this week
+2025-08-11,education,Education,archive_2025,,withheld,no figure this week
+2025-08-18,education,Education,archive_2025,,withheld,no figure this week
+2025-08-25,education,Education,archive_2025,,withheld,no figure this week
+2025-09-01,education,Education,archive_2025,,withheld,no figure this week
+2025-09-08,education,Education,archive_2025,,withheld,no figure this week
+2025-09-15,education,Education,archive_2025,,withheld,no figure this week
+2025-09-22,education,Education,archive_2025,,withheld,gap in the data
+2025-09-29,education,Education,archive_2025,,withheld,gap in the data
+2025-10-06,education,Education,archive_2025,,withheld,no figure this week
+2025-10-13,education,Education,archive_2025,,withheld,no figure this week
+2025-10-20,education,Education,archive_2025,,withheld,no figure this week
+2025-10-27,education,Education,archive_2025,,withheld,no figure this week
+2025-11-03,education,Education,archive_2025,,withheld,no figure this week
+2025-11-10,education,Education,archive_2025,,withheld,no figure this week
+2025-11-17,education,Education,archive_2025,,withheld,no figure this week
+2025-11-24,education,Education,archive_2025,,withheld,no figure this week
+2026-10-17,education,Education,live,,no_live_data,no live data for this market yet: market figures start once enough brands have history

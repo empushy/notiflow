@@ -252,6 +252,8 @@ export function teaserLine(t) {
 }
 
 export const NOT_READY_LINE = "Not enough brands in this cut yet.";
+// Run 6 item 1: a country card whose cell is under the brand floor names the country, never repeats all markets.
+export const countryNotReady = (name) => `Not enough for ${name || "this country"} yet.`;
 
 // The public mix + subjects for one cut ({market, sector}); never throws.
 export async function fetchPublicMixSubjects(apiUrl, cut = {}, { fetchImpl = globalThis.fetch } = {}) {

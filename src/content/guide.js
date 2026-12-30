@@ -13,8 +13,9 @@
 // week or a date are live output read from api.notiflow.empushy.com on 30 Dec 2026 (shares only, no message text);
 // re-check them against the live API when this file changes.
 
-import { MENTIONS, TRENDING, TRENDING_WEEKS } from "../flags.js";
+import { MENTIONS, RUN6_WEB, TRENDING, TRENDING_WEEKS } from "../flags.js";
 
+import { API_KEY_PATH } from "../utils/pricingPlans.js";
 const METHODOLOGY = { to: "/methodology", label: "Methodology" };
 
 // Trending terms and Mentions (REQUEST-2026-12-30): listed only when their flags are on (TRENDING / MENTIONS,
@@ -694,7 +695,7 @@ export const GUIDE_SECTIONS = [
         to: "/partner/benchmark-api",
         plan: "Free for 14 days",
         what: "A free test key for the benchmark API: market medians and quartiles, and the sample brands.",
-        how: "Email us from your work address; we reply within one working day.",
+        how: RUN6_WEB ? API_KEY_PATH : "Email us from your work address; we reply within one working day.",
         value: "Evaluate the API in an afternoon.",
         example: "Call /bench/v1/meta, then /bench/v1/retail/cadence.",
       },

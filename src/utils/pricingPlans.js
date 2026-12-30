@@ -34,6 +34,11 @@ export const API_PRICE_BANDS = [
 ];
 // Marco (persona run 5, RUN5_WEB): a stated reply time for test-key requests.
 export const TEST_KEY_REPLY = "We reply within one working day.";
+// Run 6 item 9: ONE key path everywhere (API docs, /guide, /pricing, /partner/benchmark-api). Every key is made at
+// Settings > API keys; the benchmark endpoints are switched on for that same key by email (api app/services/bench_spec.py
+// KEY_PATH says the same). Before: the docs said Settings > API keys, the guide "email us", pricing "ask for a test key".
+export const API_KEY_PATH = "Make your key at Settings > API keys (free account), then email us from your work address: we switch on a free 14-day test on that key (market endpoints and the sample brands).";
+export const API_KEY_STEPS = ["Make your key at Settings > API keys (free account).", "Email us from your work address with your account email.", "We switch on a free 14-day test on that same key: market endpoints and the sample brands."];
 export const API_PRICE_LINE = "Test key: free for 14 days. Market API: €500 a month. Market API + 25 brands: €1,500 a month. Data feed: from €2,500 a month.";
 export const REPORT_LINE =
   "€400 one-off: five brands, the last 12 weeks, as a PDF. Credited in full against your first two Watchlist months if you start within 30 days.";
