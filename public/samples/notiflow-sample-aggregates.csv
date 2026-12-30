@@ -83,10 +83,10 @@ mobile and web push,All markets,hour_share,"20:00 Irish time, last 8w",0.073,sha
 mobile and web push,All markets,hour_share,"21:00 Irish time, last 8w",0.035,share of pushes sent in this hour,
 mobile and web push,All markets,hour_share,"22:00 Irish time, last 8w",0.023,share of pushes sent in this hour,
 mobile and web push,All markets,hour_share,"23:00 Irish time, last 8w",0.015,share of pushes sent in this hour,
-email,All markets,daypart_share,"Night (0-6), last 8w",0.105,share of emails landing in this part of the day,
-email,All markets,daypart_share,"Morning (6-12), last 8w",0.56,share of emails landing in this part of the day,
-email,All markets,daypart_share,"Afternoon (12-18), last 8w",0.221,share of emails landing in this part of the day,
-email,All markets,daypart_share,"Evening (18-24), last 8w",0.114,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Night (0-6), 2026-11-04 to 2026-12-30",0.1,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Morning (6-12), 2026-11-04 to 2026-12-30",0.54,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Afternoon (12-18), 2026-11-04 to 2026-12-30",0.22,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Evening (18-24), 2026-11-04 to 2026-12-30",0.14,share of emails landing in this part of the day,
 mobile push,News & weather,daily_index,2026-12-01,200,"index, 100 = the brand's own average day",RTÉ News
 mobile push,News & weather,daily_index,2026-12-02,133,"index, 100 = the brand's own average day",RTÉ News
 mobile push,News & weather,daily_index,2026-12-03,156,"index, 100 = the brand's own average day",RTÉ News
@@ -127,44 +127,38 @@ mobile push,News & weather,triggers_share,last 4 weeks,0.04,share of pushes: Eve
 mobile push,News & weather,tone_points,last 4 weeks,15,tone preview in 5-point steps: Alert,RTÉ News
 mobile push,News & weather,tone_points,last 4 weeks,5,tone preview in 5-point steps: Awareness,RTÉ News
 mobile push,News & weather,tone_points,last 4 weeks,5,tone preview in 5-point steps: Informative,RTÉ News
-mobile push,Games,daily_index,2026-12-01,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-02,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-03,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-04,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-05,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-06,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-07,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-08,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-09,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-10,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-11,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-12,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-13,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-14,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-15,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-16,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-17,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-18,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-19,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-20,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-21,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-22,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-23,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-24,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-25,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-26,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-27,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,daily_index,2026-12-28,103,"index, 100 = the brand's own average day",Woodoku
-mobile push,Games,days_with_a_push,last 4 weeks,1,share of days with at least one push,Woodoku
-mobile push,Games,busiest_hour,last 4 weeks,17,"hour of day, Irish time",Woodoku
-mobile push,Games,context_share,last 4 weeks,0.59,share of pushes: Activity,Woodoku
-mobile push,Games,context_share,last 4 weeks,0.14,share of pushes: Time,Woodoku
-mobile push,Games,triggers_share,last 4 weeks,0.72,share of pushes: Engagement,Woodoku
-mobile push,Games,triggers_share,last 4 weeks,0.14,share of pushes: Content Update,Woodoku
-mobile push,Games,triggers_share,last 4 weeks,0.14,share of pushes: Time-based,Woodoku
-mobile push,Games,tone_points,last 4 weeks,45,tone preview in 5-point steps: Call to Action,Woodoku
-mobile push,Games,tone_points,last 4 weeks,30,tone preview in 5-point steps: Excitement,Woodoku
-mobile push,Games,tone_points,last 4 weeks,15,tone preview in 5-point steps: Challenge,Woodoku
+mobile push,Games,daily_index,2026-12-01,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-03,154,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-04,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-05,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-06,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-07,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-08,77,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-09,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-10,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-11,731,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-12,192,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-13,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-14,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-15,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-16,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-17,192,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-18,38,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-19,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-20,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-21,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-22,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-23,308,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-24,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-25,769,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-26,423,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-27,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,daily_index,2026-12-28,0,"index, 100 = the brand's own average day",Fishdom
+mobile push,Games,days_with_a_push,last 4 weeks,0.32,share of days with at least one push,Fishdom
+mobile push,Games,busiest_hour,last 4 weeks,13,"hour of day, Irish time",Fishdom
+mobile push,Games,context_share,last 4 weeks,0.05,share of pushes: Activity,Fishdom
+mobile push,Games,tone_points,last 4 weeks,100,tone preview in 5-point steps: Excitement,Fishdom
 mobile push,Shopping & beauty,daily_index,2026-12-01,120,"index, 100 = the brand's own average day",Etsy
 mobile push,Shopping & beauty,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",Etsy
 mobile push,Shopping & beauty,daily_index,2026-12-03,120,"index, 100 = the brand's own average day",Etsy
@@ -199,8 +193,30 @@ mobile push,Shopping & beauty,types_share,last 4 weeks,0.1,share of pushes: Disc
 mobile push,Shopping & beauty,context_share,last 4 weeks,0.16,share of pushes: Holiday,Etsy
 mobile push,Shopping & beauty,context_share,last 4 weeks,0.12,share of pushes: Product,Etsy
 mobile push,Shopping & beauty,context_share,last 4 weeks,0.08,share of pushes: Gift,Etsy
-mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.32,share of pushes: Promotion,Etsy
-mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.08,share of pushes: Content Update,Etsy
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.56,share of pushes: Promotion,Etsy
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.04,share of pushes: Limited Timeframe,Etsy
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.04,share of pushes: Seasonal,Etsy
 mobile push,Shopping & beauty,tone_points,last 4 weeks,25,tone preview in 5-point steps: Excitement,Etsy
 mobile push,Shopping & beauty,tone_points,last 4 weeks,20,tone preview in 5-point steps: Opportunity,Etsy
 mobile push,Shopping & beauty,tone_points,last 4 weeks,15,tone preview in 5-point steps: Curiosity,Etsy
+email,Travel & experiences,daypart_share,"Night (0-6), last 4 weeks",0,share of the brand's emails landing in this part of the day,Wonderbox
+email,Travel & experiences,daypart_share,"Morning (6-12), last 4 weeks",0.6,share of the brand's emails landing in this part of the day,Wonderbox
+email,Travel & experiences,daypart_share,"Afternoon (12-18), last 4 weeks",0.4,share of the brand's emails landing in this part of the day,Wonderbox
+email,Travel & experiences,daypart_share,"Evening (18-24), last 4 weeks",0,share of the brand's emails landing in this part of the day,Wonderbox
+email,Travel & experiences,busiest_hour,last 4 weeks,9,"hour of day, UTC",Wonderbox
+email,Travel & experiences,offer_share,last 4 weeks,0.1,share of the brand's emails stating a % off,Wonderbox
+email,Travel & experiences,offer_depth,last 4 weeks,50% or more,most common offer depth (band),Wonderbox
+email,Travel & experiences,subject_trait_share,last 4 weeks,1,share of subject lines with: Emoji,Wonderbox
+email,Travel & experiences,subject_trait_share,last 4 weeks,0.1,share of subject lines with: A % figure,Wonderbox
+email,Travel & experiences,subject_trait_share,last 4 weeks,0.1,share of subject lines with: Any number,Wonderbox
+email,Travel & experiences,daypart_share,"Night (0-6), last 4 weeks",0,share of the brand's emails landing in this part of the day,Smartbox
+email,Travel & experiences,daypart_share,"Morning (6-12), last 4 weeks",0.6,share of the brand's emails landing in this part of the day,Smartbox
+email,Travel & experiences,daypart_share,"Afternoon (12-18), last 4 weeks",0.1,share of the brand's emails landing in this part of the day,Smartbox
+email,Travel & experiences,daypart_share,"Evening (18-24), last 4 weeks",0.3,share of the brand's emails landing in this part of the day,Smartbox
+email,Travel & experiences,busiest_hour,last 4 weeks,9,"hour of day, UTC",Smartbox
+email,Travel & experiences,offer_share,last 4 weeks,0.75,share of the brand's emails stating a % off,Smartbox
+email,Travel & experiences,offer_depth,last 4 weeks,30-49%,most common offer depth (band),Smartbox
+email,Travel & experiences,subject_trait_share,last 4 weeks,0.8,share of subject lines with: Any number,Smartbox
+email,Travel & experiences,subject_trait_share,last 4 weeks,0.75,share of subject lines with: A % figure,Smartbox
+email,Travel & experiences,subject_trait_share,last 4 weeks,0.3,share of subject lines with: Emoji,Smartbox
+email,Travel & experiences,subject_trait_share,last 4 weeks,0.15,share of subject lines with: A question,Smartbox

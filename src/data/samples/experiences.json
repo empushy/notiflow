@@ -1,8 +1,98 @@
 {
   "label": "Experiences",
-  "market_label": "Experiences & events",
+  "market_label": "Travel & experiences",
   "email_label": "Travel & experiences",
   "brands": [
+    {
+      "name": "Wonderbox",
+      "slug": "wonderbox",
+      "email_only": true,
+      "since_label": "December 2026",
+      "email": {
+        "busiest_hour": 9,
+        "dayparts": [
+          {
+            "label": "Night (0-6)",
+            "share": 0
+          },
+          {
+            "label": "Morning (6-12)",
+            "share": 0.6
+          },
+          {
+            "label": "Afternoon (12-18)",
+            "share": 0.4
+          },
+          {
+            "label": "Evening (18-24)",
+            "share": 0
+          }
+        ],
+        "offer_share": 0.1,
+        "offer_depth": "50% or more",
+        "traits": [
+          {
+            "label": "Emoji",
+            "share": 1
+          },
+          {
+            "label": "A % figure",
+            "share": 0.1
+          },
+          {
+            "label": "Any number",
+            "share": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "name": "Smartbox",
+      "slug": "smartbox",
+      "email_only": true,
+      "since_label": "December 2026",
+      "email": {
+        "busiest_hour": 9,
+        "dayparts": [
+          {
+            "label": "Night (0-6)",
+            "share": 0
+          },
+          {
+            "label": "Morning (6-12)",
+            "share": 0.6
+          },
+          {
+            "label": "Afternoon (12-18)",
+            "share": 0.1
+          },
+          {
+            "label": "Evening (18-24)",
+            "share": 0.3
+          }
+        ],
+        "offer_share": 0.75,
+        "offer_depth": "30-49%",
+        "traits": [
+          {
+            "label": "Any number",
+            "share": 0.8
+          },
+          {
+            "label": "A % figure",
+            "share": 0.75
+          },
+          {
+            "label": "Emoji",
+            "share": 0.3
+          },
+          {
+            "label": "A question",
+            "share": 0.15
+          }
+        ]
+      }
+    },
     {
       "name": "AllEvents",
       "slug": "allevents",
@@ -423,96 +513,45 @@
       ],
       "busiest_note": "tied",
       "every_day": false
-    },
-    {
-      "name": "Smartbox",
-      "slug": "smartbox",
-      "email_only": true,
-      "since_label": "December 2026",
-      "email": {
-        "busiest_hour": 8,
-        "dayparts": [
-          {
-            "label": "Night (0-6)",
-            "share": 0
-          },
-          {
-            "label": "Morning (6-12)",
-            "share": 0.6
-          },
-          {
-            "label": "Afternoon (12-18)",
-            "share": 0.1
-          },
-          {
-            "label": "Evening (18-24)",
-            "share": 0.3
-          }
-        ],
-        "offer_share": 0.75,
-        "offer_depth": "30-49%",
-        "traits": [
-          {
-            "label": "Any number",
-            "share": 0.8
-          },
-          {
-            "label": "A % figure",
-            "share": 0.75
-          },
-          {
-            "label": "Emoji",
-            "share": 0.3
-          },
-          {
-            "label": "A question",
-            "share": 0.15
-          }
-        ]
-      }
-    },
-    {
-      "name": "Wonderbox",
-      "slug": "wonderbox",
-      "email_only": true,
-      "since_label": "December 2026",
-      "email": {
-        "busiest_hour": 9,
-        "dayparts": [
-          {
-            "label": "Night (0-6)",
-            "share": 0
-          },
-          {
-            "label": "Morning (6-12)",
-            "share": 0.6
-          },
-          {
-            "label": "Afternoon (12-18)",
-            "share": 0.4
-          },
-          {
-            "label": "Evening (18-24)",
-            "share": 0
-          }
-        ],
-        "offer_share": 0.1,
-        "offer_depth": "50% or more",
-        "traits": [
-          {
-            "label": "Emoji",
-            "share": 1
-          },
-          {
-            "label": "A % figure",
-            "share": 0.1
-          },
-          {
-            "label": "Any number",
-            "share": 0.1
-          }
-        ]
-      }
     }
-  ]
+  ],
+  "email_market": {
+    "busiest_hour": 9,
+    "dayparts": [
+      {
+        "label": "Night (0-6)",
+        "share": 0.1
+      },
+      {
+        "label": "Morning (6-12)",
+        "share": 0.55
+      },
+      {
+        "label": "Afternoon (12-18)",
+        "share": 0.2
+      },
+      {
+        "label": "Evening (18-24)",
+        "share": 0.15
+      }
+    ],
+    "from": "2026-12-02",
+    "offer_depth": "Under 20%",
+    "offer_share": 0.05,
+    "to": "2026-12-30",
+    "traits": [
+      {
+        "label": "Emoji",
+        "share": 0.25
+      },
+      {
+        "label": "Any number",
+        "share": 0.2
+      },
+      {
+        "label": "A word in capitals",
+        "share": 0.05
+      }
+    ]
+  }
 }

@@ -74,6 +74,9 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_BRAND_API',
   'VITE_FEATURE_TRENDING',
   'VITE_FEATURE_MENTIONS',
+  'VITE_FEATURE_API_PRICES',
+  'VITE_FEATURE_EMAIL_ADDING',
+  'VITE_FEATURE_RUN4_WEB',
 ]
 
 export default defineConfig(({ mode }) => {

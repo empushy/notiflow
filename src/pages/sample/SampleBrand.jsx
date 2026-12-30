@@ -12,7 +12,7 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { btn } from "../../components/ui/tokens";
 import { LoadingState } from "../../components/ui/States";
 import DATA from "../../data/samples/meta.json";
-import { SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../../flags.js";
+import { RUN4_WEB, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../../flags.js";
 import {
   SAMPLE_BRIEF_PATH,
   SAMPLE_MARKETS,
@@ -20,6 +20,7 @@ import {
   cleanTabs,
   emailSource,
   recentSince,
+  sampleAlias,
   steadyTile,
   dateText,
   daypartOf,
@@ -112,7 +113,8 @@ function EmailFigures({ e }) {
         <Tile value={hh(e.busiest_hour)} label="busiest email hour" />
         <Tile value={pct(e.offer_share)} label="of emails state a % off" />
         <Tile value={e.offer_depth || "–"} label="most common offer depth" />
-        <Tile value={e.cadence || "–"} label="sending pace" />
+        {/* run 4 item 8: no "– sending pace" tile when the pace is not known */}
+        {e.cadence || !RUN4_WEB ? <Tile value={e.cadence || "–"} label="sending pace" /> : null}
       </div>
       {(e.dayparts || []).length ? (
         <div className="mt-5">
@@ -143,7 +145,16 @@ function EmailSectionRun3({ b, file, market }) {
   const push = daypartOf(b.busiest_hour);
   const peak = [...(e.dayparts || [])].sort((x, y) => y.share - x.share)[0];
   return (
-    <Section title={src.title} sub={src.kind === "market" ? `${src.sub} UTC.` : `When brands' marketing emails land, every market, ${dateText(e.from)} to ${dateText(e.to)}. UTC.`}>
+    <Section
+      title={src.title}
+      sub={
+        src.kind === "market"
+          ? `${src.sub} UTC.`
+          : RUN4_WEB
+            ? `Every market's marketing emails together, not ${possessive(b.name)} own: ${dateText(e.from)} to ${dateText(e.to)}. UTC.`
+            : `When brands' marketing emails land, every market, ${dateText(e.from)} to ${dateText(e.to)}. UTC.`
+      }
+    >
       {push && peak && !b.email_only ? (
         <p className="mb-3 text-sm text-slate-800 max-sm:text-base">
           {possessive(b.name)} pushes peak in the {push.replace(/ \(.*\)$/, "").toLowerCase()}; most of these emails land in the{" "}
@@ -221,6 +232,7 @@ export default function SampleBrand() {
   }, [market, known]);
 
   if (SAMPLE_PAGES_V2 && market === "brief") return <SampleBrief />;
+  if (RUN4_WEB && !known && sampleAlias(market)) return <Navigate to={`/sample/${sampleAlias(market)}${window.location.search}`} replace />;
   if (!known) return <Navigate to={`/sample/${SAMPLE_MARKETS[0].key}`} replace />;
   if (state.key !== market) return <LoadingState label="Loading the sample…" />;
   if (!state.data) return <Navigate to={`/sample/${SAMPLE_MARKETS[0].key}`} replace />;
@@ -238,7 +250,8 @@ function SampleView({ market, data }) {
   const win = windowText(DATA.to);
   // run 3 item 17: a busiest day only when one stands out (recomputed at render, so old snapshots are fixed too)
   const busy = SAMPLES_RUN3 ? busiestDay(b.days) : b.busiest_day;
-  const steady = steadyTile(b.active_day_share);
+  // run 4 item 8: the first tile already says "Every day", so the third says "Steady" (never "Every day" twice)
+  const steady = RUN4_WEB && b.active_day_share === 1 ? steadyTile(0) : steadyTile(b.active_day_share);
   if (SAMPLES_RUN3 && b.email_only) return <EmailOnlyView market={market} m={m} b={b} data={data} />;
 
   return (

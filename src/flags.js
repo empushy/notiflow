@@ -183,6 +183,15 @@ export const ACADEMIC_FORM = onByDefault(() => import.meta.env.VITE_FEATURE_ACAD
 // brands, indices and shares only). BRAND_API switches /pricing and /partner/benchmark-api to that wording; "0" = the
 // market-level-only wording.
 export const BRAND_API = onByDefault(() => import.meta.env.VITE_FEATURE_BRAND_API);
+// Persona run 4 (REQUEST-2026-12-30-persona-run4-fixes), all default ON ("0" = off):
+// - API_PRICES: the approved API price bands, the Custom range and the 14-day test key line on /pricing and
+//   /partner/benchmark-api (growth REPLY-2026-12-30-run4-growth Part 1A, Kieran approved 30 Dec 2026).
+// - EMAIL_ADDING: "Email: being added" on /coverage for brands on the email capture list, self-expiring after 30 days.
+// - RUN4_WEB: run 4 copy and sample fixes (sample aliases, market email labels, tiles, archive and bulk wording, RTÉ,
+//   index scale on preview bars, long-history CSV links, Teaching contents).
+export const API_PRICES = onByDefault(() => import.meta.env.VITE_FEATURE_API_PRICES);
+export const EMAIL_ADDING = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_ADDING);
+export const RUN4_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN4_WEB);
 // Feature guide (growth docs audit 2026-12-29): /guide, one entry per feature (what, how, why, example), linked from
 // the footer, Pricing and Methodology. Default ON ("0" = off).
 export const GUIDE = onByDefault(() => import.meta.env.VITE_FEATURE_GUIDE);
@@ -223,6 +232,9 @@ export const DEFAULT_ON = [
   "ACADEMIC_FORM",
   "BRAND_API",
   "GUIDE",
+  "API_PRICES",
+  "EMAIL_ADDING",
+  "RUN4_WEB",
 ];
 
 export const FLAGS = {
@@ -278,4 +290,7 @@ export const FLAGS = {
   TRENDING,
   MENTIONS,
   GUIDE,
+  API_PRICES,
+  EMAIL_ADDING,
+  RUN4_WEB,
 };

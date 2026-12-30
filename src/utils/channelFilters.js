@@ -49,10 +49,14 @@ const KEY = /^[a-z0-9][a-z0-9_-]{0,47}$/;
 
 // URL search -> filters. Unknown or malformed values fall back to the default (the page never shows an error for a
 // hand-edited URL). allowed: {markets, sectors, languages, windows} lists (omit = any well-formed value).
+// Run 4 (Rachel): other names for an email sector open it ("?sector=fitness" opens health, not every sector).
+export const SECTOR_ALIASES = { fitness: "health", wellness: "health", shopping: "retail", experiences: "travel", entertainment: "streaming" };
+
 export function readShared(search, allowed = {}) {
   const q = new URLSearchParams(search || "");
   const ok = (list, v) => !list || list.includes(v);
-  const sector = (q.get("sector") || "all").trim().toLowerCase();
+  const asked = (q.get("sector") || "all").trim().toLowerCase();
+  const sector = SECTOR_ALIASES[asked] && !(allowed.sectors || []).includes(asked) ? SECTOR_ALIASES[asked] : asked;
   const market = normMarket(q.get("market"));
   const language = (q.get("language") || q.get("lang") || "all").trim().toLowerCase().split(/[-_]/)[0];
   const window = (q.get("window") || DEFAULT_WINDOW).trim();

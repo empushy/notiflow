@@ -38,7 +38,7 @@ function LegalPage({ doc, description }) {
     <PublicShell title={doc.title} description={description} path={doc.path} width="max-w-3xl" innerClassName="px-6 lg:px-8 pt-10 pb-16 space-y-6">
       <header className="space-y-2">
         <h1 className={type.pageH1}>{doc.title}</h1>
-        <p className="text-sm text-slate-600">{TERMS_VERSION}</p>
+        <p className="text-sm text-slate-600">{doc.version || TERMS_VERSION}</p>
         {doc.intro ? <p className="text-base text-slate-700">{doc.intro}</p> : null}
       </header>
       <ol className="list-decimal space-y-4 pl-6 text-base text-slate-700">
@@ -48,6 +48,7 @@ function LegalPage({ doc, description }) {
           </li>
         ))}
       </ol>
+      {doc.changes ? <p className="text-sm italic text-slate-600">{doc.changes}</p> : null}
       <p>
         <Link to="/terms" className={btn.cta}>
           ← All terms and policies

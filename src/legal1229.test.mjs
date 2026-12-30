@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { ACADEMIC_PRICES, DATA_LICENCE } from "./flags.js";
-import { DATA_LICENCE_TERMS, TERMS_OF_USE, TERMS_VERSION } from "./content/legalTerms.js";
+import { DATA_LICENCE_TERMS, DATA_LICENCE_VERSION, TERMS_OF_USE, TERMS_VERSION } from "./content/legalTerms.js";
 import { ACADEMIC_PLANS, ACADEMIC_TERMS_PATH } from "./utils/pricingPlans.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -15,8 +15,17 @@ test("flags: licence and academic prices on", () => {
   assert.equal(ACADEMIC_PRICES, true);
 });
 
-test("final text: 14 + 10 sections, version 1.0 29 December 2026", () => {
+test("final text: 14 + 10 sections, terms 1.0 29 December 2026, data licence 1.1 30 December 2026", () => {
   assert.equal(TERMS_VERSION, "Version 1.0, 29 December 2026");
+  assert.equal(DATA_LICENCE_VERSION, "Version 1.1, 30 December 2026");
+  assert.equal(DATA_LICENCE_TERMS.version, DATA_LICENCE_VERSION);
+  assert.equal(TERMS_OF_USE.version, undefined);
+  assert.match(DATA_LICENCE_TERMS.sections[2][1], /credited "Source: NotiFlow"\. Agency white-label briefs we produce may omit the credit\. Agency plans/);
+  const s9 = JSON.stringify(DATA_LICENCE_TERMS.sections[8][1]);
+  assert.match(s9, /deposited in a public repository with a DOI, such as Zenodo/);
+  assert.match(s9, /and the data cut's DOI if it has one/);
+  assert.doesNotMatch(s9, /not shared beyond/);
+  assert.match(DATA_LICENCE_TERMS.changes, /^Changes in 1\.1 \(30 December 2026\): section 3/);
   assert.equal(TERMS_OF_USE.sections.length, 14);
   assert.equal(DATA_LICENCE_TERMS.sections.length, 10);
   assert.equal(TERMS_OF_USE.sections[6][0], "What you may not do.");
@@ -58,7 +67,7 @@ test("academic plans: Kieran's prices, conditions in licence section 9, a form n
   assert.match(ACADEMIC_PLANS[0].line, /university email/);
   assert.equal(ACADEMIC_TERMS_PATH, "/terms/data#section-9");
   const page = read("./pages/Academic.jsx");
-  assert.match(page, /<AcademicForm \/>/);
+  assert.match(page, /<AcademicForm\b/);
   assert.match(read("./routes.jsx"), /path: "\/academic", flag: ACADEMIC_PRICES/);
   const form = read("./components/AcademicForm.jsx");
   assert.match(form, /type="email"/);

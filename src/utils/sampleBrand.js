@@ -20,6 +20,25 @@ const MORE_MARKETS = [
   { key: "experiences", label: "Experiences" },
 ];
 export const SAMPLE_MARKETS = SAMPLE_PAGES_V2 ? [...BASE_MARKETS, ...MORE_MARKETS] : BASE_MARKETS;
+// Run 4 item 20 (RUN4_WEB): other names for a sample market open it instead of falling back to retail.
+export const SAMPLE_ALIASES = {
+  drama: "short-drama",
+  "short_drama": "short-drama",
+  shortdrama: "short-drama",
+  entertainment: "short-drama",
+  shopping: "retail",
+  fashion: "retail",
+  health: "fitness",
+  lifestyle: "fitness",
+  wellness: "fitness",
+  travel: "experiences",
+  events: "experiences",
+  game: "games",
+};
+export function sampleAlias(market) {
+  const k = String(market || "").trim().toLowerCase();
+  return SAMPLE_ALIASES[k] || "";
+}
 export const SAMPLE_BRIEF_PATH = "/sample/brief";
 export const SAMPLE_PATH = "/sample/retail";
 export const SAMPLE_LINK_TEXT = "See a sample brand page";

@@ -50,7 +50,7 @@ const MARKETS = {
   },
   fitness: {
     label: "Fitness",
-    market_label: "Health & fitness",
+    market_label: "Lifestyle & health",
     // run 3 (Rachel): a retention-led workout plan app first.
     brands: [
       ["Female Workout", "female-workout"],
@@ -59,14 +59,14 @@ const MARKETS = {
   },
   experiences: {
     label: "Experiences",
-    market_label: "Experiences & events",
+    market_label: "Travel & experiences",
     email_label: "Travel & experiences",
-    // run 3 (Claire): gift boxes by email (email only: no push sections).
+    // run 3 (Claire): gift boxes by email (email only: no push sections); run 4: Wonderbox opens the sample.
     brands: [
+      ["Wonderbox", "wonderbox", null, { emailOnly: true }],
+      ["Smartbox", "smartbox", null, { emailOnly: true }],
       ["AllEvents", "allevents"],
       ["Fever", "fever"],
-      ["Smartbox", "smartbox", null, { emailOnly: true }],
-      ["Wonderbox", "wonderbox", null, { emailOnly: true }],
     ],
   },
 };
@@ -181,7 +181,47 @@ async function brand(name, slug, to, display, opts = {}) {
   };
 }
 
+// Run 4 (2026-12-30): `--email-only` refreshes only the email parts of the committed snapshot, no push calls and no
+// quotes to review: meta.email_market (GET /web/email/overview, the default 8w window; the sample CSV email rows are
+// written from it, so page and CSV agree), each market's email_market (GET /web/email/sample-market, when ready),
+// each brand's own email (GET /web/email/sample-brand, when ready), market labels and brand order from MARKETS.
+async function emailOnly() {
+  const dir = path.join(ROOT, "src", "data", "samples");
+  const metaFile = path.join(dir, "meta.json");
+  const meta = JSON.parse(fs.readFileSync(metaFile, "utf8"));
+  const em = await get(`${API}/web/email/overview`);
+  if (Array.isArray(em.dayparts) && em.dayparts.length)
+    meta.email_market = { from: em.from, to: em.to, dayparts: em.dayparts.map((d) => ({ label: d.label, share: Math.round(d.share * 100) / 100 })) };
+  for (const [key, def] of Object.entries(MARKETS)) {
+    const f = path.join(dir, `${key}.json`);
+    if (!fs.existsSync(f)) continue;
+    const m = JSON.parse(fs.readFileSync(f, "utf8"));
+    m.label = def.label;
+    m.market_label = def.market_label;
+    if (def.email_label) m.email_label = def.email_label;
+    else delete m.email_label;
+    const order = def.brands.map((b) => b[1]);
+    m.brands.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
+    for (const b of m.brands) {
+      const own = await brandEmail(b.slug, b.name);
+      if (own) b.email = own;
+    }
+    delete m.email_market;
+    try {
+      const x = await get(`${API}/web/email/sample-market?${new URLSearchParams({ sector: EMAIL_SECTOR[key] || key, window: "4w" })}`);
+      if (x && x.ready && (x.dayparts || []).length) m.email_market = Object.fromEntries(Object.entries(x).filter(([k]) => ["from", "to", "dayparts", "busiest_hour", "offer_share", "offer_depth", "traits"].includes(k)));
+    } catch (err) {
+      process.stdout.write(`  market email ${key}: ${err.message}\n`);
+    }
+    meta.markets[key] = { label: m.label, market_label: m.market_label };
+    fs.writeFileSync(f, `${JSON.stringify(m, null, 2)}\n`);
+    process.stdout.write(`  ${key}: market email ${m.email_market ? "yes" : "no"}; own email ${m.brands.filter((b) => b.email).map((b) => b.slug).join(", ") || "none"}\n`);
+  }
+  fs.writeFileSync(metaFile, `${JSON.stringify(meta, null, 2)}\n`);
+}
+
 async function main() {
+  if (process.argv.includes("--email-only")) return emailOnly();
   const to = process.argv[2] || iso(new Date(Date.now() - 86400000));
   const out = { generated: iso(new Date()), from: addDays(to, -27), to, timezone: "Irish time", markets: {} };
   // The public email teaser (all markets, default window): day-part shares only.

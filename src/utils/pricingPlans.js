@@ -9,7 +9,7 @@
 //                  "paid"); weekly brief (/watch/brief). Sale notices are not live: "Coming soon" only (R4).
 //   Custom         more than five brands, the data itself, paid API access: by email, no published price.
 // CSV (audit 2026-12-29 row 20): free downloads a top-3 CSV of what it sees; Watchlist the full CSV (CSV_TIERS).
-import { BRAND_API } from "../flags.js";
+import { API_PRICES, BRAND_API } from "../flags.js";
 
 export const CSV_TIERS = "Free: top-3 CSV. Watchlist: full CSV.";
 // Pure data (node --test reads it; src/pricingTable.test.mjs). Pricing.jsx renders these strings, so the same
@@ -21,7 +21,18 @@ export const PLAN_COLUMNS = [
   { key: "agency", name: "Agency", price: "€249", per: "a month" },
 ];
 // Prices approved by Kieran 2026-12-29: Agency EUR 249 a month, Custom from EUR 500 a month, report EUR 400 one-off.
-export const CUSTOM_LINE = "from €500 a month: more brands, the data itself or paid API access.";
+// Run 4 (API_PRICES, growth REPLY-2026-12-30-run4-growth A2, Kieran approved 30 Dec 2026): the Custom range.
+export const CUSTOM_LINE = API_PRICES
+  ? "from €500 a month, usually €500–€1,500, set by the number of brands and how often you refresh."
+  : "from €500 a month: more brands, the data itself or paid API access.";
+// The four API and data bands under the Custom data line, and the same bands on /partner/benchmark-api (A2, A4).
+export const API_PRICE_BANDS = [
+  ["Test key", "free for 14 days. Market endpoints and the sample brands."],
+  ["Market API", "€500 a month. Every market, country and channel, full look-back, CSV feed."],
+  ["Market API + 25 brands", "€1,500 a month. Look brands up by name; swap any brand after 30 days."],
+  ["Data feed", "from €2,500 a month. Bulk weekly delivery and more brands."],
+];
+export const API_PRICE_LINE = "Test key: free for 14 days. Market API: €500 a month. Market API + 25 brands: €1,500 a month. Data feed: from €2,500 a month.";
 export const REPORT_LINE =
   "€400 one-off: five brands, the last 12 weeks, as a PDF. Credited in full against your first two Watchlist months if you start within 30 days.";
 
@@ -120,23 +131,47 @@ export const CUSTOM_DATA_LINES = {
   market: "Market-level figures by market, country and channel, as JSON through the API or as a CSV feed. Brand detail stays in the app and in reports. Test against the sample dataset first.",
 };
 // Marco (run 3): how to try the API before buying. No price and no free-key promise until Kieran approves growth 2.3.
-export const SANDBOX_LINES = {
-  brand: "Want to try the API first? A test key reads the market endpoints and the sample brands.",
-  market: "Want to try the API first? Ask for a test key on the market endpoints.",
-};
+export const SANDBOX_LINES = API_PRICES
+  ? {
+      // run 4 A3 (approved)
+      brand: "Want to try the API first? A free test key reads the market endpoints and the sample brands for 14 days.",
+      market: "Want to try the API first? A free test key reads the market endpoints for 14 days.",
+    }
+  : {
+      brand: "Want to try the API first? A test key reads the market endpoints and the sample brands.",
+      market: "Want to try the API first? Ask for a test key on the market endpoints.",
+    };
 const SCOPE = BRAND_API ? "brand" : "market";
 export const API_SCOPE_LINE = API_SCOPE_LINES[SCOPE];
 export const CUSTOM_DATA_LINE = CUSTOM_DATA_LINES[SCOPE];
 export const SANDBOX_LINE = SANDBOX_LINES[SCOPE];
 export const SAMPLE_CSV_PATH = "/samples/notiflow-sample-aggregates.csv";
+// Run 4 item 17 (RUN4_WEB): the long-history weekly market index, public on the API (GET /web/explore/history.csv,
+// api c9362b8): October 2020 to now, archive and live eras labelled, gaps marked, indices only.
+export const HISTORY_CSV_URL = "https://api.notiflow.empushy.com/web/explore/history.csv?market=all";
 // The sample dataset's README (columns, units, licence and citation), public/samples/README.txt.
 export const SAMPLE_README_PATH = "/samples/README.txt";
 
 // Academic plans (Kieran 2026-12-29 21:23 "Approved"; ACADEMIC_PRICES). Conditions: data licence section 9.
+// Run 4 (Dr Byrne, RUN4_WEB; growth REPLY-2026-12-30-run4-growth B2, source: the teaching offer Kieran approved 3 Dec).
+// The Teaching price line is unchanged until Kieran settles free-through-2026/27 vs EUR 390.
+export const TEACHING_INTRO = "For digital and CRM marketing modules. Real push notifications, turned into material you can teach from.";
+export const TEACHING_CONTENTS = [
+  ["Cases.", "Ready-to-teach cases on real retail seasons, starting with \"Black Friday on the lock screen\". Real example pushes, charts on timing, offers and copy, and a confidence interval on every headline. Some headlines fail the test, which is the point. New cases as we release them."],
+  ["A class dataset each term.", "Daily market-level shares, indices and medians. No brands, no message text, no personal data. Opens in Excel, R or Python."],
+  ["A dataset cut for your module.", "One market and country of your choice, daily figures, 2023 to now."],
+  ["Teaching notes.", "A 60-minute session plan, learning outcomes, model answers and an optional dataset exercise, kept up to date."],
+  ["Dissertation data.", "Aggregate datasets for your MSc students, on request."],
+  ["A guest session.", "45 minutes online with your class, once a year."],
+];
+export const TEACHING_FREE_LINE = "The first case and its dataset are free for any class.";
+
 export const ACADEMIC_PLANS = [
   { name: "Thesis (Masters or PhD)", price: "Free", per: "for 6 months, renewable once", line: "On a university email." },
   { name: "Research Watchlist", price: "€490", per: "a year", line: "One named non-commercial project, full CSV exports." },
-  { name: "Research data cut", price: "€250", per: "per paper", line: "A frozen cut of the figures for one paper, kept for replication." },
+  { name: "Research data cut", price: "€250", per: "per paper", line: API_PRICES
+      ? "A frozen cut of the figures for one paper, with its own DOI. Aggregated cuts can be made public with your paper, under embargo until it is out."
+      : "A frozen cut of the figures for one paper, kept for replication." },
   { name: "Teaching", price: "€390", per: "per module-year", line: "Or €1,200 per department." },
 ];
 export const ACADEMIC_TERMS_PATH = "/terms/data#section-9";

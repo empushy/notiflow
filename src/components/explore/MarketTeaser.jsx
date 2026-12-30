@@ -9,9 +9,9 @@ import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, Responsiv
 
 import { box } from "./parts";
 import { useExplore } from "./Sections";
-import { MARKET_FALLBACK, MARKET_TEASERS, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { MARKET_FALLBACK, MARKET_TEASERS, RUN4_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import { listedMarketsView, marketName } from "../../utils/marketList.js";
-import { findMarketCard, gapRuns, indexDomain, lastIndex, longTrend, marketViewLabel, weekChangeLine } from "../../utils/marketView.js";
+import { findMarketCard, gapRuns, indexDomain, lastIndex, longTrend, marketViewLabel, monthTick, monthTicks, weekChangeLine } from "../../utils/marketView.js";
 import { indexVsUsual } from "../../utils/pace";
 
 const pct = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
@@ -32,13 +32,19 @@ export function useMarketCard(market) {
 // a break in the line (never a line across missing months, never a zero).
 function IndexLine({ rows, name, height = 160 }) {
   const gaps = gapRuns(rows);
+  const monthly = RUN4_WEB && rows.length > 20;
   return (
     <div style={{ height }} role="img" aria-label={`${name}: each full week against the usual week; latest ${indexVsUsual(lastIndex(rows))}${gaps.length ? "; breaks where there is no data" : ""}`}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
           <CartesianGrid stroke="#f1f5f9" vertical={false} />
-          <XAxis dataKey="week" tickFormatter={short} tick={TICK} interval="preserveStartEnd" minTickGap={24} />
-          <YAxis tick={TICK} domain={indexDomain(rows)} allowDecimals={false} allowDataOverflow />
+          <XAxis
+            dataKey="week"
+            tickFormatter={monthly ? monthTick : short}
+            tick={TICK}
+            {...(monthly ? { ticks: monthTicks(rows), interval: "preserveStartEnd", minTickGap: 6 } : { interval: "preserveStartEnd", minTickGap: 24 })}
+          />
+          <YAxis tick={TICK} domain={indexDomain(rows, { zero: RUN4_WEB })} allowDecimals={false} allowDataOverflow />
           {gaps.map((g) => (
             <ReferenceArea
               key={g.from}
@@ -100,7 +106,9 @@ export function TrendTeaser({ market = "all", label = "All markets" }) {
       <section className="space-y-3" data-trend-cards>
         <div>
           <h2 className="text-base font-semibold text-slate-900">The last 12 months, market by market</h2>
-          <p className="text-sm text-slate-600">Pushes per app, each week against the market&apos;s usual week of the year (dashed). Shaded: no data.</p>
+          <p className="text-sm text-slate-600">
+            Pushes per app, each week as an index: 100 = the market&apos;s usual week of the year (dashed){RUN4_WEB ? ", axis from 0" : ""}. Shaded: no data.
+          </p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((m) => (
@@ -119,7 +127,9 @@ export function TrendTeaser({ market = "all", label = "All markets" }) {
     <section className={`${box} space-y-3`} data-trend-teaser>
       <div>
         <h2 className="text-base font-semibold text-slate-900">{label}: the last 12 months</h2>
-        <p className="text-sm text-slate-600">Pushes per app, each week against the usual week of the year (dashed).</p>
+        <p className="text-sm text-slate-600">
+          Pushes per app, each week as an index: 100 = the usual week of the year (dashed){RUN4_WEB ? ", axis from 0. Shaded: no data" : ""}.
+        </p>
       </div>
       <IndexLine rows={rows} name={`${label}, 12 months`} height={180} />
     </section>

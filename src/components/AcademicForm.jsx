@@ -14,8 +14,9 @@ const label = "block text-sm font-semibold text-slate-900";
 export const ROLES = ["Masters student", "PhD student", "Researcher or lecturer"];
 export const NEEDS = ["Account access", "A dataset for one paper", "Material for teaching"];
 
-export default function AcademicForm() {
-  const [f, setF] = useState({ name: "", email: "", institution: "", role: ROLES[0], title: "", summary: "", needs: [], end: "", agree: false });
+// `needs`: answers ticked on open (run 4: /academic?need=teaching ticks "Material for teaching").
+export default function AcademicForm({ needs = [] }) {
+  const [f, setF] = useState({ name: "", email: "", institution: "", role: ROLES[0], title: "", summary: "", needs, end: "", agree: false });
   const [sent, setSent] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   const toggle = (n) => setF({ ...f, needs: f.needs.includes(n) ? f.needs.filter((x) => x !== n) : [...f.needs, n] });

@@ -12,6 +12,7 @@
 // shared push + email filters, utils/channelFilters.js)
 // Shares and bands only: the API sends no counts and this file never derives one. No e-mail text is shown.
 // Pure helpers (node --test).
+import { RUN4_WEB } from "../flags.js";
 import { MARKET_NAMES } from "./emailSenders.js";
 import { COUNTRY_NAMES, SHARED_WINDOWS, apiQuery, isDefaultShared, readShared, writeShared } from "./channelFilters.js";
 import { roundShares, windowText } from "./metricHeadline.js";
@@ -138,7 +139,39 @@ export function fetchEmailView(apiUrl, api, filters = {}, { token, fetchImpl = g
   const q = apiQuery(filters);
   const url = `${apiUrl}/web/email/${api}${q ? `?${q}` : ""}`;
   const load = () => loadEmailView(url, api, token, fetchImpl);
-  return fetchImpl === globalThis.fetch && fetchImpl ? getCache.cached(`email ${url} ${token || ""}`, EMAIL_TTL_MS, load) : load();
+  if (!(fetchImpl === globalThis.fetch && fetchImpl)) return load();
+  // Run 4 item 10 (RUN4_WEB): a signed-out answer is also kept in the browser (localStorage) for up to 12 hours, so a
+  // return visit draws "When brands send" at once and refreshes it quietly once it is over 5 minutes old.
+  if (RUN4_WEB && !token) {
+    const kept = readKept(url);
+    if (kept) {
+      if (Date.now() - kept.at > EMAIL_TTL_MS) getCache.cached(`email ${url} `, EMAIL_TTL_MS, load).then((b) => keep(url, b), () => {});
+      return Promise.resolve(kept.body);
+    }
+    return getCache.cached(`email ${url} `, EMAIL_TTL_MS, load).then((b) => {
+      keep(url, b);
+      return b;
+    });
+  }
+  return getCache.cached(`email ${url} ${token || ""}`, EMAIL_TTL_MS, load);
+}
+
+const KEEP_MS = 12 * 60 * 60 * 1000;
+const KEEP_PREFIX = "nf-email:";
+export function readKept(url, now = Date.now(), store = globalThis.localStorage) {
+  try {
+    const v = JSON.parse(store?.getItem(KEEP_PREFIX + url) || "null");
+    return v && v.body && now - v.at < KEEP_MS ? v : null;
+  } catch {
+    return null;
+  }
+}
+export function keep(url, body, now = Date.now(), store = globalThis.localStorage) {
+  try {
+    store?.setItem(KEEP_PREFIX + url, JSON.stringify({ at: now, body }));
+  } catch {
+    // storage full or blocked: the in-memory cache still works
+  }
 }
 
 async function loadEmailView(url, api, token, fetchImpl) {

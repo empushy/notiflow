@@ -24,6 +24,13 @@ function Entry({ it }) {
         <div><dt className={`${label} inline`}>Why it matters: </dt><dd className="inline">{it.value}</dd></div>
         <div><dt className={`${label} inline`}>Example: </dt><dd className="inline">{it.example}</dd></div>
       </dl>
+      {it.href ? (
+        <p className="mt-2 text-base sm:text-sm">
+          <a href={it.href} download className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline sm:min-h-0">
+            Download the CSV&nbsp;&rarr;
+          </a>
+        </p>
+      ) : null}
       {it.to ? (
         <p className="mt-2 text-base sm:text-sm">
           <Link to={it.to} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline sm:min-h-0">

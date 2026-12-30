@@ -11,7 +11,7 @@ import { Meter, box } from "../components/explore/parts";
 import { PageHead } from "../components/ui/PageHead";
 import { LoadingState } from "../components/ui/States";
 import { btn } from "../components/ui/tokens";
-import { API_URL } from "../flags.js";
+import { API_URL, RUN4_WEB } from "../flags.js";
 import { CONTACT_EMAIL } from "../constants.js";
 import { archiveLines, checkBrand, fetchArchive, slugQuery } from "../utils/coverage.js";
 import { planMailto } from "../utils/pricingPlans.js";
@@ -24,13 +24,17 @@ const ym = (s) => {
   return y && m ? `${MONTHS[m - 1]} ${y}` : "";
 };
 
+const possessiveName = (n) => (/s$/i.test(String(n)) ? `${n}'` : `${n}'s`);
+
 export function reportHref(name) {
   return planMailto("report", CONTACT_EMAIL, name ? `: ${name} (archive)` : "");
 }
 
 // The archive figures block: tiles, weekday shares, copy traits. Used for the brand's own figures (source "brand") and,
 // under a market heading, for market_figures (source "market": the market's average archive app).
-function ArchiveFigures({ f, title = "" }) {
+// Run 4 item 8/14 (`market`): the tiles say they are the market's average archive app, never the brand's.
+function ArchiveFigures({ f, title = "", market = false }) {
+  const who = market && RUN4_WEB ? ", the average app" : "";
   const days = (f?.weekdays || []).filter((d) => d && d.day && Number.isFinite(d.share));
   const max = Math.max(0.01, ...days.map((d) => d.share)) * 1.15;
   const traits = (f?.traits || []).filter((t) => t && t.label);
@@ -41,25 +45,25 @@ function ArchiveFigures({ f, title = "" }) {
         {f.busiest_weekday ? (
           <div>
             <p className="text-xl font-bold text-slate-950">{f.busiest_weekday}</p>
-            <p className="text-sm text-slate-600">busiest weekday</p>
+            <p className="text-sm text-slate-600">busiest weekday{who}</p>
           </div>
         ) : null}
         {Number.isFinite(f.days_with_a_push) ? (
           <div>
             <p className="text-xl font-bold text-slate-950">{pct(f.days_with_a_push)}</p>
-            <p className="text-sm text-slate-600">of days had a push</p>
+            <p className="text-sm text-slate-600">of days had a push{who}</p>
           </div>
         ) : null}
         {f.per_day ? (
           <div>
             <p className="text-xl font-bold text-slate-950">{f.per_day}</p>
-            <p className="text-sm text-slate-600">on a day it pushed</p>
+            <p className="text-sm text-slate-600">on a day it pushed{who}</p>
           </div>
         ) : null}
         {f.length ? (
           <div>
             <p className="text-xl font-bold text-slate-950">{f.length}</p>
-            <p className="text-sm text-slate-600">typical length</p>
+            <p className="text-sm text-slate-600">typical length{who}</p>
           </div>
         ) : null}
       </div>
@@ -119,7 +123,13 @@ export default function ArchiveView() {
               {marketOnly ? (
                 <>
                   {view.line ? <p className="text-sm font-semibold text-pink-800">{view.line}</p> : null}
-                  {view.market_figures ? <ArchiveFigures f={view.market_figures} title={`Market view: ${marketLabel} in the archive`} /> : null}
+                  {view.market_figures ? <ArchiveFigures f={view.market_figures} title={`Market view: ${marketLabel} in the archive`} market /> : null}
+                  {RUN4_WEB && view.market_figures ? (
+                    <p className="text-sm text-slate-600 max-sm:text-base">
+                      These are {marketLabel}&apos;s archive figures, not {possessiveName(name)} own. Every brand we show at market level in{" "}
+                      {marketLabel} has the same view.
+                    </p>
+                  ) : null}
                 </>
               ) : (
                 <ArchiveFigures f={view} />
@@ -136,8 +146,12 @@ export default function ArchiveView() {
           ) : null}
           <section className="flex flex-col gap-3 rounded-2xl border border-pink-200 bg-pink-50 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <p className="text-base font-semibold text-slate-900">A report on {name} from the archive</p>
-              <p className="text-sm text-slate-700 max-sm:text-base">€400 one-off: send times, offers and themes over its archive months, against its market then, as a PDF.</p>
+              <p className="text-base font-semibold text-slate-900">{RUN4_WEB && marketOnly ? `A report on ${marketLabel} from the archive` : `A report on ${name} from the archive`}</p>
+              <p className="text-sm text-slate-700 max-sm:text-base">
+                {RUN4_WEB && marketOnly
+                  ? `€400 one-off, market-level: ${marketLabel} in the archive over ${span || "these months"} (days, offers and themes), as a PDF.`
+                  : "€400 one-off: send times, offers and themes over its archive months, against its market then, as a PDF."}
+              </p>
             </div>
             <a href={reportHref(name)} className={btn.secondary}>
               Order the €400 report

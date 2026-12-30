@@ -436,5 +436,48 @@
       "busiest_note": null,
       "every_day": true
     }
-  ]
+  ],
+  "email_market": {
+    "busiest_hour": 18,
+    "dayparts": [
+      {
+        "label": "Night (0-6)",
+        "share": 0.1
+      },
+      {
+        "label": "Morning (6-12)",
+        "share": 0.35
+      },
+      {
+        "label": "Afternoon (12-18)",
+        "share": 0.35
+      },
+      {
+        "label": "Evening (18-24)",
+        "share": 0.2
+      }
+    ],
+    "from": "2026-12-02",
+    "offer_depth": null,
+    "offer_share": 0,
+    "to": "2026-12-30",
+    "traits": [
+      {
+        "label": "Any number",
+        "share": 0.25
+      },
+      {
+        "label": "Emoji",
+        "share": 0.1
+      },
+      {
+        "label": "A question",
+        "share": 0.1
+      },
+      {
+        "label": "A word in capitals",
+        "share": 0.05
+      }
+    ]
+  }
 }

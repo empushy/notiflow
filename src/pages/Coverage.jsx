@@ -8,14 +8,14 @@ import { Link, useSearchParams } from "react-router-dom";
 import AppShell from "../components/layout/AppShell";
 import { PageHead } from "../components/ui/PageHead";
 import { btn } from "../components/ui/tokens";
-import { API_URL, ARCHIVE_VIEW, BRAND_PREVIEW, BULK_COVERAGE, COHORT, MARKET_FALLBACK } from "../flags.js";
+import { API_URL, ARCHIVE_VIEW, BRAND_PREVIEW, BULK_COVERAGE, COHORT, MARKET_FALLBACK, RUN4_WEB } from "../flags.js";
 import { CONTACT_EMAIL } from "../constants.js";
 import { planMailto } from "../utils/pricingPlans.js";
 import { useAuth0 } from "@auth0/auth0-react";
 import AskToAdd from "../components/coverage/AskToAdd";
 import SimilarBrands from "../components/cohort/SimilarBrands";
 import { FreeAccountTag } from "../components/explore/SignUpGate";
-import { archiveHref, archiveLines, archiveNote, channelLines, checkBrand, headline, suggestBrands } from "../utils/coverage.js";
+import { archiveHref, archiveLines, archiveNote, channelLines, checkBrand, emailAddingLine, emailBeingAdded, headline, suggestBrands } from "../utils/coverage.js";
 import { canonicalName, dedupeBrands, isAlias } from "../utils/brandAliases.js";
 import { coverageHistoryLine, possessive } from "../utils/marketView.js";
 
@@ -145,6 +145,14 @@ export default function Coverage() {
                   {line}
                 </li>
               ))}
+              {emailBeingAdded(a.brand) && (
+                <li className="flex items-center gap-2" data-email-adding>
+                  <span aria-hidden="true" className="text-slate-500">…</span>
+                  <span>
+                    <span className="font-semibold">Email: being added.</span> {emailAddingLine(a.brand.name)}
+                  </span>
+                </li>
+              )}
             </ul>
             {/* every-persona A (MARKET_FALLBACK): thin history says so before purchase, and what fills the gap */}
             {MARKET_FALLBACK && coverageHistoryLine(a.brand) && (
@@ -165,6 +173,12 @@ export default function Coverage() {
                 >
                   Open {possessive(a.brand.name)} page
                   {signedOut && !BRAND_PREVIEW && <FreeAccountTag />}
+                </Link>
+              )}
+              {/* Run 4 item 4 (Tom): a tracked brand links to its similar-brands cohort too */}
+              {COHORT && RUN4_WEB && (
+                <Link to={`/cohort?q=${encodeURIComponent(a.brand.name)}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 underline-offset-4 hover:underline" data-similar-link>
+                  See similar brands&nbsp;→
                 </Link>
               )}
             </div>

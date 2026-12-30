@@ -1,13 +1,45 @@
 // /academic (Kieran 2026-12-29 21:23 "Approved"; ACADEMIC_PRICES, default on): the academic and research plans and the
 // eligibility form (university email, project, non-commercial checkbox). Conditions: data licence section 9.
-import React from "react";
+import React, { useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 import PublicShell from "../components/layout/PublicShell";
-import AcademicForm from "../components/AcademicForm";
+import AcademicForm, { NEEDS } from "../components/AcademicForm";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
-import { ACADEMIC_PLANS, ACADEMIC_TERMS_PATH } from "../utils/pricingPlans.js";
+import { RUN4_WEB } from "../flags.js";
+import { ACADEMIC_PLANS, ACADEMIC_TERMS_PATH, TEACHING_CONTENTS, TEACHING_FREE_LINE, TEACHING_INTRO } from "../utils/pricingPlans.js";
+
+// Run 4 (Dr Byrne, RUN4_WEB): what the Teaching plan includes (growth B2, from the teaching offer approved 3 Dec).
+function TeachingContents() {
+  return (
+    <section aria-labelledby="acad-teach-h" className="space-y-3">
+      <h2 id="acad-teach-h" className={type.h2}>
+        What the Teaching plan includes
+      </h2>
+      <p className="text-slate-700">{TEACHING_INTRO}</p>
+      <ul className="list-disc space-y-2 pl-5 text-slate-700">
+        {TEACHING_CONTENTS.map(([head, body]) => (
+          <li key={head}>
+            <strong className="text-slate-900">{head}</strong> {body}
+          </li>
+        ))}
+      </ul>
+      <p className="text-slate-700">
+        {TEACHING_FREE_LINE}{" "}
+        <Link to="/academic?need=teaching#acad-form-h" className={btn.link}>
+          Ask for the Black Friday case
+        </Link>
+      </p>
+    </section>
+  );
+}
 
 export default function Academic() {
+  const [params] = useSearchParams();
+  const teaching = RUN4_WEB && params.get("need") === "teaching";
+  useEffect(() => {
+    if (teaching) document.getElementById("acad-form-h")?.scrollIntoView({ block: "start" });
+  }, [teaching]);
   return (
     <PublicShell
       title="Academic and research plans"
@@ -44,11 +76,13 @@ export default function Academic() {
         </p>
       </section>
 
+      {RUN4_WEB ? <TeachingContents /> : null}
+
       <section aria-labelledby="acad-form-h" className="space-y-3">
-        <h2 id="acad-form-h" className={type.h2}>
+        <h2 id="acad-form-h" className={`${type.h2} scroll-mt-24`}>
           Check you qualify
         </h2>
-        <AcademicForm />
+        <AcademicForm key={teaching ? "teaching" : "all"} needs={teaching ? [NEEDS[2]] : []} />
       </section>
     </PublicShell>
   );
