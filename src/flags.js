@@ -192,6 +192,13 @@ export const BRAND_API = onByDefault(() => import.meta.env.VITE_FEATURE_BRAND_AP
 export const API_PRICES = onByDefault(() => import.meta.env.VITE_FEATURE_API_PRICES);
 export const EMAIL_ADDING = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_ADDING);
 export const RUN4_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN4_WEB);
+// Run 5 (30 Dec 2026), both default ON ("0" = off):
+// - EMAIL_LIVE: Kieran "email should be live in API and web app": signed-out market-level email (mix, subjects,
+//   FR/ES/IT/BE), email fields in the API docs, one "Email: being added" rule, no stale "coming soon" for email.
+// - RUN5_WEB: persona run 5 web items (REQUEST-2026-12-30-persona-run5-fixes): one market list everywhere, Trending and
+//   Mentions fixes, redirects, sample and archive fixes, persona copy.
+export const EMAIL_LIVE = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_LIVE);
+export const RUN5_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN5_WEB);
 // Feature guide (growth docs audit 2026-12-29): /guide, one entry per feature (what, how, why, example), linked from
 // the footer, Pricing and Methodology. Default ON ("0" = off).
 export const GUIDE = onByDefault(() => import.meta.env.VITE_FEATURE_GUIDE);
@@ -235,6 +242,8 @@ export const DEFAULT_ON = [
   "API_PRICES",
   "EMAIL_ADDING",
   "RUN4_WEB",
+  "EMAIL_LIVE",
+  "RUN5_WEB",
 ];
 
 export const FLAGS = {
@@ -293,4 +302,6 @@ export const FLAGS = {
   API_PRICES,
   EMAIL_ADDING,
   RUN4_WEB,
+  EMAIL_LIVE,
+  RUN5_WEB,
 };
