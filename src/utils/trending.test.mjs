@@ -74,7 +74,7 @@ test("outward copy: what, how and value; no counts, panel, capture or Dublin", (
   for (const s of copy) assert.doesNotMatch(s, bad, s);
   for (const g of TREND_GUIDE_ITEMS) for (const k of ["id", "title", "to", "plan", "what", "how", "value", "example"]) assert.ok(g[k], `${g.id}.${k}`);
   assert.ok(T.INTRO.trending.length < 260 && T.INTRO.mentions.length < 260);
-  assert.equal(TREND_GUIDE_ITEMS.length, 3);
+  assert.equal(TREND_GUIDE_ITEMS.length, 4);   // + trending-weeks (docs request 30 Dec)
   assert.ok(TREND_GUIDE_ITEMS.every((x) => GUIDE_ITEMS.includes(x)), "listed with the flags on (on by default)");
   assert.ok(!("GUIDE" in T), "no GUIDE export (the name is the flag)");
 });

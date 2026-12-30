@@ -8,6 +8,7 @@ import AcademicForm, { NEEDS } from "../components/AcademicForm";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { RUN4_WEB } from "../flags.js";
 import { ACADEMIC_PLANS, ACADEMIC_TERMS_PATH, TEACHING_CONTENTS, TEACHING_FREE_LINE, TEACHING_INTRO } from "../utils/pricingPlans.js";
+import GuideLink from "../components/ui/GuideLink";
 
 // Run 4 (Dr Byrne, RUN4_WEB): what the Teaching plan includes (growth B2, from the teaching offer approved 3 Dec).
 function TeachingContents() {
@@ -52,6 +53,7 @@ export default function Academic() {
         <p className={eyebrow}>Academic &amp; research</p>
         <h1 className={type.pageH1}>NotiFlow for research and teaching</h1>
         <p className={type.lead}>For staff and students of universities and public research institutes, for a named, non-commercial project.</p>
+        <GuideLink id="academic" />
       </header>
 
       <section aria-labelledby="acad-plans-h" className="space-y-4">

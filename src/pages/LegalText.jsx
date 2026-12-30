@@ -5,6 +5,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 import PublicShell from "../components/layout/PublicShell";
+import GuideLink from "../components/ui/GuideLink";
 import { btn, type } from "../components/ui/tokens";
 import { DATA_LICENCE_TERMS, TERMS_OF_USE, TERMS_VERSION } from "../content/legalTerms.js";
 
@@ -33,13 +34,15 @@ function Body({ body }) {
   );
 }
 
-function LegalPage({ doc, description }) {
+// guide: the /guide entry with the plain-English summary ("What you can do with the data"); the legal text is unchanged.
+function LegalPage({ doc, description, guide = null }) {
   return (
     <PublicShell title={doc.title} description={description} path={doc.path} width="max-w-3xl" innerClassName="px-6 lg:px-8 pt-10 pb-16 space-y-6">
       <header className="space-y-2">
         <h1 className={type.pageH1}>{doc.title}</h1>
         <p className="text-sm text-slate-600">{doc.version || TERMS_VERSION}</p>
         {doc.intro ? <p className="text-base text-slate-700">{doc.intro}</p> : null}
+        {guide ? <GuideLink id={guide} /> : null}
       </header>
       <ol className="list-decimal space-y-4 pl-6 text-base text-slate-700">
         {doc.sections.map(([head, body], i) => (
@@ -59,9 +62,9 @@ function LegalPage({ doc, description }) {
 }
 
 export function TermsOfUse() {
-  return <LegalPage doc={TERMS_OF_USE} description="The terms for using NotiFlow, with or without an account." />;
+  return <LegalPage doc={TERMS_OF_USE} guide="data-licence" description="The terms for using NotiFlow, with or without an account." />;
 }
 
 export function DataLicence() {
-  return <LegalPage doc={DATA_LICENCE_TERMS} description="How you may use NotiFlow data delivered as exports, Custom data, API responses and research data cuts." />;
+  return <LegalPage doc={DATA_LICENCE_TERMS} guide="data-licence" description="How you may use NotiFlow data delivered as exports, Custom data, API responses and research data cuts." />;
 }

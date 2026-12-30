@@ -8,6 +8,7 @@ import React, { useState } from "react";
 import { Card, Caveat, ToolShell } from "../../components/tools/ToolParts";
 import { API_URL, MARKETS, METRICS, WIDGET_ID, WINDOWS, widgetSrc } from "../../utils/partnerKit";
 import { CONTACT_EMAIL } from "../../constants.js";
+import GuideLink from "../../components/ui/GuideLink";
 import { API_PRICES, BRAND_API, DATA_LICENCE, EMAIL_LIVE, RUN4_WEB, RUN5_WEB } from "../../flags.js";
 import { API_PRICE_LINE, API_SCOPE_LINE, HISTORY_CSV_URL, SAMPLE_CSV_PATH, SAMPLE_README_PATH, TEST_KEY_REPLY } from "../../utils/pricingPlans.js";
 
@@ -290,6 +291,7 @@ export default function BenchmarkDocs() {
           from NotiFlow, by app category and time window.{" "}
           {BRAND_API ? "Paid keys add brand figures, looked up by name. Indices and shares only." : "Aggregates only."}
         </p>
+        <GuideLink id={BRAND_API ? "bench-brands" : "bench-market"} />
       </header>
 
       <Card>

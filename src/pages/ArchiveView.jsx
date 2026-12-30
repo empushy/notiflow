@@ -10,6 +10,7 @@ import AppShell from "../components/layout/AppShell";
 import { box } from "../components/explore/parts";
 import { ArchiveFigures, ArchiveLight } from "../components/coverage/ArchiveFigures";
 import { PageHead } from "../components/ui/PageHead";
+import GuideLink from "../components/ui/GuideLink";
 import { LoadingState } from "../components/ui/States";
 import { btn } from "../components/ui/tokens";
 import { API_URL, RUN4_WEB, RUN5_WEB } from "../flags.js";
@@ -137,6 +138,7 @@ export default function ArchiveView() {
         title={name}
         purpose={span ? `${marketOnly ? `${name} in our archive` : `How ${name} pushed`}, ${span}${view?.market ? ` · ${marketName(view.market)}` : ""}.` : "How this brand pushed when we last had it."}
       />
+      <GuideLink id="archive-view" />
       {state.loading ? (
         <LoadingState label="Loading the archive…" />
       ) : (

@@ -47,6 +47,7 @@ import {
   toneRows,
   weekdayRows,
 } from "../utils/cohort.js";
+import GuideLink from "../components/ui/GuideLink";
 
 const input =
   "w-full text-base px-3.5 py-2.5 border border-slate-400 rounded-xl bg-white text-slate-900 placeholder:text-slate-500 focus:border-slate-900 focus:ring-0";
@@ -417,6 +418,7 @@ export default function Cohort() {
       className="space-y-6"
     >
       <PageHead kicker="Similar-brands cohort" title={q && view.status !== "done" ? `Brands similar to ${q}` : q ? cohortHeadline(tracked ? v.brand?.name || q : archive ? archive.name || q : q, tracked, !!archive) : "Similar brands"} purpose={v ? cohortExplainer(tracked ? v.brand?.name || q : q, v.label) : q ? "" : "Type a rival we don't track. See similar brands we do track, and how the typical one sends."} />
+      <GuideLink id="cohort" />
 
       {!q && <CohortSearch />}
       {!q && (

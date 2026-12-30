@@ -23,7 +23,15 @@ function Entry({ it }) {
         <div><dt className={`${label} inline`}>How to use it: </dt><dd className="inline">{it.how}</dd></div>
         <div><dt className={`${label} inline`}>Why it matters: </dt><dd className="inline">{it.value}</dd></div>
         <div><dt className={`${label} inline`}>Example: </dt><dd className="inline">{it.example}</dd></div>
+        {it.limits ? <div><dt className={`${label} inline`}>Limits: </dt><dd className="inline">{it.limits}</dd></div> : null}
       </dl>
+      {it.more ? (
+        <p className="mt-2 text-base sm:text-sm">
+          <Link to={it.more.to} className="inline-flex min-h-[44px] items-center font-semibold text-slate-700 underline hover:text-slate-950 sm:min-h-0">
+            {it.more.label}&nbsp;&rarr;
+          </Link>
+        </p>
+      ) : null}
       {it.href ? (
         <p className="mt-2 text-base sm:text-sm">
           <a href={it.href} download className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline sm:min-h-0">
@@ -34,7 +42,7 @@ function Entry({ it }) {
       {it.to ? (
         <p className="mt-2 text-base sm:text-sm">
           <Link to={it.to} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline sm:min-h-0">
-            Open {it.title}&nbsp;&rarr;
+            Open {it.toLabel || it.title}&nbsp;&rarr;
           </Link>
         </p>
       ) : null}

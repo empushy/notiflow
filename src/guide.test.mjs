@@ -50,14 +50,15 @@ test("every guide link opens a real route", () => {
 });
 
 test("guide copy keeps the outward data rules", () => {
-  const text = [GUIDE_NOTE, ...GUIDE_SECTIONS.flatMap((s) => [s.title, s.intro]), ...GUIDE_ITEMS.flatMap((it) => FIELDS.map((f) => it[f]))].join("\n");
+  const text = [GUIDE_NOTE, ...GUIDE_SECTIONS.flatMap((s) => [s.title, s.intro]), ...GUIDE_ITEMS.flatMap((it) => [...FIELDS.map((f) => it[f]), it.limits || "", it.more?.label || "", it.toLabel || ""])].join("\n");
   // nothing about how data is captured, no panel, no location, three channels only
   assert.doesNotMatch(text, /\b(?:panel|device|emulator|collector|captur\w*|scrap\w*|subscribed|desktop)\b/i);
   assert.doesNotMatch(text, /Dublin|Irish time/i);
   // no engagement rates
   assert.doesNotMatch(text, /\bclick|open rate|\bopens\b|tap rate|conversion rate/i);
-  // no counts of apps, brands or messages (product limits such as "up to 25 brands" are fine)
-  assert.doesNotMatch(text, /(?<!up to |Up to |compare )\b\d[\d,.]*\+?\s*(?:apps|brands|pushes|notifications|emails|messages|senders)\b/);
+  // no counts of apps, brands or messages (product limits such as "up to 25 brands" are fine, and the approved cohort line
+  // "Fewer than 5 brands", decision 30 Dec)
+  assert.doesNotMatch(text, /(?<!up to |Up to |compare |fewer than |Fewer than )\b\d[\d,.]*\+?\s*(?:apps|brands|pushes|notifications|emails|messages|senders)\b/);
   assert.doesNotMatch(text, /\bN (?:apps|brands)\b|how many (?:apps|brands)/i);
   // no withheld-data notes
   assert.doesNotMatch(text, /too few|not enough|not shown|withheld|insufficient/i);
@@ -119,4 +120,51 @@ test("Trending / Mentions guide entries (flagged) are complete and keep the same
   assert.doesNotMatch(text, /\b(?:panel|device|emulator|collector|captur\w*|scrap\w*|subscribed|desktop)\b/i);
   assert.doesNotMatch(text, /Dublin|Irish time|\bclick|open rate|\bopens\b|tap rate|conversion rate/i);
   assert.doesNotMatch(text, /\b\d[\d,.]*\+?\s*(?:apps|brands|pushes|notifications|emails|messages|senders)\b/);
+});
+
+test("docs request 30 Dec: new-feature entries carry limits and a working link, and their pages link back", async () => {
+  const { TREND_GUIDE_ITEMS } = await import("./content/guide.js");
+  const all = [...GUIDE_ITEMS, ...TREND_GUIDE_ITEMS];
+  const byId = Object.fromEntries(all.map((it) => [it.id, it]));
+  const NEW = ["explore-trending", "trending-weeks", "explore-mentions", "email-countries", "market-view", "bulk-coverage",
+    "cohort", "archive-view", "sample-pages", "sample-brief", "history-csv", "academic", "data-licence", "bench-brands"];
+  for (const id of NEW) {
+    const it = byId[id];
+    assert.ok(it, id);
+    assert.ok(typeof it.limits === "string" && it.limits.length > 20, `${id}.limits`);
+  }
+  // in the guide sections (trend entries are added behind their flags, on by default under node)
+  for (const id of NEW) assert.ok(GUIDE_ITEMS.some((it) => it.id === id), `${id} listed`);
+  // "more" links open real routes
+  const routes = read("./routes.jsx");
+  const paths = [...routes.matchAll(/path: "([^"]+)"/g)].map((m) => m[1]);
+  for (const it of all) {
+    if (!it.more) continue;
+    const to = it.more.to.split("#")[0];
+    assert.ok(it.more.label && paths.includes(to), `${it.id}: ${to}`);
+  }
+  // the same outward rules over the trend entries' limits
+  const trendText = TREND_GUIDE_ITEMS.map((it) => it.limits || "").join("\n");
+  assert.doesNotMatch(trendText, /\b(?:panel|device|emulator|collector|captur\w*|scrap\w*|subscribed|desktop)\b|too few|not enough|not shown|withheld/i);
+  assert.doesNotMatch(trendText, /\b\d[\d,.]*\+?\s*(?:apps|brands|pushes|notifications|emails|messages|senders)\b/);
+  // the theme filter and the 50-type work are not live: no promise of either
+  assert.doesNotMatch(all.map((it) => [it.how, it.what, it.limits || ""].join(" ")).join("\n"), /theme filter|50 types|50-type/i);
+  // each feature page carries a "How to use this page" link to its entry
+  const PAGES = {
+    "./pages/explore/ExploreTrending.jsx": ["explore-trending", "explore-mentions", "trending-weeks"],
+    "./pages/Cohort.jsx": ["cohort"],
+    "./pages/ArchiveView.jsx": ["archive-view"],
+    "./pages/BulkCoverage.jsx": ["bulk-coverage"],
+    "./pages/Academic.jsx": ["academic"],
+    "./pages/LegalText.jsx": ["data-licence"],
+    "./pages/sample/SampleBrand.jsx": ["sample-pages"],
+    "./pages/sample/SampleBrief.jsx": ["sample-brief"],
+    "./pages/partner/BenchmarkDocs.jsx": ["bench-brands"],
+  };
+  for (const [p, ids] of Object.entries(PAGES)) {
+    const src = read(p);
+    assert.match(src, /import GuideLink from /, p);
+    for (const id of ids) assert.ok(src.includes(`"${id}"`), `${p}: ${id}`);
+  }
+  assert.match(read("./components/ui/GuideLink.jsx"), /if \(!GUIDE \|\| !id\) return null/);
 });

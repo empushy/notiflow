@@ -12,6 +12,7 @@ import { FOOTNOTE, QUIET_COMING, QUIET_LINE, briefSections, confidenceText, week
 import { SAMPLE_PATH } from "../../utils/sampleBrand";
 import { RUN5_WEB, SAMPLES_RUN3 } from "../../flags.js";
 import { WHITE_LABEL_PDF } from "../../utils/pricingPlans.js";
+import GuideLink from "../../components/ui/GuideLink";
 
 function Row({ label, line, conf }) {
   return (
@@ -59,6 +60,7 @@ export default function SampleBrief() {
         title={`Weekly brief, ${weekRange(b)}`}
         purpose={`${SAMPLES_RUN3 ? "Sample: week of 21 Dec 2026. " : ""}Rivals: ${b.brands.join(", ")}. Every Monday, for the brands you watch.`}
       />
+      <GuideLink id="sample-brief" />
       {briefs.length > 1 ? (
         <nav aria-label="Rival set" className="flex flex-wrap gap-2">
           {briefs.map((x) => (

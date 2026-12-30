@@ -15,6 +15,7 @@ import { ExploreShell } from "./Explore";
 import { LockIcon, LockedSection, SignUpSheet, useSignUp } from "../../components/explore/SignUpGate";
 import { Meter, Spark, box } from "../../components/explore/parts";
 import StatusChip from "../../components/explore/StatusChip";
+import GuideLink from "../../components/ui/GuideLink";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import useTrendLive from "../../components/explore/useTrendLive";
 import { countryLabel } from "../../utils/countries";
@@ -388,6 +389,7 @@ export function TrendingPage() {
   return (
     <ExploreShell path="/explore/trending" title="Explore: trending terms" next={{ to: "/explore/mentions", label: "See who and what brands name" }} asOf={data?.data_to || null}>
       <Intro kind="trending" />
+      <GuideLink id={week ? "trending-weeks" : "explore-trending"} />
       {data ? <ViewTabs view={view} f={f} tabs={data.tabs} /> : null}
       <TrendFilters filters={data?.filters} f={f} onChange={onChange} signedOut={signedOut} onLocked={onLocked} />
       {TRENDING_WEEKS && pickerData ? (
@@ -696,6 +698,7 @@ export function MentionsPage() {
     <ExploreShell path="/explore/mentions" title="Explore: mentions" purpose={data ? mentionsLine(mentionTypes(data)) : null}
       next={{ to: "/explore/trending", label: "See what is new in brand messages" }} asOf={data?.data_to || null}>
       <Intro kind="mentions" text={data ? mentionsIntro(mentionTypes(data)) : null} />
+      <GuideLink id="explore-mentions" />
       <TrendFilters filters={data?.filters} f={f} onChange={onChange} signedOut={signedOut} onLocked={onLocked} types={data?.type_labels || null} />
       {state.loading ? (
         <LoadingState label="Loading…" />

@@ -6,32 +6,55 @@
 // email). Examples use the public sample brands (as on /sample) with illustrative figures, or no brand at all.
 //
 // Fields: id (the anchor, /guide#id), title, to (where it lives; null for API-only), href (a file to download instead of
-// a page, run 4), plan, what, how, value, example.
+// a page, run 4), plan, what, how, value, example. Optional (docs request 2026-12-30): limits (what it does not tell
+// you: coverage, thin history), more ({ to, label }: methodology or the legal text).
+//
+// REQUEST-2026-12-30-docs-new-features: entries for everything shipped since the 29 Dec audit. Examples that name a
+// week or a date are live output read from api.notiflow.empushy.com on 30 Dec 2026 (shares only, no message text);
+// re-check them against the live API when this file changes.
 
-import { MENTIONS, TRENDING } from "../flags.js";
+import { MENTIONS, TRENDING, TRENDING_WEEKS } from "../flags.js";
+
+const METHODOLOGY = { to: "/methodology", label: "Methodology" };
 
 // Trending terms and Mentions (REQUEST-2026-12-30): listed only when their flags are on (TRENDING / MENTIONS,
 // off until the validation is signed off). guide.test.mjs checks them with the same rules as every entry.
 export const TREND_GUIDE_ITEMS = [
   {
     id: "explore-trending",
-    title: "Trending",
+    title: "Trending terms",
     to: "/explore/trending",
-    plan: "Free (signed out: this week's top five)",
-    what: "Concepts brands have never used in a message before (New), or used rarely and now spreading fast (Breaking out): a new product, format, slang word or campaign mechanic. Rising and seasonal terms sit on a second tab.",
-    how: "Open Explore > Trending. New is the first tab. Open a concept to see its variants, the first sectors and countries to use it, how it spread and example messages. Filter by country, sector, channel and day or week.",
-    value: "Shows a new idea while it is still new, so you can use it before your rivals do, or see which sector it came from.",
-    example: "\"dupe\" (with \"dupes\" and \"dupe alert\") first appears in retail pushes in Great Britain, reaches Ireland and email a week later: a word worth testing before it is everywhere.",
+    plan: "Free (signed out: this week's top five; every filter with a free account)",
+    what: "Concepts brands have never used before (New) or used rarely and now spreading fast (Breaking out), then terms that are Rising, Peaking, Fading or Seasonal (back at the same time each year).",
+    how: "1. Open Explore > Trending; New is the first tab, Rising and seasonal terms sit on the second. 2. Pick a look-back (last week or last 14 days), a country, a sector and a channel (mobile, web or email). 3. Open a term to see where it started, how it spread, what moves with it and example messages, with personal details masked. 4. When a tab has nothing new, it says so in one line and lists the most recent new terms instead.",
+    value: "For copywriters and CRM planners: spot a word or a moment while it is still fresh, and decide whether to use it before your market does.",
+    example: "Week of 21 Dec 2026: \"egift card\" is New in retail across Great Britain, Ireland and Austria. A late gifting format worth testing in your own December plan.",
+    limits: "A term is listed only once at least five different brands use it and no single brand makes up more than half of its uses, so one brand's campaign cannot trend on its own. Shares are of the messages in the view you picked. A status shows direction, not a forecast, and says nothing about whether a word works.",
+    more: METHODOLOGY,
+  },
+  {
+    id: "trending-weeks",
+    title: "Trending: past weeks and the weekly CSV",
+    to: "/explore/trending",
+    plan: "Signed out: the last 4 weeks. Free account: the last 12. Watchlist: up to 52 weeks and the CSV",
+    what: "A Week menu on Trending that shows what was trending in an earlier week, using only data up to that week, so nothing is judged with hindsight.",
+    how: "1. Open Explore > Trending and keep the look-back on Last week. 2. Pick a week in the Week menu; the address changes (?week=), so you can share the link. 3. Weeks your plan does not open are marked; picking one shows how to open it. 4. On Watchlist, use Download this week as CSV: position, term, status, momentum, breadth band, growth index, share of messages, countries, channels and sectors.",
+    value: "For planners: see how last season's moments built up week by week, and set next year's start date from it.",
+    example: "Week of 23 Nov 2026: \"black friday\" is Seasonal at about 1.7% of messages, its line climbing for about five weeks before the day, and \"cyber monday\" joins the week after. Read it as a planning signal: start your Black Friday copy when that line starts to climb, not in the final week.",
+    limits: "Lists in the first weeks after a break in the record are short, because a term needs a few weeks of history to show growth. The 14-day look-back has no past weeks. A past week is the list as it stood then, not a re-scored history.",
+    more: METHODOLOGY,
   },
   {
     id: "explore-mentions",
     title: "Mentions",
     to: "/explore/mentions",
-    plan: "Free (signed out: this week's top five of each type)",
-    what: "The public figures, places and other brands named in brand messages, as a share of messages, with what is rising.",
-    how: "Open Explore > Mentions, pick a type or filter, then open one to see the sectors that name it, its peak and what it is named with.",
-    value: "Tells you which moments and names your market is using now, and which are about to be everywhere.",
-    example: "A singer named by music, ticketing and retail brands, peaking on a tour date: a reason to time your own message.",
+    plan: "Free (signed out: this week's top five of each type; every filter with a free account)",
+    what: "The people, places and other brands named in brand messages, as a share of messages, with a Most named and a Rising list for each type.",
+    how: "1. Open Explore > Mentions. 2. Pick a type (People, Places, Brands, Events in weeks that have them, or Every type), a sector tab, a country, a channel and a look-back. 3. Read Most named (named most in the period) and Rising (growing fastest against its own recent weeks). 4. Open a name to see who names it by sector, country and channel, its peak, what it is named with and example messages.",
+    value: "For content and campaign planners: which moments and names your market is using now, so you can time your own message or steer clear of a crowded one.",
+    example: "Events, week of 21 Dec 2026: \"boxing day\" is Rising at under 1% of messages, named mostly by retail and news brands, and \"winter sale\" is Rising across retail and travel. The post-Christmas sale is the next moment brands are planning for.",
+    limits: "People are public figures only (linked to a public reference entry); nobody else is ever listed. Share of messages means the share of all messages in your view that name it, so a small share can still be a big moment. More types, such as products, teams, films and series, are being added as each passes its accuracy check. A mention says a name is used, not whether it helps.",
+    more: METHODOLOGY,
   },
   {
     id: "watchlist-terms",
@@ -45,11 +68,15 @@ export const TREND_GUIDE_ITEMS = [
   },
 ];
 const trendItem = (id) => TREND_GUIDE_ITEMS.find((x) => x.id === id);
-const EXPLORE_TREND = [...(TRENDING ? [trendItem("explore-trending")] : []), ...(MENTIONS ? [trendItem("explore-mentions")] : [])];
+const EXPLORE_TREND = [
+  ...(TRENDING ? [trendItem("explore-trending")] : []),
+  ...(TRENDING && TRENDING_WEEKS ? [trendItem("trending-weeks")] : []),
+  ...(MENTIONS ? [trendItem("explore-mentions")] : []),
+];
 const WATCH_TREND = TRENDING || MENTIONS ? [trendItem("watchlist-terms")] : [];
 // The flags are on by default, but the pages show only once the API serves a build: /guide drops these entries
 // until then (live = useTrendLive(): {trending, mentions}).
-const TREND_GUIDE_KIND = { "explore-trending": "trending", "explore-mentions": "mentions", "watchlist-terms": "any" };
+const TREND_GUIDE_KIND = { "explore-trending": "trending", "trending-weeks": "trending", "explore-mentions": "mentions", "watchlist-terms": "any" };
 export function liveGuideItems(items, live = {}) {
   return items.filter((it) => {
     const k = TREND_GUIDE_KIND[it.id];
@@ -59,7 +86,7 @@ export function liveGuideItems(items, live = {}) {
 }
 
 export const GUIDE_NOTE =
-  "Figures in the examples are illustrative, not NotiFlow data. Brands segment and personalise what they send, so read every figure as directional.";
+  "Examples that name a week or a date come from NotiFlow's live pages; the others are illustrative. Brands segment and personalise what they send, so read every figure as directional.";
 
 export const GUIDE_SECTIONS = [
   {
@@ -236,6 +263,18 @@ export const GUIDE_SECTIONS = [
         example: "Christmas-themed emails pass about 20% of retail mail in the first week of December.",
       },
       {
+        id: "email-countries",
+        title: "Email by country: France, Spain, Italy, Belgium",
+        to: "/explore/email",
+        plan: "Free, no sign-up (offers and subject lines per country); every view and filter with a free account",
+        what: "Explore > Email for one country or language: how often brands there state a % off, how deep it goes, and what their subject lines look like.",
+        how: "1. Open Explore > Email. 2. Pick France, Spain, Italy or Belgium in the country filter, or pick a language. 3. Read the offers and subject-line cards. 4. Sign in free to open send times, the first week and email tools for that country.",
+        value: "For teams running email in several European markets: the local norm before you translate one campaign for all of them.",
+        example: "Eight weeks to 30 Dec 2026: about a quarter of Belgian emails that state a % off go to 50% or more, against a fifth in Spain, where about two thirds stay under 20%. In France half of subject lines run 31 to 50 characters.",
+        limits: "Shares of a typical brand's emails in that country, not totals. Email history is shorter than push. Country and language are separate filters: a French-language email can come from a Belgian brand.",
+        more: { to: "/methodology#markets", label: "Methodology: markets" },
+      },
+      {
         id: "email-senders",
         title: "Email senders",
         to: "/email-senders",
@@ -263,6 +302,19 @@ export const GUIDE_SECTIONS = [
         example: "Woodoku: its cadence index of 140 means it pushes about 40% more often than the average brand in its market.",
       },
       {
+        id: "market-view",
+        title: "Thin history and market view",
+        to: "/coverage?q=wonderbox",
+        toLabel: "the coverage check for Wonderbox",
+        plan: "Free",
+        what: "When a brand is new to NotiFlow, its page shows its own short window next to its market's figures, labelled Market view, until its own history is long enough.",
+        how: "1. Check a brand on the coverage check, or open its brand page. 2. A label such as \"thin history (since December 2026) · market view used until 23 Feb 2027\" says the brand is new to us. 3. Until that date, read the market figures as the benchmark and the brand's own window as early signs. 4. After it, the brand's own figures take over.",
+        value: "A usable benchmark on day one instead of an empty page, and a date for when the brand's own figures can carry a decision.",
+        example: "Wonderbox, 30 Dec 2026: \"Tracked · thin history (since December 2026) · market view used until 23 Feb 2027\". Until then its page leads with its market; year-on-year comparisons start once it has a year of history.",
+        limits: "A market view describes the brand's market, not the brand. The brand's own figures take over after about 12 weeks; year-on-year comparisons need a full year.",
+        more: METHODOLOGY,
+      },
+      {
         id: "search",
         title: "Search (Ctrl K)",
         to: null,
@@ -288,29 +340,36 @@ export const GUIDE_SECTIONS = [
         to: "/coverage/bulk",
         plan: "Free, no sign-up",
         what: "The coverage check for up to 25 brands at once, as a table you can download.",
-        how: "Paste brand names, one per line.",
-        value: "Agencies check a whole client roster in one go.",
-        example: "Paste a client's ten rivals and download the CSV for the pitch deck.",
+        how: "1. Open the coverage check and follow \"Check up to 25 at once\". 2. Paste brand names or websites, one per line, and press Check coverage. 3. Read one row per brand: tracked (with channels and since when), thin history, in our archive, or not tracked with similar brands we do track. 4. Use Download this table (CSV).",
+        value: "Agencies check a whole client roster in one go, before a pitch or a purchase.",
+        example: "Paste Zara, Etsy, Homescapes and Sephora: Zara reads tracked since May 2021, Etsy since March 2023, Homescapes in our archive to November 2023, and Sephora not tracked, with similar beauty retailers we do track.",
+        limits: "Up to 25 brands per check; paste the rest in a second batch. It says what we cover, not how a brand sends.",
       },
       {
         id: "cohort",
         title: "Similar-brands cohort",
-        to: "/cohort",
-        plan: "Free (saving a cohort is Watchlist)",
-        what: "For a rival we do not track: similar brands we do track, and how the typical brand among them sends.",
-        how: "Search a brand we do not track; follow \"Here are similar brands we do track\". Add or remove brands to tune it.",
-        value: "You still get a benchmark when a rival is missing.",
-        example: "A boutique gift-box brand we do not track: compare against a cohort like Wonderbox and Smartbox.",
+        to: "/cohort?q=Sephora",
+        toLabel: "the Sephora cohort",
+        plan: "Free (saving a cohort as a Watchlist slot is Watchlist)",
+        what: "For a rival we do not track: five to eight similar brands we do track, and how the typical brand among them sends, channel by channel.",
+        how: "1. Search a brand we do not track (Ctrl K or the coverage check), or open Similar brands and type it. 2. Follow \"Here are similar brands we do track\". 3. Read the push and email charts: when they send, offers, tone and subject lines. 4. Signed in, add or remove brands (five to eight) and Save to keep the group as a Watchlist slot.",
+        value: "Agencies and in-house teams still get a benchmark when a rival is missing, without waiting for us to add it.",
+        example: "Search Sephora, 30 Dec 2026: the cohort is labelled \"Beauty retail, UK and Ireland\". Fewer than 5 brands in this group use push, so push shows the typical Shopping & beauty brand: about 35% of pushes carry an offer and half read as excitement.",
+        limits: "Members come from the same sector first, then the closest match on what the brands are, their sub-sector, country and channels; well-known names start from a hand-checked group. The charts describe the typical brand in the group, never the brand you searched. A channel used by fewer than 5 brands in the group says so, and push then shows the market view.",
+        more: METHODOLOGY,
       },
       {
         id: "archive-view",
-        title: "Archive view",
-        to: null,
-        plan: "Free",
-        what: "How a brand we no longer follow pushed when we had it, with the dates.",
-        how: "Open a brand marked archive from Search or the coverage check.",
-        value: "History for pitches and seasonal planning, even for past rivals.",
-        example: "See how a brand ran its Black Friday pushes in an earlier year, then order the archive report.",
+        title: "Archive pages and the archive report",
+        to: "/archive/homescapes",
+        toLabel: "the Homescapes archive page",
+        plan: "Free to view. Archive report: €400 one-off",
+        what: "A page for a brand we followed in the past: how it pushed then, in shares and bands, with its months and its market alongside.",
+        how: "1. Check a brand on the coverage check, the bulk check or Search; a brand marked \"In our archive\" links to its archive page. 2. Read the months in the heading, then the weekday, length and trait bands. 3. Use Order the €400 report for a PDF of its archive months against its market then.",
+        value: "For pitches and seasonal planning: a past rival's habits, and how its market behaved at the time.",
+        example: "Homescapes, September 2021 to November 2023: messages of 51 to 100 characters, emoji often, spread across the week. Its market, Games, alongside: about 35% of archive pushes carry an emoji and Thursday is the busiest weekday.",
+        limits: "Archive figures compare with other archive figures, not with today's. Where the archive is light the page uses bands, and the early archive has no clock times, so there is no send-hour chart. Some reports are market-level; the page says which before you order.",
+        more: METHODOLOGY,
       },
     ],
   },
@@ -368,6 +427,7 @@ export const GUIDE_SECTIONS = [
         how: "Build a cohort on /cohort, then Save.",
         value: "Watch a rival you cannot track through brands that behave like it.",
         example: "Save a cohort of match-3 games and follow how the typical one sends each week.",
+        limits: "The slot follows the typical brand in the group, not any one member.",
       },
       {
         id: "csv-export",
@@ -509,20 +569,22 @@ export const GUIDE_SECTIONS = [
         title: "Sample brand pages",
         to: "/sample/retail",
         plan: "Free, no sign-up",
-        what: "What a Watchlist customer sees for a rival, from a fixed, dated snapshot, in several markets.",
-        how: "Open a sample and switch market with the pills at the top.",
+        what: "What a Watchlist customer sees for a rival, from a fixed, dated snapshot: one page per market (retail, short drama, beauty, news, games, fitness, and travel & experiences), with email next to the pushes, labelled as the brand's or its market's.",
+        how: "1. Open a sample. 2. Switch market with the pills at the top. 3. Read when the brand sends, what it leads with and its recent messages. 4. Follow the link to the sample weekly brief.",
         value: "Judge the product on real brands before paying.",
         example: "The retail sample shows Zara; the games sample shows F1 Clash; news shows RTÉ News.",
+        limits: "A fixed snapshot, dated on the page: it does not refresh every morning as Watchlist does.",
       },
       {
         id: "sample-brief",
         title: "Sample weekly brief",
         to: "/sample/brief",
         plan: "Free, no sign-up",
-        what: "A real recent weekly brief, plus a white-label PDF sample for agencies.",
-        how: "Open the sample brief; download the PDF from the link.",
+        what: "A real recent weekly brief (week of 21 Dec 2026), plus a white-label PDF sample with the brands anonymised, for agencies.",
+        how: "1. Open the sample brief. 2. Read the lines for each rival: new offers and what it did at this point last year. 3. Download the white-label PDF from the link.",
         value: "See the Monday update your team or your clients would get.",
         example: "Agencies forward the white-label PDF to a client as a preview of their own report.",
+        limits: "One sample week. A live brief covers the brands you watch, every Monday.",
       },
       {
         id: "demo",
@@ -567,9 +629,10 @@ export const GUIDE_SECTIONS = [
         to: "/pricing",
         plan: "Custom",
         what: "The API and pricing summary, a sample aggregates CSV and its column guide.",
-        how: "Download them from the Custom plan on Pricing.",
+        how: "Download them from the Custom plan on Pricing or from the API page. The sample CSV has one row per figure: channel, market, metric, period, value, unit, and brand (filled on brand rows only).",
         value: "Lets a data team test NotiFlow figures in their own tools before buying.",
         example: "Load the sample CSV and join it to your own weekly send log.",
+        limits: "A sample, indices and shares only. The README next to it explains each column and unit.",
       },
       {
         id: "history-csv",
@@ -578,19 +641,35 @@ export const GUIDE_SECTIONS = [
         href: "https://api.notiflow.empushy.com/web/explore/history.csv?market=all",
         plan: "Free",
         what: "Each market's weekly index from October 2020 to now as a CSV, with archive and live eras labelled and gaps marked. Indices only.",
-        how: "Download it from Pricing or the API page, or change market=all to a market key such as retail.",
+        how: "Download it from Pricing or the API page, or change market=all to a market key such as retail. Columns: week_start, market, market_label, era, index, status, note. Eras: archive (from October 2020), archive_2025 (from January 2025) and live (from mid-October 2026); a gap row marks each break.",
         value: "Shows how a market's sending moved across years, seasons and sales.",
         example: "Compare Black Friday weeks across years for Shopping & beauty.",
+        limits: "Each era has its own baseline (100 = that era's usual week), so compare shapes and seasons within an era, not levels across eras.",
+        more: METHODOLOGY,
       },
       {
         id: "academic",
         title: "Research and teaching",
         to: "/academic",
-        plan: "Academic plans",
-        what: "NotiFlow for non-commercial research and teaching: free for a thesis, research and teaching plans, data cuts for a paper.",
-        how: "Fill in the eligibility form on the page.",
-        value: "Cite real push and email data in a thesis or a course.",
-        example: "A marketing module uses Explore in a seminar on seasonal campaigns.",
+        plan: "Thesis: free for 6 months. Research Watchlist: €490 a year. Data cut: €250 per paper. Teaching: €390 per module-year or €1,200 per department",
+        what: "NotiFlow for non-commercial research and teaching, with frozen data cuts for a paper that can carry their own DOI.",
+        how: "1. Open Research and teaching. 2. Pick a plan. 3. Fill in the eligibility form with a university or institute email and a short project description. 4. For a paper, ask for a data cut; an aggregated cut can be deposited in a public repository with a DOI, under an embargo date we agree.",
+        value: "Cite real push and email data in a thesis, a paper or a course, in a form reviewers can check.",
+        example: "A PhD student cites a frozen cut of retail weekly shares by its DOI, so reviewers can rerun the figures.",
+        limits: "Non-commercial only: consultancy or contract work needs a commercial plan. Deposited cuts are market or cohort level, shares and indices only, with no brand-level rows and no message text. Cite the methodology version you used.",
+        more: { to: "/terms/data#section-9", label: "Data licence, section 9" },
+      },
+      {
+        id: "data-licence",
+        title: "What you can do with the data",
+        to: "/terms/data",
+        plan: "Every plan",
+        what: "The terms of use and the data licence in plain English: what you may do with NotiFlow figures, charts, exports and API answers.",
+        how: "1. Quote figures and charts in your own work and your clients' work, credited \"Source: NotiFlow\". 2. Keep exports, CSVs and API answers inside your organisation: give clients figures and charts, not the files or keys. 3. For research, cite the methodology version. 4. Read the full terms of use and data licence for the detail.",
+        value: "For agencies, procurement and legal: a quick answer to \"can we put this in a client deck?\" Yes, with the credit.",
+        example: "An agency puts a rival's offer share in a client's quarterly review with \"Source: NotiFlow\", and keeps the CSV in-house.",
+        limits: "Not allowed: reselling or sharing the data as a dataset; using it to train or feed a model or product offered to others; bulk downloading or getting around sign-in or plan limits; publishing message texts in bulk; presenting brand figures as a ranking of how much brands send; trying to identify any person. This summary is not the licence: the full text applies.",
+        more: { to: "/terms/use", label: "Terms of use" },
       },
     ],
   },
@@ -611,11 +690,11 @@ export const GUIDE_SECTIONS = [
       },
       {
         id: "sandbox",
-        title: "Sandbox keys",
+        title: "Test keys",
         to: "/partner/benchmark-api",
-        plan: "Free for evaluation",
-        what: "A free key for the benchmark API: market medians and quartiles, and the sample brands.",
-        how: "Email us from your work address.",
+        plan: "Free for 14 days",
+        what: "A free test key for the benchmark API: market medians and quartiles, and the sample brands.",
+        how: "Email us from your work address; we reply within one working day.",
         value: "Evaluate the API in an afternoon.",
         example: "Call /bench/v1/meta, then /bench/v1/retail/cadence.",
       },
@@ -633,11 +712,13 @@ export const GUIDE_SECTIONS = [
         id: "bench-brands",
         title: "Brand figures",
         to: "/partner/benchmark-api#brands",
-        plan: "Paid keys (sandbox: the sample brands)",
-        what: "One brand by name: send-hour peak, weekday, offer and emoji shares, tone, a cadence index and a 12-week index.",
-        how: "GET /bench/v1/brands/{name}. Up to 25 brands per key; a slot can be swapped after 30 days.",
-        value: "Feed rival figures into your own reports.",
-        example: "GET /bench/v1/brands/etsy returns cadence_index 115: about 15% above its market's average brand.",
+        plan: "Market API: €500 a month. Market API with up to 25 brands: €1,500 a month. Data feed: from €2,500 a month. Test key: the sample brands, free for 14 days",
+        what: "One brand by name: send-hour peak, offer and emoji shares, a cadence index and a 12-week index, plus an email block (status, busiest hour, day parts, offer share and depth, cadence and subject traits) once the brand's email is live.",
+        how: "1. Get a test key or a paid key and send it in the X-API-Key header. 2. GET /bench/v1/brands/{name}: a name, short name or web address works. 3. The first call names the brand for your key, up to 25 brands per key. 4. GET /bench/v1/brands/mine lists your brands and when each can be swapped (30 days after it was named).",
+        value: "Feed rival figures into your own dashboards and client reports.",
+        example: "GET /bench/v1/brands/etsy returns cadence_index 115: about 15% above its market's average brand. Its email block reads status live, or being added with an expected date.",
+        limits: "By name only: there is no list of every brand. A 26th brand returns brand_limit; swapping before 30 days returns swap_locked. Indices and shares only, never counts. The example figures are illustrative.",
+        more: { to: "/partner/benchmark-api#brands", label: "API docs: brands" },
       },
       {
         id: "bench-email",

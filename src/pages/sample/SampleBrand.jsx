@@ -32,6 +32,7 @@ import {
   windowText,
 } from "../../utils/sampleBrand";
 import SampleBrief from "./SampleBrief";
+import GuideLink from "../../components/ui/GuideLink";
 
 // One chunk per market file (no bundle file lists more than a few brands: check_panel_size).
 const MARKET_FILES = import.meta.glob(["../../data/samples/*.json", "!../../data/samples/meta.json"]);
@@ -275,6 +276,7 @@ function SampleView({ market, data }) {
         title={b.name}
         purpose={`${m.market_label} · ${win}. What a Watchlist customer sees for each rival.`}
       />
+      <GuideLink id="sample-pages" />
 
       <div className="space-y-3">
         <Pills label="Market" items={SAMPLE_MARKETS.map((x) => ({ to: `/sample/${x.key}`, label: x.label, current: x.key === market }))} />

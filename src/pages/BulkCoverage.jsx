@@ -10,6 +10,7 @@ import { API_URL, ARCHIVE_VIEW } from "../flags.js";
 import { CONTACT_EMAIL } from "../constants.js";
 import { BULK_MAX, agencyMailto, checkBulk, parseNames, tableCsv, tableRow } from "../utils/bulkCoverage.js";
 import { coverageHref } from "../utils/searchMiss";
+import GuideLink from "../components/ui/GuideLink";
 
 function GetCell({ t }) {
   if (t.status === "tracked" || t.status === "thin")
@@ -78,6 +79,7 @@ export default function BulkCoverage() {
       index
     >
       <PageHead kicker="Coverage" title="Check up to 25 brands at once" purpose="Paste your clients' rivals, one per line. We show what we track for each." />
+      <GuideLink id="bulk-coverage" />
       <form onSubmit={submit} className="space-y-3">
         <label htmlFor="bulk-names" className="sr-only">
           Brands, one per line
