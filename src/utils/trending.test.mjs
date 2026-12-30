@@ -151,7 +151,7 @@ test("pickers: full country names; sectors from the canonical market list", asyn
   assert.equal(names.health, "Lifestyle & health");
   assert.equal(names.other, "Other");
   // list not loaded: the build's sectors under the shared names
-  assert.deepEqual(T.canonFilters(filters, null).sectors.map((s) => s.label), ["Shopping & beauty", "Lifestyle & health", "Lifestyle & health", "Sports", "Other"]);
+  assert.deepEqual(T.canonFilters(filters, null).sectors.map((s) => s.label), ["Shopping & beauty", "Lifestyle & health", "Lifestyle & health", "Sport", "Other"]); // run 4 one market list: sports reads Sport
   assert.deepEqual(T.namesOf(["IE", "retail"], []), ["Ireland", "retail"]);
   T.resetCanonMarkets();
   let calls = 0;

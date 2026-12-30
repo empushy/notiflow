@@ -14,7 +14,8 @@ import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
 import { GUIDE, MARKET_PICKERS, PII_STORAGE_LIVE } from "../flags.js";
 import { marketName } from "../utils/marketList.js";
-import { ACADEMIC_FORM, ACADEMIC_PRICES, DATA_LICENCE } from "../flags.js";
+import { ACADEMIC_FORM, ACADEMIC_PRICES, DATA_LICENCE, RUN4_WEB } from "../flags.js";
+import { HISTORY_CSV_PATH, HISTORY_CSV_URL } from "../utils/pricingPlans.js";
 import AcademicForm from "../components/AcademicForm";
 // 1.2 (persona re-run 2026-12-29, items 5 + 13): the page covers email too, cites, and offers non-commercial research.
 const VERSION = "Version 1.2, 29 Dec 2026";
@@ -313,6 +314,20 @@ export default function Methodology() {
           labelled breaks, never as zeros. Rates count days with data only, and year-on-year comparisons use windows that
           exist in both years.
         </Caveat>
+        {/* Run 4 item 17 (RUN4_WEB): the long-history weekly index as a download, eras and gaps labelled */}
+        {RUN4_WEB ? (
+          <p className="text-base text-slate-700" data-history-csv>
+            Each market's weekly index across all three periods:{" "}
+            <a href={HISTORY_CSV_PATH} download className={btn.link}>
+              market history since 2020 (CSV)
+            </a>
+            , with breaks and missing weeks labelled (also{" "}
+            <a href={HISTORY_CSV_URL} download className={btn.link}>
+              live from the API
+            </a>
+            ). Indices only: compare within a period, not levels across periods.
+          </p>
+        ) : null}
       </Section>
 
       <Section title="Cleaning">

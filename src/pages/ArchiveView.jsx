@@ -7,7 +7,8 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import AppShell from "../components/layout/AppShell";
-import { Meter, box } from "../components/explore/parts";
+import { box } from "../components/explore/parts";
+import { ArchiveFigures, ArchiveLight } from "../components/coverage/ArchiveFigures";
 import { PageHead } from "../components/ui/PageHead";
 import { LoadingState } from "../components/ui/States";
 import { btn } from "../components/ui/tokens";
@@ -17,7 +18,6 @@ import { archiveLines, checkBrand, fetchArchive, slugQuery } from "../utils/cove
 import { planMailto } from "../utils/pricingPlans.js";
 import { marketName } from "../utils/marketList.js";
 
-const pct = (v) => (Number.isFinite(v) ? `${Math.round(v * 100)}%` : "–");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ym = (s) => {
   const [y, m] = String(s || "").split("-").map(Number);
@@ -28,62 +28,6 @@ const possessiveName = (n) => (/s$/i.test(String(n)) ? `${n}'` : `${n}'s`);
 
 export function reportHref(name) {
   return planMailto("report", CONTACT_EMAIL, name ? `: ${name} (archive)` : "");
-}
-
-// The archive figures block: tiles, weekday shares, copy traits. Used for the brand's own figures (source "brand") and,
-// under a market heading, for market_figures (source "market": the market's average archive app).
-// Run 4 item 8/14 (`market`): the tiles say they are the market's average archive app, never the brand's.
-function ArchiveFigures({ f, title = "", market = false }) {
-  const who = market && RUN4_WEB ? ", the average app" : "";
-  const days = (f?.weekdays || []).filter((d) => d && d.day && Number.isFinite(d.share));
-  const max = Math.max(0.01, ...days.map((d) => d.share)) * 1.15;
-  const traits = (f?.traits || []).filter((t) => t && t.label);
-  return (
-    <>
-      {title ? <h2 className="text-base font-semibold text-slate-900">{title}</h2> : null}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {f.busiest_weekday ? (
-          <div>
-            <p className="text-xl font-bold text-slate-950">{f.busiest_weekday}</p>
-            <p className="text-sm text-slate-600">busiest weekday{who}</p>
-          </div>
-        ) : null}
-        {Number.isFinite(f.days_with_a_push) ? (
-          <div>
-            <p className="text-xl font-bold text-slate-950">{pct(f.days_with_a_push)}</p>
-            <p className="text-sm text-slate-600">of days had a push{who}</p>
-          </div>
-        ) : null}
-        {f.per_day ? (
-          <div>
-            <p className="text-xl font-bold text-slate-950">{f.per_day}</p>
-            <p className="text-sm text-slate-600">on a day it pushed{who}</p>
-          </div>
-        ) : null}
-        {f.length ? (
-          <div>
-            <p className="text-xl font-bold text-slate-950">{f.length}</p>
-            <p className="text-sm text-slate-600">typical length{who}</p>
-          </div>
-        ) : null}
-      </div>
-      {days.length ? (
-        <div>
-          <h3 className="mb-2 text-sm font-semibold text-slate-700">Share of the week by day</h3>
-          <ul>
-            {days.map((d) => (
-              <Meter key={d.day} label={d.day} value={d.share} max={max} valueText={pct(d.share)} />
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {traits.length ? (
-        <p className="text-sm text-slate-700">
-          Copy: {traits.map((t) => (Number.isFinite(t.share) ? `${t.label} ${pct(t.share)}` : t.label)).join(" · ")}
-        </p>
-      ) : null}
-    </>
-  );
 }
 
 export default function ArchiveView() {
@@ -123,6 +67,8 @@ export default function ArchiveView() {
               {marketOnly ? (
                 <>
                   {view.line ? <p className="text-sm font-semibold text-pink-800">{view.line}</p> : null}
+                  {/* Run 4 item 14: a brand with few archive pushes shows its own bands first */}
+                  {RUN4_WEB && view.light ? <ArchiveLight light={view.light} name={name} /> : null}
                   {view.market_figures ? <ArchiveFigures f={view.market_figures} title={`Market view: ${marketLabel} in the archive`} market /> : null}
                   {RUN4_WEB && view.market_figures ? (
                     <p className="text-sm text-slate-600 max-sm:text-base">

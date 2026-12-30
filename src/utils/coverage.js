@@ -176,6 +176,27 @@ export async function fetchCoverageBrand(apiUrl, slug, fetchImpl = globalThis.fe
   }
 }
 
+// Run 4 item 14: the light archive view {length, traits [{label, level}], week} as plain lines (bands and words only).
+export function archiveLightLines(light) {
+  if (!light || typeof light !== "object") return [];
+  const out = [];
+  if (light.length) out.push(`Typical length: ${light.length}`);
+  const traits = (light.traits || []).filter((t) => t && t.label && t.level);
+  if (traits.length) out.push(traits.map((t) => `${t.label}: ${t.level}`).join(" \u00b7 "));
+  if (light.week) out.push(String(light.week).charAt(0).toUpperCase() + String(light.week).slice(1));
+  return out;
+}
+
+// Run 4 item 1 (RUN4_WEB): a quiet brand with an archive entry comes back with push.source "archive" and
+// push.archive {period, source, figures | light, line}. Returns that block with the page line, else null.
+export function pushArchive(brand) {
+  if (!RUN4_WEB) return null;
+  const p = brand?.page?.push;
+  const a = p && p.source === "archive" ? p.archive : null;
+  if (!a || !(a.figures || a.light)) return null;
+  return { ...a, line: p.line || a.line || "" };
+}
+
 // The email block the brand page payload already carries: the brand's own figures when source is "brand", else null.
 export function pageEmailBlock(brand) {
   const e = brand?.page?.email;

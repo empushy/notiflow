@@ -441,7 +441,20 @@ export default function BenchmarkDocs() {
           <li>
             Some cells carry no figure: <code>suppressed: true</code> with no numbers, plus a short reason code in{' '}
             <code>suppressed_reason</code>. Try a longer window or another market.
+            {RUN4_WEB ? (
+              <>
+                {' '}The codes are <code>small_cell</code> (the cell is too small to show), <code>dominance</code> (one sender
+                would drive the figure) and <code>time_unreliable</code> (clock times not usable in that window).
+              </>
+            ) : null}
           </li>
+          {RUN4_WEB ? (
+            <li data-schema-version>
+              Every response carries <code>schema_version</code>, now <code>1.5</code>: <code>small_cell</code> replaces an
+              older code with the same meaning, and cadence is an index (100 = the median app across all markets in the
+              same window; <code>/compare</code> answers with <code>value_index</code> on the same scale).
+            </li>
+          ) : null}
           <li>Every live figure carries a coverage label (good, partial or thin). Archive figures are labelled archive.</li>
           <li>Apps segment and personalise sends, so read the benchmarks as directional.</li>
           <li>Errors: 400 bad window or value, 401 no key, 403 key not enabled, 404 unknown market or metric, 503 data loading.</li>

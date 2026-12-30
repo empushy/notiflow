@@ -12,7 +12,8 @@ import BrandRhythm from "./BrandRhythm";
 import SignUpFree from "../layout/SignUpFree";
 import { btn } from "../ui/tokens";
 import { API_URL, ARCHIVE_VIEW } from "../../flags.js";
-import { channelLines, checkBrand, fetchCoverageBrand, fetchSampleEmail, pageEmailBlock, slugQuery } from "../../utils/coverage.js";
+import { channelLines, checkBrand, fetchCoverageBrand, fetchSampleEmail, pageEmailBlock, pushArchive, slugQuery } from "../../utils/coverage.js";
+import { ArchiveFigures, ArchiveLight } from "../coverage/ArchiveFigures";
 import { coverageHistoryLine, possessive } from "../../utils/marketView.js";
 import { marketEntry } from "../../utils/marketList.js";
 
@@ -122,6 +123,7 @@ export function EmailSampleBlock({ slug, name, block = null }) {
 export function CoverageBrandBody({ brand, slug, preview = false }) {
   const market = pushMarket(brand);
   const thin = isThin(brand);
+  const arch = pushArchive(brand);
   return (
     <div className="space-y-6">
       <CoverageSummary brand={brand} />
@@ -132,11 +134,25 @@ export function CoverageBrandBody({ brand, slug, preview = false }) {
       ) : thin && market ? (
         <MarketFallback market={market} brand={brand.name} since={brand.history?.since || brand.since || ""} />
       ) : null}
+      {/* Run 4 item 1: a quiet brand with an archive entry shows how it pushed then, as on /archive/<slug> */}
+      {arch ? (
+        <section className={`${box} space-y-4`} data-push-archive>
+          {arch.line ? <p className="text-sm font-semibold text-pink-800">{arch.line}</p> : null}
+          {arch.figures ? <ArchiveFigures f={arch.figures} /> : <ArchiveLight light={arch.light} name={brand.name} />}
+          {ARCHIVE_VIEW && slug ? (
+            <p className="text-base sm:text-sm">
+              <Link to={`/archive/${slug}`} className={btn.link}>
+                See how {brand.name} pushed in our archive&nbsp;→
+              </Link>
+            </p>
+          ) : null}
+        </section>
+      ) : null}
       <EmailSampleBlock slug={slug} name={brand.name} block={pageEmailBlock(brand)} />
       {brand?.page?.email?.source === "market" && brand.page.email.line ? (
         <p className="text-sm font-semibold text-pink-800">{brand.page.email.line}</p>
       ) : null}
-      {ARCHIVE_VIEW && brand?.page?.archive && slug ? (
+      {ARCHIVE_VIEW && brand?.page?.archive && slug && !arch ? (
         <p className="text-base sm:text-sm">
           <Link to={`/archive/${slug}`} className={btn.link}>
             See how {brand.name} pushed in our archive&nbsp;→
