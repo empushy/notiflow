@@ -21,6 +21,7 @@ import {
   REPORT_LINE,
   SAMPLE_CSV_PATH,
   HISTORY_CSV_URL,
+  HISTORY_CSV_PATH,
   SAMPLE_README_PATH,
   planCards,
   planMailto,
@@ -319,6 +320,10 @@ function Pricing() {
               <a href={SAMPLE_CSV_PATH} download className={btn.link}>
                 Download the sample dataset (CSV)
               </a>
+              {" · "}
+              <a href={HISTORY_CSV_PATH} download className={btn.link}>
+                Market history since 2020 (CSV)
+              </a>
               {" "}
               <a href={SAMPLE_README_PATH} className={btn.link}>
                 (README)
@@ -327,7 +332,7 @@ function Pricing() {
                 <>
                   {" · "}
                   <a href={HISTORY_CSV_URL} download className={btn.link}>
-                    Weekly market index since 2020 (CSV)
+                    All markets, updated weekly (live CSV)
                   </a>
                 </>
               ) : null}

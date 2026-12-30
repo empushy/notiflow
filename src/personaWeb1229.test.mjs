@@ -41,7 +41,7 @@ test("Custom data kit links docs and a sample CSV of aggregates only", () => {
   assert.doesNotMatch(csv, /\r,/); // no stray CR inside a row (aaa59cb wrote "unit\r,brand")
   assert.ok(rows.length > 10);
   const metrics = new Set(rows.map((r) => r.split(",")[2]));
-  for (const m of metrics) assert.ok(["weekly_index", "offer_share", "emoji_share", "hour_share", "daypart_share", "daily_index", "days_with_a_push", "busiest_hour", "context_share", "triggers_share", "types_share", "tone_points", "offer_depth", "subject_trait_share"].includes(m), m);
+  for (const m of metrics) assert.ok(["weekly_index", "offer_share", "emoji_share", "hour_share", "daypart_share", "daily_index", "days_with_a_push", "busiest_hour", "context_share", "triggers_share", "types_share", "tone_points", "offer_depth", "offer_depth_band", "subject_trait_share"].includes(m), m);
   assert.doesNotMatch(csv, /\bapps?\b|\bcounts?\b|pushes sent:|panel/i); // "Discount" is a campaign type, not a count
   assert.doesNotMatch(csv, /Dublin/);
 });

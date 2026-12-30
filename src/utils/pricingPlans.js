@@ -149,6 +149,9 @@ export const SAMPLE_CSV_PATH = "/samples/notiflow-sample-aggregates.csv";
 // Run 4 item 17 (RUN4_WEB): the long-history weekly market index, public on the API (GET /web/explore/history.csv,
 // api c9362b8): October 2020 to now, archive and live eras labelled, gaps marked, indices only.
 export const HISTORY_CSV_URL = "https://api.notiflow.empushy.com/web/explore/history.csv?market=all";
+// Persona run 4 item 17: the long-history market CSV (2020 on, archive / panel_2025 / live eras, indices only)
+// and the README that documents both files.
+export const HISTORY_CSV_PATH = "/samples/notiflow-market-history.csv";
 // The sample dataset's README (columns, units, licence and citation), public/samples/README.txt.
 export const SAMPLE_README_PATH = "/samples/README.txt";
 

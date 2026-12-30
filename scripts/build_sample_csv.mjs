@@ -5,9 +5,11 @@
 //   GET /web/explore/when      share of pushes by hour of day, all markets (summed over weekdays)
 //   GET /web/email/overview    share of emails by time of day, all markets
 // Aggregates only: indices and shares. No counts, no app or brand lists, no panel size.
-// Brand rows (Kieran decision A, 2026-12-29: brand figures are offered through the API): three /sample page brands
-// from src/data/samples (no API call): each day against the brand's own average day (index), share of days with a
-// push, busiest hour, campaign-type shares and the 5-point tone preview. Column `brand` is empty on market rows.
+// Brand rows (Kieran decision A, 2026-12-29: brand figures are offered through the API): /sample page brands from
+// src/data/samples (no API call): each day against the brand's own average day (index), share of days with a push,
+// busiest hour, campaign-type shares and the 5-point tone preview; email brands: day parts, busiest hour, offer
+// share and depth (band), subject-line traits. Column `brand` is empty on market rows. README.txt documents every
+// metric.
 //   node scripts/build_sample_csv.mjs                (refresh everything from the public API)
 //   node scripts/build_sample_csv.mjs --brands-only  (keep the push market rows, rewrite the email and brand rows)
 // Run 4 (2026-12-30): the all-market email rows come from src/data/samples/meta.json email_market, the same figures
@@ -35,7 +37,11 @@ const cell = (v) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-export const BRAND_SAMPLES = [["news", "rte-news"], ["games", "fishdom"], ["retail", "etsy"]];
+// Run 4: run4-web order first (Fishdom replaces Woodoku), then the extra brands from persona run 4 items 20 + Marco
+// (api engineer/run4-api-1230). Market names are the one market list (api market_keys).
+export const BRAND_SAMPLES = [["news", "rte-news"], ["games", "fishdom"], ["retail", "etsy"],
+  ["retail", "zara"], ["games", "f1-clash"], ["short-drama", "dramabox"], ["beauty", "lookfantastic"],
+  ["experiences", "fever"], ["fitness", "female-workout"]];
 export const EMAIL_BRAND_SAMPLES = [["experiences", "wonderbox"], ["experiences", "smartbox"]];
 
 // All-market email day-part shares, from the snapshot the /sample pages use.
@@ -64,11 +70,14 @@ export function emailBrandRows(root = ROOT) {
   }
   return out;
 }
+export const EMAIL_SAMPLES = EMAIL_BRAND_SAMPLES; // name used on engineer/run4-api-1230
+
+const readSample = (root, file) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", "samples", `${file}.json`), "utf8"));
 
 export function brandRows(root = ROOT) {
   const out = [];
   for (const [file, slug] of BRAND_SAMPLES) {
-    const m = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "samples", `${file}.json`), "utf8"));
+    const m = readSample(root, file);
     const b = (m.brands || []).find((x) => x.slug === slug);
     if (!b) continue;
     const market = m.market_label || m.label;

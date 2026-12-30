@@ -199,6 +199,226 @@ mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.04,share of pushes: 
 mobile push,Shopping & beauty,tone_points,last 4 weeks,25,tone preview in 5-point steps: Excitement,Etsy
 mobile push,Shopping & beauty,tone_points,last 4 weeks,20,tone preview in 5-point steps: Opportunity,Etsy
 mobile push,Shopping & beauty,tone_points,last 4 weeks,15,tone preview in 5-point steps: Curiosity,Etsy
+mobile push,Shopping & beauty,daily_index,2026-12-01,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-03,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-04,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-05,300,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-06,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-07,300,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-08,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-09,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-10,300,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-11,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-12,300,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-13,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-14,300,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-15,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-16,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-17,300,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-18,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-19,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-20,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-21,300,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-22,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-23,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-24,300,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-25,300,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-26,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-27,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,daily_index,2026-12-28,0,"index, 100 = the brand's own average day",Zara
+mobile push,Shopping & beauty,days_with_a_push,last 4 weeks,0.32,share of days with at least one push,Zara
+mobile push,Shopping & beauty,busiest_hour,last 4 weeks,20,"hour of day, Irish time",Zara
+mobile push,Shopping & beauty,context_share,last 4 weeks,0.4,share of pushes: Product,Zara
+mobile push,Shopping & beauty,context_share,last 4 weeks,0.1,share of pushes: Event,Zara
+mobile push,Shopping & beauty,context_share,last 4 weeks,0.1,share of pushes: Seasonal,Zara
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.4,share of pushes: Promotion,Zara
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.1,share of pushes: Time-based,Zara
+mobile push,Shopping & beauty,tone_points,last 4 weeks,40,tone preview in 5-point steps: Curiosity,Zara
+mobile push,Shopping & beauty,tone_points,last 4 weeks,20,tone preview in 5-point steps: Urgency,Zara
+mobile push,Shopping & beauty,tone_points,last 4 weeks,10,tone preview in 5-point steps: Excitement,Zara
+mobile push,Games,daily_index,2026-12-01,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-03,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-04,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-05,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-06,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-07,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-08,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-09,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-10,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-11,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-12,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-13,316,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-14,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-15,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-16,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-17,316,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-18,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-19,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-20,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-21,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-22,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-23,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-24,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-25,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-26,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-27,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-28,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,days_with_a_push,last 4 weeks,0.61,share of days with at least one push,F1 Clash
+mobile push,Games,busiest_hour,last 4 weeks,19,"hour of day, Irish time",F1 Clash
+mobile push,Games,context_share,last 4 weeks,0.26,share of pushes: Time,F1 Clash
+mobile push,Games,context_share,last 4 weeks,0.21,share of pushes: Activity,F1 Clash
+mobile push,Games,context_share,last 4 weeks,0.05,share of pushes: Event,F1 Clash
+mobile push,Games,triggers_share,last 4 weeks,0.68,share of pushes: Time-based,F1 Clash
+mobile push,Games,triggers_share,last 4 weeks,0.21,share of pushes: Limited Timeframe,F1 Clash
+mobile push,Games,triggers_share,last 4 weeks,0.05,share of pushes: Promotion,F1 Clash
+mobile push,Games,tone_points,last 4 weeks,55,tone preview in 5-point steps: Urgency,F1 Clash
+mobile push,Games,tone_points,last 4 weeks,35,tone preview in 5-point steps: FOMO,F1 Clash
+mobile push,Games,tone_points,last 4 weeks,10,tone preview in 5-point steps: Reward-based,F1 Clash
+mobile push,Entertainment & video,daily_index,2026-12-01,0,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-02,90,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-03,38,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-04,15,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-05,22,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-06,22,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-07,30,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-08,112,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-09,68,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-10,98,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-11,112,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-12,112,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-13,120,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-14,135,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-15,135,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-16,135,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-17,142,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-18,165,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-19,135,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-20,158,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-21,142,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-22,150,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-23,135,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-24,142,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-25,142,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-26,142,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-27,120,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,daily_index,2026-12-28,135,"index, 100 = the brand's own average day",DramaBox
+mobile push,Entertainment & video,days_with_a_push,last 4 weeks,0.96,share of days with at least one push,DramaBox
+mobile push,Entertainment & video,busiest_hour,last 4 weeks,18,"hour of day, Irish time",DramaBox
+mobile push,Entertainment & video,context_share,last 4 weeks,0.36,share of pushes: Entertainment,DramaBox
+mobile push,Entertainment & video,context_share,last 4 weeks,0.12,share of pushes: Drama,DramaBox
+mobile push,Entertainment & video,context_share,last 4 weeks,0.12,share of pushes: Content Update,DramaBox
+mobile push,Entertainment & video,triggers_share,last 4 weeks,0.09,share of pushes: Promotion,DramaBox
+mobile push,Entertainment & video,triggers_share,last 4 weeks,0.07,share of pushes: Reward-based,DramaBox
+mobile push,Entertainment & video,triggers_share,last 4 weeks,0.05,share of pushes: Engagement,DramaBox
+mobile push,Entertainment & video,tone_points,last 4 weeks,25,tone preview in 5-point steps: Curiosity,DramaBox
+mobile push,Entertainment & video,tone_points,last 4 weeks,15,tone preview in 5-point steps: Intrigue,DramaBox
+mobile push,Entertainment & video,tone_points,last 4 weeks,10,tone preview in 5-point steps: Reward-based,DramaBox
+mobile push,Shopping & beauty,daily_index,2026-12-09,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-10,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-11,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-12,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-13,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-14,168,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-15,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-16,168,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-17,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-18,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-19,168,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-20,168,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-21,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-22,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-23,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-24,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-25,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-26,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-27,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,daily_index,2026-12-28,84,"index, 100 = the brand's own average day",lookfantastic
+mobile push,Shopping & beauty,days_with_a_push,last 4 weeks,1,share of days with at least one push,lookfantastic
+mobile push,Shopping & beauty,busiest_hour,last 4 weeks,10,"hour of day, Irish time",lookfantastic
+mobile push,Shopping & beauty,types_share,last 4 weeks,0.55,share of pushes: Discount (at least),lookfantastic
+mobile push,Shopping & beauty,context_share,last 4 weeks,0.12,share of pushes: Deadline,lookfantastic
+mobile push,Shopping & beauty,context_share,last 4 weeks,0.08,share of pushes: Shopping,lookfantastic
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.56,share of pushes: Promotion,lookfantastic
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.24,share of pushes: Limited Timeframe,lookfantastic
+mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.12,share of pushes: Time-based,lookfantastic
+mobile push,Shopping & beauty,tone_points,last 4 weeks,50,tone preview in 5-point steps: Urgency,lookfantastic
+mobile push,Shopping & beauty,tone_points,last 4 weeks,35,tone preview in 5-point steps: Reward-based,lookfantastic
+mobile push,Shopping & beauty,tone_points,last 4 weeks,5,tone preview in 5-point steps: Curiosity,lookfantastic
+mobile push,Travel & experiences,daily_index,2026-12-01,333,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-03,333,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-04,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-05,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-06,333,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-07,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-08,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-09,333,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-10,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-11,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-12,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-13,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-14,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-15,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-16,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-17,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-18,333,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-19,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-20,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-21,333,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-22,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-23,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-24,333,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-25,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-26,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-27,0,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,daily_index,2026-12-28,333,"index, 100 = the brand's own average day",Fever
+mobile push,Travel & experiences,days_with_a_push,last 4 weeks,0.29,share of days with at least one push,Fever
+mobile push,Travel & experiences,busiest_hour,last 4 weeks,13,"hour of day, Irish time",Fever
+mobile push,Travel & experiences,context_share,last 4 weeks,0.33,share of pushes: Time,Fever
+mobile push,Travel & experiences,context_share,last 4 weeks,0.22,share of pushes: Event,Fever
+mobile push,Travel & experiences,context_share,last 4 weeks,0.11,share of pushes: Activity,Fever
+mobile push,Travel & experiences,triggers_share,last 4 weeks,0.33,share of pushes: Time-based,Fever
+mobile push,Travel & experiences,triggers_share,last 4 weeks,0.11,share of pushes: Limited Timeframe,Fever
+mobile push,Travel & experiences,tone_points,last 4 weeks,55,tone preview in 5-point steps: Urgency,Fever
+mobile push,Travel & experiences,tone_points,last 4 weeks,20,tone preview in 5-point steps: Invitation,Fever
+mobile push,Travel & experiences,tone_points,last 4 weeks,10,tone preview in 5-point steps: Encouragement,Fever
+mobile push,Lifestyle & health,daily_index,2026-12-01,80,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-02,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-03,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-04,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-05,80,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-06,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-07,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-08,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-09,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-10,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-11,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-12,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-13,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-14,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-15,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-16,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-17,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-18,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-19,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-20,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-21,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-22,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-23,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-24,80,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-25,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-26,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-27,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,daily_index,2026-12-28,106,"index, 100 = the brand's own average day",Female Workout
+mobile push,Lifestyle & health,days_with_a_push,last 4 weeks,1,share of days with at least one push,Female Workout
+mobile push,Lifestyle & health,busiest_hour,last 4 weeks,20,"hour of day, Irish time",Female Workout
+mobile push,Lifestyle & health,context_share,last 4 weeks,0.74,share of pushes: Activity,Female Workout
+mobile push,Lifestyle & health,context_share,last 4 weeks,0.26,share of pushes: Time,Female Workout
+mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.74,share of pushes: Daily Summary,Female Workout
+mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.26,share of pushes: Reminder,Female Workout
+mobile push,Lifestyle & health,tone_points,last 4 weeks,100,tone preview in 5-point steps: Motivation,Female Workout
 email,Travel & experiences,daypart_share,"Night (0-6), last 4 weeks",0,share of the brand's emails landing in this part of the day,Wonderbox
 email,Travel & experiences,daypart_share,"Morning (6-12), last 4 weeks",0.6,share of the brand's emails landing in this part of the day,Wonderbox
 email,Travel & experiences,daypart_share,"Afternoon (12-18), last 4 weeks",0.4,share of the brand's emails landing in this part of the day,Wonderbox
