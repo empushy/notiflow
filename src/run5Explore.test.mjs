@@ -132,7 +132,8 @@ test("pages wire the run 5 helpers behind RUN5_WEB", () => {
   assert.match(sections, /Email figures live/);
   assert.match(sections, /not built per market yet/);
   const page = src("./pages/explore/ExploreTrending.jsx");
-  for (const k of ["servedRangeText", "mentionSections", "mentionSectorTabs", "novelFallback", "(coming soon)", "Past their peak"]) assert.ok(page.includes(k), k);
+  // run 6: the "(coming soon)" / "(not enough yet)" option text moved to utils/trending optionText
+  for (const k of ["servedRangeText", "mentionSections", "mentionSectorTabs", "novelFallback", "optionText(", "Past their peak"]) assert.ok(page.includes(k), k);
   assert.match(src("./components/explore/FilterBar.jsx"), /withCanonSoon\(pickerMarkets\(markets\), canon\)/);
   assert.match(src("./components/explore/MarketTeaser.jsx"), /niceIndexAxis\(rows\)/);
 });

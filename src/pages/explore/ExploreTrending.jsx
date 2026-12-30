@@ -21,14 +21,14 @@ import useTrendLive from "../../components/explore/useTrendLive";
 import { countryLabel } from "../../utils/countries";
 import { marketName } from "../../utils/marketList";
 import { btn } from "../../components/ui/tokens";
-import { API_URL, RUN5_WEB, TRENDING_WEEKS } from "../../flags.js";
+import { API_URL, RUN5_WEB, RUN6_WEB, TRENDING_WEEKS } from "../../flags.js";
 import { MARKET_KEY } from "../../utils/marketWeek";
 import { STORE_KEY as CHECK_MARKET_KEY } from "../../utils/tools/checkMarket";
 import { errorKind, fetchExplore, retryText } from "../../utils/explore";
 import {
   BAND_LABELS, CHANNEL_LABELS, INTRO, WINDOW_LABELS, dayText, entityHref, growthText, isDefaultView,
   listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, readView, canonFilters, loadCanonMarkets, mentionTypes, mentionsIntro, mentionsLine, featureGone, liveViews, shownView, statusOf, seriesRows, sparkRows, termHref, viewHref,
-  weeksAgoText, writeTrendFilters, servedRangeText, noveltyNote, mentionSections, mentionSectorTabs, filterTypesBySector, defaultMentionSector, novelFallback, VIEWS,
+  weeksAgoText, writeTrendFilters, servedRangeText, noveltyNote, mentionSections, mentionSectorTabs, filterTypesBySector, defaultMentionSector, novelFallback, optionText, risingEmptyText, VIEWS,
 } from "../../utils/trending";
 import {
   PAST_EMPTY_LINE, THIN_LINE, WEEKS_NOTE, afterGap, downloadWeekCsv, gapText, lockedLine, missingWeekText, readWeek,
@@ -120,7 +120,7 @@ function TrendFilters({ filters, f, onChange, signedOut, onLocked, types = null 
       <span className="flex items-center gap-1">{signedOut ? <LockIcon /> : null}{label}</span>
       <select className={selectCls} value={f[k]} onChange={pick(k)} aria-label={label}>
         {options.map(([v, l, soon]) => (
-          <option key={v} value={v} disabled={soon || undefined}>{soon ? `${l} (coming soon)` : l}</option>
+          <option key={v} value={v} disabled={soon || undefined}>{optionText(l, soon, RUN6_WEB)}</option>
         ))}
       </select>
     </label>
@@ -128,7 +128,7 @@ function TrendFilters({ filters, f, onChange, signedOut, onLocked, types = null 
   return (
     <div className="flex flex-wrap items-end gap-3" data-trend-filters>
       {sel("window", "Look-back", (filters.windows || []).map((w) => [w.key, WINDOW_LABELS[w.key] || w.key]))}
-      {sel("market", "Country", [["all", "All countries"], ...(filters.markets || []).map((m) => [m.key, m.label])])}
+      {sel("market", "Country", [["all", "All countries"], ...(filters.markets || []).map((m) => [m.key, m.label, RUN6_WEB && m.available === false])])}
       {sel("sector", "Sector", [["all", "All sectors"], ...(filters.sectors || []).map((m) => [m.key, m.label, !!m.soon])])}
       {sel("channel", "Channel", (filters.channels || ["all"]).map((c) => [c, CHANNEL_LABELS[c] || c]))}
       {types ? sel("type", "Type", [["all", "Every type"], ...Object.entries(types)]) : null}
@@ -279,7 +279,7 @@ function ViewTabs({ view, f, tabs }) {
 // past weeks, so the picker is disabled there. Hidden when the API has no past weeks.
 function WeekPicker({ data, week, f, view, signedOut, onLockedWeek }) {
   const navigate = useNavigate();
-  const opts = weekOptions(data);
+  const opts = weekOptions(data, { run6: RUN6_WEB });
   if (opts.length < 2) return null;
   const day = f.window === "day";
   const tag = signedOut ? " (free account)" : " (paid plans)";
@@ -287,6 +287,7 @@ function WeekPicker({ data, week, f, view, signedOut, onLockedWeek }) {
   const pick = (e) => {
     const v = e.target.value;
     const o = opts.find((x) => x.value === v);
+    if (o?.noData) return undefined;
     if (o?.locked) return onLockedWeek(v);
     return navigate(weekHref("/explore/trending", view.key, f, v || null));
   };
@@ -296,7 +297,7 @@ function WeekPicker({ data, week, f, view, signedOut, onLockedWeek }) {
         <span>Week</span>
         <select className={selectCls} value={day ? "" : week || ""} onChange={pick} disabled={day} aria-label="Week">
           {opts.map((o) => (
-            <option key={o.value || "now"} value={o.value}>{o.locked ? `${o.label}${tag}` : o.label}</option>
+            <option key={o.value || "now"} value={o.value} disabled={o.noData || undefined}>{o.locked ? `${o.label}${tag}` : o.label}</option>
           ))}
         </select>
       </label>
@@ -385,7 +386,7 @@ export function TrendingPage() {
   // run 5 item 10: New / Breaking out empty -> the rising list, read once, for an honest "instead" list
   const needFallback = RUN5_WEB && novel && !!data && !rows.length;
   const rising = useTrend("trending", { ...listParams(f), tab: "trending" }, { skip: !needFallback });
-  const fallback = needFallback ? novelFallback(view, data, rising.data) : null;
+  const fallback = needFallback ? novelFallback(view, data, rising.data, { run6: RUN6_WEB }) : null;
   return (
     <ExploreShell path="/explore/trending" title="Explore: trending terms" next={{ to: "/explore/mentions", label: "See who and what brands name" }} asOf={data?.data_to || null}>
       <Intro kind="trending" />
@@ -643,7 +644,7 @@ function TypeGroup({ g: raw }) {
         </div>
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Rising</h3>
-          {g.rising?.length ? <ul>{g.rising.map((e) => <EntityRow key={e.entity_id} e={e} />)}</ul> : <p className="py-2 text-sm text-slate-500">{RUN5_WEB ? "Nothing else rising this week." : "–"}</p>}
+          {g.rising?.length ? <ul>{g.rising.map((e) => <EntityRow key={e.entity_id} e={e} />)}</ul> : <p className="py-2 text-sm text-slate-500">{RUN6_WEB ? risingEmptyText(g.top) : RUN5_WEB ? "Nothing else rising this week." : "–"}</p>}
         </div>
       </div>
       {RUN5_WEB && g.past?.length ? (
