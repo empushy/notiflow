@@ -56,7 +56,7 @@ test("run 3 samples: fashion leads retail, match-3 leads games, a workout plan a
   assert.ok(market("retail").brands.some((b) => b.slug === "etsy"), "Etsy kept");
   // run 5: the best covered games brand (F1 Clash) and a coaching app with quotable pushes (Fitness Coach) lead
   assert.equal(market("games").brands[0].slug, "f1-clash");
-  assert.equal(market("fitness").brands[0].slug, "fitness-coach");
+  assert.equal(market("fitness").brands[0].slug, "lose-weight-app-for-men"); // run 6 item 19
   const gift = market("experiences").brands.filter((b) => b.email_only);
   assert.deepEqual(gift.map((b) => b.slug).sort(), ["smartbox", "wonderbox"]);
   for (const b of gift) {

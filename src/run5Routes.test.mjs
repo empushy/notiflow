@@ -58,7 +58,7 @@ test("item 17: similar brands from an archive page never lead to an empty list",
 
 test("item 18: the fitness sample leads with a coaching app and quotes its pushes", () => {
   const m = json("data/samples/fitness.json");
-  assert.equal(m.brands[0].slug, "fitness-coach");
+  assert.equal(m.brands[0].slug, "lose-weight-app-for-men"); // run 6 item 19: pushes every week
   assert.ok(m.brands[0].pushes.length >= 2);
   for (const p of m.brands[0].pushes) assert.ok(p.text && p.at);
 });
@@ -91,5 +91,9 @@ test("Aoife: the Irish fashion brief is an honest line, not made-up lines", () =
   assert.match(page, /full brand pages start 23 Feb 2027/);
   assert.match(page, /\/explore\?market=retail/);
   const data = json("data/sampleBrief.json");
-  assert.ok(!data.briefs.some((b) => /irish/i.test(b.key + b.title)));
+  // run 6: the Irish set is the brief job's real week (no line passed the rules), never composed lines
+  for (const b of data.briefs.filter((x) => /irish/i.test(x.key + x.title))) {
+    assert.deepEqual(b.lines, []);
+    assert.deepEqual(b.coming_up, []);
+  }
 });

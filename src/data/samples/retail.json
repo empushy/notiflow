@@ -6,7 +6,7 @@
       "name": "Zara",
       "slug": "zara",
       "active_day_share": 0.32,
-      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional",
+      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional.",
       "busiest_hour": 20,
       "busiest_day": null,
       "days": [
@@ -213,7 +213,7 @@
       "name": "SHEIN",
       "slug": "shein",
       "active_day_share": 1,
-      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks).",
       "busiest_hour": 13,
       "busiest_day": null,
       "days": [
@@ -391,7 +391,7 @@
           "points": 5
         }
       ],
-      "since_label": null,
+      "since_label": "October 2020",
       "pushes": [
         {
           "at": "2026-12-28T19:06:48.000Z",
@@ -403,7 +403,7 @@
         },
         {
           "at": "2026-12-21T12:33:24.000Z",
-          "text": "Mini Everything, All Clear-Out 🎒:. Baby sets, kids' outerwear, cute extras — all on the move! Come shop the kiddo clear-out>."
+          "text": "Mini Everything, All Clear-Out 🎒: Baby sets, kids' outerwear, cute extras — all on the move! Come shop the kiddo clear-out>."
         },
         {
           "at": "2026-12-20T13:18:07.000Z",
@@ -415,11 +415,11 @@
         },
         {
           "at": "2026-12-12T17:50:30.000Z",
-          "text": "SHEIN:. End-of-year edit: the pieces that earned their place ✨ Open the look →."
+          "text": "SHEIN: End-of-year edit: the pieces that earned their place ✨ Open the look →."
         },
         {
           "at": "2026-12-07T08:07:55.000Z",
-          "text": "Make Mornings Brighter ☀️. Start your day off right with SHEIN!."
+          "text": "Make Mornings Brighter ☀️. Start your day off right with SHEIN!"
         },
         {
           "at": "2026-12-04T18:46:35.000Z",
@@ -431,7 +431,7 @@
       "name": "Etsy",
       "slug": "etsy",
       "active_day_share": 0.79,
-      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks).",
       "busiest_hour": 17,
       "busiest_day": null,
       "days": [
@@ -613,7 +613,7 @@
           "points": 15
         }
       ],
-      "since_label": null,
+      "since_label": "March 2023",
       "pushes": [
         {
           "at": "2026-12-28T21:39:59.000Z",

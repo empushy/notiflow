@@ -6,7 +6,7 @@
       "name": "DramaBox",
       "slug": "dramabox",
       "active_day_share": 0.96,
-      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "coverage_label": "Coverage: preview. Tracked since December 2026, so its own figures are a preview until 23 Feb 2027; read as directional.",
       "busiest_hour": 18,
       "busiest_day": null,
       "days": [
@@ -177,11 +177,11 @@
           "points": 10
         }
       ],
-      "since_label": null,
+      "since_label": "December 2026",
       "pushes": [
         {
           "at": "2026-12-28T18:42:28.000Z",
-          "text": "🎁 First 10 episodes FREE!. Subscribe to unlock all episodes of The Mafia Boss's Master Chef Wife and binge now!."
+          "text": "🎁 First 10 episodes FREE! Subscribe to unlock all episodes of The Mafia Boss's Master Chef Wife and binge now!"
         },
         {
           "at": "2026-12-27T19:09:48.000Z",
@@ -197,7 +197,7 @@
         },
         {
           "at": "2026-12-14T18:32:04.000Z",
-          "text": "🎁 First 10 episodes FREE!. Subscribe to unlock all episodes of Mommy, Daddy Is The Crown Prince! and binge now!."
+          "text": "🎁 First 10 episodes FREE! Subscribe to unlock all episodes of Mommy, Daddy Is The Crown Prince! and binge now!"
         },
         {
           "at": "2026-12-13T16:20:02.000Z",
@@ -205,7 +205,7 @@
         },
         {
           "at": "2026-12-07T21:00:17.000Z",
-          "text": "Earn 999+ Coins!. 🎯Complete easy tasks & grab your rewards!."
+          "text": "Earn 999+ Coins! 🎯Complete easy tasks & grab your rewards!"
         },
         {
           "at": "2026-12-03T21:00:31.000Z",
@@ -219,7 +219,7 @@
       "name": "ReelShort",
       "slug": "reelshort",
       "active_day_share": 1,
-      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks).",
       "busiest_hour": 20,
       "busiest_day": {
         "date": "2026-12-28",
@@ -393,7 +393,7 @@
           "points": 15
         }
       ],
-      "since_label": null,
+      "since_label": "January 2025",
       "pushes": [
         {
           "at": "2026-12-28T23:51:42.000Z",
@@ -405,27 +405,27 @@
         },
         {
           "at": "2026-12-21T20:45:03.000Z",
-          "text": "All 75 Eps Free | Falling for My Divorce Lawyer. How do you escape from an abusive husband who refuses to let go? — All 75 episodes free for a limited time. Streaming now!."
+          "text": "All 75 Eps Free | Falling for My Divorce Lawyer. How do you escape from an abusive husband who refuses to let go? — All 75 episodes free for a limited time. Streaming now!"
         },
         {
           "at": "2026-12-18T20:50:07.000Z",
-          "text": "Married to A Billionaire Liar. Married a broke guy. Humiliated at a gala. Then a billionaire walks in. He's her HUSBAND?!."
+          "text": "Married to A Billionaire Liar. Married a broke guy. Humiliated at a gala. Then a billionaire walks in. He's her HUSBAND?!"
         },
         {
           "at": "2026-12-14T20:38:57.000Z",
-          "text": "All 72 Eps Free | The Three Badasses Who Want Me. Find the man to unlock your heart in 7 days! — All 72 episodes free for a limited time. Streaming now!."
+          "text": "All 72 Eps Free | The Three Badasses Who Want Me. Find the man to unlock your heart in 7 days! — All 72 episodes free for a limited time. Streaming now!"
         },
         {
           "at": "2026-12-10T20:42:20.000Z",
-          "text": "All 50 Eps Free | You Fired A Genius Surgeon. You fired me—don't cry when your hospital fails. — All 50 episodes free for a limited time. Streaming now!."
+          "text": "All 50 Eps Free | You Fired A Genius Surgeon. You fired me—don't cry when your hospital fails. — All 50 episodes free for a limited time. Streaming now!"
         },
         {
           "at": "2026-12-07T20:30:38.000Z",
-          "text": "All 175 Eps Free | Love Bombing. Real chemistry, real consequences, and real people paid to wreak real havoc. — All 175 episodes free for a limited time. Streaming now!."
+          "text": "All 175 Eps Free | Love Bombing. Real chemistry, real consequences, and real people paid to wreak real havoc. — All 175 episodes free for a limited time. Streaming now!"
         },
         {
           "at": "2026-12-05T20:31:29.000Z",
-          "text": "All 87 Eps Free | I Swapped Bodies with My Nemesis. You wake up in your nemesis’ body. Is this a disaster, or the start of unexpected romance? — All 87 episodes free for a limited time. Streaming now!."
+          "text": "All 87 Eps Free | I Swapped Bodies with My Nemesis. You wake up in your nemesis’ body. Is this a disaster, or the start of unexpected romance? — All 87 episodes free for a limited time. Streaming now!"
         }
       ],
       "busiest_note": null,

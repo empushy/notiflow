@@ -10,7 +10,7 @@ import { btn } from "../../components/ui/tokens";
 import DATA from "../../data/sampleBrief.json";
 import { FOOTNOTE, QUIET_COMING, QUIET_LINE, briefSections, confidenceText, weekRange } from "../../utils/comingUp";
 import { SAMPLE_PATH } from "../../utils/sampleBrand";
-import { RUN5_WEB, SAMPLES_RUN3 } from "../../flags.js";
+import { RUN5_WEB, RUN6_WEB, SAMPLES_RUN3 } from "../../flags.js";
 import { WHITE_LABEL_PDF } from "../../utils/pricingPlans.js";
 import GuideLink from "../../components/ui/GuideLink";
 
@@ -31,6 +31,14 @@ function Row({ label, line, conf }) {
 export const IRISH_FASHION_LINE =
   "An Irish fashion brief (Zara, ASOS, Penneys/Primark, Brown Thomas, Arnotts) comes once the weekly brief has a full week of their lines. Zara and ASOS are tracked today; Primark, Brown Thomas and Arnotts are tracked since December 2026, and their full brand pages start 23 Feb 2027.";
 
+// Run 6 (Aoife): brands tracked since December 2026 are named as previews next to a real brief, never given lines.
+export function previewsLine(names) {
+  const list = (names || []).filter(Boolean);
+  if (!list.length) return "";
+  const who = list.length === 1 ? list[0] : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
+  return `${who} are being added to this brief: tracked since December 2026, their own brand pages are previews until 23 Feb 2027.`;
+}
+
 function Section({ title, children }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
@@ -42,7 +50,8 @@ function Section({ title, children }) {
 
 export default function SampleBrief() {
   const [params] = useSearchParams();
-  const briefs = DATA.briefs || [];
+  // run 6 (Aoife, RUN6_WEB): the Irish fashion set is the brief job's real week for Zara and ASOS (quiet that week)
+  const briefs = (DATA.briefs || []).filter((x) => RUN6_WEB || x.key !== "irish-fashion");
   const b = briefs.find((x) => x.key === params.get("set")) || briefs[0];
   if (!b) return null;
   const s = briefSections(b);
@@ -77,7 +86,12 @@ export default function SampleBrief() {
           ))}
         </nav>
       ) : null}
-      {RUN5_WEB ? (
+      {RUN6_WEB && (b.previews || []).length ? (
+        <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700 max-sm:text-base" data-irish-previews>
+          <p>{previewsLine(b.previews)}</p>
+        </section>
+      ) : null}
+      {RUN5_WEB && !RUN6_WEB ? (
         <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700 max-sm:text-base" data-irish-fashion>
           <p>{IRISH_FASHION_LINE}</p>
           <p className="mt-2">

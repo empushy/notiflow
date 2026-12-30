@@ -84,9 +84,9 @@ mobile and web push,All markets,hour_share,"21:00 Irish time, last 8w",0.035,sha
 mobile and web push,All markets,hour_share,"22:00 Irish time, last 8w",0.023,share of pushes sent in this hour,
 mobile and web push,All markets,hour_share,"23:00 Irish time, last 8w",0.015,share of pushes sent in this hour,
 email,All markets,daypart_share,"Night (0-6), 2026-11-04 to 2026-12-30",0.1,share of emails landing in this part of the day,
-email,All markets,daypart_share,"Morning (6-12), 2026-11-04 to 2026-12-30",0.54,share of emails landing in this part of the day,
-email,All markets,daypart_share,"Afternoon (12-18), 2026-11-04 to 2026-12-30",0.22,share of emails landing in this part of the day,
-email,All markets,daypart_share,"Evening (18-24), 2026-11-04 to 2026-12-30",0.14,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Morning (6-12), 2026-11-04 to 2026-12-30",0.55,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Afternoon (12-18), 2026-11-04 to 2026-12-30",0.21,share of emails landing in this part of the day,
+email,All markets,daypart_share,"Evening (18-24), 2026-11-04 to 2026-12-30",0.13,share of emails landing in this part of the day,
 mobile push,News & weather,daily_index,2026-12-01,200,"index, 100 = the brand's own average day",RTÉ News
 mobile push,News & weather,daily_index,2026-12-02,133,"index, 100 = the brand's own average day",RTÉ News
 mobile push,News & weather,daily_index,2026-12-03,156,"index, 100 = the brand's own average day",RTÉ News
@@ -352,6 +352,45 @@ mobile push,Travel & experiences,triggers_share,last 4 weeks,0.11,share of pushe
 mobile push,Travel & experiences,tone_points,last 4 weeks,55,tone preview in 5-point steps: Urgency,Fever
 mobile push,Travel & experiences,tone_points,last 4 weeks,20,tone preview in 5-point steps: Invitation,Fever
 mobile push,Travel & experiences,tone_points,last 4 weeks,10,tone preview in 5-point steps: Encouragement,Fever
+mobile push,Lifestyle & health,daily_index,2026-12-01,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-02,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-03,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-04,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-05,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-06,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-07,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-08,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-09,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-10,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-11,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-12,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-13,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-14,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-15,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-16,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-17,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-18,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-19,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-20,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-21,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-22,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-23,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-24,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-25,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-26,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-27,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,daily_index,2026-12-28,103,"index, 100 = the brand's own average day",Lose Weight for Men
+mobile push,Lifestyle & health,days_with_a_push,last 4 weeks,1,share of days with at least one push,Lose Weight for Men
+mobile push,Lifestyle & health,busiest_hour,last 4 weeks,20,"hour of day, Irish time",Lose Weight for Men
+mobile push,Lifestyle & health,context_share,last 4 weeks,0.28,share of pushes: Activity,Lose Weight for Men
+mobile push,Lifestyle & health,context_share,last 4 weeks,0.21,share of pushes: Personal Reminder,Lose Weight for Men
+mobile push,Lifestyle & health,context_share,last 4 weeks,0.07,share of pushes: Time,Lose Weight for Men
+mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.41,share of pushes: Reminder,Lose Weight for Men
+mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.21,share of pushes: Reward-based,Lose Weight for Men
+mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.17,share of pushes: Engagement,Lose Weight for Men
+mobile push,Lifestyle & health,tone_points,last 4 weeks,30,tone preview in 5-point steps: Encouragement,Lose Weight for Men
+mobile push,Lifestyle & health,tone_points,last 4 weeks,20,tone preview in 5-point steps: Reward-based,Lose Weight for Men
+mobile push,Lifestyle & health,tone_points,last 4 weeks,15,tone preview in 5-point steps: Reminder,Lose Weight for Men
 mobile push,Lifestyle & health,daily_index,2026-12-01,429,"index, 100 = the brand's own average day",Fitness Coach
 mobile push,Lifestyle & health,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",Fitness Coach
 mobile push,Lifestyle & health,daily_index,2026-12-03,0,"index, 100 = the brand's own average day",Fitness Coach
@@ -389,41 +428,6 @@ mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.29,share of pushes:
 mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.14,share of pushes: Informative,Fitness Coach
 mobile push,Lifestyle & health,tone_points,last 4 weeks,55,tone preview in 5-point steps: Encouragement,Fitness Coach
 mobile push,Lifestyle & health,tone_points,last 4 weeks,45,tone preview in 5-point steps: Motivation,Fitness Coach
-mobile push,Lifestyle & health,daily_index,2026-12-01,80,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-02,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-03,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-04,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-05,80,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-06,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-07,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-08,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-09,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-10,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-11,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-12,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-13,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-14,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-15,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-16,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-17,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-18,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-19,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-20,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-21,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-22,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-23,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-24,80,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-25,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-26,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-27,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,daily_index,2026-12-28,106,"index, 100 = the brand's own average day",Female Workout
-mobile push,Lifestyle & health,days_with_a_push,last 4 weeks,1,share of days with at least one push,Female Workout
-mobile push,Lifestyle & health,busiest_hour,last 4 weeks,20,"hour of day, Irish time",Female Workout
-mobile push,Lifestyle & health,context_share,last 4 weeks,0.74,share of pushes: Activity,Female Workout
-mobile push,Lifestyle & health,context_share,last 4 weeks,0.26,share of pushes: Time,Female Workout
-mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.74,share of pushes: Daily Summary,Female Workout
-mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.26,share of pushes: Reminder,Female Workout
-mobile push,Lifestyle & health,tone_points,last 4 weeks,100,tone preview in 5-point steps: Motivation,Female Workout
 email,Travel & experiences,daypart_share,"Night (0-6), last 4 weeks",0,share of the brand's emails landing in this part of the day,Wonderbox
 email,Travel & experiences,daypart_share,"Morning (6-12), last 4 weeks",0.6,share of the brand's emails landing in this part of the day,Wonderbox
 email,Travel & experiences,daypart_share,"Afternoon (12-18), last 4 weeks",0.4,share of the brand's emails landing in this part of the day,Wonderbox

@@ -41,7 +41,7 @@ const cell = (v) => {
 // (api engineer/run4-api-1230). Market names are the one market list (api market_keys).
 export const BRAND_SAMPLES = [["news", "rte-news"], ["games", "f1-clash"], ["retail", "etsy"],
   ["retail", "zara"], ["short-drama", "dramabox"], ["beauty", "lookfantastic"],
-  ["experiences", "fever"], ["fitness", "fitness-coach"], ["fitness", "female-workout"]];
+  ["experiences", "fever"], ["fitness", "lose-weight-app-for-men"], ["fitness", "fitness-coach"]];
 export const EMAIL_BRAND_SAMPLES = [["experiences", "wonderbox"], ["experiences", "smartbox"]];
 
 // All-market email day-part shares, from the snapshot the /sample pages use.
