@@ -26,15 +26,30 @@ export function marketLabel(key) {
 }
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export function cohortHeadline(query, tracked = false) {
+export function cohortHeadline(query, tracked = false, archive = false) {
   const q = String(query || "").trim();
   if (tracked) return q ? `We track ${q}. Here are similar brands we also track.` : "Similar brands we track.";
+  // run 4 item 15: an archive-only brand reads as /coverage does ("in our archive"), never "we don't track"
+  if (archive) return q ? `${q} is in our archive. Here are similar brands we track now.` : "Similar brands we track.";
   return q ? `We don't track ${q} yet. Here are similar brands we do track.` : "Similar brands we track.";
 }
 
 // Run 3 item 2: promise only what a cohort delivers. Before the charts load (the /coverage card) the line names no
 // chart; on /cohort it lists the charts this cohort's answer carries.
 export const COHORT_PROMISE = "See how this group sends, as the typical brand in the cohort.";
+
+// Run 4 item 3 (Kieran's wording): a channel under 5 brands is named, not hidden. No count beyond "fewer than 5".
+export function fewLine(channel) {
+  return `Fewer than 5 brands use ${channel === "email" ? "email" : "push"} here.`;
+}
+export const FEW_EMAIL_WHEN = "Fewer than 5 brands here send enough email for a send-time chart.";
+export const FEW_EMAIL_DEPTH = "Fewer than 5 brands here state a % off in email.";
+
+// "at least 6%" for a games share that counts the games offer head (run 4 item 12: a lower bound)
+export function offerPct(share, atLeast) {
+  const p = pct(share);
+  return atLeast && share > 0 && p !== "0%" && p !== "–" ? `at least ${p}` : p; // "at least 0%" reads as broken
+}
 
 export function cohortPromise(v) {
   if (!v) return COHORT_PROMISE;
