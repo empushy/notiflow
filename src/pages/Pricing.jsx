@@ -26,8 +26,9 @@ import {
   planCards,
   planMailto,
   shownPlans,
+  TEST_KEY_REPLY,
 } from "../utils/pricingPlans.js";
-import { ACADEMIC_PRICES, API_PRICES, RUN4_WEB, BULK_COVERAGE, CUSTOM_DATA_KIT, GUIDE, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../flags.js";
+import { ACADEMIC_PRICES, API_PRICES, RUN4_WEB, RUN5_WEB, BULK_COVERAGE, CUSTOM_DATA_KIT, GUIDE, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../flags.js";
 
 const { columns: PLAN_COLUMNS, rows: PLAN_ROWS } = shownPlans(PRICING_CUSTOM_PLANS);
 
@@ -361,6 +362,7 @@ function Pricing() {
               <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow API test key")}`} className={btn.link}>
                 Ask for a test key
               </a>
+              {RUN5_WEB ? <span data-test-key-reply>{" "}{TEST_KEY_REPLY}</span> : null}
             </p>
           ) : null}
           <p>

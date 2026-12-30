@@ -1,7 +1,7 @@
 // "Do you track my rivals?" (/coverage; VITE_FEATURE_COVERAGE_CHECK, default off). API: /web/coverage (its own flag).
 // The API answers yes/no, the channels and the month each starts; never a total or a count. Pure helpers + fetches,
 // so node --test can import this file.
-import { EMAIL_ADDING, RUN4_WEB } from "../flags.js";
+import { EMAIL_ADDING, EMAIL_LIVE, RUN4_WEB } from "../flags.js";
 
 // Run 4 (Aoife, EMAIL_ADDING; growth REPLY-2026-12-30-run4-growth B1): brands on the email capture list. While a brand
 // has no email channel yet, /coverage and the bulk table say "Email: being added". Each entry drops itself 30 days
@@ -17,12 +17,40 @@ const slugOf = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g
 export function emailBeingAdded(brand, now = Date.now()) {
   if (!EMAIL_ADDING || !brand) return false;
   if ((brand.channels || []).some((c) => c.channel === "email")) return false;
+  // run 5 item 8 (EMAIL_LIVE): the API's own word wins when it sends one (CONTRACT-2026-12-30-run5 W2)
+  if (EMAIL_LIVE && EMAIL_STATUSES.includes(brand.email_status)) return brand.email_status === "collecting";
   const keys = [slugOf(brand.slug), slugOf(brand.name)];
   const hit = EMAIL_BEING_ADDED.find((e) => e.slugs.some((s) => keys.includes(s)));
   if (!hit) return false;
   return now < Date.parse(`${hit.since}T00:00:00Z`) + EMAIL_ADDING_DAYS * 86400000;
 }
 export const emailAddingLine = (name) => `We're adding ${name}'s email now. Its push figures are live today.`;
+
+// Run 5 item 8 (EMAIL_LIVE): one email word per tracked brand, the same on /coverage, the bulk table and the CSV.
+//   live        the brand has an email channel (its month shows instead)
+//   collecting  capture is running, figures not shown yet: "Being added" (the API's email_status, else the list above)
+//   none        no email for this brand yet: "Not tracked yet" (never a bare dash next to another brand's "Being added")
+export const EMAIL_STATUSES = ["live", "collecting", "none"];
+export const EMAIL_WORDS = { collecting: "Being added", none: "Not tracked yet" };
+export function emailStatus(brand, now = Date.now()) {
+  if (!brand) return "none";
+  if ((brand.channels || []).some((c) => c?.channel === "email")) return "live";
+  if (EMAIL_LIVE && EMAIL_STATUSES.includes(brand.email_status)) return brand.email_status;
+  return emailBeingAdded(brand, now) ? "collecting" : "none";
+}
+export const EMAIL_NONE_LINE = "Email: not tracked yet. Its push figures are live today.";
+
+// Aoife (run 5, RUN5_WEB): Primark / Penneys and Brown Thomas say plainly when their full pages start. The date is the
+// API's preview end (until_label) when it sends one, else 23 Feb 2027 (12 weeks after their 1 Dec 2026 start).
+const FULL_PAGE_SLUGS = ["primark", "penneys", "brown-thomas", "brownthomas"];
+export const FULL_PAGE_FALLBACK = "23 Feb 2027";
+export function fullPageLine(brand) {
+  if (!brand) return "";
+  const keys = [slugOf(brand.slug), slugOf(brand.name)];
+  if (!FULL_PAGE_SLUGS.some((s) => keys.includes(s))) return "";
+  const pre = (brand.channels || []).find((c) => c?.preview && c.until_label);
+  return `Full brand pages for ${brand.name} start ${pre ? pre.until_label : FULL_PAGE_FALLBACK}.`;
+}
 
 export const MARKETS = [
   ["IE", "Ireland"], ["GB", "United Kingdom"], ["FR", "France"], ["DE", "Germany"], ["ES", "Spain"], ["IT", "Italy"],

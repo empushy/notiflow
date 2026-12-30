@@ -25,6 +25,8 @@ const READINESS = {
   live: { word: "Live", ...COVERAGE_STYLES.good },
   thin: { word: "Thin history: market view", ...COVERAGE_STYLES.partial },
   soon: { word: "Coming soon", ...COVERAGE_STYLES.none },
+  // Run 5 (EMAIL_LIVE): push brands tracked, market push figures not built yet (API /web/explore/markets push.status)
+  tracked: { word: "Brands tracked", ...COVERAGE_STYLES.partial },
 };
 
 export function ReadinessChip({ status }) {

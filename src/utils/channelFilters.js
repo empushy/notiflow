@@ -25,7 +25,7 @@ export const SECTOR_NAMES = {
   // into Lifestyle & health, sport is Sport, experiences are Travel & experiences
   retail: "Shopping & beauty", news: "News & weather", finance: "Finance", travel: "Travel & experiences", food: "Food & drink",
   games: "Games", health: "Lifestyle & health", lifestyle: "Lifestyle & health", books: "Books & comics", education: "Education",
-  sport: "Sport", tools: "Tools", social: "Social", streaming: "Entertainment & video", other: "Other",
+  sport: "Sport", sports: "Sport", tools: "Tools", social: "Social", streaming: "Entertainment & video", other: "Other",
 };
 export const LANGUAGE_NAMES = {
   en: "English", fr: "French", es: "Spanish", it: "Italian", de: "German", nl: "Dutch", pt: "Portuguese",
@@ -106,4 +106,40 @@ export function notAppliedLine(block) {
   const rows = block?.not_applied || [];
   if (!rows.length) return "";
   return rows.map((r) => `${r.filter[0].toUpperCase()}${r.filter.slice(1)} not applied: ${r.reason}.`).join(" ");
+}
+
+// Run 5 items 4 + 5 (RUN5_WEB): Explore > Email's sector list IS the one canonical market list (GET
+// /web/explore/markets, the list Trending and Mentions use): one option per market, under the market's name and in its
+// order, the value its canonical key (the API folds every alias, e.g. lifestyle covers health and fitness). A market
+// whose email is not live is listed "coming soon" (disabled). Web push is a channel, never a sector. canon = null (list
+// not loaded): the shared names, one option per name (no "Lifestyle & health" twice).
+export function emailCanonSectors(canon = null, names = SECTOR_NAMES) {
+  if (Array.isArray(canon) && canon.length) {
+    const out = [];
+    const seen = new Set();
+    for (const m of canon) {
+      const key = String(m?.key || "").toLowerCase();
+      if (!key || key === "web" || seen.has(key)) continue;
+      seen.add(key);
+      const live = m.email ? !!m.email.live : !!m.live;
+      out.push({ key, label: m.label || names[key] || key, soon: !live, keys: [key, ...(m.aliases || []), ...((m.email && m.email.keys) || [])].map((k) => String(k).toLowerCase()) });
+    }
+    return out;
+  }
+  const out = [];
+  const labels = new Set();
+  for (const [key, label] of Object.entries(names)) {
+    if (key === "other" || labels.has(label)) continue;
+    labels.add(label);
+    out.push({ key, label, soon: false, keys: [key, ...Object.entries(SECTOR_ALIASES).filter(([, v]) => v === key).map(([k]) => k)] });
+  }
+  return out;
+}
+
+// The option a sector in the URL belongs to ("health" -> "lifestyle"), so the picker shows the market it opened.
+export function emailSectorValue(sector, options = []) {
+  const k = String(sector || "all").toLowerCase();
+  if (k === "all") return "all";
+  const hit = options.find((o) => o.key === k) || options.find((o) => (o.keys || []).includes(k));
+  return hit ? hit.key : k;
 }

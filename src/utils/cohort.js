@@ -45,6 +45,35 @@ export function fewLine(channel) {
 export const FEW_EMAIL_WHEN = "Fewer than 5 brands here send enough email for a send-time chart.";
 export const FEW_EMAIL_DEPTH = "Fewer than 5 brands here state a % off in email.";
 
+// Run 5 items 2 + 3 (RUN5_WEB). One layout rule for the cohort charts, from the answer alone:
+//   item 3: a figure OR its "Fewer than 5 brands" line, never both ("Emails stating a % off 45%" sat right above
+//           "Fewer than 5 brands here state a % off in email": the depth note now shows only when there is no % figure);
+//   item 2: when push is under 5 brands but the market view is there, push is said ONCE, at the top, with the market's
+//           chart under an honest label (until the group reaches 5 brands on push), instead of the same line in every
+//           section. Nothing poolable across channels exists in the answer, so the "pooled" view is the market's.
+// on = false: the run 4 layout (every flag off reproduces it).
+export function cohortLayout(v, on = true) {
+  const few = new Set((v && v.few) || []);
+  const push = v?.push || null;
+  const email = v?.email || null;
+  const mv = v?.push_market_view || null;
+  const pushFew = !push && few.has("push");
+  const emailFew = !email && few.has("email");
+  const emailOfferFigure = !!email?.offers && email.offers.percent_share != null;
+  const depthFew = !!email && !email.offers?.depth && !!email.offers?.depth_few && (!on || !emailOfferFigure);
+  const pooled = on && pushFew && !emailFew && !!mv;
+  return {
+    pushFew, emailFew, pooled, depthFew, emailOfferFigure,
+    pushFewInSections: pushFew && !pooled,     // the per-section push line (run 4) unless said once at the top
+    marketViewBottom: !push && !!mv && !pooled,
+  };
+}
+
+export function pooledLine(marketKey) {
+  const m = marketLabel(marketKey);
+  return `Fewer than 5 brands in this group use push, so push shows the typical ${m} brand until the group reaches 5. Email below is this group's own.`;
+}
+
 // "at least 6%" for a games share that counts the games offer head (run 4 item 12: a lower bound)
 export function offerPct(share, atLeast) {
   const p = pct(share);

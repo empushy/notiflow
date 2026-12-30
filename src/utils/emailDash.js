@@ -215,3 +215,48 @@ export function publicDayparts(d) {
 // Words this page must never use (capture method; decision 50 / spec section 0). Tested over the page sources.
 export const BANNED_WORDS = [/\bphones?\b/i, /\bdevices?\b/i, /emulator/i, /\bPi\b/, /\bpanel\b/i, /monitored/i, /collector/i,
   /\bobserved\b/i, /\bcollection\b/i, /captur/i, /scrap/i, /open rate/i, /click rate/i, /not enough data/i];
+
+// Run 5 (EMAIL_LIVE, Kieran "email should be live in API and web app"): signed out, the market-level offers and
+// subject-line teasers (GET /web/email/mix and /subjects at the default look-back, all markets or one of FR / ES / IT /
+// BE, CONTRACT-2026-12-30-run5 W1). Each answer is { ok, data } or { code } ("sign_up" 401 keeps the account gate,
+// "off" 404 or any other failure hides the block). Pure: the shapes in, the rows to draw out, or null.
+const validRows = (rows) =>
+  (Array.isArray(rows) ? rows : []).filter((r) => r && r.label && Number.isFinite(r.share) && r.share >= 0 && r.share <= 1);
+const validShare = (x) => Number.isFinite(x) && x >= 0 && x <= 1;
+
+export function teaserMixSubjects(mix, subjects) {
+  const m = mix && typeof mix === "object" ? mix : null;
+  const s = subjects && typeof subjects === "object" ? subjects : null;
+  if (!m && !s) return null;
+  const offers = m?.ready && validShare(m.percent_share)
+    ? { share: m.percent_share, depth: validRows(m.depth), upto: validShare(m.upto_share) ? m.upto_share : null }
+    : null;
+  const feats = s?.ready ? validRows(s.features) : [];
+  const subj = s?.ready && (feats.length || s.typical_length)
+    ? { features: feats, length: s.typical_length || "", preheader: validShare(s.preheader_share) ? s.preheader_share : null }
+    : null;
+  const notReady = !offers && !subj && (m?.ready === false || s?.ready === false);
+  if (!offers && !subj && !notReady) return null;
+  return { offers, subjects: subj, notReady, window: windowText({ from: (m || s)?.from, to: (m || s)?.to }) };
+}
+
+// One line for a teaser: "27% of a typical brand's emails state a % off; most subject lines run 31 to 50 characters."
+export function teaserLine(t) {
+  if (!t || t.notReady) return null;
+  const bits = [];
+  if (t.offers) bits.push(`${share(t.offers.share)} of a typical brand's emails state a % off`);
+  if (t.subjects?.length) bits.push(`most subject lines run ${withUnit(lower(t.subjects.length))}`);
+  if (!bits.length) return null;
+  const s = bits.join("; ");
+  return `${s.charAt(0).toUpperCase()}${s.slice(1)}.`;
+}
+
+export const NOT_READY_LINE = "Not enough brands in this cut yet.";
+
+// The public mix + subjects for one cut ({market, sector}); never throws.
+export async function fetchPublicMixSubjects(apiUrl, cut = {}, { fetchImpl = globalThis.fetch } = {}) {
+  const filters = { market: cut.market || "all", sector: cut.sector || "all", window: DEFAULT_WINDOW };
+  const one = (api) => fetchEmailView(apiUrl, api, filters, { fetchImpl }).then((data) => ({ ok: true, data }), (e) => ({ code: e?.code || "retry" }));
+  const [mix, subjects] = await Promise.all([one("mix"), one("subjects")]);
+  return { mix, subjects, teaser: teaserMixSubjects(mix.data, subjects.data), gated: mix.code === "sign_up" && subjects.code === "sign_up" };
+}
