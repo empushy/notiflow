@@ -170,3 +170,17 @@ test("Explore > Email wires the public teasers and the canonical sector list", (
   assert.match(e, /data-country-offers/);
   assert.match(e, /\(coming soon\)/);
 });
+
+test("api contract s4: being_added maps to Being added, none to Not tracked yet", async () => {
+  const { apiEmailStatus } = await import("./utils/coverage.js");
+  assert.equal(apiEmailStatus({ email_status: "being_added" }), "collecting");
+  assert.equal(apiEmailStatus({ email_status: "none" }), "none");
+  assert.equal(apiEmailStatus({}), null);
+  assert.equal(emailStatus({ slug: "boots", name: "Boots", channels: [{ channel: "mobile_push" }], email_status: "being_added" }, JAN), "collecting");
+  assert.equal(emailStatus({ slug: "zara", name: "Zara", channels: [{ channel: "mobile_push" }], email_status: "none" }, JAN), "none");
+});
+
+test("markets s6: email.status coming_soon is a disabled email option", () => {
+  const opts = emailCanonSectors([{ key: "sports", label: "Sport", email: { live: true, status: "coming_soon" } }, { key: "retail", label: "Shopping & beauty", email: { live: true, status: "live" } }]);
+  assert.deepEqual(opts.map((o) => [o.key, o.soon]), [["sports", true], ["retail", false]]);
+});

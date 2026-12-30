@@ -121,7 +121,7 @@ export function emailCanonSectors(canon = null, names = SECTOR_NAMES) {
       const key = String(m?.key || "").toLowerCase();
       if (!key || key === "web" || seen.has(key)) continue;
       seen.add(key);
-      const live = m.email ? !!m.email.live : !!m.live;
+      const live = m.email ? !!m.email.live && m.email.status !== "coming_soon" : !!m.live;
       out.push({ key, label: m.label || names[key] || key, soon: !live, keys: [key, ...(m.aliases || []), ...((m.email && m.email.keys) || [])].map((k) => String(k).toLowerCase()) });
     }
     return out;

@@ -136,3 +136,11 @@ test("pages wire the run 5 helpers behind RUN5_WEB", () => {
   assert.match(src("./components/explore/FilterBar.jsx"), /withCanonSoon\(pickerMarkets\(markets\), canon\)/);
   assert.match(src("./components/explore/MarketTeaser.jsx"), /niceIndexAxis\(rows\)/);
 });
+
+test("api contract s10: fading[] joins Past their peak once; lookback weeks feed the note", async () => {
+  const { mentionSections, noveltyNote } = await import("./utils/trending.js");
+  const out = mentionSections({ top: [{ entity_id: "a", status: "fading" }, { entity_id: "b" }], rising: [], fading: [{ entity_id: "a", status: "fading" }, { entity_id: "c", status: "fading" }] });
+  assert.deepEqual(out.past.map((e) => e.entity_id), ["a", "c"]);
+  assert.deepEqual(out.top.map((e) => e.entity_id), ["b"]);
+  assert.match(noveltyNote({ lookback: { weeks: 8 } }), /8 weeks/);
+});

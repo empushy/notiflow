@@ -18,7 +18,7 @@ export function emailBeingAdded(brand, now = Date.now()) {
   if (!EMAIL_ADDING || !brand) return false;
   if ((brand.channels || []).some((c) => c.channel === "email")) return false;
   // run 5 item 8 (EMAIL_LIVE): the API's own word wins when it sends one (CONTRACT-2026-12-30-run5 W2)
-  if (EMAIL_LIVE && EMAIL_STATUSES.includes(brand.email_status)) return brand.email_status === "collecting";
+  if (EMAIL_LIVE && apiEmailStatus(brand)) return apiEmailStatus(brand) === "collecting";
   const keys = [slugOf(brand.slug), slugOf(brand.name)];
   const hit = EMAIL_BEING_ADDED.find((e) => e.slugs.some((s) => keys.includes(s)));
   if (!hit) return false;
@@ -31,11 +31,17 @@ export const emailAddingLine = (name) => `We're adding ${name}'s email now. Its 
 //   collecting  capture is running, figures not shown yet: "Being added" (the API's email_status, else the list above)
 //   none        no email for this brand yet: "Not tracked yet" (never a bare dash next to another brand's "Being added")
 export const EMAIL_STATUSES = ["live", "collecting", "none"];
+// The API's word (CONTRACT-2026-12-30-run5 s4: live | being_added | none), as one of EMAIL_STATUSES; null when absent.
+export function apiEmailStatus(brand) {
+  const v = String(brand?.email_status || "").toLowerCase();
+  if (v === "being_added") return "collecting";
+  return EMAIL_STATUSES.includes(v) ? v : null;
+}
 export const EMAIL_WORDS = { collecting: "Being added", none: "Not tracked yet" };
 export function emailStatus(brand, now = Date.now()) {
   if (!brand) return "none";
   if ((brand.channels || []).some((c) => c?.channel === "email")) return "live";
-  if (EMAIL_LIVE && EMAIL_STATUSES.includes(brand.email_status)) return brand.email_status;
+  if (EMAIL_LIVE && apiEmailStatus(brand)) return apiEmailStatus(brand);
   return emailBeingAdded(brand, now) ? "collecting" : "none";
 }
 export const EMAIL_NONE_LINE = "Email: not tracked yet. Its push figures are live today.";

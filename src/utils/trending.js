@@ -270,7 +270,7 @@ export function servedRangeText(data, windowKey = "week") {
   return lab ? `${lab}: ${range}` : range;
 }
 export function noveltyNote(data) {
-  const n = Number(data?.novelty_window_weeks);
+  const n = Number(data?.lookback?.weeks ?? data?.novelty_window_weeks);   // api run 5 s10 sends lookback {start, end, weeks}
   return Number.isFinite(n) && n > 0 ? `New means not used in any brand message in the ${n} weeks before.` : "";
 }
 
@@ -281,7 +281,9 @@ const steady = (e) => (e && !e.status ? { ...e, status: "steady", status_label: 
 export function mentionSections(g) {
   const top = (g?.top || []).filter(Boolean).map(steady);
   const shownTop = top.filter((e) => e.status !== "fading");
-  const past = top.filter((e) => e.status === "fading");
+  const pastIds = new Set();
+  const past = [...top.filter((e) => e.status === "fading"), ...(g?.fading || []).filter(Boolean)]   // api run 5 s10 fading[]
+    .filter((e) => !pastIds.has(e.entity_id) && pastIds.add(e.entity_id));
   const seen = new Set(top.map((e) => e.entity_id));
   const rising = (g?.rising || []).filter((e) => e && !seen.has(e.entity_id) && e.status !== "fading").map(steady);
   return { top: shownTop, rising, past };

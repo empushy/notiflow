@@ -148,7 +148,7 @@ export function canonicalOptions(apiMarkets, { channel = "push" } = {}) {
     const key = norm(m?.key);
     if (!key || key === WEB_MARKET_KEY) continue;
     const pushLive = !!m?.push?.live;
-    const emailLive = !!m?.email?.live;
+    const emailLive = !!m?.email?.live && m?.email?.status !== "coming_soon";
     const live = channel === "email" ? emailLive : channel === "any" ? pushLive || emailLive : pushLive;
     const statusLine = channel === "email" ? (emailLive ? "" : "Email figures start once enough brands send") : pushLive ? "" : m?.push?.status_line || "";
     out.push({

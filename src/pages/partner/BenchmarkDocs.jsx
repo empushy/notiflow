@@ -89,12 +89,15 @@ const BENCH_EXAMPLES = [
   },
 ];
 
-// Run 5 (EMAIL_LIVE): the brand answer's email block, field for field as GET /bench/v1/brands/{name} sends it today
-// (api services/bench_brands.email_block = the sample-brand email shape). Made-up values. Schema line: BENCH_SCHEMA.
+// Run 5 (EMAIL_LIVE): the brand answer's email block as schema 1.6 sends it (CONTRACT-2026-12-30-run5 s2 + s5; api
+// services/bench_brands.email_block = the sample-brand email shape plus status / condition / expected_from). Made-up
+// values. Schema line: BENCH_SCHEMA.
 export const BENCH_SCHEMA = EMAIL_LIVE ? "1.6" : "1.5";
 const EMAIL_BLOCK = EMAIL_LIVE
   ? `"email": {
-    "ready": true, "window": "4w", "from": "2026-12-02", "to": "2026-12-29", "timezone": "UTC",
+    "status": "live", "ready": true, "condition": "...", "expected_from": null,
+    "window": "4w", "from": "2026-12-02", "to": "2026-12-29",
+    "timezone": "local", "hours_basis": "market_local", "timezone_label": "each sender's local time",
     "busiest_hour": 9,
     "dayparts": [ { "label": "Morning (6-12)", "share": 0.6 }, { "label": "Afternoon (12-18)", "share": 0.4 } ],
     "offer_share": 0.1, "offer_depth": "50% or more",
@@ -469,11 +472,14 @@ export default function BenchmarkDocs() {
               same window; <code>/compare</code> answers with <code>value_index</code> on the same scale).
               {EMAIL_LIVE ? (
                 <>
-                  {" "}New in 1.6: brand answers carry an <code>email</code> block for brands we track by email
-                  (<code>dayparts</code>, <code>busiest_hour</code>, <code>offer_share</code>, <code>offer_depth</code> band,{" "}
-                  <code>cadence</code> band and subject-line <code>traits</code>, all shares or bands). A brand whose email is
-                  still being added answers <code>{'"email": { "ready": false }'}</code>; a brand with no email answers{" "}
-                  <code>{'"email": null'}</code>.
+                  {" "}New in 1.6: brand answers always carry an <code>email</code> object. <code>status</code> is{" "}
+                  <code>live</code>, <code>being_added</code> (being added now;{" "}
+                  <code>expected_from</code> gives the date its figures should start) or <code>none</code>; <code>condition</code> says what figures
+                  need. When <code>ready</code> is true it adds <code>dayparts</code>, <code>busiest_hour</code>,{" "}
+                  <code>offer_share</code>, the <code>offer_depth</code> band, the <code>cadence</code> band and subject-line{" "}
+                  <code>traits</code>, all shares or bands. Email hours are each market's local time (<code>timezone_label</code>).
+                  Markets list their email status, and <code>/bench/v1/email/&#123;sector&#125;?market=FR</code> gives one
+                  country.
                 </>
               ) : null}
             </li>
