@@ -9,7 +9,7 @@
 //                  "paid"); weekly brief (/watch/brief). Sale notices are not live: "Coming soon" only (R4).
 //   Custom         more than five brands, the data itself, paid API access: by email, no published price.
 // CSV (audit 2026-12-29 row 20): free downloads a top-3 CSV of what it sees; Watchlist the full CSV (CSV_TIERS).
-import { API_PRICES, BRAND_API } from "../flags.js";
+import { API_PRICES, BRAND_API, RUN5_WEB } from "../flags.js";
 
 export const CSV_TIERS = "Free: top-3 CSV. Watchlist: full CSV.";
 // Pure data (node --test reads it; src/pricingTable.test.mjs). Pricing.jsx renders these strings, so the same
@@ -164,7 +164,11 @@ export const TEACHING_INTRO = "For digital and CRM marketing modules. Real push 
 export const TEACHING_CONTENTS = [
   ["Cases.", "Ready-to-teach cases on real retail seasons, starting with \"Black Friday on the lock screen\". Real example pushes, charts on timing, offers and copy, and a confidence interval on every headline. Some headlines fail the test, which is the point. New cases as we release them."],
   ["A class dataset each term.", "Daily market-level shares, indices and medians. No brands, no message text, no personal data. Opens in Excel, R or Python."],
-  ["A dataset cut for your module.", "One market and country of your choice, daily figures, 2023 to now."],
+  // Run 5 item 20 (RUN5_WEB): the real coverage, from the Methodology eras (archive benchmark Jan 2025 to Apr 2026, a
+  // marked gap, live since mid-October 2026; the early archive has no usable clock times).
+  ["A dataset cut for your module.", RUN5_WEB
+    ? "One market of your choice (a country cut where the data allows): daily figures for January 2025 to April 2026 and from mid-October 2026 on, with the gap between them marked. The early archive (October 2020 to October 2024, no clock times) on request."
+    : "One market and country of your choice, daily figures, 2023 to now."],
   ["Teaching notes.", "A 60-minute session plan, learning outcomes, model answers and an optional dataset exercise, kept up to date."],
   ["Dissertation data.", "Aggregate datasets for your MSc students, on request."],
   ["A guest session.", "45 minutes online with your class, once a year."],

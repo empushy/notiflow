@@ -512,7 +512,7 @@ export const GUIDE_SECTIONS = [
         what: "What a Watchlist customer sees for a rival, from a fixed, dated snapshot, in several markets.",
         how: "Open a sample and switch market with the pills at the top.",
         value: "Judge the product on real brands before paying.",
-        example: "The retail sample shows Zara; the games sample shows Woodoku; news shows RTÉ News.",
+        example: "The retail sample shows Zara; the games sample shows F1 Clash; news shows RTÉ News.",
       },
       {
         id: "sample-brief",

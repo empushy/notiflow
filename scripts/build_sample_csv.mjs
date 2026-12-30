@@ -37,11 +37,11 @@ const cell = (v) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-// Run 4: run4-web order first (Fishdom replaces Woodoku), then the extra brands from persona run 4 items 20 + Marco
+// Run 4: run4-web order first (Fishdom replaced Woodoku; run 5, Jonas: Fishdom was thin, F1 Clash leads games), then the extra brands from persona run 4 items 20 + Marco
 // (api engineer/run4-api-1230). Market names are the one market list (api market_keys).
-export const BRAND_SAMPLES = [["news", "rte-news"], ["games", "fishdom"], ["retail", "etsy"],
-  ["retail", "zara"], ["games", "f1-clash"], ["short-drama", "dramabox"], ["beauty", "lookfantastic"],
-  ["experiences", "fever"], ["fitness", "female-workout"]];
+export const BRAND_SAMPLES = [["news", "rte-news"], ["games", "f1-clash"], ["retail", "etsy"],
+  ["retail", "zara"], ["short-drama", "dramabox"], ["beauty", "lookfantastic"],
+  ["experiences", "fever"], ["fitness", "fitness-coach"], ["fitness", "female-workout"]];
 export const EMAIL_BRAND_SAMPLES = [["experiences", "wonderbox"], ["experiences", "smartbox"]];
 
 // All-market email day-part shares, from the snapshot the /sample pages use.

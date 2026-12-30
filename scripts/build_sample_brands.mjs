@@ -41,24 +41,26 @@ const MARKETS = {
   games: {
     label: "Games",
     market_label: "Games",
-    // run 3 (Jonas): a match-3 title first.
+    // run 3 (Jonas): a match-3 title first. Run 5 (Jonas): Fishdom pushed on under half the days (thin); the best
+    // covered games brand with varied days and quotable pushes (F1 Clash) leads, Woodoku second.
     brands: [
-      ["Fishdom", "fishdom"],
-      ["Woodoku", "woodoku"],
       ["F1 Clash", "f1-clash"],
+      ["Woodoku", "woodoku"],
     ],
   },
   fitness: {
     label: "Fitness",
     market_label: "Lifestyle & health",
-    // run 3 (Rachel): a retention-led workout plan app first.
+    // run 3 (Rachel): a retention-led workout plan app first. Run 5 item 18: Female Workout's pushes are all built from
+    // the person's own progress (never quoted), so a coaching app with quotable pushes (Fitness Coach) leads.
     brands: [
+      ["Fitness Coach", "fitness-coach"],
       ["Female Workout", "female-workout"],
       ["Step Counter - Pedometer", "step-counter-pedometer", "Step Counter"],
     ],
   },
   experiences: {
-    label: "Experiences",
+    label: "Travel & experiences",
     market_label: "Travel & experiences",
     email_label: "Travel & experiences",
     // run 3 (Claire): gift boxes by email (email only: no push sections); run 4: Wonderbox opens the sample.

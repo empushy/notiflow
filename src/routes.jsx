@@ -38,6 +38,7 @@ import {
   TRENDING,
   MENTIONS,
   GUIDE,
+  RUN5_WEB,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -78,7 +79,8 @@ export const ROUTES = [
 
   // Flag-gated public pages (off at launch)
   { path: "/this-week", flag: PUSH_PAGES, Page: page(() => import("./pages/push/ThisWeek")) },
-  { path: "/brand/:slug", flag: PUSH_PAGES, Page: page(() => import("./pages/push/BrandPushes")) },
+  // Run 5 item 9 (RUN5_WEB): /brand/:slug moved to /watch/:slug (PARAM_REDIRECTS); the old retail-only page is retired.
+  { path: "/brand/:slug", flag: PUSH_PAGES && !RUN5_WEB, Page: page(() => import("./pages/push/BrandPushes")) },
   { path: "/alerts", flag: PUSH_ALERTS, Page: page(() => import("./pages/push/Alerts")) },
   { path: "/state-of-push", flag: STATE_OF_PUSH, muted: true, Page: page(() => import("./pages/StateOfPush")) },
   { path: "/partner/benchmark-api", flag: PARTNER_KIT, muted: true, Page: page(() => import("./pages/partner/BenchmarkDocs")) },
@@ -144,6 +146,8 @@ export const REDIRECTS = [
   { from: "/signin", to: "/auth" },
   { from: "/signup", to: "/auth" },
   { from: "/account", to: "/settings/account" }, // audit 2026-12-29 row 25: /account was a 404
+  // Run 5 item 9: the licence's short URLs (both spellings) land on the data licence.
+  ...(RUN5_WEB ? ["/licence", "/license"].map((from) => ({ from, to: DATA_LICENCE ? "/terms/data" : "/terms" })) : []),
   ...(SAMPLE_BRAND_PAGE ? [{ from: "/sample", to: "/sample/retail" }] : []),
   { from: "/campaign_insights", to: CAMPAIGN_INSIGHTS ? "/campaign-insights" : "/explore" },
   ...(CAMPAIGN_INSIGHTS ? [] : [{ from: "/campaign-insights", to: "/explore" }]),
@@ -155,6 +159,10 @@ export const REDIRECTS = [
       ]
     : ["/tracker", "/tracker/digest", "/tracker/copy-check"].map((from) => ({ from, to: WATCHLIST ? "/watch" : "/pricing" }))),
 ];
+
+// Redirects that keep a path parameter: App.jsx renders <Navigate> to to(params). Run 5 item 9: /brand/<slug> ->
+// /watch/<slug> (the old page said "Brand pages cover retail brands"; /watch covers every market).
+export const PARAM_REDIRECTS = RUN5_WEB ? [{ from: "/brand/:slug", to: ({ slug }) => `/watch/${encodeURIComponent(slug || "")}` }] : [];
 
 // Moved in decision 33 (structure B). These keep the query string and map params (App.jsx renders <Moved />, which
 // asks nav.js movedTarget): /home, /watchlist(/:slug), /brand-insights(?brand=), /search(?q=), /tools.

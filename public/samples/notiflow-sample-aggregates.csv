@@ -127,38 +127,45 @@ mobile push,News & weather,triggers_share,last 4 weeks,0.04,share of pushes: Eve
 mobile push,News & weather,tone_points,last 4 weeks,15,tone preview in 5-point steps: Alert,RTÉ News
 mobile push,News & weather,tone_points,last 4 weeks,5,tone preview in 5-point steps: Awareness,RTÉ News
 mobile push,News & weather,tone_points,last 4 weeks,5,tone preview in 5-point steps: Informative,RTÉ News
-mobile push,Games,daily_index,2026-12-01,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-03,154,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-04,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-05,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-06,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-07,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-08,77,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-09,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-10,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-11,731,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-12,192,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-13,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-14,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-15,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-16,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-17,192,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-18,38,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-19,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-20,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-21,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-22,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-23,308,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-24,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-25,769,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-26,423,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-27,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,daily_index,2026-12-28,0,"index, 100 = the brand's own average day",Fishdom
-mobile push,Games,days_with_a_push,last 4 weeks,0.32,share of days with at least one push,Fishdom
-mobile push,Games,busiest_hour,last 4 weeks,13,"hour of day, Irish time",Fishdom
-mobile push,Games,context_share,last 4 weeks,0.05,share of pushes: Activity,Fishdom
-mobile push,Games,tone_points,last 4 weeks,100,tone preview in 5-point steps: Excitement,Fishdom
+mobile push,Games,daily_index,2026-12-01,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-03,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-04,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-05,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-06,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-07,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-08,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-09,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-10,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-11,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-12,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-13,316,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-14,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-15,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-16,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-17,316,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-18,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-19,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-20,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-21,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-22,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-23,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-24,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-25,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-26,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-27,158,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,daily_index,2026-12-28,0,"index, 100 = the brand's own average day",F1 Clash
+mobile push,Games,days_with_a_push,last 4 weeks,0.61,share of days with at least one push,F1 Clash
+mobile push,Games,busiest_hour,last 4 weeks,19,"hour of day, Irish time",F1 Clash
+mobile push,Games,context_share,last 4 weeks,0.26,share of pushes: Time,F1 Clash
+mobile push,Games,context_share,last 4 weeks,0.21,share of pushes: Activity,F1 Clash
+mobile push,Games,context_share,last 4 weeks,0.05,share of pushes: Event,F1 Clash
+mobile push,Games,triggers_share,last 4 weeks,0.68,share of pushes: Time-based,F1 Clash
+mobile push,Games,triggers_share,last 4 weeks,0.21,share of pushes: Limited Timeframe,F1 Clash
+mobile push,Games,triggers_share,last 4 weeks,0.05,share of pushes: Promotion,F1 Clash
+mobile push,Games,tone_points,last 4 weeks,55,tone preview in 5-point steps: Urgency,F1 Clash
+mobile push,Games,tone_points,last 4 weeks,35,tone preview in 5-point steps: FOMO,F1 Clash
+mobile push,Games,tone_points,last 4 weeks,10,tone preview in 5-point steps: Reward-based,F1 Clash
 mobile push,Shopping & beauty,daily_index,2026-12-01,120,"index, 100 = the brand's own average day",Etsy
 mobile push,Shopping & beauty,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",Etsy
 mobile push,Shopping & beauty,daily_index,2026-12-03,120,"index, 100 = the brand's own average day",Etsy
@@ -237,45 +244,6 @@ mobile push,Shopping & beauty,triggers_share,last 4 weeks,0.1,share of pushes: T
 mobile push,Shopping & beauty,tone_points,last 4 weeks,40,tone preview in 5-point steps: Curiosity,Zara
 mobile push,Shopping & beauty,tone_points,last 4 weeks,20,tone preview in 5-point steps: Urgency,Zara
 mobile push,Shopping & beauty,tone_points,last 4 weeks,10,tone preview in 5-point steps: Excitement,Zara
-mobile push,Games,daily_index,2026-12-01,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-03,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-04,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-05,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-06,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-07,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-08,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-09,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-10,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-11,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-12,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-13,316,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-14,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-15,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-16,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-17,316,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-18,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-19,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-20,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-21,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-22,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-23,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-24,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-25,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-26,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-27,158,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,daily_index,2026-12-28,0,"index, 100 = the brand's own average day",F1 Clash
-mobile push,Games,days_with_a_push,last 4 weeks,0.61,share of days with at least one push,F1 Clash
-mobile push,Games,busiest_hour,last 4 weeks,19,"hour of day, Irish time",F1 Clash
-mobile push,Games,context_share,last 4 weeks,0.26,share of pushes: Time,F1 Clash
-mobile push,Games,context_share,last 4 weeks,0.21,share of pushes: Activity,F1 Clash
-mobile push,Games,context_share,last 4 weeks,0.05,share of pushes: Event,F1 Clash
-mobile push,Games,triggers_share,last 4 weeks,0.68,share of pushes: Time-based,F1 Clash
-mobile push,Games,triggers_share,last 4 weeks,0.21,share of pushes: Limited Timeframe,F1 Clash
-mobile push,Games,triggers_share,last 4 weeks,0.05,share of pushes: Promotion,F1 Clash
-mobile push,Games,tone_points,last 4 weeks,55,tone preview in 5-point steps: Urgency,F1 Clash
-mobile push,Games,tone_points,last 4 weeks,35,tone preview in 5-point steps: FOMO,F1 Clash
-mobile push,Games,tone_points,last 4 weeks,10,tone preview in 5-point steps: Reward-based,F1 Clash
 mobile push,Entertainment & video,daily_index,2026-12-01,0,"index, 100 = the brand's own average day",DramaBox
 mobile push,Entertainment & video,daily_index,2026-12-02,90,"index, 100 = the brand's own average day",DramaBox
 mobile push,Entertainment & video,daily_index,2026-12-03,38,"index, 100 = the brand's own average day",DramaBox
@@ -384,6 +352,43 @@ mobile push,Travel & experiences,triggers_share,last 4 weeks,0.11,share of pushe
 mobile push,Travel & experiences,tone_points,last 4 weeks,55,tone preview in 5-point steps: Urgency,Fever
 mobile push,Travel & experiences,tone_points,last 4 weeks,20,tone preview in 5-point steps: Invitation,Fever
 mobile push,Travel & experiences,tone_points,last 4 weeks,10,tone preview in 5-point steps: Encouragement,Fever
+mobile push,Lifestyle & health,daily_index,2026-12-01,429,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-02,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-03,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-04,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-05,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-06,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-07,429,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-08,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-09,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-10,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-11,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-12,429,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-13,429,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-14,429,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-15,429,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-16,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-17,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-18,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-19,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-20,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-21,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-22,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-23,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-24,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-25,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-26,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-27,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,daily_index,2026-12-28,0,"index, 100 = the brand's own average day",Fitness Coach
+mobile push,Lifestyle & health,days_with_a_push,last 4 weeks,0.21,share of days with at least one push,Fitness Coach
+mobile push,Lifestyle & health,busiest_hour,last 4 weeks,20,"hour of day, Irish time",Fitness Coach
+mobile push,Lifestyle & health,context_share,last 4 weeks,0.29,share of pushes: Event,Fitness Coach
+mobile push,Lifestyle & health,context_share,last 4 weeks,0.29,share of pushes: Health,Fitness Coach
+mobile push,Lifestyle & health,context_share,last 4 weeks,0.14,share of pushes: Activity,Fitness Coach
+mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.29,share of pushes: Reminder,Fitness Coach
+mobile push,Lifestyle & health,triggers_share,last 4 weeks,0.14,share of pushes: Informative,Fitness Coach
+mobile push,Lifestyle & health,tone_points,last 4 weeks,55,tone preview in 5-point steps: Encouragement,Fitness Coach
+mobile push,Lifestyle & health,tone_points,last 4 weeks,45,tone preview in 5-point steps: Motivation,Fitness Coach
 mobile push,Lifestyle & health,daily_index,2026-12-01,80,"index, 100 = the brand's own average day",Female Workout
 mobile push,Lifestyle & health,daily_index,2026-12-02,106,"index, 100 = the brand's own average day",Female Workout
 mobile push,Lifestyle & health,daily_index,2026-12-03,106,"index, 100 = the brand's own average day",Female Workout
