@@ -16,7 +16,7 @@ import AskToAdd from "../components/coverage/AskToAdd";
 import SimilarBrands from "../components/cohort/SimilarBrands";
 import { PageHead } from "../components/ui/PageHead";
 import { btn, card } from "../components/ui/tokens";
-import { API_URL } from "../flags.js";
+import { API_URL, RUN4_WEB } from "../flags.js";
 import { REPORT_LINE } from "../utils/pricingPlans.js";
 import {
   MAX_MEMBERS,
@@ -326,7 +326,19 @@ export default function Cohort() {
     >
       <PageHead kicker="Similar-brands cohort" title={q ? cohortHeadline(tracked ? v.brand?.name || q : q, tracked) : "Similar brands"} purpose={v ? cohortExplainer(tracked ? v.brand?.name || q : q, v.label) : q ? "" : "Type a rival we don't track. See similar brands we do track, and how the typical one sends."} />
 
-      {!q && (
+      {/* Run 4 item 4 (Tom): bare /cohort gets its own box, no detour via /coverage */}
+      {!q && RUN4_WEB && (
+        <form method="get" action="/cohort" role="search" className="flex flex-col gap-3 sm:flex-row sm:items-end" data-cohort-search>
+          <label className="flex-1 text-sm font-semibold text-slate-900">
+            A brand, tracked or not
+            <input name="q" className={input} maxLength={80} autoComplete="off" placeholder="e.g. Sephora" required />
+          </label>
+          <button type="submit" className={btn.primary}>
+            See similar brands
+          </button>
+        </form>
+      )}
+      {!q && !RUN4_WEB && (
         <p className="text-base text-slate-700">
           Type a rival on <Link to="/coverage" className={btn.link}>Do you track my rivals?</Link> to see similar brands we track.
         </p>

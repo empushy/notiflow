@@ -5,6 +5,8 @@
 // Body shapes: a string (with **bold** runs), or a list of items; an item is a string or [bold lead, text].
 
 export const TERMS_VERSION = "Version 1.0, 29 December 2026";
+// The data licence has its own version (v1.1 approved by Kieran 30 Dec 2026, LEGAL-FINAL-2026-12-30-data-licence-v1.1.md).
+export const DATA_LICENCE_VERSION = "Version 1.1, 30 December 2026";
 
 export const TERMS_OF_USE = {
   path: "/terms/use",
@@ -40,11 +42,13 @@ export const TERMS_OF_USE = {
 export const DATA_LICENCE_TERMS = {
   path: "/terms/data",
   title: "NotiFlow data licence",
+  version: DATA_LICENCE_VERSION,
+  changes: "Changes in 1.1 (30 December 2026): section 3, white-label briefs we produce for Agency plans; section 9, public deposit of aggregated research cuts with a DOI.",
   intro: "This licence covers any NotiFlow data we deliver outside the website: CSV and PDF exports, Custom data deliveries, API responses and research data cuts (\"the Data\"). It applies unless a signed order form says otherwise. The terms of use also apply.",
   sections: [
     ["What the Data is.", "The Data can be market-level (a market or cohort as a whole) or brand-level (one tracked brand's send hours, days, offers, tone, themes, subject-line traits and trends). Brand-level Data shows shares, profiles and indices, not message counts, and it never includes data about any person."],
     ["Licence.", "We give your organisation a non-exclusive, non-transferable licence to use the Data for its internal business purposes, and in work for its own clients, for as long as your plan or order runs."],
-    ["Client work and agencies.", "You may put figures and charts from the Data, including brand-level figures, in reports, briefs and presentations for your clients, credited \"Source: NotiFlow\". Agency plans may also give each named client its own login. You may not hand any client the Data itself (files, raw rows, API access or keys)."],
+    ["Client work and agencies.", "You may put figures and charts from the Data, including brand-level figures, in reports, briefs and presentations for your clients, credited \"Source: NotiFlow\". Agency white-label briefs we produce may omit the credit. Agency plans may also give each named client its own login. You may not hand any client the Data itself (files, raw rows, API access or keys)."],
     [
       "Not allowed.",
       [
@@ -73,8 +77,8 @@ export const DATA_LICENCE_TERMS = {
       [
         ["Who qualifies:", "staff and students of universities and public research institutes, for a named, non-commercial project. We ask for a university or institute email address and a short project description."],
         ["What you get:", "research and teaching plans and research data cuts, as listed on our academic page."],
-        ["Data cuts are frozen", "and may be kept for replication of the named paper, but not shared beyond the research team or reviewers."],
-        ["Citation:", "cite the methodology page version you used."],
+        ["Data cuts are frozen", "and may be kept for replication of the named paper. An aggregated cut (market or cohort level, shares and indices only, with no brand-level rows and no message text) may be deposited in a public repository with a DOI, such as Zenodo, under the licence and any embargo date we agree in writing. Any other cut stays within the research team and reviewers."],
+        ["Citation:", "cite the methodology page version you used, and the data cut's DOI if it has one."],
         ["Message text", "in a publication only from the examples we approve, or masked."],
         ["Commercial use is not research:", "consultancy, contract or commercial work, even by an academic, needs a commercial plan."],
         "We may refuse or end research access that does not meet these conditions.",

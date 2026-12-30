@@ -5,7 +5,8 @@
 // panel size; nothing about how data is captured; no tap/click/open rates; three channels (mobile push, web push,
 // email). Examples use the public sample brands (as on /sample) with illustrative figures, or no brand at all.
 //
-// Fields: id (the anchor, /guide#id), title, to (where it lives; null for API-only), plan, what, how, value, example.
+// Fields: id (the anchor, /guide#id), title, to (where it lives; null for API-only), href (a file to download instead of
+// a page, run 4), plan, what, how, value, example.
 
 export const GUIDE_NOTE =
   "Figures in the examples are illustrative, not NotiFlow data. Brands segment and personalise what they send, so read every figure as directional.";
@@ -335,7 +336,7 @@ export const GUIDE_SECTIONS = [
         what: "A brand's pushes from the last 30 days as a CSV, word for word.",
         how: "Use Download messages on a Watchlist brand.",
         value: "Pull a rival's wording into a swipe file or a copy review.",
-        example: "Export RTE News pushes for a month and review their headline style.",
+        example: "Export RTÉ News pushes for a month and review their headline style.",
       },
       {
         id: "digest-preview",
@@ -459,7 +460,7 @@ export const GUIDE_SECTIONS = [
         what: "What a Watchlist customer sees for a rival, from a fixed, dated snapshot, in several markets.",
         how: "Open a sample and switch market with the pills at the top.",
         value: "Judge the product on real brands before paying.",
-        example: "The retail sample shows Zara; the games sample shows Woodoku; news shows RTE News.",
+        example: "The retail sample shows Zara; the games sample shows Woodoku; news shows RTÉ News.",
       },
       {
         id: "sample-brief",
@@ -517,6 +518,17 @@ export const GUIDE_SECTIONS = [
         how: "Download them from the Custom plan on Pricing.",
         value: "Lets a data team test NotiFlow figures in their own tools before buying.",
         example: "Load the sample CSV and join it to your own weekly send log.",
+      },
+      {
+        id: "history-csv",
+        title: "Weekly market index since 2020",
+        to: null,
+        href: "https://api.notiflow.empushy.com/web/explore/history.csv?market=all",
+        plan: "Free",
+        what: "Each market's weekly index from October 2020 to now as a CSV, with archive and live eras labelled and gaps marked. Indices only.",
+        how: "Download it from Pricing or the API page, or change market=all to a market key such as retail.",
+        value: "Shows how a market's sending moved across years, seasons and sales.",
+        example: "Compare Black Friday weeks across years for Shopping & beauty.",
       },
       {
         id: "academic",

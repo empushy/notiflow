@@ -4,6 +4,9 @@
 // alias_of}]} (api engineer/run3-1229, COVERAGE_BULK_ENABLED). Until that route is live (404), each name goes through
 // GET /web/coverage/check, one at a time. Names, channels and months only: no counts, no totals. Pure + fetch.
 
+import { RUN4_WEB } from "../flags.js";
+import { displayNames, emailBeingAdded } from "./coverage.js";
+
 export const BULK_MAX = 25;
 
 // One brand per line (commas and semicolons split too), trimmed, duplicates once (case-insensitive), first 25.
@@ -34,6 +37,8 @@ export function tableRow(r) {
   };
   const since = chans.map((c) => c.since_label).filter(Boolean);
   const base = { query: r?.query || "", brand: r?.name || r?.query || "", slug: r?.slug || "", push: cell(isPush), email: cell(isEmail), alias: r?.alias_of && r.alias_of !== r.query ? `${r.query} -> ${r.alias_of}` : "" };
+  // run 4 (Aoife): a brand on the email capture list
+  if (!base.email && r?.status !== "not_tracked" && emailBeingAdded({ slug: r?.slug, name: r?.name, channels: chans })) base.email = "Being added";
   // Earliest month: the channels arrive oldest first from the API; keep the first.
   base.since = since[0] || "";
   switch (r?.status) {
@@ -43,8 +48,12 @@ export function tableRow(r) {
       return { ...base, status: "thin", get: "Thin history: market view", line: r.line || "" };
     case "archive":
       return { ...base, status: "archive", get: "Archive view", line: r.line || "" };
-    default:
-      return { ...base, brand: r?.query || "", slug: "", status: "not_tracked", get: "Not tracked yet: similar brands", line: "", similar: (r?.similar || []).map((s) => s.name).filter(Boolean) };
+    default: {
+      const similar = (r?.similar || []).map((s) => s.name).filter(Boolean);
+      // run 4 item 8: "similar brands" only when there are some (a junk entry has none)
+      const get = RUN4_WEB && !similar.length ? "Not tracked yet" : "Not tracked yet: similar brands";
+      return { ...base, brand: r?.query || "", slug: "", status: "not_tracked", get, line: "", similar };
+    }
   }
 }
 
@@ -64,7 +73,7 @@ export async function checkBulk(apiUrl, names, fetchImpl = globalThis.fetch) {
     const r = await fetchImpl(`${apiUrl}/web/coverage/bulk`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ names }) });
     if (r.ok) {
       const body = await r.json();
-      if (Array.isArray(body?.rows)) return body.rows;
+      if (Array.isArray(body?.rows)) return RUN4_WEB ? displayNames(body.rows) : body.rows;
     } else if (r.status === 429) {
       throw Object.assign(new Error("too_many"), { status: 429 });
     }
@@ -76,7 +85,7 @@ export async function checkBulk(apiUrl, names, fetchImpl = globalThis.fetch) {
     try {
       const r = await fetchImpl(`${apiUrl}/web/coverage/check?q=${encodeURIComponent(q)}`);
       if (r.status === 429) throw Object.assign(new Error("too_many"), { status: 429 });
-      rows.push(rowFromCheck(q, r.ok ? await r.json() : null));
+      rows.push(rowFromCheck(q, r.ok ? (RUN4_WEB ? displayNames(await r.json()) : await r.json()) : null));
     } catch (e) {
       if (e?.status === 429) throw e;
       rows.push(rowFromCheck(q, null));

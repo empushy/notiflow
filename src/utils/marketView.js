@@ -134,7 +134,23 @@ export function longTrend(rows) {
   if (ok.length < 26) return null;
   const first = all.indexOf(ok[0]);
   const last = all.lastIndexOf(ok[ok.length - 1]);
-  return all.slice(first, last + 1).map((r) => ({ week: r.week || r.month, index: Number.isFinite(r.index) ? r.index : null }));
+  return fillWeeks(all.slice(first, last + 1).map((r) => ({ week: r.week || r.month, index: Number.isFinite(r.index) ? r.index : null })));
+}
+
+// Run 4 item 18: weeks the API leaves out altogether (the x axis jumped from 9 Nov to 21 Dec) come back as gap weeks
+// (index null), so the axis keeps one tick per week and the gap is drawn as a labelled "No data" band. Weekly ISO
+// dates only; monthly rows are returned as they are.
+export function fillWeeks(rows) {
+  const day = (w) => Date.parse(`${String(w).slice(0, 10)}T00:00:00Z`);
+  if (!rows || rows.length < 2 || !rows.every((r) => /^\d{4}-\d{2}-\d{2}/.test(String(r.week)))) return rows;
+  const out = [rows[0]];
+  for (let i = 1; i < rows.length; i += 1) {
+    let t = day(out[out.length - 1].week) + 7 * 86400000;
+    const next = day(rows[i].week);
+    for (let n = 0; t < next - 86400000 && n < 60; n += 1, t += 7 * 86400000) out.push({ week: new Date(t).toISOString().slice(0, 10), index: null });
+    out.push(rows[i]);
+  }
+  return out;
 }
 
 // Runs of weeks with no figure: [{from, to}] (week keys), for a shaded "No data" band.
@@ -154,10 +170,32 @@ export function gapRuns(rows) {
   return out;
 }
 
+// Run 4 item 18: a 12-month axis gets one tick per month (the first week of each month), "Nov" or "Jan 2027", so
+// sparse week labels ("9 Nov", then "21 Dec") no longer read as a jump.
+const TICK_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function monthTicks(rows) {
+  const out = [];
+  let prev = "";
+  for (const r of rows || []) {
+    const ym = String(r.week).slice(0, 7);
+    if (ym !== prev) out.push(r.week);
+    prev = ym;
+  }
+  return out;
+}
+export function monthTick(week) {
+  const [y, m] = String(week).split("-").map(Number);
+  if (!y || !m) return String(week);
+  return m === 1 ? `Jan ${y}` : TICK_MONTHS[m - 1];
+}
+
 // Run 3 item 19: an index axis never goes below 0 (10 points of headroom either side, floored at 0).
-export function indexDomain(rows) {
+// Run 4 item 18 (`zero`): the axis starts at 0, so a dip does not read as a collapse.
+export function indexDomain(rows, { zero = false } = {}) {
   const v = (rows || []).map((r) => r?.index).filter(Number.isFinite);
   if (!v.length) return [0, 200];
+  const top = Math.max(110, Math.ceil((Math.max(...v) + 10) / 10) * 10);
+  if (zero) return [0, top];
   return [Math.max(0, Math.floor((Math.min(...v) - 10) / 10) * 10), Math.ceil((Math.max(...v) + 10) / 10) * 10];
 }
 

@@ -8,8 +8,8 @@ import React, { useState } from "react";
 import { Card, Caveat, ToolShell } from "../../components/tools/ToolParts";
 import { API_URL, MARKETS, METRICS, WIDGET_ID, WINDOWS, widgetSrc } from "../../utils/partnerKit";
 import { CONTACT_EMAIL } from "../../constants.js";
-import { BRAND_API, DATA_LICENCE } from "../../flags.js";
-import { API_SCOPE_LINE } from "../../utils/pricingPlans.js";
+import { API_PRICES, BRAND_API, DATA_LICENCE, RUN4_WEB } from "../../flags.js";
+import { API_PRICE_LINE, API_SCOPE_LINE, HISTORY_CSV_URL, SAMPLE_CSV_PATH, SAMPLE_README_PATH } from "../../utils/pricingPlans.js";
 
 const code = "block whitespace-pre overflow-x-auto max-w-[calc(100vw-4.5rem)] sm:max-w-full rounded-xl bg-slate-900 text-slate-100 text-[13px] leading-relaxed p-4";
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
@@ -17,7 +17,12 @@ const td = "py-2 pr-4 align-top";
 const tdCode = "py-2 pr-4 align-top break-all w-2/5";
 
 const STEPS = [
-  ["Get a sandbox key", `Email ${CONTACT_EMAIL} from your work address. Sandbox keys are free and return market medians and quartiles${BRAND_API ? ", and the sample brands" : " only"}.`],
+  [
+    "Get a sandbox key",
+    API_PRICES
+      ? `Email ${CONTACT_EMAIL} from your work address. Test keys are free for 14 days and return market medians and quartiles, and the sample brands.`
+      : `Email ${CONTACT_EMAIL} from your work address. Sandbox keys are free and return market medians and quartiles${BRAND_API ? ", and the sample brands" : " only"}.`,
+  ],
   ["Call two endpoints", "List the markets, metrics and windows with /meta, then read one cell, such as Shopping & beauty cadence."],
   ["Compare one of your customers", "Send your customer's own number to /compare and see which part of its market it falls in."],
   ["Drop the widget into a staging page", "Two lines of HTML. Your customer's number stays in the browser."],
@@ -282,6 +287,22 @@ export default function BenchmarkDocs() {
             </li>
           ))}
         </ol>
+        {API_PRICES ? (
+          <p className="mt-4 text-slate-700" data-api-prices>
+            <b className="text-slate-900">Pricing.</b> {API_PRICE_LINE}{" "}
+            <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow API")}`} className="font-semibold text-pink-700 hover:underline">
+              Email us to start
+            </a>
+          </p>
+        ) : null}
+        {RUN4_WEB ? (
+          <p className="mt-3 text-slate-700" data-api-csv>
+            <b className="text-slate-900">Data files.</b>{" "}
+            <a href={SAMPLE_CSV_PATH} download className="font-semibold text-pink-700 hover:underline">Sample dataset (CSV)</a> and its{" "}
+            <a href={SAMPLE_README_PATH} className="font-semibold text-pink-700 hover:underline">README</a>;{" "}
+            <a href={HISTORY_CSV_URL} download className="font-semibold text-pink-700 hover:underline">weekly market index since 2020 (CSV)</a>, archive and live eras labelled.
+          </p>
+        ) : null}
       </Card>
 
       <Card id="endpoints" className="scroll-mt-24">

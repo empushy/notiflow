@@ -16,21 +16,23 @@ import {
   CUSTOM_DATA_LINE,
   SANDBOX_LINE,
   CUSTOM_LINE,
+  API_PRICE_BANDS,
   PLAN_MAIL,
   REPORT_LINE,
   SAMPLE_CSV_PATH,
+  HISTORY_CSV_URL,
   SAMPLE_README_PATH,
   planCards,
   planMailto,
   shownPlans,
 } from "../utils/pricingPlans.js";
-import { ACADEMIC_PRICES, BULK_COVERAGE, CUSTOM_DATA_KIT, GUIDE, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../flags.js";
+import { ACADEMIC_PRICES, API_PRICES, RUN4_WEB, BULK_COVERAGE, CUSTOM_DATA_KIT, GUIDE, DATA_LICENCE, PRICING_BUY_CTAS, PRICING_CUSTOM_PLANS, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../flags.js";
 
 const { columns: PLAN_COLUMNS, rows: PLAN_ROWS } = shownPlans(PRICING_CUSTOM_PLANS);
 
 const customMailto = PRICING_BUY_CTAS
   ? planMailto("custom", CONTACT_EMAIL)
-  : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("NotiFlow custom")}`;
+  : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(API_PRICES ? "NotiFlow Custom, from €500 a month" : "NotiFlow custom")}`;
 // R5 (2026-12-29): the button opens an email until a Stripe Payment Link is pasted into constants.js.
 const BY_EMAIL = WATCHLIST_BUY_URL === WATCHLIST_MAILTO;
 // Growth copy (REPLY-2026-12-29-audit-fixes-growth.md items 2 and 7).
@@ -321,6 +323,14 @@ function Pricing() {
               <a href={SAMPLE_README_PATH} className={btn.link}>
                 (README)
               </a>
+              {RUN4_WEB ? (
+                <>
+                  {" · "}
+                  <a href={HISTORY_CSV_URL} download className={btn.link}>
+                    Weekly market index since 2020 (CSV)
+                  </a>
+                </>
+              ) : null}
               {DATA_LICENCE ? (
                 <>
                   {" · "}
@@ -330,6 +340,15 @@ function Pricing() {
                 </>
               ) : null}
             </p>
+          ) : null}
+          {CUSTOM_DATA_KIT && API_PRICES ? (
+            <ul className="list-disc space-y-1 pl-5 text-sm max-sm:text-base" aria-label="API and data prices">
+              {API_PRICE_BANDS.map(([head, body]) => (
+                <li key={head}>
+                  <span className="font-semibold text-slate-900">{head}:</span> {body}
+                </li>
+              ))}
+            </ul>
           ) : null}
           {CUSTOM_DATA_KIT ? (
             <p className="text-sm max-sm:text-base">

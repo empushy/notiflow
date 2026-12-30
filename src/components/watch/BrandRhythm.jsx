@@ -8,7 +8,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { API_URL, MARKET_FALLBACK } from "../../flags.js";
+import { API_URL, MARKET_FALLBACK, RUN4_WEB } from "../../flags.js";
 import { fmtDublinDate, fmtDublinDayShort } from "../../utils/dublinTime";
 import { ErrorState } from "../ui/States";
 import { activeDayBand, dayShort, dayTick, dayVsAverage, isSparseWindow } from "../../utils/pace";
@@ -53,6 +53,9 @@ export function DailyIndexChart({ days, busiest }) {
   for (let t = 0; t <= Math.ceil(top / 100) * 100; t += 100) ticks.push(t);
   // Signed-in audit 2026-12-29 row 14: the API sends index null for a coverage gap. Draw it as a shaded gap, not a 0.
   const hasGap = data.some((d) => d.index == null);
+  // Run 4 item 19 (Sinead, The Irish Times): bars that all sit near the line are a steady sender, not a broken chart.
+  const vals = data.map((d) => d.index).filter(Number.isFinite);
+  const steady = RUN4_WEB && vals.length > 6 && vals.every((v) => v >= 85 && v <= 115);
   if (hasGap) for (const d of data) d.gapBar = d.index == null ? ticks[ticks.length - 1] : null;
   const every = data.length > 31 ? 14 : data.length > 14 ? 7 : data.length > 7 ? 2 : 1;
   const xticks = data.filter((_, i) => (data.length - 1 - i) % every === 0).map((d) => d.label);
@@ -83,7 +86,9 @@ export function DailyIndexChart({ days, busiest }) {
       </div>
       <figcaption className="mt-1 flex items-center gap-2 text-xs text-slate-600">
         <span className="inline-block h-px w-5 bg-slate-700" aria-hidden="true" />
-        The line is this brand's average day.{hasGap ? " Shaded days are a gap in the data." : ""}{cut ? " Today joins the chart once it ends." : ""}
+        {RUN4_WEB ? "Each bar is an index: 100 (the line) = this brand's average day." : "The line is this brand's average day."}
+        {steady ? " Every day sits close to 100: it sends much the same each day." : ""}
+        {hasGap ? " Shaded days are a gap in the data." : ""}{cut ? " Today joins the chart once it ends." : ""}
       </figcaption>
     </figure>
   );

@@ -1,6 +1,28 @@
 // "Do you track my rivals?" (/coverage; VITE_FEATURE_COVERAGE_CHECK, default off). API: /web/coverage (its own flag).
 // The API answers yes/no, the channels and the month each starts; never a total or a count. Pure helpers + fetches,
 // so node --test can import this file.
+import { EMAIL_ADDING, RUN4_WEB } from "../flags.js";
+
+// Run 4 (Aoife, EMAIL_ADDING; growth REPLY-2026-12-30-run4-growth B1): brands on the email capture list. While a brand
+// has no email channel yet, /coverage and the bulk table say "Email: being added". Each entry drops itself 30 days
+// after `since`, so no stale promise stays up; once the first emails arrive the email channel shows instead.
+export const EMAIL_BEING_ADDED = [
+  { slugs: ["zara"], since: "2026-12-30" },
+  { slugs: ["asos"], since: "2026-12-30" },
+  { slugs: ["primark", "penneys"], since: "2026-12-30" },
+  { slugs: ["brown-thomas", "brownthomas"], since: "2026-12-30" },
+];
+export const EMAIL_ADDING_DAYS = 30;
+const slugOf = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export function emailBeingAdded(brand, now = Date.now()) {
+  if (!EMAIL_ADDING || !brand) return false;
+  if ((brand.channels || []).some((c) => c.channel === "email")) return false;
+  const keys = [slugOf(brand.slug), slugOf(brand.name)];
+  const hit = EMAIL_BEING_ADDED.find((e) => e.slugs.some((s) => keys.includes(s)));
+  if (!hit) return false;
+  return now < Date.parse(`${hit.since}T00:00:00Z`) + EMAIL_ADDING_DAYS * 86400000;
+}
+export const emailAddingLine = (name) => `We're adding ${name}'s email now. Its push figures are live today.`;
 
 export const MARKETS = [
   ["IE", "Ireland"], ["GB", "United Kingdom"], ["FR", "France"], ["DE", "Germany"], ["ES", "Spain"], ["IT", "Italy"],
@@ -42,7 +64,22 @@ async function getJson(apiUrl, path, fetchImpl) {
   const r = await fetchImpl(`${apiUrl}${path}`);
   if (r.status === 429) throw Object.assign(new Error("too_many"), { status: 429 });
   if (!r.ok) throw Object.assign(new Error(`coverage ${r.status}`), { status: r.status });
-  return r.json();
+  const body = await r.json();
+  return RUN4_WEB ? displayNames(body) : body;
+}
+
+// Run 4 item 19 (Sinead): brand names as the brand writes them ("RTE News" -> "RTÉ News"), in every name or label
+// field of a coverage answer. Search still matches either spelling on the API side.
+const SPELLING = [[/\bRTE\b/g, "RTÉ"]];
+export function displayName(name) {
+  let s = String(name ?? "");
+  for (const [re, to] of SPELLING) s = s.replace(re, to);
+  return s;
+}
+export function displayNames(v, key = "") {
+  if (Array.isArray(v)) return v.map((x) => displayNames(x, key));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, displayNames(x, k)]));
+  return typeof v === "string" && /^(name|label|line|query|brand)$/.test(key) ? displayName(v) : v;
 }
 
 export function checkBrand(apiUrl, q, fetchImpl = globalThis.fetch) {

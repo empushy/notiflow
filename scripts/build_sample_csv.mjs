@@ -9,7 +9,10 @@
 // from src/data/samples (no API call): each day against the brand's own average day (index), share of days with a
 // push, busiest hour, campaign-type shares and the 5-point tone preview. Column `brand` is empty on market rows.
 //   node scripts/build_sample_csv.mjs                (refresh everything from the public API)
-//   node scripts/build_sample_csv.mjs --brands-only  (keep the market rows, rewrite the brand rows)
+//   node scripts/build_sample_csv.mjs --brands-only  (keep the push market rows, rewrite the email and brand rows)
+// Run 4 (2026-12-30): the all-market email rows come from src/data/samples/meta.json email_market, the same figures
+// the /sample pages draw (run build_sample_brands.mjs --email-only first), so page and CSV agree. Fishdom replaces
+// Woodoku (a flat index of 103 every day made a poor example); Wonderbox and Smartbox add brand email rows.
 // Review the output by eye before committing.
 import fs from "fs";
 import path from "path";
@@ -32,7 +35,35 @@ const cell = (v) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-export const BRAND_SAMPLES = [["news", "rte-news"], ["games", "woodoku"], ["retail", "etsy"]];
+export const BRAND_SAMPLES = [["news", "rte-news"], ["games", "fishdom"], ["retail", "etsy"]];
+export const EMAIL_BRAND_SAMPLES = [["experiences", "wonderbox"], ["experiences", "smartbox"]];
+
+// All-market email day-part shares, from the snapshot the /sample pages use.
+export function emailMarketRows(root = ROOT) {
+  const meta = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "samples", "meta.json"), "utf8"));
+  const em = meta.email_market;
+  if (!em || !(em.dayparts || []).length) return [];
+  return em.dayparts.map((d) => ["email", "All markets", "daypart_share", `${d.label}, ${em.from} to ${em.to}`, r3(d.share), "share of emails landing in this part of the day", ""]);
+}
+
+// A brand's own email figures (sample brands with email): day-part shares, busiest hour, offer share and depth, traits.
+export function emailBrandRows(root = ROOT) {
+  const out = [];
+  for (const [file, slug] of EMAIL_BRAND_SAMPLES) {
+    const m = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "samples", `${file}.json`), "utf8"));
+    const b = (m.brands || []).find((x) => x.slug === slug);
+    const e = b && b.email;
+    if (!e) continue;
+    const market = m.market_label || m.label;
+    const row = (metric, period, value, unit) => out.push(["email", market, metric, period, value, unit, b.name]);
+    for (const d of e.dayparts || []) row("daypart_share", `${d.label}, last 4 weeks`, r3(d.share), "share of the brand's emails landing in this part of the day");
+    if (e.busiest_hour != null) row("busiest_hour", "last 4 weeks", String(e.busiest_hour), "hour of day, UTC");
+    if (e.offer_share != null) row("offer_share", "last 4 weeks", r3(e.offer_share), "share of the brand's emails stating a % off");
+    if (e.offer_depth) row("offer_depth", "last 4 weeks", e.offer_depth, "most common offer depth (band)");
+    for (const t of e.traits || []) row("subject_trait_share", "last 4 weeks", r3(t.share), `share of subject lines with: ${t.label}`);
+  }
+  return out;
+}
 
 export function brandRows(root = ROOT) {
   const out = [];
@@ -59,8 +90,8 @@ if (process.argv.includes("--brands-only")) {
   const lines = fs.readFileSync(OUT, "utf8").trimEnd().split(/\r?\n/); // a CRLF checkout left "unit\r,brand" (fixed 2026-12-29)
   const head = lines[0].endsWith(",brand") ? lines[0] : `${lines[0]},brand`;
   const had = lines[0].endsWith(",brand");
-  const keep = had ? lines.slice(1).filter((l) => l.endsWith(",")) : lines.slice(1).map((l) => `${l},`);
-  const body = [head, ...keep, ...brandRows().map((r) => r.map(cell).join(","))];
+  const keep = (had ? lines.slice(1).filter((l) => l.endsWith(",")) : lines.slice(1).map((l) => `${l},`)).filter((l) => !l.startsWith("email,"));
+  const body = [head, ...keep, ...[...emailMarketRows(), ...brandRows(), ...emailBrandRows()].map((r) => r.map(cell).join(","))];
   fs.writeFileSync(OUT, body.join("\n") + "\n");
   console.log(`wrote ${path.relative(ROOT, OUT)} (brand rows from src/data/samples)`);
   process.exit(0);
@@ -90,13 +121,10 @@ if (Array.isArray(heat) && heat.length) {
   );
 }
 
-const em = await get("/web/email/overview");
-for (const d of em.dayparts || []) {
-  rows.push(["email", "All markets", "daypart_share", `${d.label}, last ${em?.filters?.applied?.window || window}`, r3(d.share), "share of emails landing in this part of the day"]);
-}
+rows.push(...emailMarketRows());
 
 for (const r of rows.slice(1)) if (r.length < 7) r.push("");
-rows.push(...brandRows());
+rows.push(...brandRows(), ...emailBrandRows());
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, rows.map((r) => r.map(cell).join(",")).join("\n") + "\n");
 console.log(`wrote ${path.relative(ROOT, OUT)} (${rows.length - 1} rows)`);
