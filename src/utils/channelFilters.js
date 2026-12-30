@@ -7,6 +7,7 @@
 //   brand     the push brand key (a slug, e.g. "example-brand")
 //   segment   kind of sender; default consumer_commercial; "all" = every kind listed in SEGMENT_NAMES
 // Push Explore's old ?market=<sector key> still reads as the sector there. Pure (node --test).
+import { COUNTRY_LABELS, countryLabel } from "./countries.js";
 
 export const FILTER_NAMES = ["sector", "market", "language", "window", "brand", "segment"];
 export const DEFAULT_WINDOW = "8w";
@@ -28,15 +29,12 @@ export const LANGUAGE_NAMES = {
   en: "English", fr: "French", es: "Spanish", it: "Italian", de: "German", nl: "Dutch", pt: "Portuguese",
   sv: "Swedish", da: "Danish", nb: "Norwegian", no: "Norwegian", fi: "Finnish", pl: "Polish",
 };
-export const COUNTRY_NAMES = {
-  FR: "France", ES: "Spain", IT: "Italy", BE: "Belgium", DE: "Germany", NL: "Netherlands", GB: "United Kingdom",
-  IE: "Ireland", PT: "Portugal", AT: "Austria", CH: "Switzerland", SE: "Sweden", DK: "Denmark", NO: "Norway",
-  FI: "Finland", PL: "Poland",
-};
+// Every country code reads from the one shared map (src/utils/countries.js).
+export const COUNTRY_NAMES = COUNTRY_LABELS;
 
 export const sectorName = (k) => (!k || k === "all" ? "All sectors" : SECTOR_NAMES[k] || k);
 export const languageName = (k) => (!k || k === "all" ? "All languages" : LANGUAGE_NAMES[k] || k.toUpperCase());
-export const countryName = (k) => (!k || k === "all" ? "All markets" : COUNTRY_NAMES[k] || k);
+export const countryName = (k) => (!k || k === "all" ? "All markets" : countryLabel(k));
 
 export function normMarket(v) {
   const m = String(v || "all").trim();

@@ -27,7 +27,7 @@ export const TREND_GUIDE_ITEMS = [
     title: "Mentions",
     to: "/explore/mentions",
     plan: "Free (signed out: this week's top five of each type)",
-    what: "The public figures, products, places, events and hashtags brands name, as a share of messages, with what is rising.",
+    what: "The public figures, places and other brands named in brand messages, as a share of messages, with what is rising.",
     how: "Open Explore > Mentions, pick a type or filter, then open one to see the sectors that name it, its peak and what it is named with.",
     value: "Tells you which moments and names your market is using now, and which are about to be everywhere.",
     example: "A singer named by music, ticketing and retail brands, peaking on a tour date: a reason to time your own message.",
