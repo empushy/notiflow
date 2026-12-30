@@ -29,7 +29,7 @@ test("run 3 item 1: a tracked brand gets 'we track' plus a cohort, never 'we don
   assert.doesNotMatch(h, /don't track/);
   const page = read("./pages/Cohort.jsx");
   assert.doesNotMatch(page, /Good news/);
-  assert.match(page, /cohortHeadline\(tracked \? v\.brand\?\.name \|\| q : q, tracked\)/);
+  assert.match(page, /cohortHeadline\(tracked \? v\.brand\?\.name \|\| q : archive \? archive\.name \|\| q : q, tracked, !!archive\)/);
   assert.match(page, /to=\{`\/watch\/\$\{v\.brand\.slug\}`\}/);
   assert.match(page, /view\.status === "done" && members\.length > 0 && \(/);
   assert.match(page, /\{!tracked && <AskToAdd/);
@@ -116,4 +116,43 @@ test("cohort page and teaser: labelled, aggregates only, nothing about capture o
   assert.match(read("./routes.jsx"), /path: "\/cohort", flag: COHORT/);
   assert.match(read("./pages/Coverage.jsx"), /COHORT && <SimilarBrands/);
   assert.match(read("./pages/Search.jsx"), /COHORT && missTerm && <div className="text-left"><SimilarBrands/);
+});
+
+// ------------------------------------------------------------------------------------- persona run 4 (2026-12-30)
+test("run 4 item 3: a channel under 5 brands is named in Kieran's words, no other count", () => {
+  assert.equal(C.fewLine("push"), "Fewer than 5 brands use push here.");
+  assert.equal(C.fewLine("email"), "Fewer than 5 brands use email here.");
+  for (const s of [C.fewLine("push"), C.fewLine("email"), C.FEW_EMAIL_WHEN, C.FEW_EMAIL_DEPTH]) {
+    assert.doesNotMatch(s.replace("Fewer than 5 brands", ""), /\d/);
+  }
+  const page = read("./pages/Cohort.jsx");
+  assert.match(page, /pushFew && <Few>\{fewLine\("push"\)\}<\/Few>/);
+  assert.match(page, /emailFew && <Few>\{fewLine\("email"\)\}<\/Few>/);
+  assert.match(page, /email\.when_few && <Few>\{FEW_EMAIL_WHEN\}<\/Few>/);
+  assert.match(page, /email\.offers\?\.depth_few && <Few>\{FEW_EMAIL_DEPTH\}<\/Few>/);
+});
+
+test("run 4 item 12: games offer shares read 'at least', market figure next to the cohort's", () => {
+  assert.equal(C.offerPct(0.064, true), "at least 6%");
+  assert.equal(C.offerPct(0.064, false), C.pct(0.064));
+  assert.equal(C.offerPct(null, true), C.pct(null));
+  const page = read("./pages/Cohort.jsx");
+  assert.match(page, /offerPct\(push\.offers\.offer_share, push\.offers\.at_least\)/);
+  assert.match(page, /offerPct\(push\.market\.offer_share, push\.market\.offer_at_least\)/);
+});
+
+test("run 4 items 4, 13, 15 + Jonas: links, input box, under-5 card, archive, member kinds", () => {
+  const cov = read("./pages/Coverage.jsx");
+  assert.match(cov, /COHORT && \(\s*<Link to=\{cohortHref\(a\.brand\.name\)\}[^>]*>\s*See similar brands/);
+  const page = read("./pages/Cohort.jsx");
+  assert.match(page, /\{!q && <CohortSearch \/>\}/);
+  assert.match(page, /role="search"/);
+  assert.match(page, /to=\{`\/archive\/\$\{archive\.slug\}`\}/);
+  assert.match(page, /\{m\.kind && <span/);
+  assert.equal(C.cohortHeadline("Homescapes", false, true), "Homescapes is in our archive. Here are similar brands we track now.");
+  assert.doesNotMatch(C.cohortHeadline("Homescapes", false, true), /don't track/);
+  const card = read("./components/cohort/SimilarBrands.jsx");
+  assert.match(card, /under \? \(/);
+  assert.match(card, /fewLine\("push"\)/);
+  assert.match(card, /\{m\.kind && <span/);
 });

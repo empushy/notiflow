@@ -3,11 +3,12 @@
 // the typical brand in that cohort: when they send, offers, tone, subject lines, push next to email (each only where the cohort has the data).
 // A brand we do track (run 3 item 1) gets "We track X", a link to its page and a cohort of similar brands without it.
 // Rules: labelled a similar-brands cohort, never "we track X" unless X is tracked; aggregates only (the API leaves a chart out under 5
-// members with data and the page says nothing about it); no member count, no per-member figure, no volume.
+// members with data; run 4 item 3, Kieran: the page then says "Fewer than 5 brands use push here" and no other count); no
+// member count, no per-member figure, no volume.
 // Signed in: add or remove members (5 to 8) and save the cohort as a Watchlist slot ("Your rivals' cohort").
 // Alongside: "Request this brand" and the one-off competitor report for the cohort.
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import AppShell from "../components/layout/AppShell";
@@ -26,9 +27,13 @@ import {
   cohortExplainer,
   cohortHeadline,
   cohortPromise,
+  FEW_EMAIL_DEPTH,
+  FEW_EMAIL_WHEN,
+  fewLine,
   fetchCohortView,
   hourLabel,
   marketLabel,
+  offerPct,
   pct,
   removeMember,
   reportMailto,
@@ -79,14 +84,48 @@ function Section({ title, children }) {
   );
 }
 
+function Few({ children }) {
+  return <p className="text-base text-slate-600" data-few>{children}</p>;
+}
+
+function MarketView({ mv }) {
+  return (
+    <Section title={`Market view: ${marketLabel(mv.key)}`}>
+      <p className="text-base text-slate-700">The typical brand in this market, for comparison.</p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Stat label="Pushes with an offer" value={offerPct(mv.offer_share, mv.offer_at_least)} />
+        <Stat label="Pushes with an emoji" value={pct(mv.emoji_share)} />
+        <Stat label="Night (0-6)" value={pct(mv.night_share)} />
+      </div>
+    </Section>
+  );
+}
+
 function Charts({ v }) {
   const push = v.push;
   const email = v.email;
   const mv = v.push_market_view;
+  // run 4 item 3: every cohort page has the same sections, per channel; a channel under 5 brands says so
+  const few = new Set(v.few || []);
+  const pushFew = !push && few.has("push");
+  const emailFew = !email && few.has("email");
+  if (pushFew && emailFew) {
+    // run 4 item 13 (fitness): both channels under 5 brands: say so once, then the market view
+    return (
+      <div className="space-y-5">
+        <Section title="This cohort">
+          <Few>{fewLine("push")}</Few>
+          <Few>{fewLine("email")}</Few>
+        </Section>
+        {mv && <MarketView mv={mv} />}
+      </div>
+    );
+  }
   return (
     <div className="space-y-5">
-      {(push?.when || email?.when) && (
+      {(push?.when || email || pushFew || emailFew) && (
         <Section title="When they send">
+          {pushFew && <Few>{fewLine("push")}</Few>}
           {push?.when && (
             <div className="space-y-3">
               <h3 className="font-semibold text-slate-900">Push, by day</h3>
@@ -105,13 +144,20 @@ function Charts({ v }) {
               <Stat label="Busiest day for email" value={email.when.busiest_day} />
             </div>
           )}
+          {email && !email.when && email.when_few && <Few>{FEW_EMAIL_WHEN}</Few>}
+          {emailFew && <Few>{fewLine("email")}</Few>}
         </Section>
       )}
-      {(push?.offers || email?.offers) && (
+      {(push?.offers || email?.offers || pushFew || emailFew) && (
         <Section title="Offers">
+          {pushFew && <Few>{fewLine("push")}</Few>}
+          {emailFew && <Few>{fewLine("email")}</Few>}
           <div className="grid gap-3 sm:grid-cols-3">
-            {push && <Stat label="Pushes naming a price, % off or code" value={pct(push.offers.offer_share)} />}
+            {push && <Stat label="Pushes naming a price, % off or code" value={offerPct(push.offers.offer_share, push.offers.at_least)} />}
             {push && push.offers.typical_depth != null && <Stat label="Typical % off in a push" value={`${push.offers.typical_depth}%`} />}
+            {push?.market?.offer_share != null && (
+              <Stat label={`${marketLabel(push.market.key)} market, pushes with an offer`} value={offerPct(push.market.offer_share, push.market.offer_at_least)} />
+            )}
             {email && <Stat label="Emails stating a % off" value={pct(email.offers.percent_share)} />}
           </div>
           {email?.offers?.depth && (
@@ -120,6 +166,15 @@ function Charts({ v }) {
               <ShareBars rows={email.offers.depth} label="Share of % off emails by depth" />
             </>
           )}
+          {email && !email.offers?.depth && email.offers?.depth_few && <Few>{FEW_EMAIL_DEPTH}</Few>}
+          {push?.offers?.at_least && (
+            <p className="text-sm text-slate-600">Games offers count in-app prices, bundles and passes our offer model finds, so they read &ldquo;at least&rdquo;.</p>
+          )}
+        </Section>
+      )}
+      {pushFew && (
+        <Section title="Tone of their pushes">
+          <Few>{fewLine("push")}</Few>
         </Section>
       )}
       {push?.tone?.length > 0 && (
@@ -131,6 +186,11 @@ function Charts({ v }) {
               Market average for comparison: {toneRows(push.market.tone).slice(0, 3).map((t) => `${t.label} ${pct(t.share)}`).join(", ")}.
             </p>
           )}
+        </Section>
+      )}
+      {emailFew && (
+        <Section title="Subject lines">
+          <Few>{fewLine("email")}</Few>
         </Section>
       )}
       {email?.subjects && (
@@ -173,16 +233,7 @@ function Charts({ v }) {
           </div>
         </Section>
       )}
-      {!push && mv && (
-        <Section title={`Market view: ${marketLabel(mv.key)}`}>
-          <p className="text-base text-slate-700">The typical brand in this market, for comparison.</p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Stat label="Pushes with an offer" value={pct(mv.offer_share)} />
-            <Stat label="Pushes with an emoji" value={pct(mv.emoji_share)} />
-            <Stat label="Night (0-6)" value={pct(mv.night_share)} />
-          </div>
-        </Section>
-      )}
+      {!push && mv && <MarketView mv={mv} />}
     </div>
   );
 }
@@ -210,6 +261,7 @@ function MemberEditor({ members, onChange, signedIn }) {
         {members.map((m) => (
           <li key={m.key} className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-300 bg-slate-50 pl-3 pr-1 text-sm font-semibold text-slate-800">
             <span>{m.name}</span>
+            {m.kind && <span className="font-normal text-slate-600">· {m.kind}</span>}
             {m.channels?.length > 0 && <span className="font-normal text-slate-600">· {m.channels.join(", ")}</span>}
             {signedIn && (
               <button
@@ -258,6 +310,29 @@ function MemberEditor({ members, onChange, signedIn }) {
   );
 }
 
+// Run 4 item 4: bare /cohort had nowhere to type.
+function CohortSearch() {
+  const navigate = useNavigate();
+  const [text, setText] = useState("");
+  return (
+    <form
+      className="flex max-w-xl flex-wrap items-end gap-3"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const t = text.trim().slice(0, 80);
+        if (t) navigate(`/cohort?q=${encodeURIComponent(t)}`);
+      }}
+    >
+      <div className="min-w-[14rem] flex-1">
+        <label htmlFor="cohort-q" className="mb-1 block text-sm font-semibold text-slate-900">A rival or brand</label>
+        <input id="cohort-q" className={input} value={text} maxLength={80} autoComplete="off" onChange={(e) => setText(e.target.value)} placeholder="e.g. Sephora, Candy Crush, Peloton" />
+      </div>
+      <button type="submit" className={btn.primary}>See similar brands</button>
+    </form>
+  );
+}
+
 export default function Cohort() {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [params] = useSearchParams();
@@ -296,7 +371,7 @@ export default function Cohort() {
     }
     let live = true;
     fetchCohortView(API_URL, { members, getToken }).then(
-      (body) => live && setView({ status: "done", body: { ...body, label: base.label, query: q, tracked: base.tracked, brand: base.brand } }),
+      (body) => live && setView({ status: "done", body: { ...body, label: base.label, query: q, tracked: base.tracked, brand: base.brand, archive: base.archive } }),
       () => live && setView((s) => ({ ...s, status: "done" })),
     );
     return () => {
@@ -306,6 +381,7 @@ export default function Cohort() {
 
   const v = view.body;
   const tracked = v?.tracked;
+  const archive = !tracked && v?.archive?.slug ? v.archive : null;
   const onSave = async () => {
     setSave({ status: "saving" });
     try {
@@ -324,8 +400,9 @@ export default function Cohort() {
       width="max-w-4xl"
       className="space-y-6"
     >
-      <PageHead kicker="Similar-brands cohort" title={q ? cohortHeadline(tracked ? v.brand?.name || q : q, tracked) : "Similar brands"} purpose={v ? cohortExplainer(tracked ? v.brand?.name || q : q, v.label) : q ? "" : "Type a rival we don't track. See similar brands we do track, and how the typical one sends."} />
+      <PageHead kicker="Similar-brands cohort" title={q ? cohortHeadline(tracked ? v.brand?.name || q : archive ? archive.name || q : q, tracked, !!archive) : "Similar brands"} purpose={v ? cohortExplainer(tracked ? v.brand?.name || q : q, v.label) : q ? "" : "Type a rival we don't track. See similar brands we do track, and how the typical one sends."} />
 
+      {!q && <CohortSearch />}
       {!q && (
         <p className="text-base text-slate-700">
           Type a rival on <Link to="/coverage" className={btn.link}>Do you track my rivals?</Link> to see similar brands we track.
@@ -342,6 +419,14 @@ export default function Cohort() {
           ) : (
             <Link to={`/coverage?q=${encodeURIComponent(q)}`} className={btn.link}>See {v.brand?.name || q}&apos;s channels&nbsp;→</Link>
           )}
+        </p>
+      )}
+
+      {view.status === "done" && archive && (
+        <p className="text-base text-slate-700">
+          <Link to={`/archive/${archive.slug}`} className={btn.link}>
+            See how {archive.name || q} pushed{archive.from_label && archive.to_label ? ` from ${archive.from_label} to ${archive.to_label}` : ""}&nbsp;→
+          </Link>
         </p>
       )}
 

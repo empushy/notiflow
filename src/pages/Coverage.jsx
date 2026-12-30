@@ -14,6 +14,7 @@ import { planMailto } from "../utils/pricingPlans.js";
 import { useAuth0 } from "@auth0/auth0-react";
 import AskToAdd from "../components/coverage/AskToAdd";
 import SimilarBrands from "../components/cohort/SimilarBrands";
+import { cohortHref } from "../utils/cohort.js";
 import { FreeAccountTag } from "../components/explore/SignUpGate";
 import { archiveHref, archiveLines, archiveNote, channelLines, checkBrand, headline, suggestBrands } from "../utils/coverage.js";
 import { canonicalName, dedupeBrands, isAlias } from "../utils/brandAliases.js";
@@ -165,6 +166,12 @@ export default function Coverage() {
                 >
                   Open {possessive(a.brand.name)} page
                   {signedOut && !BRAND_PREVIEW && <FreeAccountTag />}
+                </Link>
+              )}
+              {/* run 4 item 4: a tracked brand links its similar-brands cohort too */}
+              {COHORT && (
+                <Link to={cohortHref(a.brand.name)} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 underline-offset-4 hover:underline">
+                  See similar brands
                 </Link>
               )}
             </div>
