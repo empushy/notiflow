@@ -9,7 +9,8 @@ import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, Responsiv
 
 import { box } from "./parts";
 import { useExplore } from "./Sections";
-import { MARKET_FALLBACK, MARKET_TEASERS, RUN4_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { MARKET_FALLBACK, MARKET_TEASERS, RUN4_WEB, RUN5_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { niceIndexAxis } from "../../utils/explore";
 import { listedMarketsView, marketName } from "../../utils/marketList.js";
 import { findMarketCard, gapRuns, indexDomain, lastIndex, longTrend, marketViewLabel, monthTick, monthTicks, weekChangeLine } from "../../utils/marketView.js";
 import { indexVsUsual } from "../../utils/pace";
@@ -44,7 +45,8 @@ function IndexLine({ rows, name, height = 160 }) {
             tick={TICK}
             {...(monthly ? { ticks: monthTicks(rows), interval: "preserveStartEnd", minTickGap: 6 } : { interval: "preserveStartEnd", minTickGap: 24 })}
           />
-          <YAxis tick={TICK} domain={indexDomain(rows, { zero: RUN4_WEB })} allowDecimals={false} allowDataOverflow />
+          {/* run 5 item 16: even, round ticks (utils/explore niceIndexAxis) */}
+          <YAxis tick={TICK} {...(RUN5_WEB ? niceIndexAxis(rows) : { domain: indexDomain(rows, { zero: RUN4_WEB }) })} allowDecimals={false} allowDataOverflow />
           {gaps.map((g) => (
             <ReferenceArea
               key={g.from}

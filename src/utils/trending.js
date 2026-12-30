@@ -6,7 +6,7 @@
 
 // One line each: what it is, how to use it, why it matters (shown under the page title and in the guide).
 import { countryLabel } from "./countries.js";
-import { marketName } from "./marketList.js";
+import { marketEntry, marketName } from "./marketList.js";
 
 export const INTRO = {
   trending: "Concepts brands have never used before, caught as they start to spread: a new product, format, slang word or campaign mechanic. Open one to see who used it first and how it spread, and use it before everyone does.",
@@ -46,7 +46,10 @@ export function mentionsLine(types) {
 // so the API filter still matches); build sectors outside the canonical list are not offered. `sector_names` names
 // every build sector (canonical label when it maps, else the shared name) for the rows and pages.
 // canon = null (list not loaded or unavailable): the build's sectors, named from the shared market names.
-export function canonFilters(filters, canon = null) {
+// Run 5 item 4 (soon: true): every canonical market is listed, in the API's order; one the build has no rows for is
+// added as {key, label, soon: true} (shown "coming soon", disabled), never dropped, so Trending and Mentions show the
+// same list as Explore and Email.
+export function canonFilters(filters, canon = null, { soon = false } = {}) {
   if (!filters) return filters;
   const markets = (filters.markets || []).map((m) => ({ ...m, label: countryLabel(m.key, m.label) }));
   const docSectors = filters.sectors || [];
@@ -59,7 +62,10 @@ export function canonFilters(filters, canon = null) {
     for (const m of canon) {
       const keys = [m.key, ...(m.aliases || [])].map((k) => String(k).toLowerCase());
       const hits = keys.filter((k) => have.has(k));
-      if (!hits.length) continue;
+      if (!hits.length) {
+        if (soon && String(m.key).toLowerCase() !== "web") sectors.push({ key: String(m.key).toLowerCase(), label: m.label || nameOf({ key: m.key }), soon: true });
+        continue;
+      }
       sectors.push({ key: have.get(hits[0]).key, label: m.label || nameOf({ key: m.key }) });
       for (const k of hits) names.set(have.get(k).key, m.label || names.get(have.get(k).key));
     }
@@ -89,6 +95,7 @@ export function resetCanonMarkets() {
 // Guide entries for these features live in src/content/guide.js (TREND_GUIDE_ITEMS), shown when the flags are on.
 
 export const STATUS_TONE = {
+  steady: "border-slate-200 bg-white text-slate-700",
   new: "border-sky-200 bg-sky-50 text-sky-800",
   breaking_out: "border-violet-200 bg-violet-50 text-violet-800",
   rising: "border-pink-200 bg-pink-50 text-pink-800",
@@ -97,6 +104,7 @@ export const STATUS_TONE = {
   seasonal: "border-emerald-200 bg-emerald-50 text-emerald-800",
 };
 export const STATUS_HINT = {
+  steady: "Named about as often as usual",
   new: "Never used in a brand message before",
   breaking_out: "Used rarely before, now spreading fast",
   rising: "Used more each week",
@@ -246,6 +254,86 @@ export function dayText(iso, year = false) {
 export function periodText(p) {
   if (!p?.start || !p?.end) return "";
   return `${dayText(p.start)} to ${dayText(p.end, true)}`;
+}
+
+// ------------------------------------------------------------------------------------------- run 5 (RUN5_WEB)
+// Item 6: the dates the picked look-back covers, from the API's own windows list (filters.windows [{key, start,
+// end}]), so "Last week" reads "21 to 27 Dec 2026", never the novelty build's 8-week span. On New / Breaking out the
+// comparison span is said separately (noveltyNote). Falls back to body.period.
+export function servedRangeText(data, windowKey = "week") {
+  const wins = data?.filters?.windows || [];
+  const want = data?.filters?.window || windowKey;
+  const w = wins.find((x) => x && x.key === want) || wins.find((x) => x && x.key === windowKey);
+  const range = w?.start && w?.end ? periodText(w) : periodText(data?.period);
+  if (!range) return "";
+  const lab = WINDOW_LABELS[w?.key || want];
+  return lab ? `${lab}: ${range}` : range;
+}
+export function noveltyNote(data) {
+  const n = Number(data?.novelty_window_weeks);
+  return Number.isFinite(n) && n > 0 ? `New means not used in any brand message in the ${n} weeks before.` : "";
+}
+
+// Item 7: one entity in one section. Most named comes first (the default read); Rising lists only names not already
+// in Most named; a fading name leaves Most named for a short "Past their peak" line; a row the API sends without a
+// trend tag gets "Steady" so every row carries one.
+const steady = (e) => (e && !e.status ? { ...e, status: "steady", status_label: "Steady" } : e);
+export function mentionSections(g) {
+  const top = (g?.top || []).filter(Boolean).map(steady);
+  const shownTop = top.filter((e) => e.status !== "fading");
+  const past = top.filter((e) => e.status === "fading");
+  const seen = new Set(top.map((e) => e.entity_id));
+  const rising = (g?.rising || []).filter((e) => e && !seen.has(e.entity_id) && e.status !== "fading").map(steady);
+  return { top: shownTop, rising, past };
+}
+
+// Item 7: per-sector tabs over the rows the answer already has (signed out the API answers all sectors only; each row
+// carries its `sectors`). Tabs = the canonical markets some row names, in the canonical order.
+const canonKeyOf = (k, canon) => {
+  const x = String(k || "").toLowerCase();
+  const hit = (canon || []).find((m) => String(m.key).toLowerCase() === x || (m.aliases || []).map((a) => String(a).toLowerCase()).includes(x));
+  return hit ? String(hit.key).toLowerCase() : marketEntry(x)?.key || x;
+};
+export function mentionSectorTabs(types, canon = null) {
+  const used = new Set();
+  for (const g of types || []) for (const e of [...(g?.top || []), ...(g?.rising || [])]) for (const s of e?.sectors || []) used.add(canonKeyOf(s, canon));
+  used.delete("other");
+  used.delete("");
+  const order = (canon || []).map((m) => String(m.key).toLowerCase());
+  const pos = (k) => (order.includes(k) ? order.indexOf(k) : 99);
+  const keys = [...used].sort((a, b) => pos(a) - pos(b) || a.localeCompare(b));
+  return keys.map((k) => ({ key: k, label: marketName(k, (canon || []).find((m) => String(m.key).toLowerCase() === k)?.label) }));
+}
+export function filterTypesBySector(types, sector, canon = null) {
+  if (!sector || sector === "all") return types || [];
+  const keep = (e) => (e?.sectors || []).some((s) => canonKeyOf(s, canon) === sector);
+  return (types || []).map((g) => ({ ...g, top: (g.top || []).filter(keep), rising: (g.rising || []).filter(keep) }));
+}
+// The tab to open with: the visitor's saved market (Watch's "This week in" or the send-time check's market) when a
+// tab has it, else all sectors.
+export function defaultMentionSector(tabs, saved = [], canon = null) {
+  for (const s of saved || []) {
+    if (!s) continue;
+    const k = canonKeyOf(s, canon);
+    if ((tabs || []).some((t) => t.key === k)) return k;
+  }
+  return "all";
+}
+
+// Item 10: New (or Breaking out) has nothing this week: say so plainly, then show what the builds do have, labelled:
+// first the other novelty status from the same answer, else the terms rising fastest from the Rising list. Never
+// invented, never padded.
+export function novelFallback(view, data, trendingData) {
+  const isNew = view?.status === "new";
+  const items = data?.items || [];
+  const other = isNew ? "breaking_out" : "new";
+  const sameAnswer = items.filter((c) => c && c.status === other).slice(0, 3);
+  if (sameAnswer.length)
+    return { line: isNew ? "No brand-new concepts this week. Breaking out now:" : "Nothing breaking out this week. Brand new now:", rows: sameAnswer, kind: "concept" };
+  const rising = (trendingData?.items || []).filter((t) => t && ["breaking_out", "rising", "peaking"].includes(t.status)).slice(0, 3);
+  if (rising.length)
+    return { line: `No ${isNew ? "brand-new" : "breaking-out"} concepts this week. The terms rising fastest instead:`, rows: rising, kind: "term" };
+  return null;
 }
 
 // Spark numbers (0-100, null = gap) -> rows for components/explore/parts Spark ({index}).

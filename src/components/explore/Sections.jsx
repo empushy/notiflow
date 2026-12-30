@@ -11,9 +11,10 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 
 import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
-import { API_URL, MARKET_PICKERS, MARKET_TEASERS, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { API_URL, MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import useCanonMarkets from "./useCanonMarkets";
 import { MarketTeaser, TrendTeaser } from "./MarketTeaser";
-import { listedMarketsView } from "../../utils/marketList.js";
+import { listedMarketsView, missingMarketTiles } from "../../utils/marketList.js";
 import {
   HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, sectorServed, writeFilters,
 } from "../../utils/explore";
@@ -192,6 +193,8 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
   const sectorOv = useExplore("overview", { window: filters.window, channel: channelParam(filters), country: countryParam(filters), sector: filters.market }, { auth: true, skip: !MARKET_TEASERS || !one || filters.market === "web" });
   const SO = sectorOv.data?.scope === "sector" && String(sectorOv.data.market || "").toLowerCase() === filters.market ? sectorOv.data : null;
   const BF = brand?.figures || null;
+  // run 5 item 4: the canonical list adds a "coming soon" tile for each market without push figures yet
+  const canon = useCanonMarkets(RUN5_WEB);
   return (
     <Loadable state={state}>
       {(raw) => {
@@ -200,8 +203,12 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
         const t = d.tiles || {};
         const yago = filters.compare;
         const mk = one ? (d.markets || []).find((m) => m.key === filters.market) : null;
+        // run 5 item 16: the picked market's figure comes from its card, else the sector overview's tile; when neither
+        // has it (no per-market question share is built yet) the foot says so instead of leaving the market out
+        const mkVal = (k) => (mk && mk[k] != null ? mk[k] : RUN5_WEB && SO?.tiles?.[k]?.value != null ? SO.tiles[k].value : null);
         const extra = (k, fmt) =>
-          [mk && mk[k] != null ? `${label} ${fmt(mk[k])}` : null, BF && BF[k] != null ? `${brandName} ${fmt(BF[k])}` : null]
+          [mkVal(k) != null ? `${label} ${fmt(mkVal(k))}` : RUN5_WEB && one && k !== "peak_hour" ? `${label}: not built per market yet` : null,
+            BF && BF[k] != null ? `${brandName} ${fmt(BF[k])}` : null]
             .filter(Boolean)
             .join(" · ");
         const WL = whenOne.data && sectorServed(filters.market, whenOne.data) ? whenOne.data.live || null : null;
@@ -316,6 +323,22 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
                     </li>
                   );
                 })}
+                {RUN5_WEB && filters.market === "all" && (filters.channel || "all") !== "web" && (filters.country || "all") === "all"
+                  ? missingMarketTiles(d.markets, canon).map((m) => (
+                    <li key={m.key} className={`${box} h-full`} data-soon-market={m.key}>
+                      <p className="flex items-center justify-between gap-2 font-semibold text-slate-900">
+                        {m.label}
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-700">Coming soon</span>
+                      </p>
+                      <p className="mt-2 text-sm max-sm:text-base text-slate-700">{m.status_line || "Push figures start once enough brands have history."}</p>
+                      {m.email_live ? (
+                        <Link to={`/explore/email?sector=${encodeURIComponent(m.email_key)}`} className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-pink-700 hover:underline">
+                          Email figures live&nbsp;→
+                        </Link>
+                      ) : null}
+                    </li>
+                  ))
+                  : null}
               </ul>
             </section>
             <Caveat>

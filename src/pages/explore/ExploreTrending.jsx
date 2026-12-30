@@ -20,12 +20,14 @@ import useTrendLive from "../../components/explore/useTrendLive";
 import { countryLabel } from "../../utils/countries";
 import { marketName } from "../../utils/marketList";
 import { btn } from "../../components/ui/tokens";
-import { API_URL } from "../../flags.js";
+import { API_URL, RUN5_WEB } from "../../flags.js";
+import { MARKET_KEY } from "../../utils/marketWeek";
+import { STORE_KEY as CHECK_MARKET_KEY } from "../../utils/tools/checkMarket";
 import { errorKind, fetchExplore, retryText } from "../../utils/explore";
 import {
   BAND_LABELS, CHANNEL_LABELS, INTRO, WINDOW_LABELS, dayText, entityHref, growthText, isDefaultView,
   listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, readView, canonFilters, loadCanonMarkets, mentionTypes, mentionsIntro, mentionsLine, featureGone, liveViews, shownView, statusOf, seriesRows, sparkRows, termHref, viewHref,
-  weeksAgoText, writeTrendFilters,
+  weeksAgoText, writeTrendFilters, servedRangeText, noveltyNote, mentionSections, mentionSectorTabs, filterTypesBySector, defaultMentionSector, novelFallback,
 } from "../../utils/trending";
 
 // The canonical market list (GET /web/explore/markets) for the sector picker; null until it answers or on failure.
@@ -41,7 +43,7 @@ function useCanonMarkets() {
   return canon;
 }
 
-function useTrend(path, params) {
+function useTrend(path, params, { skip = false } = {}) {
   const canon = useCanonMarkets();
   const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
   const [state, setState] = useState({ loading: true });
@@ -49,6 +51,10 @@ function useTrend(path, params) {
   const key = JSON.stringify(params || {});
   useEffect(() => {
     if (isLoading) return undefined;
+    if (skip) {
+      setState({ skipped: true });
+      return undefined;
+    }
     let live = true;
     setState({ loading: true });
     (async () => {
@@ -66,10 +72,10 @@ function useTrend(path, params) {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, key, isAuthenticated, isLoading, attempt]);
+  }, [path, key, isAuthenticated, isLoading, attempt, skip]);
   // Countries under their full names, sectors from the canonical market list (utils/trending canonFilters).
-  const data = useMemo(() => (state.data && state.data.filters ? { ...state.data, filters: canonFilters(state.data.filters, canon) } : state.data), [state.data, canon]);
-  return { ...state, data, retry: () => setAttempt((a) => a + 1) };
+  const data = useMemo(() => (state.data && state.data.filters ? { ...state.data, filters: canonFilters(state.data.filters, canon, { soon: RUN5_WEB }) } : state.data), [state.data, canon]);
+  return { ...state, data, canon, retry: () => setAttempt((a) => a + 1) };
 }
 
 function Failed({ state, what }) {
@@ -108,8 +114,8 @@ function TrendFilters({ filters, f, onChange, signedOut, onLocked, types = null 
     <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
       <span className="flex items-center gap-1">{signedOut ? <LockIcon /> : null}{label}</span>
       <select className={selectCls} value={f[k]} onChange={pick(k)} aria-label={label}>
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>{l}</option>
+        {options.map(([v, l, soon]) => (
+          <option key={v} value={v} disabled={soon || undefined}>{soon ? `${l} (coming soon)` : l}</option>
         ))}
       </select>
     </label>
@@ -118,7 +124,7 @@ function TrendFilters({ filters, f, onChange, signedOut, onLocked, types = null 
     <div className="flex flex-wrap items-end gap-3" data-trend-filters>
       {sel("window", "Look-back", (filters.windows || []).map((w) => [w.key, WINDOW_LABELS[w.key] || w.key]))}
       {sel("market", "Country", [["all", "All countries"], ...(filters.markets || []).map((m) => [m.key, m.label])])}
-      {sel("sector", "Sector", [["all", "All sectors"], ...(filters.sectors || []).map((m) => [m.key, m.label])])}
+      {sel("sector", "Sector", [["all", "All sectors"], ...(filters.sectors || []).map((m) => [m.key, m.label, !!m.soon])])}
       {sel("channel", "Channel", (filters.channels || ["all"]).map((c) => [c, CHANNEL_LABELS[c] || c]))}
       {types ? sel("type", "Type", [["all", "Every type"], ...Object.entries(types)]) : null}
     </div>
@@ -271,6 +277,10 @@ export function TrendingPage() {
   const view = shownView(asked, data);
   const novel = view.api === "new";
   const rows = novel ? (data?.items || []).filter((c) => c.status === view.status) : data?.items || [];
+  // run 5 item 10: New / Breaking out empty -> the rising list, read once, for an honest "instead" list
+  const needFallback = RUN5_WEB && novel && !!data && !rows.length;
+  const rising = useTrend("trending", { ...listParams(f), tab: "trending" }, { skip: !needFallback });
+  const fallback = needFallback ? novelFallback(view, data, rising.data) : null;
   return (
     <ExploreShell path="/explore/trending" title="Explore: trending terms" next={{ to: "/explore/mentions", label: "See who and what brands name" }} asOf={data?.data_to || null}>
       <Intro kind="trending" />
@@ -282,9 +292,23 @@ export function TrendingPage() {
         <Failed state={state} what="list" />
       ) : (
         <div className="space-y-4">
-          {data.period ? <p className="text-sm text-slate-600">{periodText(data.period)}</p> : null}
+          {RUN5_WEB ? (
+            <p className="text-sm text-slate-600" data-trend-range>
+              {servedRangeText(data, f.window)}
+              {novel && noveltyNote(data) ? ` · ${noveltyNote(data)}` : ""}
+            </p>
+          ) : data.period ? <p className="text-sm text-slate-600">{periodText(data.period)}</p> : null}
           <TeaserLine data={data} />
-          {rows.length ? (
+          {fallback ? (
+            <div className="space-y-3" data-novel-fallback={fallback.kind}>
+              <p role="status" className="text-base font-semibold text-slate-900">{fallback.line}</p>
+              <ol className="space-y-3">
+                {fallback.kind === "concept"
+                  ? fallback.rows.map((c) => <ConceptRow key={c.concept_id} c={c} filters={data.filters} />)
+                  : fallback.rows.map((t) => <TermRow key={t.term_id} t={t} filters={rising.data?.filters || data.filters} />)}
+              </ol>
+            </div>
+          ) : rows.length ? (
             <ol className="space-y-3">
               {novel
                 ? rows.map((c) => <ConceptRow key={c.concept_id} c={c} filters={data.filters} />)
@@ -477,21 +501,58 @@ function EntityRow({ e }) {
   );
 }
 
-function TypeGroup({ g }) {
+function TypeGroup({ g: raw }) {
+  // run 5 item 7: each name in one section only (utils/trending mentionSections)
+  const g = RUN5_WEB ? { ...raw, ...mentionSections(raw) } : raw;
   return (
     <section className={`${box} space-y-3`}>
       <h2 className="text-base font-semibold text-slate-900">{g.label}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Most named</h3>
-          {g.top?.length ? <ul>{g.top.map((e) => <EntityRow key={e.entity_id} e={e} />)}</ul> : <p className="py-2 text-sm text-slate-500">–</p>}
+          {g.top?.length ? <ul>{g.top.map((e) => <EntityRow key={e.entity_id} e={e} />)}</ul> : <p className="py-2 text-sm text-slate-500">{RUN5_WEB ? "Nothing else named often this week." : "–"}</p>}
         </div>
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Rising</h3>
-          {g.rising?.length ? <ul>{g.rising.map((e) => <EntityRow key={e.entity_id} e={e} />)}</ul> : <p className="py-2 text-sm text-slate-500">–</p>}
+          {g.rising?.length ? <ul>{g.rising.map((e) => <EntityRow key={e.entity_id} e={e} />)}</ul> : <p className="py-2 text-sm text-slate-500">{RUN5_WEB ? "Nothing else rising this week." : "–"}</p>}
         </div>
       </div>
+      {RUN5_WEB && g.past?.length ? (
+        <p className="text-sm text-slate-600" data-past-peak>
+          Past their peak:{" "}
+          {g.past.map((e, i) => (
+            <React.Fragment key={e.entity_id}>
+              {i ? ", " : ""}
+              <Link to={entityHref(e.entity_id)} className="font-semibold text-slate-800 hover:text-pink-700 hover:underline">{e.label}</Link>
+            </React.Fragment>
+          ))}
+        </p>
+      ) : null}
     </section>
+  );
+}
+
+// Run 5 item 7: the visitor's saved market (Watch's "This week in", the send-time check), read once.
+function savedMarkets() {
+  try {
+    return [window.localStorage.getItem(MARKET_KEY), window.localStorage.getItem(CHECK_MARKET_KEY)].filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function SectorTabs({ tabs, current, onPick }) {
+  if (!tabs.length) return null;
+  const all = [{ key: "all", label: "All sectors" }, ...tabs];
+  return (
+    <nav aria-label="Mentions by sector" className="flex flex-wrap gap-2" data-mention-sectors>
+      {all.map((t) => (
+        <button key={t.key} type="button" onClick={() => onPick(t.key)} aria-pressed={current === t.key}
+          className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm font-semibold ${current === t.key ? "border-pink-700 bg-pink-50 text-pink-800" : "border-slate-200 text-slate-700 hover:border-slate-300"}`}>
+          {t.label}
+        </button>
+      ))}
+    </nav>
   );
 }
 
@@ -499,6 +560,11 @@ export function MentionsPage() {
   const { f, signedOut, onChange, onLocked, sheet } = useListFilters("/explore/mentions");
   const state = useTrend("mentions", listParams(f));
   const data = state.data;
+  // run 5 item 7: sector tabs over this answer's rows (only when no sector filter is applied at the API)
+  const tabs = RUN5_WEB && data && f.sector === "all" ? mentionSectorTabs(data.types, state.canon) : [];
+  const [picked, setPicked] = useState(null);
+  const sector = picked || (tabs.length ? defaultMentionSector(tabs, savedMarkets(), state.canon) : "all");
+  const groups = RUN5_WEB ? filterTypesBySector(data?.types, sector, state.canon) : data?.types;
   return (
     <ExploreShell path="/explore/mentions" title="Explore: mentions" purpose={data ? mentionsLine(mentionTypes(data)) : null}
       next={{ to: "/explore/trending", label: "See what is new in brand messages" }} asOf={data?.data_to || null}>
@@ -510,12 +576,16 @@ export function MentionsPage() {
         <Failed state={state} what="list" />
       ) : (
         <div className="space-y-4">
-          {data.period ? <p className="text-sm text-slate-600">{periodText(data.period)}</p> : null}
+          {RUN5_WEB ? <p className="text-sm text-slate-600" data-trend-range>{servedRangeText(data, f.window)}</p> : data.period ? <p className="text-sm text-slate-600">{periodText(data.period)}</p> : null}
           <TeaserLine data={data} />
+          <SectorTabs tabs={tabs} current={sector} onPick={setPicked} />
           {data.empty_line ? <p role="status" className={`${box} text-sm text-slate-700`}>{data.empty_line}</p> : null}
-          {(data.types || []).filter((g) => g.top?.length || g.rising?.length).map((g) => (
+          {(groups || []).filter((g) => g.top?.length || g.rising?.length).map((g) => (
             <TypeGroup key={g.key} g={g} />
           ))}
+          {RUN5_WEB && sector !== "all" && !(groups || []).some((g) => g.top?.length || g.rising?.length) ? (
+            <p role="status" className={`${box} text-sm text-slate-700`}>No names stand out in {marketName(sector).toLowerCase()} messages this week. See all sectors above.</p>
+          ) : null}
           <p className="text-xs text-slate-600">Shares of messages that name each one. People are public figures only.</p>
         </div>
       )}

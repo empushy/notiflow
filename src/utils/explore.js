@@ -447,3 +447,17 @@ export function lockedOption(kind, value, meta, signedOut) {
   if (kind === "window") return value !== (meta?.default_window || "8w");
   return kind === "brand";
 }
+
+// Run 5 item 16 (RUN5_WEB): the index axis of the 12-month and weekly charts with even, round ticks (0/50/100/150,
+// never 0/40/80/150): the step is 25, 50 or 100 so there are at most 5 ticks, the top a whole step above the highest
+// week (at least 100 + a step, so the dashed 100 line is never the edge). Floored at 0.
+export function niceIndexAxis(rows) {
+  const v = (rows || []).map((r) => r?.index).filter(Number.isFinite);
+  const max = v.length ? Math.max(...v) : 100;
+  const want = Math.max(max, 100) * 1.05;
+  const step = [25, 50, 100, 200, 500].find((s) => Math.ceil(want / s) <= 4) || 1000;
+  const top = Math.max(Math.ceil(want / step) * step, 100 + (step <= 50 ? step : 0));
+  const ticks = [];
+  for (let t = 0; t <= top; t += step) ticks.push(t);
+  return { domain: [0, top], ticks };
+}
