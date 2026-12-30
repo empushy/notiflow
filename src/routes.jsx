@@ -48,6 +48,8 @@ const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[
 const REDESIGN_ROUTES = REDESIGN
   ? [
       { path: "/dashboard", muted: true, Page: page(() => import("./redesign/pages/Dashboard")) },
+      { path: "/brands", muted: true, Page: page(() => import("./redesign/pages/Brands")) },
+      { path: "/brands/:slug", muted: true, Page: page(() => import("./redesign/pages/BrandProfile")) },
     ]
   : [];
 

@@ -186,6 +186,11 @@ export function useGet(path, { auth = false, skip = false } = {}) {
         }
       }
       const r = await fetch(`${API_URL}${path}`, { headers });
+      // A 404 with a JSON body is an answer (e.g. coverage "found: false"), not a failure.
+      if (r.status === 404) {
+        const body = await r.json().catch(() => null);
+        if (body && typeof body === "object") return body;
+      }
       if (!r.ok) {
         const e = new Error(`HTTP ${r.status}`);
         e.status = r.status;
