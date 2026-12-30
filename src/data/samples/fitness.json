@@ -3,12 +3,203 @@
   "market_label": "Lifestyle & health",
   "brands": [
     {
+      "name": "Fitness Coach",
+      "slug": "fitness-coach",
+      "active_day_share": 0.21,
+      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional",
+      "busiest_hour": 20,
+      "busiest_day": null,
+      "busiest_note": "tied",
+      "every_day": false,
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 429
+        },
+        {
+          "date": "2026-12-02",
+          "index": 0
+        },
+        {
+          "date": "2026-12-03",
+          "index": 0
+        },
+        {
+          "date": "2026-12-04",
+          "index": 0
+        },
+        {
+          "date": "2026-12-05",
+          "index": 0
+        },
+        {
+          "date": "2026-12-06",
+          "index": 0
+        },
+        {
+          "date": "2026-12-07",
+          "index": 429
+        },
+        {
+          "date": "2026-12-08",
+          "index": 0
+        },
+        {
+          "date": "2026-12-09",
+          "index": 0
+        },
+        {
+          "date": "2026-12-10",
+          "index": 0
+        },
+        {
+          "date": "2026-12-11",
+          "index": 0
+        },
+        {
+          "date": "2026-12-12",
+          "index": 429
+        },
+        {
+          "date": "2026-12-13",
+          "index": 429
+        },
+        {
+          "date": "2026-12-14",
+          "index": 429
+        },
+        {
+          "date": "2026-12-15",
+          "index": 429
+        },
+        {
+          "date": "2026-12-16",
+          "index": 0
+        },
+        {
+          "date": "2026-12-17",
+          "index": 0
+        },
+        {
+          "date": "2026-12-18",
+          "index": 0
+        },
+        {
+          "date": "2026-12-19",
+          "index": 0
+        },
+        {
+          "date": "2026-12-20",
+          "index": 0
+        },
+        {
+          "date": "2026-12-21",
+          "index": 0
+        },
+        {
+          "date": "2026-12-22",
+          "index": 0
+        },
+        {
+          "date": "2026-12-23",
+          "index": 0
+        },
+        {
+          "date": "2026-12-24",
+          "index": 0
+        },
+        {
+          "date": "2026-12-25",
+          "index": 0
+        },
+        {
+          "date": "2026-12-26",
+          "index": 0
+        },
+        {
+          "date": "2026-12-27",
+          "index": 0
+        },
+        {
+          "date": "2026-12-28",
+          "index": 0
+        }
+      ],
+      "tabs": [
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Event",
+              "share": 0.29
+            },
+            {
+              "label": "Health",
+              "share": 0.29
+            },
+            {
+              "label": "Activity",
+              "share": 0.14
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Reminder",
+              "share": 0.29
+            },
+            {
+              "label": "Informative",
+              "share": 0.14
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Encouragement",
+          "points": 55
+        },
+        {
+          "label": "Motivation",
+          "points": 45
+        }
+      ],
+      "since_label": "May 2022",
+      "pushes": [
+        {
+          "at": "2026-12-15T20:30:01.000Z",
+          "text": "Fitness Coach. Never give up! Start exercising!."
+        },
+        {
+          "at": "2026-12-14T20:30:03.000Z",
+          "text": "Fitness Coach. Good health comes from daily exercise."
+        },
+        {
+          "at": "2026-12-13T20:30:07.000Z",
+          "text": "Fitness Coach. Just a few minutes a day and you'll be in shape in no time. Let's get started!."
+        },
+        {
+          "at": "2026-12-07T20:30:01.000Z",
+          "text": "Fitness Coach. Regular exercise every day can reduce the incidence of heart disease by 57%."
+        }
+      ]
+    },
+    {
       "name": "Female Workout",
       "slug": "female-workout",
       "active_day_share": 1,
       "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
       "busiest_hour": 20,
       "busiest_day": null,
+      "busiest_note": "tied",
+      "every_day": true,
       "days": [
         {
           "date": "2026-12-01",
@@ -171,118 +362,120 @@
       "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
       "busiest_hour": 9,
       "busiest_day": null,
+      "busiest_note": "tied",
+      "every_day": true,
       "days": [
         {
           "date": "2026-12-01",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-02",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-03",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-04",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-05",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-06",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-07",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-08",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-09",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-10",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-11",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-12",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-13",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-14",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-15",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-16",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-17",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-18",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-19",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-20",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-21",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-22",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-23",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-24",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-25",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-26",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-27",
-          "index": 100
+          "index": 103
         },
         {
           "date": "2026-12-28",
-          "index": 100
+          "index": 103
         }
       ],
       "tabs": [
@@ -293,7 +486,7 @@
           "items": [
             {
               "label": "Activity",
-              "share": 0.73
+              "share": 0.72
             }
           ]
         },
@@ -304,7 +497,7 @@
           "items": [
             {
               "label": "Daily Summary",
-              "share": 0.27
+              "share": 0.28
             }
           ]
         }
@@ -312,7 +505,7 @@
       "tone": [
         {
           "label": "Motivation",
-          "points": 75
+          "points": 70
         }
       ],
       "since_label": null,
@@ -325,9 +518,7 @@
           "at": "2026-12-26T09:00:03.000Z",
           "text": "💪 Every step matters."
         }
-      ],
-      "busiest_note": "steady",
-      "every_day": true
+      ]
     }
   ]
 }

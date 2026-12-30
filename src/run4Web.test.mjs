@@ -68,7 +68,8 @@ test("sample CSV email rows are the page's figures (meta.email_market)", () => {
   const meta = json("./data/samples/meta.json");
   const csv = read("../public/samples/notiflow-sample-aggregates.csv");
   for (const d of meta.email_market.dayparts) assert.ok(csv.includes(`"${d.label}, ${meta.email_market.from} to ${meta.email_market.to}",${d.share},`), d.label);
-  assert.match(read("../scripts/build_sample_csv.mjs"), /BRAND_SAMPLES = \[\["news", "rte-news"\], \["games", "fishdom"\]/);
+  // run 5 (Jonas): F1 Clash replaced the thin Fishdom as the games brand row
+  assert.match(read("../scripts/build_sample_csv.mjs"), /BRAND_SAMPLES = \[\["news", "rte-news"\], \["games", "f1-clash"\]/);
   assert.doesNotMatch(csv, /,Woodoku\r?\n/);
   const readme = read("../public/samples/README.txt");
   for (const w of ["daily_index", "tone_points", "brand ", "history.csv"]) assert.ok(readme.includes(w), w);

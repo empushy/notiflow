@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from "react";
-import { Routes, Route, useLocation, Navigate, Outlet } from "react-router-dom";
+import { Routes, Route, useLocation, useParams, Navigate, Outlet } from "react-router-dom";
 import { movedTarget } from "./nav.js";
 
 import "./css/style.css";
@@ -10,7 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import CommandPalette from "./components/layout/CommandPalette";
 import { RouteFallback } from "./components/ui/States";
 import { COOKIE_CONSENT, IS_DEV } from "./flags.js";
-import { MOVED_ROUTES, REDIRECTS, ROUTES, SETTINGS_ROUTES } from "./routes.jsx";
+import { MOVED_ROUTES, PARAM_REDIRECTS, REDIRECTS, ROUTES, SETTINGS_ROUTES } from "./routes.jsx";
 
 const PageNotFound = lazy(() => import("./pages/utility/PageNotFound"));
 
@@ -25,6 +25,13 @@ function Guard({ route, children }) {
 function Moved() {
   const { pathname, search, hash } = useLocation();
   return <Navigate to={(movedTarget(pathname.replace(/\/+$/, "") || "/", search) || "/watch") + hash} replace />;
+}
+
+// A redirect that keeps its path parameters (routes.jsx PARAM_REDIRECTS), plus the query and hash.
+function ParamRedirect({ to }) {
+  const params = useParams();
+  const { search, hash } = useLocation();
+  return <Navigate to={to(params) + search + hash} replace />;
 }
 
 function App() {
@@ -75,6 +82,9 @@ function App() {
 
             {MOVED_ROUTES.map((path) => (
               <Route key={path} path={path} element={<Moved />} />
+            ))}
+            {PARAM_REDIRECTS.map((r) => (
+              <Route key={r.from} path={r.from} element={<ParamRedirect to={r.to} />} />
             ))}
             {REDIRECTS.map((r) => (
               <Route key={r.from} path={r.from} element={<Navigate to={r.to} replace />} />

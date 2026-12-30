@@ -10,7 +10,7 @@ import { btn } from "../../components/ui/tokens";
 import DATA from "../../data/sampleBrief.json";
 import { FOOTNOTE, QUIET_COMING, QUIET_LINE, briefSections, confidenceText, weekRange } from "../../utils/comingUp";
 import { SAMPLE_PATH } from "../../utils/sampleBrand";
-import { SAMPLES_RUN3 } from "../../flags.js";
+import { RUN5_WEB, SAMPLES_RUN3 } from "../../flags.js";
 import { WHITE_LABEL_PDF } from "../../utils/pricingPlans.js";
 
 function Row({ label, line, conf }) {
@@ -24,6 +24,11 @@ function Row({ label, line, conf }) {
     </li>
   );
 }
+
+// Run 5 (Aoife): an Irish fashion brief only from real brief lines. Until the brief job has a week of them for these
+// brands, the page says so and points to the market view; no lines are made up.
+export const IRISH_FASHION_LINE =
+  "An Irish fashion brief (Zara, ASOS, Penneys/Primark, Brown Thomas, Arnotts) comes once the weekly brief has a full week of their lines. Zara and ASOS are tracked today; Primark, Brown Thomas and Arnotts are tracked since December 2026, and their full brand pages start 23 Feb 2027.";
 
 function Section({ title, children }) {
   return (
@@ -69,6 +74,16 @@ export default function SampleBrief() {
             </Link>
           ))}
         </nav>
+      ) : null}
+      {RUN5_WEB ? (
+        <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700 max-sm:text-base" data-irish-fashion>
+          <p>{IRISH_FASHION_LINE}</p>
+          <p className="mt-2">
+            <Link to="/explore?market=retail" className={btn.link}>
+              Until then, see the Shopping &amp; beauty market view&nbsp;→
+            </Link>
+          </p>
+        </section>
       ) : null}
       <Section title="This week">
         {s.lines.length ? s.lines.map((x, i) => <Row key={`l${i}`} label={x.label} line={x.line} />) : <Row label="This week" line={QUIET_LINE} />}

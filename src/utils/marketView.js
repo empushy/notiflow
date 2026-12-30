@@ -21,6 +21,35 @@ export function possessive(name) {
   return /s$/i.test(n) ? `${n}'` : `${n}'s`;
 }
 
+// Run 5 item 19: a brand's name from its page slug, shown while the archive page loads (never the raw slug).
+// Known names first (mixed case, accents, brands whose slug drops a word), then each word capitalised.
+export const SLUG_NAMES = {
+  strava: "Strava", myfitnesspal: "MyFitnessPal", homescapes: "Homescapes", gardenscapes: "Gardenscapes",
+  "the-irish-times": "The Irish Times", "rte-news": "RTÉ News", rte: "RTÉ", asos: "ASOS", shein: "SHEIN",
+  lookfantastic: "lookfantastic", dramabox: "DramaBox", reelshort: "ReelShort", getyourguide: "GetYourGuide",
+  tiktok: "TikTok", youtube: "YouTube", ebay: "eBay", "f1-clash": "F1 Clash",
+  "candy-crush-saga": "Candy Crush Saga", "royal-match": "Royal Match", "nike-run-club": "Nike Run Club",
+};
+const SMALL = new Set(["and", "of", "the", "for", "in", "on", "by", "to"]);
+export function slugName(slug) {
+  const k = String(slug || "").trim().toLowerCase();
+  if (!k) return "";
+  if (SLUG_NAMES[k]) return SLUG_NAMES[k];
+  return k
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((w, i) => (i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+}
+
+// Run 5 item 17: tracked fitness and workout apps on push (live /web/coverage/search, 30 Dec 2026), linked from a
+// fitness archive page while the fitness cohort has no members. Names only.
+export const TRACKED_FITNESS = [
+  { name: "Fitness Coach", slug: "fitness-coach" },
+  { name: "Female Workout", slug: "female-workout" },
+  { name: "Step Counter", slug: "step-counter-pedometer" },
+];
+
 // "2026-12" or "2026-12-14" -> epoch ms of that day (the 1st when only a month), or NaN.
 function parseDay(s) {
   const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(s || ""));

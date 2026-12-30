@@ -3,342 +3,6 @@
   "market_label": "Games",
   "brands": [
     {
-      "name": "Fishdom",
-      "slug": "fishdom",
-      "active_day_share": 0.32,
-      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional",
-      "busiest_hour": 13,
-      "busiest_day": {
-        "date": "2026-12-25",
-        "index": 769
-      },
-      "days": [
-        {
-          "date": "2026-12-01",
-          "index": 0
-        },
-        {
-          "date": "2026-12-02",
-          "index": 0
-        },
-        {
-          "date": "2026-12-03",
-          "index": 154
-        },
-        {
-          "date": "2026-12-04",
-          "index": 0
-        },
-        {
-          "date": "2026-12-05",
-          "index": 0
-        },
-        {
-          "date": "2026-12-06",
-          "index": 0
-        },
-        {
-          "date": "2026-12-07",
-          "index": 0
-        },
-        {
-          "date": "2026-12-08",
-          "index": 77
-        },
-        {
-          "date": "2026-12-09",
-          "index": 0
-        },
-        {
-          "date": "2026-12-10",
-          "index": 0
-        },
-        {
-          "date": "2026-12-11",
-          "index": 731
-        },
-        {
-          "date": "2026-12-12",
-          "index": 192
-        },
-        {
-          "date": "2026-12-13",
-          "index": 0
-        },
-        {
-          "date": "2026-12-14",
-          "index": 0
-        },
-        {
-          "date": "2026-12-15",
-          "index": 0
-        },
-        {
-          "date": "2026-12-16",
-          "index": 0
-        },
-        {
-          "date": "2026-12-17",
-          "index": 192
-        },
-        {
-          "date": "2026-12-18",
-          "index": 38
-        },
-        {
-          "date": "2026-12-19",
-          "index": 0
-        },
-        {
-          "date": "2026-12-20",
-          "index": 0
-        },
-        {
-          "date": "2026-12-21",
-          "index": 0
-        },
-        {
-          "date": "2026-12-22",
-          "index": 0
-        },
-        {
-          "date": "2026-12-23",
-          "index": 308
-        },
-        {
-          "date": "2026-12-24",
-          "index": 0
-        },
-        {
-          "date": "2026-12-25",
-          "index": 769
-        },
-        {
-          "date": "2026-12-26",
-          "index": 423
-        },
-        {
-          "date": "2026-12-27",
-          "index": 0
-        },
-        {
-          "date": "2026-12-28",
-          "index": 0
-        }
-      ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Activity",
-              "share": 0.05
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Excitement",
-          "points": 100
-        }
-      ],
-      "since_label": "September 2021",
-      "pushes": [
-        {
-          "at": "2026-12-26T11:20:35.000Z",
-          "text": "Fishdom. 🌊It's time to play! A sea of gifts and adventures awaits!🐟."
-        },
-        {
-          "at": "2026-12-25T12:53:24.000Z",
-          "text": "Fishdom. 📢New levels are already available!."
-        }
-      ]
-    },
-    {
-      "name": "Woodoku",
-      "slug": "woodoku",
-      "active_day_share": 1,
-      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
-      "busiest_hour": 17,
-      "busiest_day": null,
-      "days": [
-        {
-          "date": "2026-12-01",
-          "index": 103
-        },
-        {
-          "date": "2026-12-02",
-          "index": 103
-        },
-        {
-          "date": "2026-12-03",
-          "index": 103
-        },
-        {
-          "date": "2026-12-04",
-          "index": 103
-        },
-        {
-          "date": "2026-12-05",
-          "index": 103
-        },
-        {
-          "date": "2026-12-06",
-          "index": 103
-        },
-        {
-          "date": "2026-12-07",
-          "index": 103
-        },
-        {
-          "date": "2026-12-08",
-          "index": 103
-        },
-        {
-          "date": "2026-12-09",
-          "index": 103
-        },
-        {
-          "date": "2026-12-10",
-          "index": 103
-        },
-        {
-          "date": "2026-12-11",
-          "index": 103
-        },
-        {
-          "date": "2026-12-12",
-          "index": 103
-        },
-        {
-          "date": "2026-12-13",
-          "index": 103
-        },
-        {
-          "date": "2026-12-14",
-          "index": 103
-        },
-        {
-          "date": "2026-12-15",
-          "index": 103
-        },
-        {
-          "date": "2026-12-16",
-          "index": 103
-        },
-        {
-          "date": "2026-12-17",
-          "index": 103
-        },
-        {
-          "date": "2026-12-18",
-          "index": 103
-        },
-        {
-          "date": "2026-12-19",
-          "index": 103
-        },
-        {
-          "date": "2026-12-20",
-          "index": 103
-        },
-        {
-          "date": "2026-12-21",
-          "index": 103
-        },
-        {
-          "date": "2026-12-22",
-          "index": 103
-        },
-        {
-          "date": "2026-12-23",
-          "index": 103
-        },
-        {
-          "date": "2026-12-24",
-          "index": 103
-        },
-        {
-          "date": "2026-12-25",
-          "index": 103
-        },
-        {
-          "date": "2026-12-26",
-          "index": 103
-        },
-        {
-          "date": "2026-12-27",
-          "index": 103
-        },
-        {
-          "date": "2026-12-28",
-          "index": 103
-        }
-      ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Activity",
-              "share": 0.59
-            },
-            {
-              "label": "Time",
-              "share": 0.14
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Engagement",
-              "share": 0.72
-            },
-            {
-              "label": "Time-based",
-              "share": 0.14
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Call to Action",
-          "points": 45
-        },
-        {
-          "label": "Excitement",
-          "points": 30
-        },
-        {
-          "label": "Challenge",
-          "points": 15
-        }
-      ],
-      "since_label": null,
-      "pushes": [
-        {
-          "at": "2026-12-28T17:35:01.000Z",
-          "text": "Play a game!. Time to train your brain 🧠."
-        },
-        {
-          "at": "2026-12-25T17:34:30.000Z",
-          "text": "Victory is yours!. Beat your highscore today! 🏆."
-        }
-      ],
-      "busiest_note": "steady",
-      "every_day": true
-    },
-    {
       "name": "F1 Clash",
       "slug": "f1-clash",
       "active_day_share": 0.61,
@@ -526,6 +190,187 @@
       ],
       "busiest_note": "tied",
       "every_day": false
+    },
+    {
+      "name": "Woodoku",
+      "slug": "woodoku",
+      "active_day_share": 1,
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "busiest_hour": 17,
+      "busiest_day": null,
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 103
+        },
+        {
+          "date": "2026-12-02",
+          "index": 103
+        },
+        {
+          "date": "2026-12-03",
+          "index": 103
+        },
+        {
+          "date": "2026-12-04",
+          "index": 103
+        },
+        {
+          "date": "2026-12-05",
+          "index": 103
+        },
+        {
+          "date": "2026-12-06",
+          "index": 103
+        },
+        {
+          "date": "2026-12-07",
+          "index": 103
+        },
+        {
+          "date": "2026-12-08",
+          "index": 103
+        },
+        {
+          "date": "2026-12-09",
+          "index": 103
+        },
+        {
+          "date": "2026-12-10",
+          "index": 103
+        },
+        {
+          "date": "2026-12-11",
+          "index": 103
+        },
+        {
+          "date": "2026-12-12",
+          "index": 103
+        },
+        {
+          "date": "2026-12-13",
+          "index": 103
+        },
+        {
+          "date": "2026-12-14",
+          "index": 103
+        },
+        {
+          "date": "2026-12-15",
+          "index": 103
+        },
+        {
+          "date": "2026-12-16",
+          "index": 103
+        },
+        {
+          "date": "2026-12-17",
+          "index": 103
+        },
+        {
+          "date": "2026-12-18",
+          "index": 103
+        },
+        {
+          "date": "2026-12-19",
+          "index": 103
+        },
+        {
+          "date": "2026-12-20",
+          "index": 103
+        },
+        {
+          "date": "2026-12-21",
+          "index": 103
+        },
+        {
+          "date": "2026-12-22",
+          "index": 103
+        },
+        {
+          "date": "2026-12-23",
+          "index": 103
+        },
+        {
+          "date": "2026-12-24",
+          "index": 103
+        },
+        {
+          "date": "2026-12-25",
+          "index": 103
+        },
+        {
+          "date": "2026-12-26",
+          "index": 103
+        },
+        {
+          "date": "2026-12-27",
+          "index": 103
+        },
+        {
+          "date": "2026-12-28",
+          "index": 103
+        }
+      ],
+      "tabs": [
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Activity",
+              "share": 0.59
+            },
+            {
+              "label": "Time",
+              "share": 0.14
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Engagement",
+              "share": 0.72
+            },
+            {
+              "label": "Time-based",
+              "share": 0.14
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Call to Action",
+          "points": 45
+        },
+        {
+          "label": "Excitement",
+          "points": 30
+        },
+        {
+          "label": "Challenge",
+          "points": 15
+        }
+      ],
+      "since_label": null,
+      "pushes": [
+        {
+          "at": "2026-12-28T17:35:01.000Z",
+          "text": "Play a game!. Time to train your brain 🧠."
+        },
+        {
+          "at": "2026-12-25T17:34:30.000Z",
+          "text": "Victory is yours!. Beat your highscore today! 🏆."
+        }
+      ],
+      "busiest_note": "steady",
+      "every_day": true
     }
   ]
 }

@@ -4,7 +4,7 @@
 // The same helpers run in the build script and again at render, so a quote is filtered and masked twice.
 // Tested with `node --test src/utils/sampleBrand.test.mjs`.
 
-import { SAMPLE_PAGES_V2 } from "../flags.js";
+import { RUN5_WEB, SAMPLE_PAGES_V2 } from "../flags.js";
 
 // Persona re-run 2026-12-29 (SAMPLE_PAGES_V2): news, games, fitness, beauty and experiences samples join retail and
 // short drama; each page also carries the email next to the pushes, a tone teaser and a link to the sample brief.
@@ -17,7 +17,8 @@ const MORE_MARKETS = [
   { key: "news", label: "News" },
   { key: "games", label: "Games" },
   { key: "fitness", label: "Fitness" },
-  { key: "experiences", label: "Experiences" },
+  // Run 5 (Claire): the tab carries the market's name.
+  { key: "experiences", label: RUN5_WEB ? "Travel & experiences" : "Experiences" },
 ];
 export const SAMPLE_MARKETS = SAMPLE_PAGES_V2 ? [...BASE_MARKETS, ...MORE_MARKETS] : BASE_MARKETS;
 // Run 4 item 20 (RUN4_WEB): other names for a sample market open it instead of falling back to retail.
