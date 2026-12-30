@@ -205,6 +205,10 @@ export const TRENDING_WEEKS = onByDefault(() => import.meta.env.VITE_FEATURE_TRE
 // Feature guide (growth docs audit 2026-12-29): /guide, one entry per feature (what, how, why, example), linked from
 // the footer, Pricing and Methodology. Default ON ("0" = off).
 export const GUIDE = onByDefault(() => import.meta.env.VITE_FEATURE_GUIDE);
+// Redesign (REQUEST-2026-12-30-redesign-minimal-cards, dashboard direction + one theme 21:28): the app shell with
+// /dashboard, /brands, /brands/<slug>, /industries, /trends, /notifications, and the new website home, /insights and
+// /pricing. Default OFF: only "1" switches it on (Kieran flips it). Old URLs keep their pages either way.
+export const REDESIGN = on(() => import.meta.env.VITE_FEATURE_REDESIGN);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -309,4 +313,5 @@ export const FLAGS = {
   EMAIL_LIVE,
   RUN5_WEB,
   TRENDING_WEEKS,
+  REDESIGN,
 };

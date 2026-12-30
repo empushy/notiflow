@@ -1,0 +1,204 @@
+// Redesign helpers (REQUEST-2026-12-30-redesign-minimal-cards, dashboard direction). Pure, so `node --test` can import
+// them. Data rules: shares, indices and hours only; never a count, a total or how many brands we follow (decision 47).
+// Words: "industry" (not market/sector), "vs usual" (not index), "How sure we are" (not coverage).
+
+const MINUS = "\u2212";
+
+export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// The live heatmap ramp (one theme, 21:28): pink-50 .. pink-700.
+export const HEAT_RAMP = ["#FFF4F8", "#FDD9E7", "#FBB4CF", "#F98EB7", "#F53F85", "#D10B57"];
+
+// 0.3422 -> "34%"; null -> "–"
+export function pct(share, digits = 0) {
+  if (share == null || !Number.isFinite(Number(share))) return "\u2013";
+  return `${(Number(share) * 100).toFixed(digits)}%`;
+}
+
+// 12 -> "+12%", -8 -> "−8%", 0 -> "0%"
+export function signed(n, unit = "%") {
+  if (!Number.isFinite(n)) return "\u2013";
+  if (n > 0) return `+${n}${unit}`;
+  if (n < 0) return `${MINUS}${Math.abs(n)}${unit}`;
+  return `0${unit}`;
+}
+
+// Points between two shares: (0.34, 0.15) -> "+19 pts"
+export function ptsDelta(now, before) {
+  if (now == null || before == null) return "";
+  const d = Math.round((Number(now) - Number(before)) * 100);
+  if (d === 0) return "same as last year";
+  return `${d > 0 ? "+" : MINUS}${Math.abs(d)} pt${Math.abs(d) === 1 ? "" : "s"} vs last year`;
+}
+
+// An index (100 = the usual week) as a whole-% change: 118 -> 18
+export function vsUsual(index) {
+  if (index == null || !Number.isFinite(Number(index))) return null;
+  return Math.round(Number(index) - 100);
+}
+
+// One status word for a change against the usual week (whole %). Steady within ±10 (the pace rule), Busier up to
+// +25, Louder above; Quieter below −10. `isNew`: the brand's history is still building.
+export function statusWord(change, { isNew = false } = {}) {
+  if (isNew) return "New";
+  if (change == null || !Number.isFinite(change)) return "";
+  if (change > 25) return "Louder";
+  if (change > 10) return "Busier";
+  if (change < -10) return "Quieter";
+  return "Steady";
+}
+
+// Chip colours per status (template green/red 700-800 for up/down, gold tint for New, slate for Steady).
+export const STATUS_TONE = {
+  Louder: "bg-green-50 text-green-800 border-green-200",
+  Busier: "bg-green-50 text-green-800 border-green-200",
+  Quieter: "bg-red-50 text-red-800 border-red-200",
+  Steady: "bg-slate-100 text-slate-700 border-slate-200",
+  New: "bg-amber-50 text-amber-900 border-amber-200",
+  Rising: "bg-green-50 text-green-800 border-green-200",
+  Peaked: "bg-slate-100 text-slate-700 border-slate-200",
+};
+
+// The latest complete point of a weekly index series [{week, index}] (gaps carry no index).
+export function latestIndex(rows) {
+  const ok = (rows || []).filter((r) => Number.isFinite(r?.index));
+  return ok.length ? ok[ok.length - 1] : null;
+}
+
+// SVG paths for a sparkline. Values may hold nulls (gaps): the line skips them.
+export function sparkPath(values, w = 120, h = 36, pad = 3) {
+  const vals = (values || []).map((v) => (Number.isFinite(v) ? Number(v) : null));
+  const ok = vals.filter((v) => v != null);
+  if (ok.length < 2) return { line: "", area: "", last: null };
+  const mn = Math.min(...ok), mx = Math.max(...ok), r = mx - mn || 1;
+  const step = vals.length > 1 ? w / (vals.length - 1) : w;
+  const pts = vals.map((v, i) => (v == null ? null : [+(i * step).toFixed(1), +(h - pad - ((v - mn) / r) * (h - 2 * pad)).toFixed(1)]));
+  let line = "";
+  let pen = false;
+  for (const p of pts) {
+    if (!p) {
+      pen = false;
+      continue;
+    }
+    line += `${pen ? "L" : "M"}${p[0]} ${p[1]} `;
+    pen = true;
+  }
+  const real = pts.filter(Boolean);
+  const first = real[0], last = real[real.length - 1];
+  const area = `${line}L${last[0]} ${h} L${first[0]} ${h} Z`;
+  return { line: line.trim(), area, last };
+}
+
+// A 7×24 share grid (Mon..Sun × 0..23) as ramp levels 0..5, relative to the busiest cell. Empty cells stay 0.
+export function heatLevels(heat) {
+  const rows = Array.isArray(heat) ? heat : [];
+  const mx = Math.max(0, ...rows.flat().filter((v) => Number.isFinite(v)));
+  return rows.map((r) =>
+    (r || []).map((v) => {
+      if (!mx || !Number.isFinite(v) || v <= 0) return 0;
+      return Math.max(1, Math.min(5, Math.ceil((v / mx) * 5)));
+    }),
+  );
+}
+
+// 19 -> "19:00"; the busiest-hour band "19:00–20:00"
+export function hourText(h) {
+  return Number.isFinite(h) ? `${String(h).padStart(2, "0")}:00` : "\u2013";
+}
+export function hourBand(h) {
+  return Number.isFinite(h) ? `${hourText(h)}\u2013${hourText((h + 1) % 24)}` : "\u2013";
+}
+// The API's weekday: 0 = Monday.
+export function dayName(d, long = false) {
+  const L = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  return Number.isInteger(d) && d >= 0 && d < 7 ? (long ? L[d] : DAYS[d]) : "";
+}
+
+// The hourly curve from a 7×24 share grid: each hour's share of the week (sums the weekdays).
+export function hourCurve(heat) {
+  const rows = Array.isArray(heat) ? heat : [];
+  const out = Array.from({ length: 24 }, (_, h) => rows.reduce((s, r) => s + (Number(r?.[h]) || 0), 0));
+  const tot = out.reduce((a, b) => a + b, 0);
+  return tot ? out.map((v) => v / tot) : out;
+}
+
+// A brand's daily index (100 = its average day) as weekly means, oldest first (the last, partial week included).
+export function weeklyFromDays(days) {
+  const out = [];
+  let cur = null;
+  for (const d of days || []) {
+    const t = Date.parse(`${d.date}T00:00:00Z`);
+    if (!Number.isFinite(t) || !Number.isFinite(d.index)) continue;
+    const dow = (new Date(t).getUTCDay() + 6) % 7;
+    const monday = new Date(t - dow * 86400000).toISOString().slice(0, 10);
+    if (!cur || cur.week !== monday) {
+      cur = { week: monday, sum: 0, n: 0 };
+      out.push(cur);
+    }
+    cur.sum += d.index;
+    cur.n += 1;
+  }
+  return out.map((w) => ({ week: w.week, index: Math.round(w.sum / w.n) }));
+}
+
+// Push tagger labels (POST /web/tools/tag, the deployed model) -> the card's Offer and Trigger rows. Inferred.
+export function tagRows(labels) {
+  if (!labels || typeof labels !== "object") return null;
+  let offer = "None";
+  if (labels.headline_pct) offer = `${labels.up_to ? "Up to " : ""}${labels.headline_pct}% off`;
+  else if (labels.free_shipping) offer = "Free delivery";
+  else if (labels.promo_code) offer = "Code";
+  else if (labels.discount || labels.offer_type) offer = "Offer";
+  const TRIG = [["urgency", "Urgency"], ["curiosity", "Curiosity"], ["social_proof", "Social proof"], ["reward", "Reward"], ["personalised", "Personal"]];
+  const trig = TRIG.filter(([k]) => labels[k]).map(([, l]) => l);
+  if (Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");
+  return { offer, trigger: trig.length ? trig.slice(0, 2).join(", ") : "None" };
+}
+
+// A trend's growth: growth_index (100 = a year ago) -> "+85%"; ≥ 3× -> "3.2×"; new terms have none.
+export function growthText(item) {
+  const g = Number(item?.growth_index);
+  if (!Number.isFinite(g) || g <= 0) return item?.status === "new" ? "New" : "\u2013";
+  if (g >= 300) return `${(g / 100).toFixed(1)}\u00d7`;
+  return signed(Math.round(g - 100));
+}
+
+// "2026-12-21" -> "21 Dec"
+export function shortDate(iso) {
+  const t = Date.parse(`${String(iso || "").slice(0, 10)}T00:00:00Z`);
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) : "";
+}
+
+// "2026-12-30T21:24:42Z" -> "21:24" (UTC, as the API's data days)
+export function timeOf(iso) {
+  const t = Date.parse(iso || "");
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(11, 16) : "";
+}
+
+// Confidence tier in plain words from a brand's history block (coverage API): thin -> low, comparisons later than
+// a year back -> medium, else high. Never a count.
+export function sureWord(history) {
+  if (!history) return "";
+  if (history.thin_history || history.preview) return "low";
+  const from = Date.parse(`${history.comparisons_from || ""}T00:00:00Z`);
+  if (!Number.isFinite(from)) return "medium";
+  return Date.now() - from > 365 * 86400000 ? "high" : "medium";
+}
+
+// A URL slug from a brand name: "Brown Thomas" -> "brown-thomas"
+export function slugOf(name) {
+  return String(name || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+// The leading tone family of a {family: share} mix, as its label from /web/explore/meta families.
+export function mainTone(tone, families = []) {
+  if (!tone || typeof tone !== "object") return "";
+  const keys = Object.keys(tone).filter((k) => Number.isFinite(tone[k]));
+  if (!keys.length) return "";
+  const k = keys.sort((a, b) => tone[b] - tone[a])[0];
+  return (families.find((f) => f.key === k) || {}).label || k;
+}

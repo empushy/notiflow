@@ -39,11 +39,20 @@ import {
   MENTIONS,
   GUIDE,
   RUN5_WEB,
+  REDESIGN,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
 
+// Redesign (VITE_FEATURE_REDESIGN=1 only): new pages on new paths; every old URL keeps its page.
+const REDESIGN_ROUTES = REDESIGN
+  ? [
+      { path: "/dashboard", muted: true, Page: page(() => import("./redesign/pages/Dashboard")) },
+    ]
+  : [];
+
 export const ROUTES = [
+  ...REDESIGN_ROUTES,
   // Public
   // "/": the landing (what NotiFlow is, four ways in) for signed-out visitors, /watch when signed in
   // (Kieran, 2026-12-10, after decision 33).

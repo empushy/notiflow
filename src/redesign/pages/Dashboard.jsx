@@ -1,0 +1,271 @@
+// Redesign screen 1: Dashboard (artboard DashHome). Every figure comes from a live API route:
+// - Insights for you: the industry's validated findings (/web/explore/overview?sector=) + its sending vs usual by week.
+// - KPI cards: sending vs usual (8 weeks, overview weekly_index), offer share and emoji share (overview markets),
+//   overnight share (/web/explore/when quiet_share), each against the same weeks last year where the API has it.
+// - Your brands: the signed-in user's starred brands, each with its pace (/web/explore/pace) and figures
+//   (/web/explore/brand). Signed out: one sign-in line, never sample rows.
+// - Heatmap: /web/explore/when?sector= heat (share by hour and weekday).
+// - Trending in: /web/explore/trending (status, growth vs a year ago, sparkline).
+// - Latest: /web/recent-notifications?market= with the push tagger's Offer / Trigger rows (Inferred).
+import React from "react";
+import { Link } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
+
+import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
+import { BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useTags } from "../ui.jsx";
+import { dayName, growthText, hourBand, latestIndex, mainTone, pct, ptsDelta, shortDate, signed, statusWord, vsUsual } from "../lib.js";
+import { useStarred } from "../../components/watch/useStarred";
+import { brandSlug } from "../../nav.js";
+import { btn } from "../../components/ui/tokens";
+
+function Kpi({ label, value, delta, deltaTone = "text-slate-600", spark, note }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)]">
+      <p className="text-sm text-slate-600">{label}</p>
+      <div className="mt-2 flex items-end justify-between gap-2">
+        <div>
+          <p className="text-3xl font-bold tabular-nums tracking-tight text-slate-950">{value}</p>
+          {delta ? <p className={`mt-1 text-[13px] font-semibold tabular-nums ${deltaTone}`}>{delta}</p> : null}
+        </div>
+        {spark ? <Spark values={spark} w={110} h={40} label={`${label}, last 8 weeks`} /> : null}
+      </div>
+      {note ? <p className="mt-2 text-[12px] text-slate-500">{note}</p> : null}
+    </div>
+  );
+}
+
+const toneOf = (n) => (n > 0 ? "text-green-700" : n < 0 ? "text-red-700" : "text-slate-600");
+
+function Insights({ overview, market, label }) {
+  if (overview.loading) return <div className="grid gap-4 lg:grid-cols-2"><Skeleton h={220} /><Skeleton h={220} /></div>;
+  const finds = (overview.data?.findings || []).filter((f) => !f.market || f.market === market?.key);
+  const weeks = (market?.weekly_index || []).filter((w) => Number.isFinite(w.index));
+  const last = latestIndex(weeks);
+  const ch = last ? vsUsual(last.index) : null;
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card className="flex flex-col">
+        <div className="flex items-center justify-between gap-2">
+          <Eyebrow>NotiFlow pick · sending</Eyebrow>
+          <Label kind="Observed" />
+        </div>
+        <p className="mt-3 text-lg font-semibold text-slate-950">
+          {last
+            ? `${label} sent ${ch === 0 ? "about its usual amount" : `${Math.abs(ch)}% ${ch > 0 ? "more" : "less"} than in a usual week`} in the week of ${shortDate(last.week)}.`
+            : `${label}: weekly figures are still building.`}
+        </p>
+        {weeks.length ? (
+          <div className="mt-4">
+            <HighlightBars
+              label={`${label}: sending against the usual week, last ${weeks.length} weeks`}
+              rows={weeks.map((w) => ({ label: w.week, short: shortDate(w.week).split(" ")[0], value: w.index, text: signed(vsUsual(w.index)) + " vs usual" }))}
+            />
+            <p className="mt-2 text-[12px] text-slate-500">Each bar is a week against the industry{"\u2019"}s usual week. Highlighted: the latest.</p>
+          </div>
+        ) : null}
+        <Link to={`/industries/${market?.key || ""}`} className={`${btn.cta} mt-auto`}>Open the industry {"\u2192"}</Link>
+      </Card>
+      <Card className="flex flex-col">
+        <div className="flex items-center justify-between gap-2">
+          <Eyebrow>Summary · vs last year</Eyebrow>
+          <Label kind="Observed" />
+        </div>
+        {finds.length ? (
+          <ul className="mt-3 space-y-3">
+            {finds.slice(0, 2).map((f) => (
+              <li key={f.text} className="rounded-xl bg-slate-50 p-3 text-[15px] text-slate-800">{f.text}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-[15px] text-slate-700">No change against the same weeks last year passed our checks for {label.toLowerCase()} this period.</p>
+        )}
+        <Link to="/trends" className={`${btn.cta} mt-auto`}>See what{"\u2019"}s trending {"\u2192"}</Link>
+      </Card>
+    </div>
+  );
+}
+
+function BrandRow({ name, families }) {
+  const key = brandSlug(name);
+  const pace = useGet(`/web/explore/pace?brand=${encodeURIComponent(name)}`, { auth: true });
+  const fig = useGet(`/web/explore/brand?brand=${encodeURIComponent(key)}`, { auth: true });
+  const weeks = (pace.data?.weeks || []).slice(-8);
+  const p = pace.data?.pace;
+  const change = Number.isFinite(p?.pct) ? p.pct : null;
+  const status = statusWord(change, { isNew: pace.data?.status === "new" });
+  const F = fig.data?.figures || {};
+  return (
+    <tr className="border-t border-slate-100">
+      <th scope="row" className="py-2.5 pr-3 text-left font-medium">
+        <Link to={`/brands/${key}`} className="inline-flex items-center gap-2 hover:text-pink-700">
+          <BrandMark src={fig.data?.brand?.icon} name={name} size={28} />
+          <span className="truncate">{name}</span>
+        </Link>
+      </th>
+      <td className="py-2.5 pr-3"><Spark values={weeks.map((w) => (Number.isFinite(w.pct) ? 100 + w.pct : null))} w={90} h={24} area={false} /></td>
+      <td className={`py-2.5 pr-3 text-right tabular-nums font-semibold ${toneOf(change)}`}>{change == null ? "\u2013" : signed(change)}</td>
+      <td className="py-2.5 pr-3 text-right tabular-nums">{F.withheld ? "\u2013" : pct(F.offer)}</td>
+      <td className="py-2.5 pr-3">{(!F.withheld && mainTone(F.tone, families)) || "\u2013"}</td>
+      <td className="py-2.5"><Chip status={status} /></td>
+    </tr>
+  );
+}
+
+function YourBrands({ families }) {
+  const { isAuthenticated, isLoading } = useAuth0();
+  const starred = useStarred();
+  if (isLoading) return <Skeleton h={180} />;
+  if (!isAuthenticated)
+    return <Locked title="Follow your rivals here" text="Sign in free and star up to three brands: each gets its week against its usual, offer share, main tone and a status." />;
+  if (starred.loading) return <Skeleton h={180} />;
+  const list = starred.brands || [];
+  if (!list.length)
+    return (
+      <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-700">
+        No brands followed yet. <Link to="/brands" className={btn.link}>Find a brand</Link> and tap its star.
+      </div>
+    );
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[560px] text-sm">
+        <thead>
+          <tr className="text-left text-[12px] font-semibold uppercase tracking-wide text-slate-500">
+            <th className="pb-2 pr-3 font-semibold">Brand</th>
+            <th className="pb-2 pr-3 font-semibold">8 weeks</th>
+            <th className="pb-2 pr-3 text-right font-semibold">vs usual</th>
+            <th className="pb-2 pr-3 text-right font-semibold">Offers</th>
+            <th className="pb-2 pr-3 font-semibold">Main tone</th>
+            <th className="pb-2 font-semibold">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.slice(0, 8).map((n) => (
+            <BrandRow key={n} name={n} families={families} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Trending({ industry }) {
+  const tr = useGet("/web/explore/trending");
+  const sectors = tr.data?.filters?.sectors?.map((s) => s.key) || [];
+  const inIndustry = sectors.includes(industry.key);
+  const tr2 = useGet(`/web/explore/trending?sector=${industry.key}`, { skip: !inIndustry });
+  const d = inIndustry ? tr2.data : tr.data;
+  const items = [...(d?.items || []), ...(d?.recent || [])].slice(0, 4);
+  if (tr.loading || (inIndustry && tr2.loading)) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={150} />)}</div>;
+  if (!items.length) return <p className="text-sm text-slate-600">{d?.empty_line || "Nothing new has spread across enough brands yet."}</p>;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map((t) => (
+        <Link key={t.term_id} to={`/explore/trending/${encodeURIComponent(t.term_id)}`} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)] hover:border-pink-300">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="truncate text-base font-semibold text-slate-950">{t.term}</p>
+            <p className="flex-none text-sm font-bold tabular-nums text-green-700">{growthText(t)}</p>
+          </div>
+          <Spark values={t.spark} w={200} h={44} className="mt-2 w-full" />
+          <p className="mt-2 text-[13px] text-slate-600">First seen {shortDate(t.first_seen)}{t.markets?.length ? ` · ${t.markets.join(", ")}` : ""}</p>
+          <div className="mt-2"><Chip status={t.status_label} /></div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function Latest({ industry }) {
+  const r = useGet(`/web/recent-notifications?limit=4&market=${industry.key}`);
+  const list = r.data?.market === industry.key ? r.data.notifications || [] : [];
+  const tags = useTags(list, 4);
+  if (r.loading) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={170} />)}</div>;
+  if (!list.length) return <p className="text-sm text-slate-600">No new notifications in this industry in the last few hours.</p>;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {list.map((n) => <PushCard key={n.id} n={n} tags={tags[n.id]} />)}
+    </div>
+  );
+}
+
+export default function Dashboard() {
+  const industry = useIndustry();
+  const k = industry.key;
+  const meta = useGet("/web/explore/meta");
+  const overview = useGet(k ? `/web/explore/overview?sector=${k}` : "", { skip: !k });
+  const when = useGet(k ? `/web/explore/when?sector=${k}` : "", { skip: !k });
+  const market = (overview.data?.markets || []).find((m) => m.key === k);
+  const weeks = (market?.weekly_index || []).filter((w) => Number.isFinite(w.index));
+  const last = latestIndex(weeks);
+  const ch = last ? vsUsual(last.index) : null;
+  const live = when.data?.live;
+  const ya = when.data?.year_ago;
+  const label = industry.label || "This industry";
+  const dataTo = meta.data?.data_to;
+
+  return (
+    <Shell
+      title="Dashboard"
+      subtitle={`${label} · last 8 weeks${dataTo ? ` · data to ${shortDate(dataTo)}` : ""}`}
+      industry={industry}
+      filters={<><FilterPill>Last 8 weeks</FilterPill><FilterPill>Mobile push</FilterPill></>}
+      actions={<Link to={`/industries/${k}`} className={btn.primary}>Open industry report</Link>}
+      meta={{ title: "Dashboard", path: "/dashboard", noindex: true }}
+    >
+      <section aria-labelledby="ins" className="mb-6">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 id="ins" className="text-lg font-semibold text-slate-900">Insights for you</h2>
+          <Link to="/insights" className={btn.link}>All insights</Link>
+        </div>
+        <Insights overview={overview} market={market} label={label} />
+      </section>
+
+      <section aria-label="Key figures" className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {overview.loading || when.loading ? (
+          [0, 1, 2, 3].map((i) => <Skeleton key={i} h={130} />)
+        ) : (
+          <>
+            <Kpi label="Sending vs usual" value={ch == null ? "\u2013" : signed(ch)} delta={last ? `week of ${shortDate(last.week)}` : ""} deltaTone={toneOf(ch)} spark={weeks.map((w) => w.index)} note="8 weeks, against the usual week" />
+            <Kpi label="Pushes with an offer" value={pct(market?.offer)} delta={overview.data?.tiles?.offer?.year_ago != null ? ptsDelta(overview.data.tiles.offer.value, overview.data.tiles.offer.year_ago) : ""} note="Price, % off or code, average brand" />
+            <Kpi label="Sent overnight" value={pct(live?.quiet_share)} delta={ya?.quiet_share != null ? ptsDelta(live?.quiet_share, ya.quiet_share) : ""} note="23:00 to 06:59" />
+            <Kpi label="Pushes with an emoji" value={pct(market?.emoji)} delta={overview.data?.tiles?.emoji?.year_ago != null ? ptsDelta(overview.data.tiles.emoji.value, overview.data.tiles.emoji.year_ago) : ""} note="Average brand" />
+          </>
+        )}
+      </section>
+
+      <div className="mb-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <Card title="Your brands" labelledBy="yb" action={<Link to="/brands" className={btn.link}>Find brands</Link>}>
+          <YourBrands families={meta.data?.families || []} />
+        </Card>
+        <Card title={`When ${label.toLowerCase()} sends`} labelledBy="when" action={<Label kind="Observed" />}>
+          {when.loading ? <Skeleton h={170} /> : live?.heat ? (
+            <>
+              <Heatmap heat={live.heat} label={`${label}: share of pushes by hour and weekday`} />
+              {live.busiest ? (
+                <p className="mt-3 text-sm text-slate-700">
+                  Busiest: <b className="text-slate-950">{dayName(live.busiest.weekday, true)}, {hourBand(live.busiest.hour)}</b>
+                </p>
+              ) : null}
+            </>
+          ) : <p className="text-sm text-slate-600">Timing for this industry is still building.</p>}
+        </Card>
+      </div>
+
+      <section aria-labelledby="trend" className="mb-6">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 id="trend" className="text-lg font-semibold text-slate-900">Trending in {label.toLowerCase()}</h2>
+          <Link to="/trends" className={btn.link}>All trends</Link>
+        </div>
+        <Trending industry={industry} />
+      </section>
+
+      <section aria-labelledby="latest">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 id="latest" className="text-lg font-semibold text-slate-900">Latest in {label.toLowerCase()}</h2>
+          <Link to="/notifications" className={btn.link}>Open in Notifications</Link>
+        </div>
+        <Latest industry={industry} />
+        <p className="mt-4 text-[12px] text-slate-500">NotiFlow shows what brands send: timing, wording and offers. Figures are shares and changes, never counts.</p>
+      </section>
+    </Shell>
+  );
+}

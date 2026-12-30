@@ -1,0 +1,104 @@
+// Redesign helpers and guards (REQUEST-2026-12-30-redesign-minimal-cards).
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import * as L from "./lib.js";
+import * as flags from "../flags.js";
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const read = (p) => fs.readFileSync(path.join(DIR, p), "utf8");
+const sources = () => {
+  const out = [];
+  const walk = (d) => {
+    for (const n of fs.readdirSync(d)) {
+      const p = path.join(d, n);
+      if (fs.statSync(p).isDirectory()) walk(p);
+      else if (/\.(jsx?|mjs)$/.test(n) && !n.endsWith(".test.mjs")) out.push([p, fs.readFileSync(p, "utf8")]);
+    }
+  };
+  walk(DIR);
+  return out;
+};
+
+test("REDESIGN is default off (Kieran flips it)", () => {
+  assert.equal(flags.REDESIGN, false);
+  assert.ok(!flags.DEFAULT_ON.includes("REDESIGN"));
+});
+
+test("status words: steady within ±10, busier to +25, louder above, quieter below −10, new first", () => {
+  assert.equal(L.statusWord(4), "Steady");
+  assert.equal(L.statusWord(-10), "Steady");
+  assert.equal(L.statusWord(18), "Busier");
+  assert.equal(L.statusWord(42), "Louder");
+  assert.equal(L.statusWord(-35), "Quieter");
+  assert.equal(L.statusWord(50, { isNew: true }), "New");
+  assert.equal(L.statusWord(null), "");
+});
+
+test("shares, changes and hours read as plain words", () => {
+  assert.equal(L.pct(0.3422), "34%");
+  assert.equal(L.pct(null), "\u2013");
+  assert.equal(L.signed(12), "+12%");
+  assert.equal(L.signed(-8), "\u22128%");
+  assert.equal(L.vsUsual(118), 18);
+  assert.equal(L.ptsDelta(0.34, 0.15), "+19 pts vs last year");
+  assert.equal(L.hourBand(19), "19:00\u201320:00");
+  assert.equal(L.hourBand(23), "23:00\u201300:00");
+  assert.equal(L.dayName(0, true), "Monday");
+});
+
+test("heat levels are relative to the busiest cell, 0..5", () => {
+  const lv = L.heatLevels([[0, 0.01, 0.02], [0.04, 0, null]]);
+  assert.deepEqual(lv, [[0, 2, 3], [5, 0, 0]]);
+  assert.deepEqual(L.heatLevels(null), []);
+});
+
+test("sparkline skips gaps and marks the last point", () => {
+  const p = L.sparkPath([1, null, 3, 2], 30, 10);
+  assert.ok(p.line.startsWith("M0 "));
+  assert.equal((p.line.match(/M/g) || []).length, 2);
+  assert.deepEqual(p.last, [30, 5]);
+  assert.equal(L.sparkPath([1]).line, "");
+});
+
+test("tagger labels become Offer / Trigger rows", () => {
+  assert.deepEqual(L.tagRows({ headline_pct: 40, urgency: true, seasonal: [] }), { offer: "40% off", trigger: "Urgency" });
+  assert.deepEqual(L.tagRows({ up_to: true, headline_pct: 70 }), { offer: "Up to 70% off", trigger: "None" });
+  assert.equal(L.tagRows(null), null);
+});
+
+test("weekly means from a daily index", () => {
+  const days = [
+    { date: "2026-12-07", index: 100 }, { date: "2026-12-08", index: 300 },
+    { date: "2026-12-14", index: 0 }, { date: "2026-12-15", index: 50 },
+  ];
+  assert.deepEqual(L.weeklyFromDays(days), [{ week: "2026-12-07", index: 200 }, { week: "2026-12-14", index: 25 }]);
+});
+
+test("main tone and growth text", () => {
+  assert.equal(L.mainTone({ a: 0.2, b: 0.5 }, [{ key: "b", label: "Urgency" }]), "Urgency");
+  assert.equal(L.growthText({ growth_index: 185 }), "+85%");
+  assert.equal(L.growthText({ growth_index: 320 }), "3.2\u00d7");
+  assert.equal(L.growthText({ status: "new" }), "New");
+});
+
+test("redesign pages never ship counts, click data, capture words or sample numbers", () => {
+  const banned = [/\bCTR\b/, /click[- ]?through/i, /open rate/i, /\bopens\b/i, /emulator/i, /\bscrap/i, /Dublin/, /\bpanel\b/i, /\bN apps\b/i, /\d+ brands we track/i, /Oswald/, /#4B3FE4/i, /indigo-/];
+  for (const [file, src] of sources()) {
+    const code = src.replace(/^\s*\/\/.*$/gm, "");
+    for (const re of banned) assert.ok(!re.test(code), `${path.basename(file)} matches ${re}`);
+  }
+});
+
+test("every redesign route is behind REDESIGN", () => {
+  const routes = fs.readFileSync(path.join(DIR, "..", "routes.jsx"), "utf8");
+  assert.match(routes, /const REDESIGN_ROUTES = REDESIGN\s*\?/);
+  for (const m of routes.matchAll(/import\("\.\/redesign\/[^"]+"\)/g)) {
+    const at = routes.indexOf(m[0]);
+    assert.ok(at > routes.indexOf("const REDESIGN_ROUTES") && at < routes.indexOf("export const ROUTES"), m[0]);
+  }
+  assert.ok(read("lib.js").length > 0);
+});
