@@ -16,6 +16,7 @@ import { LockIcon, LockedSection, SignUpSheet, useSignUp } from "../../component
 import { Meter, Spark, box } from "../../components/explore/parts";
 import StatusChip from "../../components/explore/StatusChip";
 import { ErrorState, LoadingState } from "../../components/ui/States";
+import useTrendLive from "../../components/explore/useTrendLive";
 import { btn } from "../../components/ui/tokens";
 import { API_URL } from "../../flags.js";
 import { errorKind, fetchExplore, retryText } from "../../utils/explore";
@@ -56,8 +57,12 @@ function useTrend(path, params) {
 function Failed({ state, what }) {
   const { pathname, search } = useLocation();
   const kind = errorKind(state.error);
-  // No build yet (503) or the feature is off at the API (a list 404): go to Explore, never an empty or warming page.
-  if (what === "list" ? featureGone(state.error) : statusOf(state.error) === 503) return <Navigate to="/explore" replace />;
+  const live = useTrendLive();
+  const feature = pathname.startsWith("/explore/mentions") ? "mentions" : "trending";
+  // No build yet (503), the feature off at the API (a list 404) or the probe says it is not served: go to Explore,
+  // never an empty, warming or broken page.
+  if ((what === "list" ? featureGone(state.error) : statusOf(state.error) === 503) || (live.done && !live[feature]))
+    return <Navigate to="/explore" replace />;
   if (kind === "sign_in") return <LockedSection section="filters" returnTo={pathname + search} />;
   if (kind === "unavailable")
     return (

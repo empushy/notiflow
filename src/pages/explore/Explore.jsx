@@ -100,7 +100,7 @@ const HEADINGS = {
   "/explore/rankings": ["Top brands in each market", "Who leads on offers, emoji, timing and tone."],
   "/explore/compare": ["Compare brands side by side", "Their rhythm and wording, next to each other and their market."],
   "/explore/search": ["Search pushes, word for word", "Find any push by a word or phrase."],
-  "/explore/trending": ["Terms starting to spread", "Words and phrases many brands began using at once."],
+  "/explore/trending": ["New in brand messages", "Concepts brands have never used before, then the terms on the rise."],
   "/explore/mentions": ["Who and what brands name", "People, products, places and events in brand messages."],
 };
 

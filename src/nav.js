@@ -55,7 +55,7 @@ export const EXPLORE_TABS = [
   { to: "/explore/search", label: "Search pushes", account: "search", hint: "Any push, word for word" },
   { to: "/campaign-insights", label: "Campaigns", flag: "CAMPAIGN_INSIGHTS", hint: "Campaign types by week" },
   { to: "/explore/email", label: "Email", flag: "EMAIL_INSIGHTS", hint: "Brand newsletters by market" },
-  { to: "/explore/trending", label: "Trending", flag: "TRENDING", hint: "Terms starting to spread" },
+  { to: "/explore/trending", label: "Trending", flag: "TRENDING", hint: "New in brand messages, then what is rising" },
   { to: "/explore/mentions", label: "Mentions", flag: "MENTIONS", hint: "Who and what brands name" },
 ];
 
