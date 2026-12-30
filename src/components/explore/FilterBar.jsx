@@ -18,10 +18,10 @@ import BrandCombobox from "../ui/BrandCombobox";
 import { LockIcon } from "./SignUpGate";
 import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption, marketLabel, pushCountries } from "../../utils/explore";
 import { CHANNEL_WHY, channelMarkets } from "../../utils/channels.js";
-import { MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, RUN6_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import useCanonMarkets from "./useCanonMarkets";
 import { Link } from "react-router-dom";
-import { COMING_SOON, pickerMarkets, withCanonSoon } from "../../utils/marketList.js";
+import { COMING_SOON, pickerMarkets, withCanonSoon, withoutWebMarket } from "../../utils/marketList.js";
 
 // Market pickers (audit 2026-12-29, C5): signed out, the market list is open on these tabs (Overview and When); the
 // API answers or the section shows that market's gate (R9), never all markets under its name.
@@ -185,9 +185,11 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
   // one market list (utils/marketList.js, audit 2026-12-29 C10): its names, order, short-drama tag and "coming soon"
   // run 5 item 4: plus every canonical market without push figures yet, listed "coming soon" (never dropped)
   const canon = useCanonMarkets(RUN5_WEB && MARKET_PICKERS);
-  const listed = MARKET_PICKERS
+  const listed0 = MARKET_PICKERS
     ? (RUN5_WEB && channel !== "web" ? withCanonSoon(pickerMarkets(markets), canon) : pickerMarkets(markets))
     : markets.map((m) => ({ key: m.key, label: m.label }));
+  // run 6 item 5: web push is the channel switch, never an entry in the market list (unless the Web push channel is on)
+  const listed = RUN6_WEB && channel !== "web" && filters.market !== "web" ? withoutWebMarket(listed0) : listed0;
   const openMarkets = MARKET_PICKERS && OPEN_MARKET_TABS.includes(tab);
   const marketOpts = [{ value: "all", label: "All markets" }, ...listed.map((m) => ({ value: m.key, label: m.label, tag: m.tag, soon: m.soon }))].map((o) => ({
     ...o,

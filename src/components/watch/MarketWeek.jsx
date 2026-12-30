@@ -14,9 +14,10 @@ import PaceBars from "./PaceBars";
 import { API_URL } from "../../flags.js";
 import { WEEKDAYS, hh, loadMeta, pct, writeFilters } from "../../utils/explore";
 import { MARKET_KEY, headline, homeMarkets, pickWindow, weekSummary } from "../../utils/marketWeek";
-import { MARKET_PICKERS, MARKET_TEASERS } from "../../flags.js";
+import { MARKET_PICKERS, MARKET_TEASERS, RUN6_WEB } from "../../flags.js";
 import { MarketTeaser } from "../explore/MarketTeaser";
-import { COMING_SOON, pickerMarkets } from "../../utils/marketList.js";
+import { COMING_SOON, pickerMarkets, watchOptions } from "../../utils/marketList.js";
+import { loadCanonMarkets } from "../../utils/trending.js";
 import { cutOff, dateSpan, paceSentence, sparkLabel } from "../../utils/pace";
 import { BUSIEST_HOUR_LABEL, BUSIEST_SLOT_LABEL, windowFoot } from "../../utils/metricHeadline.js";
 
@@ -108,6 +109,15 @@ export default function MarketWeek({ defaultMarket = "", onMarket }) {
   const [meta, setMeta] = useState(null);
   const [failed, setFailed] = useState(false);
   const [market, setMarket] = useState(stored);
+  const [canon, setCanon] = useState(null);
+  useEffect(() => {
+    if (!RUN6_WEB) return undefined;
+    let live = true;
+    loadCanonMarkets(API_URL).then((c) => live && setCanon(c));
+    return () => {
+      live = false;
+    };
+  }, []);
   useEffect(() => {
     let live = true;
     loadMeta(API_URL).then((m) => live && setMeta(m), () => live && setFailed(true));
@@ -119,10 +129,14 @@ export default function MarketWeek({ defaultMarket = "", onMarket }) {
   const listed = meta ? (MARKET_PICKERS ? pickerMarkets(homeMarkets(meta)) : homeMarkets(meta)) : [];
   // Persona re-run 2026-12-29 (item 10, MARKET_TEASERS): a market the weekly digest does not carry yet (Games, Lifestyle &
   // health) is still offered; picking it shows its Explore market view (API /web/explore/markets: watch.digest false).
-  const options = MARKET_TEASERS ? listed.map((m) => (m.soon ? { ...m, soon: false, exploreOnly: true } : m)) : listed;
+  const digest = MARKET_TEASERS ? listed.map((m) => (m.soon ? { ...m, soon: false, exploreOnly: true } : m)) : listed;
+  // Run 6 item 5 (RUN6_WEB, Claire): the one canonical list (GET /web/explore/markets), so Travel & experiences and the
+  // other markets are named here as on every page; an email-only market links to its email view
+  const options = RUN6_WEB && meta ? watchOptions(canon, digest) : digest;
   const markets = options.filter((m) => !m.soon);
   const pick = markets.some((m) => m.key === market) ? market : markets.some((m) => m.key === defaultMarket) ? defaultMarket : markets.find((m) => m.key === "retail")?.key || markets[0]?.key;
-  const pickLabel = markets.find((m) => m.key === pick)?.label || "";
+  const pickOpt = markets.find((m) => m.key === pick) || null;
+  const pickLabel = pickOpt?.label || "";
   useEffect(() => {
     if (pick && onMarket) onMarket(pick, pickLabel);
   }, [pick, pickLabel, onMarket]);
@@ -156,7 +170,16 @@ export default function MarketWeek({ defaultMarket = "", onMarket }) {
           </label>
         ) : null}
       </div>
-      {meta && pick && markets.find((m) => m.key === pick)?.exploreOnly ? (
+      {meta && pick && pickOpt?.emailOnly ? (
+        <div className="space-y-3" data-email-only-market={pick}>
+          <p className="text-base text-slate-700">{pickOpt.status_line || "Push figures start once enough brands have history."}</p>
+          <p className="text-base sm:text-sm">
+            <Link to={`/explore/email?sector=${encodeURIComponent(pickOpt.email_key || pick)}`} className="inline-flex min-h-[44px] items-center font-semibold text-pink-700 hover:underline">
+              {pickLabel}: email figures in Explore&nbsp;→
+            </Link>
+          </p>
+        </div>
+      ) : meta && pick && markets.find((m) => m.key === pick)?.exploreOnly ? (
         <div className="space-y-3">
           <MarketTeaser market={pick} label={pickLabel} />
           <p className="text-base sm:text-sm">

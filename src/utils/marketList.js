@@ -184,3 +184,33 @@ export function withCanonSoon(options, apiMarkets) {
   const web = options.filter((o) => o.key === WEB_MARKET_KEY);
   return [...options.filter((o) => o.key !== WEB_MARKET_KEY), ...extra, ...web];
 }
+
+// ------------------------------------------------------------------------------------------- run 6 item 5 (RUN6_WEB)
+// Web push is a channel, never a market: drop the "web" row from a list of options or market cards.
+export const withoutWebMarket = (rows) => (Array.isArray(rows) ? rows.filter((r) => norm(r?.key) !== WEB_MARKET_KEY) : rows);
+
+// Watch's "This week in" picker from the one canonical list (Watch showed 4 markets and no Travel): every canonical
+// market, in the API's order. digestOptions: what the picker offers today (pickerMarkets of the weekly digest's
+// markets, `exploreOnly` for a market without a digest). Each option:
+//   a digest market            as it is (the week's view)
+//   push figures, no digest    exploreOnly (its Explore market view)
+//   email figures only         emailOnly (Travel & experiences: the push status line + a link to its email view)
+//   neither                    soon (shown "coming soon", disabled)
+// canon null / [] -> digestOptions unchanged.
+export function watchOptions(canon, digestOptions = []) {
+  const opts = canonicalOptions(canon, { channel: "any" });
+  if (!opts.length) return digestOptions;
+  const have = new Map();
+  for (const o of digestOptions || []) {
+    have.set(norm(o.key), o);
+    const e = marketEntry(o.key);
+    if (e) [e.key, ...(e.aliases || [])].forEach((k) => have.has(k) || have.set(k, o));
+  }
+  return opts.map((o) => {
+    const d = [o.key, ...o.aliases].map((k) => have.get(k)).find(Boolean);
+    if (d) return { ...d, label: o.label };
+    if (o.push_live) return { key: o.key, label: o.label, tag: "", soon: false, exploreOnly: true };
+    if (o.email_live) return { key: o.key, label: o.label, tag: "", soon: false, emailOnly: true, status_line: o.status_line || "", email_key: o.email_keys[0] || o.key };
+    return { key: o.key, label: o.label, tag: "", soon: true };
+  });
+}

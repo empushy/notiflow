@@ -17,7 +17,7 @@ import AskToAdd from "../components/coverage/AskToAdd";
 import SimilarBrands from "../components/cohort/SimilarBrands";
 import { PageHead } from "../components/ui/PageHead";
 import { btn, card } from "../components/ui/tokens";
-import { API_URL, RUN5_WEB } from "../flags.js";
+import { API_URL, RUN5_WEB, RUN6_WEB } from "../flags.js";
 import { REPORT_LINE } from "../utils/pricingPlans.js";
 import { possessive } from "../utils/marketView.js";
 import {
@@ -41,6 +41,8 @@ import {
   pooledLine,
   removeMember,
   reportMailto,
+  cohortReport,
+  addingLine,
   sameMembers,
   saveCohortSlot,
   suggestMembers,
@@ -125,6 +127,9 @@ function Charts({ v }) {
   const { pushFew, emailFew } = L;
   // run 5 item 2: push under 5 brands is said once, at the top, with the market's chart (not in every section)
   const pf = L.pushFewInSections;
+  // run 6 item 22 (Royal Match): email under 5 brands is said once, at the top, not again in every section
+  const emailOnce = RUN6_WEB && emailFew && !pushFew;
+  const ef = emailFew && !emailOnce;
   if (pushFew && emailFew) {
     // run 4 item 13 (fitness): both channels under 5 brands: say so once, then the market view
     return (
@@ -139,8 +144,13 @@ function Charts({ v }) {
   }
   return (
     <div className="space-y-5">
+      {emailOnce && (
+        <Section title="This cohort">
+          <Few>{fewLine("email")}</Few>
+        </Section>
+      )}
       {L.pooled && <MarketView mv={mv} pooled />}
-      {(push?.when || email || pf || emailFew) && (
+      {(push?.when || email || pf || ef) && (
         <Section title="When they send">
           {pf && <Few>{fewLine("push")}</Few>}
           {push?.when && (
@@ -162,13 +172,13 @@ function Charts({ v }) {
             </div>
           )}
           {email && !email.when && email.when_few && <Few>{FEW_EMAIL_WHEN}</Few>}
-          {emailFew && <Few>{fewLine("email")}</Few>}
+          {ef && <Few>{fewLine("email")}</Few>}
         </Section>
       )}
-      {(push?.offers || email?.offers || pf || emailFew) && (
+      {(push?.offers || email?.offers || pf || ef) && (
         <Section title="Offers">
           {pf && <Few>{fewLine("push")}</Few>}
-          {emailFew && <Few>{fewLine("email")}</Few>}
+          {ef && <Few>{fewLine("email")}</Few>}
           <div className="grid gap-3 sm:grid-cols-3">
             {push && <Stat label="Pushes naming a price, % off or code" value={RUN5_WEB ? cohortOfferText(push.offers) : offerPct(push.offers.offer_share, push.offers.at_least)} />}
             {push && push.offers.typical_depth != null && <Stat label="Typical % off in a push" value={`${push.offers.typical_depth}%`} />}
@@ -205,7 +215,7 @@ function Charts({ v }) {
           )}
         </Section>
       )}
-      {emailFew && (
+      {ef && (
         <Section title="Subject lines">
           <Few>{fewLine("email")}</Few>
         </Section>
@@ -453,6 +463,7 @@ export default function Cohort() {
           <section className={`${card.base} space-y-3`}>
             <h2 className="text-lg font-semibold text-slate-900">{v.label || "Similar brands"}</h2>
             <p className="text-base text-slate-700">{cohortPromise(v)}</p>
+            {RUN6_WEB && addingLine(v) && <p className="text-base text-slate-700" data-adding>{addingLine(v)}</p>}
             <MemberEditor members={members} onChange={setMembers} signedIn={isAuthenticated} />
             {isAuthenticated && (
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -481,9 +492,19 @@ export default function Cohort() {
       {view.status === "done" && (
         <div className="grid gap-5 md:grid-cols-2">
           <section className={`${card.base} space-y-3`}>
-            <h2 className="text-lg font-semibold text-slate-900">Competitor report for this cohort</h2>
-            <p className="text-base text-slate-700">{REPORT_LINE}</p>
-            <a href={reportMailto(q, members)} className={btn.primary}>Ask for the report</a>
+            {RUN6_WEB ? (
+              <>
+                <h2 className="text-lg font-semibold text-slate-900">{cohortReport(v, q, members).title}</h2>
+                <p className="text-base text-slate-700">{cohortReport(v, q, members).line}</p>
+                <a href={cohortReport(v, q, members).href} className={btn.primary}>{cohortReport(v, q, members).button}</a>
+              </>
+            ) : (
+              <>
+                <h2 className="text-lg font-semibold text-slate-900">Competitor report for this cohort</h2>
+                <p className="text-base text-slate-700">{REPORT_LINE}</p>
+                <a href={reportMailto(q, members)} className={btn.primary}>Ask for the report</a>
+              </>
+            )}
           </section>
           {!tracked && <AskToAdd initial={q} page="coverage" idPrefix="cohort-req" title={`Request ${q || "this brand"}`} button="Request this brand" />}
         </div>

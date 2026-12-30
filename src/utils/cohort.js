@@ -7,6 +7,9 @@
 // sends nothing under 5 members with data and the page then says nothing about it; no member count anywhere, no
 // per-member figure, no volume, nothing about how data is captured.
 import { CONTACT_EMAIL } from "../constants.js";
+import { RUN6_WEB } from "../flags.js";
+import { marketName, OTHER_NAMES, marketEntry } from "./marketList.js";
+import { REPORT_LINE } from "./pricingPlans.js";
 
 export const MIN_MEMBERS = 5;
 export const MAX_MEMBERS = 8; // decision 47: never a list of more than 8 brand names
@@ -22,7 +25,42 @@ export const TONE_LABELS = {
 const MARKET_LABELS = { games: "Games", lifestyle: "Lifestyle & health", retail: "Shopping & beauty", news: "News",
   streaming: "Streaming & entertainment", books: "Books & reading", web: "Web push" };
 export function marketLabel(key) {
+  // run 6 item 5: the one market list's names (utils/marketList), not a list of our own ("News", "Books & reading")
+  if (RUN6_WEB) {
+    const k = String(key || "").toLowerCase();
+    return marketEntry(k) || OTHER_NAMES[k] ? marketName(k) : "this market";
+  }
   return MARKET_LABELS[key] || "this market";
+}
+
+// Run 6 (Jonas): titles installed but without pushes yet (API `adding`, names only), e.g. "Being added: Candy Crush
+// Saga and Royal Match." "" when there are none.
+export function addingLine(v) {
+  const names = (Array.isArray(v?.adding) ? v.adding : []).filter((n) => typeof n === "string" && n.trim()).slice(0, 4);
+  if (!names.length) return "";
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return `Being added: ${list}. They join this cohort once their pushes arrive.`;
+}
+
+// Run 6 item 17 (Peloton): the report offer on a cohort page. Fewer than 5 brands on push here (the API's few: push, or
+// a cohort that names under 5 members) -> no "five brands" report; a market-level report for the cohort's market
+// instead. Otherwise the one-off competitor report (REPORT_LINE). {title, line, button, href}.
+export function cohortReport(v, query, members) {
+  const fewPush = !!v && (v.members_few === true || (Array.isArray(v.few) && v.few.includes("push")) || (members || []).length < MIN_MEMBERS);
+  if (!fewPush) {
+    return { title: "Competitor report for this cohort", line: REPORT_LINE, button: "Ask for the report", href: reportMailto(query, members) };
+  }
+  const key = v?.push_market_view?.key || v?.market_key || v?.sector?.key || "";
+  const label = marketLabel(key);
+  const named = label !== "this market";
+  const subject = `NotiFlow market report: ${named ? label : "my market"}`;
+  const body = `Hello, I'd like a market-level report for ${named ? label : "my market"} (rivals: ${String(query || "").trim() || "not named"}).`;
+  return {
+    title: named ? `Market report: ${label}` : "Market report",
+    line: `Fewer than 5 brands use push here, so this cohort has no five-brand report yet. Ask for a market-level report${named ? ` for ${label}` : ""} instead, or request the brands you want added.`,
+    button: "Ask for the market report",
+    href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+  };
 }
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 

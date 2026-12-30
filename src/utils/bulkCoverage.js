@@ -56,7 +56,8 @@ export function tableRow(r) {
       const similar = (r?.similar || []).map((s) => s.name).filter(Boolean);
       // run 4 item 8: "similar brands" only when there are some (a junk entry has none)
       const get = RUN4_WEB && !similar.length ? "Not tracked yet" : "Not tracked yet: similar brands";
-      return { ...base, brand: r?.query || "", slug: "", status: "not_tracked", get, line: "", similar };
+      // run 6 item 17: the API names the cohort page members and links that page (one source for both)
+      return { ...base, brand: r?.query || "", slug: "", status: "not_tracked", get, line: "", similar, cohort: typeof r?.cohort === "string" && r.cohort.startsWith("/cohort?") ? r.cohort : "" };
     }
   }
 }

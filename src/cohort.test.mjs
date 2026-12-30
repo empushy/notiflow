@@ -127,7 +127,7 @@ test("run 4 item 3: a channel under 5 brands is named in Kieran's words, no othe
   }
   const page = read("./pages/Cohort.jsx");
   assert.match(page, /(?:pushFew|pf) && <Few>\{fewLine\("push"\)\}<\/Few>/);  // run 5 item 2: pf = said in sections unless once at the top
-  assert.match(page, /emailFew && <Few>\{fewLine\("email"\)\}<\/Few>/);
+  assert.match(page, /(?:emailFew|ef) && <Few>\{fewLine\("email"\)\}<\/Few>/);
   assert.match(page, /email\.when_few && <Few>\{FEW_EMAIL_WHEN\}<\/Few>/);
   assert.match(page, /(?:email\.offers\?\.depth_few|L\.depthFew) && <Few>\{FEW_EMAIL_DEPTH\}<\/Few>/);  // run 5 item 3: cohortLayout.depthFew
 });
