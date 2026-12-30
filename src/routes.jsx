@@ -54,6 +54,7 @@ const REDESIGN_ROUTES = REDESIGN
       { path: "/industries/:key", muted: true, Page: page(() => import("./redesign/pages/Industries")) },
       { path: "/trends", muted: true, Page: page(() => import("./redesign/pages/Trends")) },
       { path: "/notifications", muted: true, Page: page(() => import("./redesign/pages/Notifications")) },
+      { path: "/", Page: page(() => import("./redesign/pages/WebHome")) },
     ]
   : [];
 
@@ -62,7 +63,8 @@ export const ROUTES = [
   // Public
   // "/": the landing (what NotiFlow is, four ways in) for signed-out visitors, /watch when signed in
   // (Kieran, 2026-12-10, after decision 33).
-  { path: "/", Page: page(() => import("./pages/Dashboard")) },
+  // With REDESIGN on, "/" is the new website home (REDESIGN_ROUTES); the old landing stays the default.
+  { path: "/", flag: !REDESIGN, Page: page(() => import("./pages/Dashboard")) },
   { path: "/auth", Page: page(() => import("./pages/Auth")) },
   { path: "/about", Page: page(() => import("./pages/About")) },
   { path: "/newsletter", Page: page(() => import("./pages/Newsletter")) },
