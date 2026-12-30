@@ -8,7 +8,7 @@
 // Shares and indices only (utils/trending.js); nothing is computed here.
 import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { ExploreShell } from "./Explore";
@@ -21,7 +21,7 @@ import { API_URL } from "../../flags.js";
 import { errorKind, fetchExplore, retryText } from "../../utils/explore";
 import {
   BAND_LABELS, CHANNEL_LABELS, INTRO, WINDOW_LABELS, dayText, entityHref, growthText, isDefaultView,
-  listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, readView, seriesRows, sparkRows, termHref, VIEWS, viewHref,
+  listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, readView, featureGone, liveViews, shownView, statusOf, seriesRows, sparkRows, termHref, viewHref,
   weeksAgoText, writeTrendFilters,
 } from "../../utils/trending";
 
@@ -56,6 +56,8 @@ function useTrend(path, params) {
 function Failed({ state, what }) {
   const { pathname, search } = useLocation();
   const kind = errorKind(state.error);
+  // No build yet (503) or the feature is off at the API (a list 404): go to Explore, never an empty or warming page.
+  if (what === "list" ? featureGone(state.error) : statusOf(state.error) === 503) return <Navigate to="/explore" replace />;
   if (kind === "sign_in") return <LockedSection section="filters" returnTo={pathname + search} />;
   if (kind === "unavailable")
     return (
@@ -217,10 +219,12 @@ function ConceptRow({ c, filters }) {
   );
 }
 
-function ViewTabs({ view, f }) {
+function ViewTabs({ view, f, tabs }) {
+  const views = liveViews(tabs);
+  if (views.length < 2) return null;     // no novelty build yet: just the list, no tabs
   return (
     <nav aria-label="Trending views" className="flex flex-wrap gap-2">
-      {VIEWS.map((v) => (
+      {views.map((v) => (
         <Link key={v.key} to={viewHref("/explore/trending", v.key, f)} title={v.hint} aria-current={view.key === v.key ? "page" : undefined}
           className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm font-semibold ${view.key === v.key ? "border-pink-700 bg-pink-50 text-pink-800" : "border-slate-200 text-slate-700 hover:border-slate-300"}`}>
           {v.label}
@@ -238,15 +242,16 @@ const NOVEL_EMPTY = {
 export function TrendingPage() {
   const { f, signedOut, onChange, onLocked, sheet } = useListFilters("/explore/trending");
   const { search } = useLocation();
-  const view = readView(search);
-  const state = useTrend("trending", { ...listParams(f), ...(view.api === "trending" ? { tab: "trending" } : {}) });
+  const asked = readView(search);
+  const state = useTrend("trending", { ...listParams(f), ...(asked.api === "trending" ? { tab: "trending" } : {}) });
   const data = state.data;
+  const view = shownView(asked, data);
   const novel = view.api === "new";
   const rows = novel ? (data?.items || []).filter((c) => c.status === view.status) : data?.items || [];
   return (
     <ExploreShell path="/explore/trending" title="Explore: trending terms" next={{ to: "/explore/mentions", label: "See who and what brands name" }} asOf={data?.data_to || null}>
       <Intro kind="trending" />
-      <ViewTabs view={view} f={f} />
+      {data ? <ViewTabs view={view} f={f} tabs={data.tabs} /> : null}
       <TrendFilters filters={data?.filters} f={f} onChange={onChange} signedOut={signedOut} onLocked={onLocked} />
       {state.loading ? (
         <LoadingState label="Loading…" />

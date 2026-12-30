@@ -9,7 +9,8 @@ import AccountMenu from "../components/layout/AccountMenu";
 import SignUpFree from "../components/layout/SignUpFree";
 import { PaletteButton } from "../components/layout/CommandPalette";
 import { LockIcon } from "../components/explore/SignUpGate";
-import { CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MENTIONS, TRACKER, TRENDING } from "../flags.js";
+import { CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, TRACKER } from "../flags.js";
+import useTrendLive from "../components/explore/useTrendLive";
 
 // Desktop navigation (rendered by AppShell, lg and up). Kieran 2026-12-15: "the menu on the left is terrible".
 // A plain app sidebar: fixed 240 px, flush to the edge, the product lockup at the top, one line per page with an icon
@@ -40,8 +41,9 @@ function Sidebar() {
   const { pathname, search } = useLocation();
   const { isAuthenticated, isLoading } = useAuth0();
   const [collapsed, setCollapsed] = useCollapsed();
+  const live = useTrendLive();   // Trending / Mentions only once the API serves a build
   // Email senders is an allowlist-only admin page (2026-12-28: on by default): reachable by URL, never in the nav.
-  const groups = navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS: false, TRACKER, TRENDING, MENTIONS });
+  const groups = navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS: false, TRACKER, TRENDING: live.trending, MENTIONS: live.mentions });
   const current = activeNavItem(groups, pathname);
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
 

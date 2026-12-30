@@ -5,16 +5,16 @@ import { readFileSync } from "node:fs";
 
 import * as T from "./trending.js";
 import * as flags from "../flags.js";
-import { GUIDE_ITEMS, TREND_GUIDE_ITEMS } from "../content/guide.js";
+import { GUIDE_ITEMS, TREND_GUIDE_ITEMS, liveGuideItems } from "../content/guide.js";
 import { EXPLORE_TABS, exploreTabs, navGroups } from "../nav.js";
 
-test("flags TRENDING and MENTIONS are off unless exactly 1", () => {
-  assert.equal(flags.TRENDING, false);
-  assert.equal(flags.MENTIONS, false);
-  assert.ok(!flags.DEFAULT_ON.includes("TRENDING") && !flags.DEFAULT_ON.includes("MENTIONS"));
+test("flags TRENDING and MENTIONS are on by default (Kieran 2026-12-30 00:45; 0 = off)", () => {
+  assert.equal(flags.TRENDING, true);
+  assert.equal(flags.MENTIONS, true);
+  assert.ok(flags.DEFAULT_ON.includes("TRENDING") && flags.DEFAULT_ON.includes("MENTIONS"));
   const src = readFileSync(new URL("../flags.js", import.meta.url), "utf8");
-  assert.match(src, /export const TRENDING = on\(\(\) => import\.meta\.env\.VITE_FEATURE_TRENDING\);/);
-  assert.match(src, /export const MENTIONS = on\(\(\) => import\.meta\.env\.VITE_FEATURE_MENTIONS\);/);
+  assert.match(src, /export const TRENDING = onByDefault\(\(\) => import\.meta\.env\.VITE_FEATURE_TRENDING\);/);
+  assert.match(src, /export const MENTIONS = onByDefault\(\(\) => import\.meta\.env\.VITE_FEATURE_MENTIONS\);/);
 });
 
 test("the tabs show only with their flags", () => {
@@ -75,7 +75,7 @@ test("outward copy: what, how and value; no counts, panel, capture or Dublin", (
   for (const g of TREND_GUIDE_ITEMS) for (const k of ["id", "title", "to", "plan", "what", "how", "value", "example"]) assert.ok(g[k], `${g.id}.${k}`);
   assert.ok(T.INTRO.trending.length < 260 && T.INTRO.mentions.length < 260);
   assert.equal(TREND_GUIDE_ITEMS.length, 3);
-  assert.ok(!GUIDE_ITEMS.some((x) => TREND_GUIDE_ITEMS.includes(x)), "listed only with the flags on");
+  assert.ok(TREND_GUIDE_ITEMS.every((x) => GUIDE_ITEMS.includes(x)), "listed with the flags on (on by default)");
   assert.ok(!("GUIDE" in T), "no GUIDE export (the name is the flag)");
 });
 
@@ -93,4 +93,33 @@ test("novelty first: New is the default view, then Breaking out, then the rising
   assert.match(T.INTRO.trending, /never used before/i);
   const g = TREND_GUIDE_ITEMS.find((x) => x.id === "explore-trending");
   assert.match(g.what, /^Concepts brands have never used/);
+});
+
+test("switched on by default, shown only once the API serves a build", async () => {
+  // No novelty build: only the rising / seasonal list, no view tabs; the default request comes back as tab trending.
+  assert.deepEqual(T.liveViews(["trending"]).map((v) => v.key), ["trending"]);
+  assert.deepEqual(T.liveViews(undefined).map((v) => v.key), ["trending"]);
+  assert.deepEqual(T.liveViews(["new", "trending"]).map((v) => v.key), ["new", "breaking", "trending"]);
+  assert.equal(T.shownView(T.readView(""), { tab: "trending", tabs: ["trending"] }).key, "trending");
+  assert.equal(T.shownView(T.readView("?view=breaking"), { tab: "trending", tabs: ["trending"] }).key, "trending");
+  assert.equal(T.shownView(T.readView("?view=breaking"), { tab: "new", tabs: ["new", "trending"] }).key, "breaking");
+  // 503 (no build) and 404 (off at the API) send the list to /explore.
+  assert.equal(T.featureGone({ status: 503 }), true);
+  assert.equal(T.featureGone(new Error("explore /web/explore/trending 404")), true);
+  assert.equal(T.featureGone({ status: 401 }), false);
+  // The probe: true only on a 200 with a body; errors, 503 and no API URL are false; one request per kind.
+  T.resetTrendLive();
+  let calls = 0;
+  const ok = async () => { calls += 1; return { ok: true, json: async () => ({ items: [] }) }; };
+  assert.equal(await T.probeTrendLive("https://api.x", "trending", ok), true);
+  assert.equal(await T.probeTrendLive("https://api.x", "trending", ok), true);
+  assert.equal(calls, 1);
+  assert.equal(await T.probeTrendLive("https://api.x", "mentions", async () => ({ ok: false, status: 503 })), false);
+  T.resetTrendLive();
+  assert.equal(await T.probeTrendLive("https://api.x", "trending", async () => { throw new Error("offline"); }), false);
+  assert.equal(await T.probeTrendLive("", "trending", ok), false);
+  // The guide drops the entries until the build is served.
+  const items = [{ id: "explore-overview" }, { id: "explore-trending" }, { id: "explore-mentions" }, { id: "watchlist-terms" }];
+  assert.deepEqual(liveGuideItems(items, { trending: false, mentions: false }).map((x) => x.id), ["explore-overview"]);
+  assert.deepEqual(liveGuideItems(items, { trending: true, mentions: false }).map((x) => x.id), ["explore-overview", "explore-trending", "watchlist-terms"]);
 });

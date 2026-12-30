@@ -1,4 +1,5 @@
-// Explore > Trending and Explore > Mentions (REQUEST-2026-12-30), flags TRENDING / MENTIONS (off unless exactly "1").
+// Explore > Trending and Explore > Mentions (REQUEST-2026-12-30), flags TRENDING / MENTIONS (on by default, "0" = off;
+// shown only once the API serves a build: probeTrendLive).
 // Pure helpers so node --test can check them. Data: GET /web/explore/trending[/<term_id>], /web/explore/mentions
 // [/<entity_id>] and /web/watchlist/trending|mentions?brand= (api app/routes/trending.py; docs trend-1.0 /
 // mentions-1.0 built by insights). Shares and indices only: never a count, never how many brands we track.
@@ -46,6 +47,48 @@ export function readView(search = "") {
   return VIEWS.find((x) => x.key === v) || VIEWS[0];
 }
 // The list URL for a view, keeping the filters.
+// The views the API has a build for: New and Breaking out need the trend-1.1 docs (body.tabs has "new"); before
+// that only the rising / seasonal list exists and no view tabs are drawn.
+export function liveViews(tabs) {
+  const novel = Array.isArray(tabs) && tabs.includes("new");
+  return novel ? VIEWS : VIEWS.filter((v) => v.api === "trending");
+}
+// The view to draw: the one asked for when the build has it, else the first the build has (the API answers the
+// default request with tab "trending" when there is no novelty build).
+export function shownView(view, data) {
+  const views = liveViews(data?.tabs);
+  if (data?.tab === "trending" && view.api !== "trending") return views.find((v) => v.api === "trending") || VIEWS[2];
+  return views.find((v) => v.key === view.key) || views[0];
+}
+// HTTP status of a failed fetchExplore (0 = never reached the API).
+export function statusOf(error) {
+  return Number(error?.status) || Number((String(error?.message || "").match(/ (\d{3})$/) || [])[1]) || 0;
+}
+// A list answer that means "this feature has no build (503) or is off at the API (404)": the page goes to /explore
+// instead of drawing an empty or warming page.
+export function featureGone(error) {
+  const st = statusOf(error);
+  return st === 503 || st === 404;
+}
+
+// Is Trending / Mentions served? One public, cached GET of the signed-out list per page load; true only on a 200
+// with a body. Off, warming (503), offline or any error = false, so the tabs stay hidden.
+const liveCache = {};
+export function probeTrendLive(apiUrl, kind, fetchImpl = typeof fetch === "function" ? fetch : null) {
+  if (!apiUrl || !fetchImpl) return Promise.resolve(false);
+  const key = `${apiUrl}|${kind}`;
+  if (!liveCache[key]) {
+    liveCache[key] = Promise.resolve()
+      .then(() => fetchImpl(`${apiUrl}/web/explore/${kind}`, { headers: { Accept: "application/json" } }))
+      .then((r) => (r && r.ok ? r.json().then((b) => !!b && typeof b === "object" && !b.error, () => false) : false))
+      .catch(() => false);
+  }
+  return liveCache[key];
+}
+export function resetTrendLive() {
+  for (const k of Object.keys(liveCache)) delete liveCache[k];
+}
+
 export function viewHref(base, view, f) {
   const q = new URLSearchParams(writeTrendFilters(f).slice(1));
   if (view !== "new") q.set("view", view);

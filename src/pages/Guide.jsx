@@ -5,7 +5,8 @@
 import React, { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Caveat, ToolShell } from "../components/tools/ToolParts";
-import { GUIDE_NOTE, GUIDE_SECTIONS } from "../content/guide.js";
+import { GUIDE_NOTE, GUIDE_SECTIONS, liveGuideItems } from "../content/guide.js";
+import useTrendLive from "../components/explore/useTrendLive";
 
 const h2 = "font-extrabold text-2xl text-slate-950 mb-1";
 const label = "font-semibold text-slate-900";
@@ -36,6 +37,7 @@ function Entry({ it }) {
 
 export default function Guide() {
   const { hash } = useLocation();
+  const live = useTrendLive();
   // The router does not scroll to a #anchor on its own.
   useEffect(() => {
     if (!hash) return;
@@ -78,7 +80,7 @@ export default function Guide() {
         <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="scroll-mt-24 pt-6">
           <h2 id={`${s.id}-h`} className={h2}>{s.title}</h2>
           <p className="mb-2 text-slate-700">{s.intro}</p>
-          {s.items.map((it) => (
+          {liveGuideItems(s.items, live).map((it) => (
             <Entry key={it.id} it={it} />
           ))}
         </section>

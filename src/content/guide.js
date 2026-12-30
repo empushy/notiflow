@@ -46,6 +46,16 @@ export const TREND_GUIDE_ITEMS = [
 const trendItem = (id) => TREND_GUIDE_ITEMS.find((x) => x.id === id);
 const EXPLORE_TREND = [...(TRENDING ? [trendItem("explore-trending")] : []), ...(MENTIONS ? [trendItem("explore-mentions")] : [])];
 const WATCH_TREND = TRENDING || MENTIONS ? [trendItem("watchlist-terms")] : [];
+// The flags are on by default, but the pages show only once the API serves a build: /guide drops these entries
+// until then (live = useTrendLive(): {trending, mentions}).
+const TREND_GUIDE_KIND = { "explore-trending": "trending", "explore-mentions": "mentions", "watchlist-terms": "any" };
+export function liveGuideItems(items, live = {}) {
+  return items.filter((it) => {
+    const k = TREND_GUIDE_KIND[it.id];
+    if (!k) return true;
+    return k === "any" ? !!(live.trending || live.mentions) : !!live[k];
+  });
+}
 
 export const GUIDE_NOTE =
   "Figures in the examples are illustrative, not NotiFlow data. Brands segment and personalise what they send, so read every figure as directional.";

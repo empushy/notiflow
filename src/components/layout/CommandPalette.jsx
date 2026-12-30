@@ -11,7 +11,8 @@ import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, BRAND_PREVIEW, CAMPAIGN_INSIGHTS, COVERAGE_SEARCH, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER, TRENDING, MENTIONS } from "../../flags.js";
+import { API_URL, BRAND_PREVIEW, CAMPAIGN_INSIGHTS, COVERAGE_SEARCH, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
+import useTrendLive from "../explore/useTrendLive";
 import { coverageResults, searchCoverage } from "../../utils/coverage.js";
 import { FreeAccountTag } from "../explore/SignUpGate";
 import { needsAccount } from "../../utils/gated";
@@ -50,12 +51,13 @@ export default function CommandPalette() {
   const nav = useNavigate();
   const input = useRef(null);
   const back = useRef(null);
+  const live = useTrendLive();
   const pages = useMemo(
     () => [
-      ...navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS: false, TRACKER, TRENDING, MENTIONS }) /* email senders: admin page, not listed */.flatMap((g) => g.items.map((i) => ({ label: i.label, hint: i.hint, to: i.to, group: g.label }))),
+      ...navGroups({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, EMAIL_SENDERS: false, TRACKER, TRENDING: live.trending, MENTIONS: live.mentions }) /* email senders: admin page, not listed */.flatMap((g) => g.items.map((i) => ({ label: i.label, hint: i.hint, to: i.to, group: g.label }))),
       ...EXTRA,
     ],
-    [],
+    [live.trending, live.mentions],
   );
 
   useEffect(() => {

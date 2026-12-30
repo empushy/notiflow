@@ -26,7 +26,8 @@ import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../..
 import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExplore } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
-import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS, MENTIONS, SEARCH_COVERAGE, TRENDING } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS, SEARCH_COVERAGE } from "../../flags.js";
+import useTrendLive from "../../components/explore/useTrendLive";
 import { EXPLORE_TABS, MAIN_NAV, exploreTabs, withKeptFilters } from "../../nav.js";
 import {
   TAB_FILTERS, askedSector, cardScope, exploreBrandByKey, loadMeta, readFilters, retryText, searchExploreBrands, sectorLinkState, signedOutView,
@@ -45,7 +46,8 @@ const tab = (on) =>
   }`;
 
 export function ExploreTabs() {
-  const tabs = exploreTabs({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, TRENDING, MENTIONS });
+  const live = useTrendLive();
+  const tabs = exploreTabs({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, TRENDING: live.trending, MENTIONS: live.mentions });
   const { isAuthenticated, isLoading } = useAuth0();
   // the filters (and only they) travel with the tabs that read them
   const { pathname, search } = useLocation();
