@@ -212,3 +212,10 @@ test("signed-in brand page shows email next to push; expected date only from the
   assert.match(prev, /export function BrandEmailCard/);
   assert.match(prev, /Email: not tracked yet for/);
 });
+
+test("twice-failed B: the cohort offer figure uses the API's Under 1% label, never a bare 0%", async () => {
+  const { cohortOfferText } = await import("./utils/cohort.js");
+  assert.equal(cohortOfferText({ offer_share: 0, offer_share_label: "Under 1%" }), "Under 1%");
+  assert.equal(cohortOfferText({ offer_share: 0.12 }), "12%");
+  assert.match(src("./pages/Cohort.jsx"), /RUN5_WEB \? cohortOfferText\(push\.offers\)/);
+});

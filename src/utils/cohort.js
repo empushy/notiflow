@@ -75,6 +75,12 @@ export function pooledLine(marketKey) {
 }
 
 // "at least 6%" for a games share that counts the games offer head (run 4 item 12: a lower bound)
+// Twice-failed B (api run 5 s7): a cohort share under 5% comes with offer_share_label ("Under 1%" | "Under 5%"), so the
+// page never reads "0%" next to a market that offers more. The label wins when present.
+export function cohortOfferText(offers) {
+  const lab = typeof offers?.offer_share_label === "string" ? offers.offer_share_label.trim() : "";
+  return lab || offerPct(offers?.offer_share, offers?.at_least);
+}
 export function offerPct(share, atLeast) {
   const p = pct(share);
   return atLeast && share > 0 && p !== "0%" && p !== "–" ? `at least ${p}` : p; // "at least 0%" reads as broken

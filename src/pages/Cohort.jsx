@@ -35,6 +35,7 @@ import {
   fetchCohortView,
   hourLabel,
   marketLabel,
+  cohortOfferText,
   offerPct,
   pct,
   pooledLine,
@@ -168,7 +169,7 @@ function Charts({ v }) {
           {pf && <Few>{fewLine("push")}</Few>}
           {emailFew && <Few>{fewLine("email")}</Few>}
           <div className="grid gap-3 sm:grid-cols-3">
-            {push && <Stat label="Pushes naming a price, % off or code" value={offerPct(push.offers.offer_share, push.offers.at_least)} />}
+            {push && <Stat label="Pushes naming a price, % off or code" value={RUN5_WEB ? cohortOfferText(push.offers) : offerPct(push.offers.offer_share, push.offers.at_least)} />}
             {push && push.offers.typical_depth != null && <Stat label="Typical % off in a push" value={`${push.offers.typical_depth}%`} />}
             {push?.market?.offer_share != null && (
               <Stat label={`${marketLabel(push.market.key)} market, pushes with an offer`} value={offerPct(push.market.offer_share, push.market.offer_at_least)} />
