@@ -6,7 +6,7 @@
 //   /explore/mentions/:id    one entity: who names it, trend, peak, named with, examples
 // Signed out: this week's top five (the API's teaser); any filter opens the sign-up sheet (the API answers 401).
 // Shares and indices only (utils/trending.js); nothing is computed here.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -17,16 +17,32 @@ import { Meter, Spark, box } from "../../components/explore/parts";
 import StatusChip from "../../components/explore/StatusChip";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import useTrendLive from "../../components/explore/useTrendLive";
+import { countryLabel } from "../../utils/countries";
+import { marketName } from "../../utils/marketList";
 import { btn } from "../../components/ui/tokens";
 import { API_URL } from "../../flags.js";
 import { errorKind, fetchExplore, retryText } from "../../utils/explore";
 import {
   BAND_LABELS, CHANNEL_LABELS, INTRO, WINDOW_LABELS, dayText, entityHref, growthText, isDefaultView,
-  listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, readView, featureGone, liveViews, shownView, statusOf, seriesRows, sparkRows, termHref, viewHref,
+  listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, readView, canonFilters, loadCanonMarkets, mentionTypes, mentionsIntro, mentionsLine, featureGone, liveViews, shownView, statusOf, seriesRows, sparkRows, termHref, viewHref,
   weeksAgoText, writeTrendFilters,
 } from "../../utils/trending";
 
+// The canonical market list (GET /web/explore/markets) for the sector picker; null until it answers or on failure.
+function useCanonMarkets() {
+  const [canon, setCanon] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadCanonMarkets(API_URL).then((m) => live && setCanon(m));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return canon;
+}
+
 function useTrend(path, params) {
+  const canon = useCanonMarkets();
   const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
   const [state, setState] = useState({ loading: true });
   const [attempt, setAttempt] = useState(0);
@@ -51,7 +67,9 @@ function useTrend(path, params) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, key, isAuthenticated, isLoading, attempt]);
-  return { ...state, retry: () => setAttempt((a) => a + 1) };
+  // Countries under their full names, sectors from the canonical market list (utils/trending canonFilters).
+  const data = useMemo(() => (state.data && state.data.filters ? { ...state.data, filters: canonFilters(state.data.filters, canon) } : state.data), [state.data, canon]);
+  return { ...state, data, retry: () => setAttempt((a) => a + 1) };
 }
 
 function Failed({ state, what }) {
@@ -76,8 +94,8 @@ function Failed({ state, what }) {
   return <ErrorState onRetry={state.retry}>{retryText(state.error)}</ErrorState>;
 }
 
-function Intro({ kind }) {
-  return <p className="max-w-3xl text-base text-slate-700 sm:text-sm" data-intro={kind}>{INTRO[kind]}</p>;
+function Intro({ kind, text = null }) {
+  return <p className="max-w-3xl text-base text-slate-700 sm:text-sm" data-intro={kind}>{text || INTRO[kind]}</p>;
 }
 
 const selectCls = "min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 disabled:bg-slate-50 disabled:text-slate-500";
@@ -193,7 +211,7 @@ function TermRow({ t, filters }) {
 
 // One New / Breaking out concept: variants, when and where it started, how far it has spread, examples.
 function ConceptRow({ c, filters }) {
-  const sectors = namesOf(c.first_sectors, filters?.sectors).map((s) => String(s).toLowerCase());
+  const sectors = namesOf(c.first_sectors, filters?.sector_names).map((s) => String(s).toLowerCase());
   const markets = namesOf(c.first_markets, filters?.markets);
   const others = (c.variants || []).filter((v) => v !== c.label);
   return (
@@ -300,7 +318,7 @@ function TrendLine({ rows, label }) {
   );
 }
 
-function Shares({ title, rows, names }) {
+function Shares({ title, rows, names, nameOf = null }) {
   if (!rows?.length) return null;
   const max = Math.max(...rows.map((r) => r.share_pct || 0), 1);
   return (
@@ -308,7 +326,7 @@ function Shares({ title, rows, names }) {
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
       <ul className="space-y-1.5">
         {rows.map((r) => (
-          <Meter key={r.key} label={r.label || (names && names[r.key]) || CHANNEL_LABELS[r.key] || r.key} value={r.share_pct || 0} max={max} valueText={pctText(r.share_pct)} />
+          <Meter key={r.key} label={nameOf ? nameOf(r.key, r.label) : r.label || (names && names[r.key]) || CHANNEL_LABELS[r.key] || r.key} value={r.share_pct || 0} max={max} valueText={pctText(r.share_pct)} />
         ))}
       </ul>
     </div>
@@ -329,7 +347,8 @@ function useMetaNames(kind) {
   const fl = state.data?.filters;
   return {
     markets: Object.fromEntries((fl?.markets || []).map((m) => [m.key, m.label])),
-    sectors: Object.fromEntries((fl?.sectors || []).map((m) => [m.key, m.label])),
+    sectors: Object.fromEntries((fl?.sector_names || fl?.sectors || []).map((m) => [m.key, m.label])),
+    types: kind === "mentions" ? mentionTypes(state.data) : [],
   };
 }
 
@@ -360,7 +379,7 @@ export function TrendingTermPage() {
               {t.first_sectors?.length ? (
                 <p className="text-sm text-slate-700">
                   First used by {listJoin(t.first_sectors.map((s) => String(names.sectors[s] || s).toLowerCase()))} brands
-                  {t.first_markets?.length ? ` in ${listJoin(t.first_markets.map((m) => names.markets[m] || m))}` : ""}
+                  {t.first_markets?.length ? ` in ${listJoin(t.first_markets.map((m) => names.markets[m] || countryLabel(m)))}` : ""}
                   {t.first_seen ? `, ${dayText(t.first_seen, true)}` : ""}.
                 </p>
               ) : null}
@@ -370,7 +389,7 @@ export function TrendingTermPage() {
                   <ol className="space-y-0.5 text-sm text-slate-700">
                     {t.spread_path.map((s, i) => (
                       <li key={i}>
-                        {dayText(s.date)}: {[names.markets[s.market] || s.market, names.sectors[s.sector] || s.sector, CHANNEL_LABELS[s.channel] || s.channel].filter(Boolean).join(", ")}
+                        {dayText(s.date)}: {[names.markets[s.market] || countryLabel(s.market), names.sectors[s.sector] || s.sector, CHANNEL_LABELS[s.channel] || s.channel].filter(Boolean).join(", ")}
                       </li>
                     ))}
                   </ol>
@@ -395,8 +414,8 @@ export function TrendingTermPage() {
           </Card>
           <Card title="Where it shows up">
             <div className="grid gap-6 sm:grid-cols-3">
-              <Shares title="By country" rows={t.markets} names={names.markets} />
-              <Shares title="By sector" rows={t.sectors} names={names.sectors} />
+              <Shares title="By country" rows={t.markets} nameOf={countryLabel} />
+              <Shares title="By sector" rows={t.sectors} nameOf={(k, l) => names.sectors[k] || marketName(k, l)} />
               <Shares title="By channel" rows={t.channels} />
             </div>
             {t.spread?.length ? (
@@ -405,7 +424,7 @@ export function TrendingTermPage() {
                 <ol className="space-y-0.5 text-sm text-slate-700">
                   {t.spread.slice(0, 8).map((s, i) => (
                     <li key={i}>
-                      {dayText(s.date)}: {[names.markets[s.market] || s.market, names.sectors[s.sector] || s.sector].filter(Boolean).join(", ")}
+                      {dayText(s.date)}: {[names.markets[s.market] || countryLabel(s.market), names.sectors[s.sector] || s.sector].filter(Boolean).join(", ")}
                     </li>
                   ))}
                 </ol>
@@ -481,8 +500,9 @@ export function MentionsPage() {
   const state = useTrend("mentions", listParams(f));
   const data = state.data;
   return (
-    <ExploreShell path="/explore/mentions" title="Explore: mentions" next={{ to: "/explore/trending", label: "See the terms starting to spread" }} asOf={data?.data_to || null}>
-      <Intro kind="mentions" />
+    <ExploreShell path="/explore/mentions" title="Explore: mentions" purpose={data ? mentionsLine(mentionTypes(data)) : null}
+      next={{ to: "/explore/trending", label: "See what is new in brand messages" }} asOf={data?.data_to || null}>
+      <Intro kind="mentions" text={data ? mentionsIntro(mentionTypes(data)) : null} />
       <TrendFilters filters={data?.filters} f={f} onChange={onChange} signedOut={signedOut} onLocked={onLocked} types={data?.type_labels || null} />
       {state.loading ? (
         <LoadingState label="Loading…" />
@@ -512,7 +532,7 @@ export function MentionsEntityPage() {
   return (
     <ExploreShell path="/explore/mentions" title={e?.label ? `Mentions: ${e.label}` : "Mention"} heading={e?.label || "Mention"}
       next={{ to: "/explore/mentions", label: "Back to every mention" }}>
-      <Intro kind="mentions" />
+      <Intro kind="mentions" text={names.types.length ? mentionsIntro(names.types) : null} />
       {state.loading ? (
         <LoadingState label="Loading…" />
       ) : state.error ? (
@@ -534,8 +554,8 @@ export function MentionsEntityPage() {
           </Card>
           <Card title="Who names it">
             <div className="grid gap-6 sm:grid-cols-3">
-              <Shares title="By sector" rows={e.sectors} names={names.sectors} />
-              <Shares title="By country" rows={e.markets} names={names.markets} />
+              <Shares title="By sector" rows={e.sectors} nameOf={(k, l) => names.sectors[k] || marketName(k, l)} />
+              <Shares title="By country" rows={e.markets} nameOf={countryLabel} />
               <Shares title="By channel" rows={e.channels} />
             </div>
           </Card>

@@ -101,14 +101,14 @@ const HEADINGS = {
   "/explore/compare": ["Compare brands side by side", "Their rhythm and wording, next to each other and their market."],
   "/explore/search": ["Search pushes, word for word", "Find any push by a word or phrase."],
   "/explore/trending": ["New in brand messages", "Concepts brands have never used before, then the terms on the rise."],
-  "/explore/mentions": ["Who and what brands name", "People, products, places and events in brand messages."],
+  "/explore/mentions": ["Who and what brands name", "Who and what brands name in their messages."],   // the page passes the served types
 };
 
 // Figures' end date ("Figures to 14 Dec"), so Explore never reads as live next to Watch's daily pace (real-data UX test
 // 2026-12-19: Explore served figures to 14 Dec while Watch counted to 18 Dec, with no date on Explore).
 const dayMonth = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
-export function ExploreShell({ path, title, heading, children, next = { to: "/watch", label: "See your rivals against this" }, bar = null, asOf = null }) {
+export function ExploreShell({ path, title, heading, purpose = null, children, next = { to: "/watch", label: "See your rivals against this" }, bar = null, asOf = null }) {
   const { isAuthenticated } = useAuth0();
   const { search } = useLocation();
   const here = EXPLORE_TABS.find((t) => t.to === path);
@@ -120,7 +120,7 @@ export function ExploreShell({ path, title, heading, children, next = { to: "/wa
         kicker="Explore"
         crumbs={here && here.to !== "/explore" ? [{ to: withKeptFilters("/explore", search, true), label: "Explore" }, { label: here.label }] : null}
         title={heading}
-        purpose={line || (here?.hint ? `${here.hint}.` : MAIN_NAV[1].purpose)}
+        purpose={purpose || line || (here?.hint ? `${here.hint}.` : MAIN_NAV[1].purpose)}
       >
         {asOf ? <p className="text-sm text-slate-600">Figures to {dayMonth(asOf)}, Irish time.</p> : null}
       </PageHead>

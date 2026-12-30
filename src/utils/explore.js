@@ -1,6 +1,7 @@
 // Explore v2 (decision 33 follow-up; insights spec 2026-12-10): filters in the URL, the /web/explore/* calls and
 // small formatters. Pure except the fetch helpers, so `node --test` can import it.
 import { getCache } from "./getCache.js";
+import { countryLabel } from "./countries.js";
 import { PUSH_CHANNELS, WEB_MARKET, channelLabel, marketFor } from "./channels.js";
 import { MARKET_PICKERS } from "../flags.js";
 import { WEB_MARKET_KEY, marketEntry, marketName, resolveMarketKey, sameMarket } from "./marketList.js";
@@ -43,7 +44,7 @@ export function pushCountries(meta, window = "") {
   return rows
     .map((c) => (typeof c === "string" ? { key: c } : c))
     .filter((c) => c && /^[A-Z]{2}$/.test(String(c.key || "")))
-    .map((c) => ({ key: c.key, label: c.label || c.key }));
+    .map((c) => ({ key: c.key, label: countryLabel(c.key, c.label) }));
 }
 
 // The sector a link named, even when readFilters dropped it because this window has no figures for it (R9, audit

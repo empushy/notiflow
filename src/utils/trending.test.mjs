@@ -123,3 +123,42 @@ test("switched on by default, shown only once the API serves a build", async () 
   assert.deepEqual(liveGuideItems(items, { trending: false, mentions: false }).map((x) => x.id), ["explore-overview"]);
   assert.deepEqual(liveGuideItems(items, { trending: true, mentions: false }).map((x) => x.id), ["explore-overview", "explore-trending", "watchlist-terms"]);
 });
+
+test("Mentions names only the types it serves", () => {
+  const data = { type_labels: { person: "People", product: "Products", place: "Places", brand: "Brands" },
+    types: [{ key: "brand", top: [{}] }, { key: "person", top: [{}] }, { key: "place", rising: [{}] }, { key: "product", top: [] }] };
+  assert.deepEqual(T.mentionTypes(data), ["person", "place", "brand"]);
+  assert.match(T.mentionsIntro(T.mentionTypes(data)), /^The people, places and brands brands name/);
+  assert.equal(T.mentionsLine(T.mentionTypes(data)), "People, places and brands in brand messages.");
+  assert.deepEqual(T.mentionTypes({ type_labels: { person: "People", place: "Places" }, types: [] }), ["person", "place"]);
+  for (const s of [T.INTRO.mentions, T.mentionsIntro([]), T.mentionsLine([])]) assert.doesNotMatch(s, /event|product/i);
+  assert.doesNotMatch(TREND_GUIDE_ITEMS.find((g) => g.id === "explore-mentions").what, /event|product/i);
+});
+
+test("pickers: full country names; sectors from the canonical market list", async () => {
+  const filters = { markets: [{ key: "GB", label: "United Kingdom" }, { key: "GR", label: "GR" }, { key: "KR" }],
+    sectors: [{ key: "retail", label: "Retail" }, { key: "health", label: "Health" }, { key: "fitness", label: "Fitness" },
+      { key: "sports", label: "Sports" }, { key: "other", label: "Other" }] };
+  const canon = [{ key: "retail", label: "Shopping & beauty", aliases: ["shopping"] },
+    { key: "lifestyle", label: "Lifestyle & health", aliases: ["fitness", "health", "wellness"] },
+    { key: "sport", label: "Sport", aliases: ["sports"] }, { key: "news", label: "News & weather", aliases: [] }];
+  const out = T.canonFilters(filters, canon);
+  assert.deepEqual(out.markets.map((m) => m.label), ["United Kingdom", "Greece", "South Korea"]);
+  // one option per canonical market the build has, in the canonical order, sending the build's key
+  assert.deepEqual(out.sectors, [{ key: "retail", label: "Shopping & beauty" }, { key: "fitness", label: "Lifestyle & health" },
+    { key: "sports", label: "Sport" }]);
+  const names = Object.fromEntries(out.sector_names.map((s) => [s.key, s.label]));
+  assert.equal(names.health, "Lifestyle & health");
+  assert.equal(names.other, "Other");
+  // list not loaded: the build's sectors under the shared names
+  assert.deepEqual(T.canonFilters(filters, null).sectors.map((s) => s.label), ["Shopping & beauty", "Lifestyle & health", "Lifestyle & health", "Sports", "Other"]);
+  assert.deepEqual(T.namesOf(["IE", "retail"], []), ["Ireland", "retail"]);
+  T.resetCanonMarkets();
+  let calls = 0;
+  const ok = async () => { calls += 1; return { ok: true, json: async () => ({ markets: canon }) }; };
+  assert.equal((await T.loadCanonMarkets("https://api.x", ok)).length, 4);
+  await T.loadCanonMarkets("https://api.x", ok);
+  assert.equal(calls, 1);
+  T.resetCanonMarkets();
+  assert.equal(await T.loadCanonMarkets("https://api.x", async () => ({ ok: false })), null);
+});

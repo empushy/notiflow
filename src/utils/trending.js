@@ -5,10 +5,86 @@
 // mentions-1.0 built by insights). Shares and indices only: never a count, never how many brands we track.
 
 // One line each: what it is, how to use it, why it matters (shown under the page title and in the guide).
+import { countryLabel } from "./countries.js";
+import { marketName } from "./marketList.js";
+
 export const INTRO = {
   trending: "Concepts brands have never used before, caught as they start to spread: a new product, format, slang word or campaign mechanic. Open one to see who used it first and how it spread, and use it before everyone does.",
-  mentions: "The people, products, places and events brands name in their messages. Open one to see which sectors name it and when it peaked, and use the moment in your own copy.",
+  // Before the list answers (the served types are not known yet): no type named that may not be served.
+  mentions: "Who and what brands name in their messages. Open one to see which sectors name it and when it peaked, and use the moment in your own copy.",
 };
+
+// Mentions names only the entity types the API serves (validated types: meta.types_status), never a fixed list
+// (coordinator 2026-12-30: the intro said "products ... and events" while only people, places and brands showed).
+export const TYPE_NOUNS = {
+  person: "people", product: "products", product_type: "product types", place: "places", event: "events",
+  brand: "brands", hashtag: "hashtags", media: "films, series and games", org: "teams and organisations",
+};
+const TYPE_ORDER = Object.keys(TYPE_NOUNS);
+// The types this answer shows: served (type_labels) and with rows here; all served when none has rows.
+export function mentionTypes(data) {
+  const served = Object.keys(data?.type_labels || {}).filter((t) => TYPE_NOUNS[t]);
+  const withRows = new Set((data?.types || []).filter((g) => g.top?.length || g.rising?.length).map((g) => g.key));
+  const shown = served.filter((t) => withRows.has(t));
+  return (shown.length ? shown : served).sort((a, b) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b));
+}
+export function mentionsIntro(types) {
+  const n = (types || []).map((t) => TYPE_NOUNS[t]).filter(Boolean);
+  if (!n.length) return INTRO.mentions;
+  return `The ${listJoin(n)} brands name in their messages. Open one to see which sectors name it and when it peaked, and use the moment in your own copy.`;
+}
+export function mentionsLine(types) {
+  const n = (types || []).map((t) => TYPE_NOUNS[t]).filter(Boolean);
+  if (!n.length) return "Who and what brands name in their messages.";
+  const s = listJoin(n);
+  return `${s.charAt(0).toUpperCase()}${s.slice(1)} in brand messages.`;
+}
+
+// Filters as the pickers show them: every country under its full name (src/utils/countries.js), and sectors from the
+// one canonical market list (GET /web/explore/markets: key, label, aliases) rather than the build's own sector keys.
+// A canonical market is offered when the build has it under its key or an alias (the value sent is the build's key,
+// so the API filter still matches); build sectors outside the canonical list are not offered. `sector_names` names
+// every build sector (canonical label when it maps, else the shared name) for the rows and pages.
+// canon = null (list not loaded or unavailable): the build's sectors, named from the shared market names.
+export function canonFilters(filters, canon = null) {
+  if (!filters) return filters;
+  const markets = (filters.markets || []).map((m) => ({ ...m, label: countryLabel(m.key, m.label) }));
+  const docSectors = filters.sectors || [];
+  const have = new Map(docSectors.map((s) => [String(s.key).toLowerCase(), s]));
+  const nameOf = (s) => marketName(s.key, s.label);
+  let sectors;
+  const names = new Map(docSectors.map((s) => [s.key, nameOf(s)]));
+  if (Array.isArray(canon) && canon.length) {
+    sectors = [];
+    for (const m of canon) {
+      const keys = [m.key, ...(m.aliases || [])].map((k) => String(k).toLowerCase());
+      const hits = keys.filter((k) => have.has(k));
+      if (!hits.length) continue;
+      sectors.push({ key: have.get(hits[0]).key, label: m.label || nameOf({ key: m.key }) });
+      for (const k of hits) names.set(have.get(k).key, m.label || names.get(have.get(k).key));
+    }
+  } else {
+    sectors = docSectors.map((s) => ({ key: s.key, label: nameOf(s) }));
+  }
+  return { ...filters, markets, sectors, sector_names: [...names].map(([key, label]) => ({ key, label })) };
+}
+
+// The canonical market list, once per page load (public, cached an hour by the API). null on any failure.
+const canonCache = {};
+export function loadCanonMarkets(apiUrl, fetchImpl = typeof fetch === "function" ? fetch : null) {
+  if (!apiUrl || !fetchImpl) return Promise.resolve(null);
+  if (!canonCache[apiUrl]) {
+    canonCache[apiUrl] = Promise.resolve()
+      .then(() => fetchImpl(`${apiUrl}/web/explore/markets`, { headers: { Accept: "application/json" } }))
+      .then((r) => (r && r.ok ? r.json() : null))
+      .then((b) => (Array.isArray(b?.markets) ? b.markets.filter((m) => m && typeof m.key === "string") : null))
+      .catch(() => null);
+  }
+  return canonCache[apiUrl];
+}
+export function resetCanonMarkets() {
+  for (const k of Object.keys(canonCache)) delete canonCache[k];
+}
 
 // Guide entries for these features live in src/content/guide.js (TREND_GUIDE_ITEMS), shown when the flags are on.
 
@@ -185,7 +261,7 @@ export function seriesRows(rows, key = "week") {
 // Market keys -> names ("GB" -> "United Kingdom") from the filters block; unknown keys stay as they are.
 export function namesOf(keys, rows) {
   const by = Object.fromEntries((rows || []).map((r) => [r.key, r.label]));
-  return (keys || []).map((k) => by[k] || k);
+  return (keys || []).map((k) => by[k] || (/^[A-Z]{2}$/.test(String(k)) ? countryLabel(k) : k));
 }
 
 export function listJoin(names) {
