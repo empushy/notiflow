@@ -202,6 +202,24 @@ export const RUN5_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN5_WEB)
 // Trending past weeks (CONTRACT-2026-12-30-trending-weeks, Kieran "see what was trending weeks back"): a week picker on
 // /explore/trending (?week= in the URL). Hidden until the API serves weeks_available. Default ON ("0" = off).
 export const TRENDING_WEEKS = onByDefault(() => import.meta.env.VITE_FEATURE_TRENDING_WEEKS);
+// Checkout path (REQUEST-2026-12-30-pm item 3, revenue blocker): a "Buy" button per paid plan on /pricing, /academic
+// and /settings/billing, opening the plan's Stripe Payment Link from VITE_CHECKOUT_URL_<PLAN> (Vercel). An empty value
+// shows "Request an invoice" (a pre-filled email the buyer sends). Default ON ("0" = the old email buttons).
+export const CHECKOUT = onByDefault(() => import.meta.env.VITE_FEATURE_CHECKOUT);
+// Public Payment Link URLs (not secrets: they are the buy pages). Empty = invoice fallback. See utils/checkout.js.
+export const CHECKOUT_URLS = Object.freeze({
+  watchlist: str(() => import.meta.env.VITE_CHECKOUT_URL_WATCHLIST),
+  agency: str(() => import.meta.env.VITE_CHECKOUT_URL_AGENCY),
+  report: str(() => import.meta.env.VITE_CHECKOUT_URL_REPORT),
+  custom: str(() => import.meta.env.VITE_CHECKOUT_URL_CUSTOM),
+  api_market: str(() => import.meta.env.VITE_CHECKOUT_URL_API_MARKET),
+  api_brands: str(() => import.meta.env.VITE_CHECKOUT_URL_API_BRANDS),
+  data_feed: str(() => import.meta.env.VITE_CHECKOUT_URL_DATA_FEED),
+  academic_research: str(() => import.meta.env.VITE_CHECKOUT_URL_ACADEMIC_RESEARCH),
+  academic_data_cut: str(() => import.meta.env.VITE_CHECKOUT_URL_ACADEMIC_DATA_CUT),
+  academic_teaching: str(() => import.meta.env.VITE_CHECKOUT_URL_ACADEMIC_TEACHING),
+  academic_department: str(() => import.meta.env.VITE_CHECKOUT_URL_ACADEMIC_DEPARTMENT),
+});
 // Feature guide (growth docs audit 2026-12-29): /guide, one entry per feature (what, how, why, example), linked from
 // the footer, Pricing and Methodology. Default ON ("0" = off).
 export const GUIDE = onByDefault(() => import.meta.env.VITE_FEATURE_GUIDE);
@@ -248,6 +266,7 @@ export const DEFAULT_ON = [
   "EMAIL_LIVE",
   "RUN5_WEB",
   "TRENDING_WEEKS",
+  "CHECKOUT",
 ];
 
 export const FLAGS = {
@@ -309,4 +328,5 @@ export const FLAGS = {
   EMAIL_LIVE,
   RUN5_WEB,
   TRENDING_WEEKS,
+  CHECKOUT,
 };

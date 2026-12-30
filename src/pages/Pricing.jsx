@@ -10,6 +10,8 @@ import SampleLink from "../components/ui/SampleLink";
 import { btn, card, eyebrow, ruleList, type } from "../components/ui/tokens";
 import { CONTACT_EMAIL, WATCHLIST_BUY_URL, WATCHLIST_MAILTO, WATCHLIST_TERMS_PATH } from "../constants.js";
 import SignUpFree from "../components/layout/SignUpFree";
+import CheckoutButton from "../components/ui/CheckoutButton";
+import { checkoutAction } from "../utils/checkout.js";
 import {
   AGENCY_NOTES,
   API_DOCS_PATH,
@@ -36,10 +38,22 @@ const customMailto = PRICING_BUY_CTAS
   ? planMailto("custom", CONTACT_EMAIL)
   : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(API_PRICES ? "NotiFlow Custom, from €500 a month" : "NotiFlow custom")}`;
 // R5 (2026-12-29): the button opens an email until a Stripe Payment Link is pasted into constants.js.
-const BY_EMAIL = WATCHLIST_BUY_URL === WATCHLIST_MAILTO;
+// CHECKOUT (2026-12-30, utils/checkout.js): "Buy Watchlist" opens VITE_CHECKOUT_URL_WATCHLIST; empty -> "Request an
+// invoice" (a pre-filled email). Off: the R5 email button below.
+const WATCHLIST_ACTION = checkoutAction("watchlist");
+const BY_EMAIL = WATCHLIST_ACTION ? WATCHLIST_ACTION.kind === "invoice" : WATCHLIST_BUY_URL === WATCHLIST_MAILTO;
 // Growth copy (REPLY-2026-12-29-audit-fixes-growth.md items 2 and 7).
-const START_LINE = BY_EMAIL ? "Email us to start; we send a payment link. No contract." : "Secure payment through Stripe.";
-const BUY_LABEL = BY_EMAIL ? "Email us to start" : "Start your watchlist";
+const START_LINE = WATCHLIST_ACTION
+  ? BY_EMAIL
+    ? "Request an invoice: we check we cover your brands, then email it. No contract."
+    : "Secure payment through Stripe. No contract."
+  : BY_EMAIL
+    ? "Email us to start; we send a payment link. No contract."
+    : "Secure payment through Stripe.";
+const BUY_LABEL = WATCHLIST_ACTION ? WATCHLIST_ACTION.label : BY_EMAIL ? "Email us to start" : "Start your watchlist";
+const WATCHLIST_HREF = WATCHLIST_ACTION ? WATCHLIST_ACTION.href : WATCHLIST_BUY_URL;
+// The API bands that can be bought (the free test key and "from" prices stay on email).
+const BAND_PLAN = { "Market API": "api_market", "Market API + 25 brands": "api_brands", "Data feed": "data_feed" };
 
 // Kieran, 8 Dec 2026: "Who you're buying from" is gone; that slot now says what a buyer gets on day one (the trading
 // name stays in the footer and the terms). Decision 19: the product is Watchlist (/watchlist), up to five brands.
@@ -70,7 +84,12 @@ const FAQ = [
   [
     "How do I start?",
     <>
-      {BY_EMAIL ? "Email us the brands you want to follow. We check we cover them and send you a payment link." : START_LINE} Then sign in at{" "}
+      {BY_EMAIL
+        ? WATCHLIST_ACTION
+          ? "Request an invoice with the brands you want to follow. We check we cover them and email you the invoice."
+          : "Email us the brands you want to follow. We check we cover them and send you a payment link."
+        : START_LINE}{" "}
+      Then sign in at{" "}
       <a href="/watch" className={btn.link}>
         notiflow.empushy.com
       </a>{" "}
@@ -125,10 +144,11 @@ function PlanCta({ planKey }) {
   if (planKey === "free") return <SignUpFree className={cls} returnTo="/explore" />;
   if (planKey === "watchlist")
     return (
-      <a href={WATCHLIST_BUY_URL} className={cls}>
+      <a href={WATCHLIST_HREF} className={cls} data-checkout={WATCHLIST_ACTION?.kind} data-plan="watchlist">
         {BUY_LABEL}
       </a>
     );
+  if (checkoutAction(planKey)) return <CheckoutButton planKey={planKey} className={cls} invoiceLink />;
   if (PLAN_MAIL[planKey])
     return (
       <a href={planMailto(planKey, CONTACT_EMAIL)} className={cls}>
@@ -296,9 +316,14 @@ function Pricing() {
           </p>
         </div>
         <div className="flex flex-col items-stretch gap-3 sm:items-end">
-          <a href={WATCHLIST_BUY_URL} className={btn.primary}>
+          <a href={WATCHLIST_HREF} className={btn.primary} data-checkout={WATCHLIST_ACTION?.kind} data-plan="watchlist">
             {BUY_LABEL}
           </a>
+          {WATCHLIST_ACTION?.kind === "buy" ? (
+            <a href={WATCHLIST_ACTION.invoiceHref} className={`${btn.link} text-sm`} data-checkout="invoice-alt" data-plan="watchlist">
+              Or request an invoice
+            </a>
+          ) : null}
           <SampleLink />
         </div>
       </section>
@@ -310,6 +335,12 @@ function Pricing() {
             <a href={customMailto} className={btn.link}>
               Email {CONTACT_EMAIL}
             </a>
+            {checkoutAction("custom") ? (
+              <>
+                {" · "}
+                <CheckoutButton planKey="custom" className={btn.link} />
+              </>
+            ) : null}
           </p>
           {CUSTOM_DATA_KIT ? (
             <p className="text-sm max-sm:text-base">
@@ -352,6 +383,12 @@ function Pricing() {
               {API_PRICE_BANDS.map(([head, body]) => (
                 <li key={head}>
                   <span className="font-semibold text-slate-900">{head}:</span> {body}
+                  {BAND_PLAN[head] ? (
+                    <>
+                      {" "}
+                      <CheckoutButton planKey={BAND_PLAN[head]} className={btn.link} />
+                    </>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -370,9 +407,15 @@ function Pricing() {
           </p>
           {PRICING_BUY_CTAS ? (
             <div className="flex flex-wrap gap-3 pt-1">
-              <a href={planMailto("report", CONTACT_EMAIL)} className={btn.secondary}>
-                {PLAN_MAIL.report.label}
-              </a>
+              <CheckoutButton
+                planKey="report"
+                invoiceLink
+                fallback={
+                  <a href={planMailto("report", CONTACT_EMAIL)} className={btn.secondary}>
+                    {PLAN_MAIL.report.label}
+                  </a>
+                }
+              />
             </div>
           ) : null}
           {DATA_LICENCE ? (
