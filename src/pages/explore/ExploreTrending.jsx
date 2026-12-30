@@ -20,15 +20,19 @@ import useTrendLive from "../../components/explore/useTrendLive";
 import { countryLabel } from "../../utils/countries";
 import { marketName } from "../../utils/marketList";
 import { btn } from "../../components/ui/tokens";
-import { API_URL, RUN5_WEB } from "../../flags.js";
+import { API_URL, RUN5_WEB, TRENDING_WEEKS } from "../../flags.js";
 import { MARKET_KEY } from "../../utils/marketWeek";
 import { STORE_KEY as CHECK_MARKET_KEY } from "../../utils/tools/checkMarket";
 import { errorKind, fetchExplore, retryText } from "../../utils/explore";
 import {
   BAND_LABELS, CHANNEL_LABELS, INTRO, WINDOW_LABELS, dayText, entityHref, growthText, isDefaultView,
   listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, readView, canonFilters, loadCanonMarkets, mentionTypes, mentionsIntro, mentionsLine, featureGone, liveViews, shownView, statusOf, seriesRows, sparkRows, termHref, viewHref,
-  weeksAgoText, writeTrendFilters, servedRangeText, noveltyNote, mentionSections, mentionSectorTabs, filterTypesBySector, defaultMentionSector, novelFallback,
+  weeksAgoText, writeTrendFilters, servedRangeText, noveltyNote, mentionSections, mentionSectorTabs, filterTypesBySector, defaultMentionSector, novelFallback, VIEWS,
 } from "../../utils/trending";
+import {
+  PAST_EMPTY_LINE, THIN_LINE, WEEKS_NOTE, afterGap, downloadWeekCsv, gapText, lockedLine, missingWeekText, readWeek,
+  weekGaps, weekHref, weekLabel, weekOptions, weekRangeText,
+} from "../../utils/trendWeeks";
 
 // The canonical market list (GET /web/explore/markets) for the sector picker; null until it answers or on failure.
 function useCanonMarkets() {
@@ -182,15 +186,21 @@ function TeaserLine({ data }) {
 }
 
 // ------------------------------------------------------------------------------------------------ Trending list
-function TermRow({ t, filters }) {
+// past: a past week's row (no examples; a term page link only when the build has one, has_page).
+function TermRow({ t, filters, past = false }) {
+  const linked = !past || t.has_page;
   return (
     <li className={`${box} space-y-3`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Link to={termHref(t.term_id)} className="text-lg font-semibold text-slate-900 hover:text-pink-700 hover:underline">
-              {t.term}
-            </Link>
+            {linked ? (
+              <Link to={termHref(t.term_id)} className="text-lg font-semibold text-slate-900 hover:text-pink-700 hover:underline">
+                {t.term}
+              </Link>
+            ) : (
+              <span className="text-lg font-semibold text-slate-900">{t.term}</span>
+            )}
             <StatusChip status={t.status} label={t.status_label} />
           </div>
           <p className="text-sm text-slate-700">
@@ -263,19 +273,113 @@ function ViewTabs({ view, f, tabs }) {
   );
 }
 
+// Trending past weeks (TRENDING_WEEKS): "This week" plus every past week newest first. A week this tier cannot open
+// is marked; picking it opens the sign-up sheet (signed out) or says what paid plans add. The day window has no
+// past weeks, so the picker is disabled there. Hidden when the API has no past weeks.
+function WeekPicker({ data, week, f, view, signedOut, onLockedWeek }) {
+  const navigate = useNavigate();
+  const opts = weekOptions(data);
+  if (opts.length < 2) return null;
+  const day = f.window === "day";
+  const tag = signedOut ? " (free account)" : " (paid plans)";
+  const gaps = weekGaps(data.weeks_available);
+  const pick = (e) => {
+    const v = e.target.value;
+    const o = opts.find((x) => x.value === v);
+    if (o?.locked) return onLockedWeek(v);
+    return navigate(weekHref("/explore/trending", view.key, f, v || null));
+  };
+  return (
+    <div className="space-y-1" data-week-picker>
+      <label className="flex max-w-xs flex-col gap-1 text-xs font-semibold text-slate-600">
+        <span>Week</span>
+        <select className={selectCls} value={day ? "" : week || ""} onChange={pick} disabled={day} aria-label="Week">
+          {opts.map((o) => (
+            <option key={o.value || "now"} value={o.value}>{o.locked ? `${o.label}${tag}` : o.label}</option>
+          ))}
+        </select>
+      </label>
+      <p className="text-xs text-slate-600">{day ? "Past weeks use the weekly list. Switch the look-back to Last week to pick one." : WEEKS_NOTE}</p>
+      {gaps.length ? <p className="text-xs text-slate-600" data-week-gaps>{gaps.map(gapText).join(" ")}</p> : null}
+    </div>
+  );
+}
+
+// A past week this tier cannot open, or one the API does not have: a plain line and the way on, never an error box.
+function WeekGate({ kind, week, returnTo }) {
+  const signUp = useSignUp(returnTo);
+  if (kind === "missing")
+    return (
+      <p role="status" className={`${box} text-sm text-slate-700`} data-week-gate="missing">
+        {missingWeekText(week)}{" "}
+        <Link to="/explore/trending?view=trending" className="font-semibold text-pink-700 hover:underline">See this week&nbsp;→</Link>
+      </p>
+    );
+  return (
+    <p role="status" className={`${box} flex flex-wrap items-center gap-2 text-sm text-slate-700`} data-week-gate={kind}>
+      {lockedLine(kind === "sign_up" ? "public" : "free")}
+      {kind === "sign_up" ? (
+        <button type="button" onClick={signUp} className={`${btn.link} inline-flex min-h-[44px] items-center`}>Sign up free&nbsp;→</button>
+      ) : (
+        <Link to="/pricing" className={`${btn.link} inline-flex min-h-[44px] items-center`}>See plans&nbsp;→</Link>
+      )}
+    </p>
+  );
+}
+
+function WeekCsv({ params }) {
+  const { getAccessTokenSilently } = useAuth0();
+  const [err, setErr] = useState(false);
+  const go = async () => {
+    setErr(false);
+    try {
+      await downloadWeekCsv(API_URL, params, await getAccessTokenSilently());
+    } catch {
+      setErr(true);
+    }
+  };
+  return (
+    <p className="text-sm">
+      <button type="button" onClick={go} className={`${btn.link} inline-flex min-h-[44px] items-center`}>Download this week as CSV</button>
+      {err ? <span className="ml-2 text-slate-700">The download did not work. Please try again.</span> : null}
+    </p>
+  );
+}
+
 const NOVEL_EMPTY = {
   new: "Nothing brand new has spread across enough brands in this view yet.",
   breaking_out: "Nothing is breaking out in this view yet.",
 };
 
 export function TrendingPage() {
-  const { f, signedOut, onChange, onLocked, sheet } = useListFilters("/explore/trending");
-  const { search } = useLocation();
+  const { f, signedOut, onChange: changeFilters, onLocked, sheet } = useListFilters("/explore/trending");
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
   const asked = readView(search);
-  const state = useTrend("trending", { ...listParams(f), ...(asked.api === "trending" ? { tab: "trending" } : {}) });
+  // A past week (?week=, TRENDING_WEEKS): the weekly Rising and seasonal list as it was that week.
+  const week = TRENDING_WEEKS && f.window !== "day" ? readWeek(search) : null;
+  const listView = VIEWS.find((v) => v.api === "trending");
+  const params = week ? { ...listParams(f), tab: "trending", week } : { ...listParams(f), ...(asked.api === "trending" ? { tab: "trending" } : {}) };
+  const state = useTrend("trending", params);
   const data = state.data;
-  const view = shownView(asked, data);
+  const view = week ? listView : shownView(asked, data);
   const novel = view.api === "new";
+  const past = !!(week && data?.past_week);
+  const onChange = week ? (next) => navigate(weekHref("/explore/trending", view.key, next, next.window === "day" ? null : week), { replace: true }) : changeFilters;
+  // Picker list when the list answer failed (a locked or missing week): the public weeks index.
+  const weekStatus = week && state.error ? statusOf(state.error) : 0;
+  const index = useTrend("trending/weeks", {}, { skip: !weekStatus });
+  const pickerData = data?.weeks_available ? data : index.data?.weeks ? {
+    weeks_available: index.data.weeks, current_week: index.data.current,
+    weeks_open: index.data.weeks.slice(0, signedOut ? index.data.open?.public ?? 4 : index.data.open?.free ?? 12),
+  } : null;
+  const [weekSheet, setWeekSheet] = useState(null);
+  const [upsell, setUpsell] = useState(false);
+  const onLockedWeek = (w) => {
+    const href = weekHref("/explore/trending", view.key, f, w);
+    if (signedOut) setWeekSheet(href);
+    else setUpsell(true);
+  };
   const rows = novel ? (data?.items || []).filter((c) => c.status === view.status) : data?.items || [];
   // run 5 item 10: New / Breaking out empty -> the rising list, read once, for an honest "instead" list
   const needFallback = RUN5_WEB && novel && !!data && !rows.length;
@@ -286,19 +390,41 @@ export function TrendingPage() {
       <Intro kind="trending" />
       {data ? <ViewTabs view={view} f={f} tabs={data.tabs} /> : null}
       <TrendFilters filters={data?.filters} f={f} onChange={onChange} signedOut={signedOut} onLocked={onLocked} />
+      {TRENDING_WEEKS && pickerData ? (
+        <WeekPicker data={pickerData} week={week} f={f} view={view} signedOut={signedOut} onLockedWeek={onLockedWeek} />
+      ) : null}
+      {upsell ? <WeekGate kind="upgrade" week={week} returnTo={pathname + search} /> : null}
       {state.loading ? (
         <LoadingState label="Loading…" />
+      ) : weekStatus === 404 || weekStatus === 400 ? (
+        <WeekGate kind="missing" week={week} returnTo={pathname + search} />
+      ) : weekStatus === 401 || weekStatus === 403 ? (
+        <WeekGate kind={weekStatus === 401 ? "sign_up" : "upgrade"} week={week} returnTo={pathname + search} />
       ) : state.error ? (
         <Failed state={state} what="list" />
       ) : (
         <div className="space-y-4">
-          {RUN5_WEB ? (
+          {past ? (
+            <p className="text-sm text-slate-600" data-trend-range data-week={week}>
+              {weekLabel(week, data.current_week)}: {weekRangeText(data.period || week)}
+              {afterGap(week, data.weeks_available) ? ` · ${THIN_LINE}` : ""}
+            </p>
+          ) : RUN5_WEB ? (
             <p className="text-sm text-slate-600" data-trend-range>
               {servedRangeText(data, f.window)}
               {novel && noveltyNote(data) ? ` · ${noveltyNote(data)}` : ""}
             </p>
           ) : data.period ? <p className="text-sm text-slate-600">{periodText(data.period)}</p> : null}
           <TeaserLine data={data} />
+          {past && data.limit_line ? (
+            <p className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
+              {data.limit_line}
+              <Link to="/pricing" className={`${btn.link} inline-flex min-h-[44px] items-center`}>See plans&nbsp;→</Link>
+            </p>
+          ) : null}
+          {TRENDING_WEEKS && data.tier === "paid" && !novel && f.window === "week" ? (
+            <WeekCsv params={{ ...listParams(f), ...(week ? { week } : {}) }} />
+          ) : null}
           {fallback ? (
             <div className="space-y-3" data-novel-fallback={fallback.kind}>
               <p role="status" className="text-base font-semibold text-slate-900">{fallback.line}</p>
@@ -312,14 +438,15 @@ export function TrendingPage() {
             <ol className="space-y-3">
               {novel
                 ? rows.map((c) => <ConceptRow key={c.concept_id} c={c} filters={data.filters} />)
-                : rows.map((t) => <TermRow key={t.term_id} t={t} filters={data.filters} />)}
+                : rows.map((t) => <TermRow key={t.term_id} t={t} filters={data.filters} past={past} />)}
             </ol>
           ) : (
-            <p role="status" className={`${box} text-sm text-slate-700`}>{novel ? NOVEL_EMPTY[view.status] : data.empty_line}</p>
+            <p role="status" className={`${box} text-sm text-slate-700`} data-trend-empty>{novel ? NOVEL_EMPTY[view.status] : past ? PAST_EMPTY_LINE : data.empty_line}</p>
           )}
         </div>
       )}
       {sheet}
+      {weekSheet ? <SignUpSheet section="filters" returnTo={weekSheet} onClose={() => setWeekSheet(null)} /> : null}
     </ExploreShell>
   );
 }

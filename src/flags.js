@@ -199,6 +199,9 @@ export const RUN4_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN4_WEB)
 //   Mentions fixes, redirects, sample and archive fixes, persona copy.
 export const EMAIL_LIVE = onByDefault(() => import.meta.env.VITE_FEATURE_EMAIL_LIVE);
 export const RUN5_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN5_WEB);
+// Trending past weeks (CONTRACT-2026-12-30-trending-weeks, Kieran "see what was trending weeks back"): a week picker on
+// /explore/trending (?week= in the URL). Hidden until the API serves weeks_available. Default ON ("0" = off).
+export const TRENDING_WEEKS = onByDefault(() => import.meta.env.VITE_FEATURE_TRENDING_WEEKS);
 // Feature guide (growth docs audit 2026-12-29): /guide, one entry per feature (what, how, why, example), linked from
 // the footer, Pricing and Methodology. Default ON ("0" = off).
 export const GUIDE = onByDefault(() => import.meta.env.VITE_FEATURE_GUIDE);
@@ -244,6 +247,7 @@ export const DEFAULT_ON = [
   "RUN4_WEB",
   "EMAIL_LIVE",
   "RUN5_WEB",
+  "TRENDING_WEEKS",
 ];
 
 export const FLAGS = {
@@ -304,4 +308,5 @@ export const FLAGS = {
   RUN4_WEB,
   EMAIL_LIVE,
   RUN5_WEB,
+  TRENDING_WEEKS,
 };

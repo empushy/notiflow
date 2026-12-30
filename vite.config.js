@@ -79,6 +79,7 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_RUN4_WEB',
   'VITE_FEATURE_EMAIL_LIVE',
   'VITE_FEATURE_RUN5_WEB',
+  'VITE_FEATURE_TRENDING_WEEKS',
 ]
 
 export default defineConfig(({ mode }) => {
