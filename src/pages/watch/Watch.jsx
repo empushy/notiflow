@@ -26,8 +26,8 @@ import SampleLink from "../../components/ui/SampleLink";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
-import { API_URL, BRAND_PREVIEW, COMING_UP, MENTIONS, TRENDING, WEEKLY_BRIEF } from "../../flags.js";
-import { CoverageBrandBody, useCoverageBrand } from "../../components/watch/BrandPreview";
+import { API_URL, BRAND_PREVIEW, COMING_UP, EMAIL_LIVE, MENTIONS, TRENDING, WEEKLY_BRIEF } from "../../flags.js";
+import { BrandEmailCard, CoverageBrandBody, useCoverageBrand } from "../../components/watch/BrandPreview";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
 import { brandBySlug, pushRecent, searchBrands } from "../../utils/brands";
 import { CAVEAT, fmtDay, marketList, watchMarketName } from "../../utils/watchlist";
@@ -393,6 +393,7 @@ function WatchBrandFull() {
           )}
           <BrandFingerprint brandKey={known?.slug || slug} />
           {known || !watched ? <BrandRhythm brand={known?.name || name} market={known?.market || watched?.market_label || ""} /> : null}
+          {EMAIL_LIVE ? <BrandEmailCard slug={known?.slug || slug} name={known?.name || name} /> : null}
           <p className="text-xs text-slate-600">
             Pushes tracked by NotiFlow, Irish time. Brands segment and personalise sends, so read every figure as directional.
           </p>

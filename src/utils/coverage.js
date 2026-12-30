@@ -44,6 +44,12 @@ export function emailStatus(brand, now = Date.now()) {
   if (EMAIL_LIVE && apiEmailStatus(brand)) return apiEmailStatus(brand);
   return emailBeingAdded(brand, now) ? "collecting" : "none";
 }
+// The API's email_expected_from (s4: sign-up day + 28 days) as a sentence; "" when absent or not a date.
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function emailExpectedText(brand) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(brand?.email_expected_from || ""));
+  return m ? `Its email figures are expected from ${Number(m[3])} ${MON[Number(m[2]) - 1]} ${m[1]}.` : "";
+}
 export const EMAIL_NONE_LINE = "Email: not tracked yet. Its push figures are live today.";
 
 // Aoife (run 5, RUN5_WEB): Primark / Penneys and Brown Thomas say plainly when their full pages start. The date is the

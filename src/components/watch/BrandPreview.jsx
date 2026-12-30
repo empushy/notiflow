@@ -11,8 +11,8 @@ import { MarketFallback } from "../explore/MarketTeaser";
 import BrandRhythm from "./BrandRhythm";
 import SignUpFree from "../layout/SignUpFree";
 import { btn } from "../ui/tokens";
-import { API_URL, ARCHIVE_VIEW } from "../../flags.js";
-import { channelLines, checkBrand, fetchCoverageBrand, fetchSampleEmail, pageEmailBlock, pushArchive, slugQuery } from "../../utils/coverage.js";
+import { API_URL, ARCHIVE_VIEW, EMAIL_LIVE } from "../../flags.js";
+import { channelLines, checkBrand, emailAddingLine, emailExpectedText, emailStatus, fetchCoverageBrand, fetchSampleEmail, pageEmailBlock, pushArchive, slugQuery } from "../../utils/coverage.js";
 import { ArchiveFigures, ArchiveLight } from "../coverage/ArchiveFigures";
 import { coverageHistoryLine, possessive } from "../../utils/marketView.js";
 import { marketEntry } from "../../utils/marketList.js";
@@ -93,7 +93,7 @@ export function EmailSampleBlock({ slug, name, block = null }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
           <p className="text-xl font-bold text-slate-950">{hh(d.busiest_hour)}</p>
-          <p className="text-sm text-slate-600">busiest hour (Irish time)</p>
+          <p className="text-sm text-slate-600">{EMAIL_LIVE ? `busiest hour (${d.timezone_label || "local time"})` : "busiest hour (Irish time)"}</p>
         </div>
         <div>
           <p className="text-xl font-bold text-slate-950">{pct(d.offer_share)}</p>
@@ -119,6 +119,36 @@ export function EmailSampleBlock({ slug, name, block = null }) {
 }
 
 // The page body for a tracked brand from its coverage row: one chart (its own daily chart, or its market's when its
+// Run 5 (EMAIL_LIVE; Kieran "email live in the web app"): the signed-in brand page shows email next to push. The brand's
+// own email figures when the API has them; else one status line (being added, with the API's expected date; not
+// tracked yet) and its market by email. From the coverage row (GET /web/coverage/brand).
+export function BrandEmailCard({ slug, name }) {
+  const brand = useCoverageBrand(slug, { skip: !EMAIL_LIVE });
+  if (!brand) return null;
+  const block = pageEmailBlock(brand);
+  const st = emailStatus(brand);
+  const mk = brand?.market?.key;
+  const market = mk ? (
+    <Link to={`/explore/email?sector=${encodeURIComponent(mk)}`} className={btn.link}>
+      {brand.market.label || "This market"} by email&nbsp;→
+    </Link>
+  ) : null;
+  if (block || st === "live")
+    return (
+      <>
+        <EmailSampleBlock slug={slug} name={name} block={block} />
+        {!block && market ? <p className="text-sm text-slate-700" data-brand-email-market>Email in its market: {market}</p> : null}
+      </>
+    );
+  const line = st === "collecting" ? `Email: being added. ${emailAddingLine(name)} ${emailExpectedText(brand)}`.trim() : `Email: not tracked yet for ${name}.`;
+  return (
+    <section className={`${box} space-y-2`} data-brand-email-status={st}>
+      <p className="text-sm text-slate-800">{line}</p>
+      {market ? <p className="text-sm text-slate-700">Meanwhile: {market}</p> : null}
+    </section>
+  );
+}
+
 // history is thin), its own email when ready, and the market view line. `preview`: signed out (then the gate follows).
 export function CoverageBrandBody({ brand, slug, preview = false }) {
   const market = pushMarket(brand);

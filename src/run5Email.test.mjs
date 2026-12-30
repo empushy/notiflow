@@ -201,3 +201,14 @@ test("cohort: a 200 that is not JSON is an error, not a null body", async () => 
   const fetchImpl = async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError("html"); } });
   await assert.rejects(fetchCohortView("", { q: "Cult Beauty", fetchImpl }), /not JSON/);
 });
+
+test("signed-in brand page shows email next to push; expected date only from the API", async () => {
+  const { emailExpectedText } = await import("./utils/coverage.js");
+  assert.equal(emailExpectedText({ email_expected_from: "2027-01-27" }), "Its email figures are expected from 27 Jan 2027.");
+  assert.equal(emailExpectedText({}), "");
+  const watch = src("./pages/watch/Watch.jsx");
+  assert.match(watch, /EMAIL_LIVE \? <BrandEmailCard/);
+  const prev = src("./components/watch/BrandPreview.jsx");
+  assert.match(prev, /export function BrandEmailCard/);
+  assert.match(prev, /Email: not tracked yet for/);
+});

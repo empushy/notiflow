@@ -16,7 +16,7 @@ import AskToAdd from "../components/coverage/AskToAdd";
 import SimilarBrands from "../components/cohort/SimilarBrands";
 import { cohortHref } from "../utils/cohort.js";
 import { FreeAccountTag } from "../components/explore/SignUpGate";
-import { EMAIL_NONE_LINE, archiveHref, archiveLines, archiveNote, channelLines, checkBrand, emailAddingLine, emailBeingAdded, emailStatus, fullPageLine, headline, suggestBrands } from "../utils/coverage.js";
+import { EMAIL_NONE_LINE, archiveHref, emailExpectedText, archiveLines, archiveNote, channelLines, checkBrand, emailAddingLine, emailBeingAdded, emailStatus, fullPageLine, headline, suggestBrands } from "../utils/coverage.js";
 import { canonicalName, dedupeBrands, isAlias } from "../utils/brandAliases.js";
 import { coverageHistoryLine, possessive } from "../utils/marketView.js";
 
@@ -151,6 +151,7 @@ export default function Coverage() {
                   <span aria-hidden="true" className="text-slate-500">…</span>
                   <span>
                     <span className="font-semibold">Email: being added.</span> {emailAddingLine(a.brand.name)}
+                    {EMAIL_LIVE && emailExpectedText(a.brand) ? ` ${emailExpectedText(a.brand)}` : ""}
                   </span>
                 </li>
               )}
