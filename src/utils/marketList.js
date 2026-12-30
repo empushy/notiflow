@@ -135,3 +135,52 @@ export function emailSectorOptions(names = {}) {
   for (const [k, label] of Object.entries(names)) if (!used.has(k)) out.push({ key: k, label });
   return out;
 }
+
+// ------------------------------------------------------------------------------------------- run 5 item 4 (RUN5_WEB)
+// The one canonical list (GET /web/explore/markets: [{key, label, aliases, push: {live, status, status_line}, email:
+// {live, keys}, live}]) as picker options for one channel, in the API's order, every market kept: a market without
+// figures on that channel is `soon` (shown "coming soon", not selectable) with the API's own status line.
+//   channel  "push" (push figures live), "email" (email figures live) or "any" (either)
+// Web push is a channel, not a market: dropped. Bad rows are skipped; null / [] in -> [].
+export function canonicalOptions(apiMarkets, { channel = "push" } = {}) {
+  const out = [];
+  for (const m of Array.isArray(apiMarkets) ? apiMarkets : []) {
+    const key = norm(m?.key);
+    if (!key || key === WEB_MARKET_KEY) continue;
+    const pushLive = !!m?.push?.live;
+    const emailLive = !!m?.email?.live;
+    const live = channel === "email" ? emailLive : channel === "any" ? pushLive || emailLive : pushLive;
+    const statusLine = channel === "email" ? (emailLive ? "" : "Email figures start once enough brands send") : pushLive ? "" : m?.push?.status_line || "";
+    out.push({
+      key, label: marketName(key, m?.label), aliases: (m?.aliases || []).map(norm), soon: !live,
+      status_line: statusLine, push_live: pushLive, email_live: emailLive, email_keys: m?.email?.keys || [],
+    });
+  }
+  return out;
+}
+
+// The canonical markets an answer with per-market rows does not cover (overview cards): one "coming soon" tile each,
+// with the API's status line and whether its email figures are live. Matched by key or alias. No figures.
+export function missingMarketTiles(rows, apiMarkets) {
+  const have = new Set((Array.isArray(rows) ? rows : []).map((r) => norm(r?.key)));
+  return canonicalOptions(apiMarkets, { channel: "push" })
+    .filter((o) => o.soon && ![o.key, ...o.aliases].some((k) => have.has(k)))
+    .map((o) => ({ key: o.key, label: o.label, status_line: o.status_line, email_live: o.email_live, email_key: o.email_keys[0] || o.key }));
+}
+
+// Picker options plus the canonical markets the picker lacks, appended as "coming soon" (disabled). Keeps
+// pickerMarkets' options and order; canon null -> pickerMarkets' answer unchanged.
+export function withCanonSoon(options, apiMarkets) {
+  if (!Array.isArray(apiMarkets) || !apiMarkets.length) return options;
+  const have = new Set();
+  for (const o of options) {
+    have.add(norm(o.key));
+    const e = marketEntry(o.key);
+    if (e) [e.key, ...(e.aliases || [])].forEach((k) => have.add(k));
+  }
+  const extra = canonicalOptions(apiMarkets, { channel: "push" })
+    .filter((o) => o.soon && ![o.key, ...o.aliases].some((k) => have.has(k)))
+    .map((o) => ({ key: o.key, label: o.label, tag: "", soon: true }));
+  const web = options.filter((o) => o.key === WEB_MARKET_KEY);
+  return [...options.filter((o) => o.key !== WEB_MARKET_KEY), ...extra, ...web];
+}
