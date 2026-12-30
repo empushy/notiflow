@@ -55,6 +55,7 @@ const REDESIGN_ROUTES = REDESIGN
       { path: "/trends", muted: true, Page: page(() => import("./redesign/pages/Trends")) },
       { path: "/notifications", muted: true, Page: page(() => import("./redesign/pages/Notifications")) },
       { path: "/", Page: page(() => import("./redesign/pages/WebHome")) },
+      { path: "/insights", Page: page(() => import("./redesign/pages/Insights")) },
     ]
   : [];
 
