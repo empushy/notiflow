@@ -102,3 +102,29 @@ test("every redesign route is behind REDESIGN", () => {
   }
   assert.ok(read("lib.js").length > 0);
 });
+
+test("brand page: offers calendar cells, month ticks, curves and dates", () => {
+  assert.equal(L.offerCell({ state: "gap" }), "gap");
+  assert.equal(L.offerCell({ state: "quiet", share: null }), "quiet");
+  assert.equal(L.offerCell({ state: "ok", share: 0 }), 0);
+  assert.equal(L.offerCell({ state: "ok", share: 0.35 }), 2);
+  assert.equal(L.offerCell({ state: "ok", share: 1 }), 5);
+  const wk = ["2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02"].map((week) => ({ week }));
+  assert.deepEqual(L.monthTicks(wk).map((t) => t.label), ["Dec", "Feb"]);
+  assert.equal(L.curvePoints([0, 1], 1, 10, 10, 0), "0.0,10.0 10.0,0.0");
+  assert.equal(L.curvePoints([], 1), "");
+  assert.equal(L.longDate("2025-12-21T19:00:09+00:00"), "21 Dec 2025");
+  assert.equal(L.statText({ unit: "chars", value: 79.6 }), "80 chars");
+  assert.equal(L.statText({ unit: "share", value: 0.34 }), "34%");
+});
+
+test("brand page reads the brand-profile API and shows no per-push tone", () => {
+  const bp = read("pages/BrandProfile.jsx");
+  assert.ok(bp.includes("/web/brand-profile?brand="));
+  assert.ok(bp.includes("/web/brand-profile/pushes?brand="));
+  assert.ok(bp.includes("/web/brand-profile/pair?brand="));
+  assert.ok(!/fetchBrandPushes|notifications\/starred/.test(bp), "recent pushes come for any brand, not only starred");
+  const viz = read("brandViz.jsx");
+  assert.ok(!/\bTone\b<\/dt>/.test(viz + read("ui.jsx")), "no tone row on push cards (no deployed tone model)");
+  assert.ok(viz.includes('kind="Inferred"'));
+});

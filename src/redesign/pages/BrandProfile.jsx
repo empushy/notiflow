@@ -2,21 +2,22 @@
 // Live sources only:
 // - Header: /web/coverage/brand?slug= (name, industry, channels, tracked since, how sure we are) + /web/explore/brands?key=
 //   (icon). Switch brand: the server typeahead. "Others in <industry>": /web/cohort/similar (similar brands we track).
-// - Signed in: /web/explore/brand (the brand's figures next to its industry's average brand) -> 4 stat cards, "What
-//   stands out" (Observed, built from those figures), tone vs peers as ratios (1.0× = same as peers); /web/explore/pace
-//   -> 8 weeks against its usual week. Followed brands: /web/notifications/starred -> recent notifications.
-// - Industry timing: /web/explore/when?sector= heatmap + its 24-hour curve, with the brand's busiest hour marked.
-// Not shown until the API serves them (API gaps): the brand's own hour × weekday grid, a 52-week offers calendar and an
-// AI summary.
-import React, { useEffect, useState } from "react";
+// - Signed in: /web/brand-profile (api BRAND_PROFILE_ENABLED, explore build brandprof docs): a one-line summary built
+//   from computed facts (Inferred; no model at run time), stat cards against industry peers with band words, the
+//   brand's own hour × weekday grid + its 24-hour curve against its industry's average, a 52-week offers calendar;
+//   /web/brand-profile/pair -> a before/after pair; /web/brand-profile/pushes -> any tracked brand's latest pushes.
+//   /web/explore/brand -> tone vs peers (1.0× = same as peers); /web/explore/pace -> 8 weeks against its usual week.
+// - Signed out: the industry's timing (/web/explore/when?sector=) and a sign-in panel; brand figures are an account
+//   feature (decision 36).
+// No tone label per push: there is no deployed tone classifier, and rules or a runtime LLM are not allowed.
+import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
-import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, useGet, useTags } from "../ui.jsx";
-import { hourBand, hourCurve, hourText, mainTone, pct, shortDate, signed, statusWord, sureWord } from "../lib.js";
-import { fetchBrandPushes } from "../../utils/starred";
-import { useStarred } from "../../components/watch/useStarred";
+import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, cardCls, useGet, useTags } from "../ui.jsx";
+import { BeforeAfter, CurveCompare, LevelHeatmap, OffersCalendar, PeerStat } from "../brandViz.jsx";
+import { dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord } from "../lib.js";
 import StarButton from "../../components/watch/StarButton";
 import { btn } from "../../components/ui/tokens";
 
@@ -53,22 +54,6 @@ function Switcher() {
   );
 }
 
-function Stat({ label, value, note }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)]">
-      <p className="text-sm text-slate-600">{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-slate-950">{value}</p>
-      {note ? <p className="mt-1 text-[13px] text-slate-600">{note}</p> : null}
-    </div>
-  );
-}
-
-const vsPeers = (b, m) => {
-  if (b == null || m == null) return "";
-  const d = Math.round((b - m) * 100);
-  return d === 0 ? "same as its industry" : `${Math.abs(d)} pts ${d > 0 ? "above" : "below"} its industry`;
-};
-
 // Tone vs peers: each family's share for the brand over its industry's average brand, as a ratio around 1.0×.
 function ToneVsPeers({ F, M, families }) {
   const keys = Object.keys(F.tone || {}).filter((k) => Number.isFinite(F.tone[k]) && Number.isFinite(M.tone?.[k]) && M.tone[k] > 0);
@@ -79,7 +64,7 @@ function ToneVsPeers({ F, M, families }) {
     <ul className="space-y-2.5">
       {rows.map((r) => {
         const right = r.x >= 1;
-        const w = Math.min(50, (Math.abs(Math.log2(r.x)) / Math.log2(max)) * 50);
+        const w = Math.min(50, (Math.abs(Math.log2(Math.max(r.x, 0.01))) / Math.log2(max)) * 50);
         return (
           <li key={r.k} className="grid grid-cols-[8rem_1fr_3.5rem] items-center gap-3 text-sm">
             <span className="truncate text-slate-700">{r.label}</span>
@@ -95,94 +80,142 @@ function ToneVsPeers({ F, M, families }) {
   );
 }
 
-function Curve({ heat, peak }) {
-  const c = hourCurve(heat);
-  const mx = Math.max(...c, 0.0001);
-  const W = 480, H = 90;
-  const pts = c.map((v, h) => `${((h / 23) * W).toFixed(1)},${(H - 4 - (v / mx) * (H - 12)).toFixed(1)}`).join(" ");
+// Signed out: the industry's 24-hour curve (dashed), from its share grid.
+function IndustryCurve({ heat, label }) {
+  return <CurveCompare brand={null} industry={hourCurve(heat)} name="" industryLabel={label} />;
+}
+
+function Recent({ slug, name }) {
+  // Any tracked brand's latest pushes (GET /web/brand-profile/pushes; free 4, Watchlist 10), word for word.
+  const r = useGet(`/web/brand-profile/pushes?brand=${encodeURIComponent(slug)}`, { auth: true });
+  const rows = r.data?.notifications || [];
+  const tags = useTags(rows, 8);
+  if (r.loading) return <Skeleton h={160} />;
+  if (r.error) return <p className="text-sm text-slate-600">Latest notifications are loading slowly; please try again in a minute.</p>;
+  if (!rows.length) return <p className="text-sm text-slate-600">No notifications from {name} in the last 30 days.</p>;
   return (
-    <figure aria-label="Share of pushes by hour of day">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-24 w-full" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points={pts} fill="none" stroke="#64748B" strokeWidth="2" strokeDasharray="5 4" />
-        {Number.isFinite(peak) ? <line x1={(peak / 23) * W} x2={(peak / 23) * W} y1="0" y2={H} stroke="#D10B57" strokeWidth="2.5" /> : null}
-      </svg>
-      <figcaption className="mt-1 flex flex-wrap gap-x-4 text-[12px] text-slate-600">
-        <span><span className="mr-1 inline-block w-4 border-t-2 border-dashed border-slate-500 align-middle" />Industry average</span>
-        {Number.isFinite(peak) ? <span><span className="mr-1 inline-block h-3 w-0.5 bg-pink-700 align-middle" />This brand{"\u2019"}s busiest hour</span> : null}
-      </figcaption>
-    </figure>
+    <>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{rows.map((n) => <PushCard key={n.id} n={{ ...n, brand: n.brand || name }} tags={tags[n.id]} />)}</div>
+      {r.data?.tier !== "paid" ? <p className="mt-3 text-[12px] text-slate-500">Watchlist shows the latest 10, and each week{"\u2019"}s pushes in your Monday brief.</p> : null}
+    </>
   );
 }
 
-function Recent({ name, followed }) {
-  const { getAccessTokenSilently } = useAuth0();
-  const [rows, setRows] = useState(null);
-  useEffect(() => {
-    let live = true;
-    if (!followed) return undefined;
-    fetchBrandPushes(() => getAccessTokenSilently(), name, 4).then((r) => live && setRows(r), () => live && setRows([]));
-    return () => {
-      live = false;
-    };
-  }, [name, followed, getAccessTokenSilently]);
-  const tags = useTags(rows || [], 4);
-  if (!followed) return <p className="text-sm text-slate-700">Follow this brand (the star above) to see its latest notifications word for word here.</p>;
-  if (!rows) return <Skeleton h={160} />;
-  if (!rows.length) return <p className="text-sm text-slate-600">No notifications from this brand in the last few days.</p>;
-  return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{rows.map((n) => <PushCard key={n.id} n={{ ...n, brand: n.brand || name }} tags={tags[n.id]} />)}</div>;
+function SummaryCard({ prof, pair, name }) {
+  const s = prof?.summary;
+  return (
+    <Card className="mb-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-slate-900">{name} in one line</h2>
+        <span className="flex items-center gap-2">
+          {s?.sure ? <span className="text-[12px] text-slate-600">How sure we are: {s.sure}</span> : null}
+          <Label kind="Inferred" />
+        </span>
+      </div>
+      {s ? (
+        <p className="text-lg font-semibold leading-snug text-slate-950">{s.text}</p>
+      ) : (
+        <p className="text-sm text-slate-600">{prof?.withheld === "not_built_yet" ? `${name}\u2019s summary appears after the next nightly build.` : `${name} sent too little in the last 8 weeks for a summary; its industry\u2019s figures are below.`}</p>
+      )}
+      {s?.basis ? <p className="mt-1 text-[12px] text-slate-500">From its {s.basis}, worked out from the figures on this page.</p> : null}
+      {pair ? (
+        <div className="mt-4 border-t border-slate-100 pt-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-slate-900">Before and after</p>
+            <span className="flex items-center gap-2"><span className="text-[12px] text-slate-600">{pair.caption}</span><Label kind="Observed" /></span>
+          </div>
+          <BeforeAfter pair={pair} />
+        </div>
+      ) : null}
+    </Card>
+  );
 }
 
-function SignedInPanels({ slug, name, families, when, industryLabel }) {
+function SignedInPanels({ slug, name, families, industryLabel }) {
   const fig = useGet(`/web/explore/brand?brand=${encodeURIComponent(slug)}`, { auth: true });
   const pace = useGet(`/web/explore/pace?brand=${encodeURIComponent(name)}`, { auth: true });
-  const starred = useStarred();
-  const followed = (starred.brands || []).some((b) => b.toLowerCase() === name.toLowerCase());
-  if (fig.loading) return <Skeleton h={300} />;
+  const prof = useGet(`/web/brand-profile?brand=${encodeURIComponent(slug)}`, { auth: true });
+  const hasPairs = !!prof.data?.has_pairs;
+  const pairQ = useGet(hasPairs ? `/web/brand-profile/pair?brand=${encodeURIComponent(slug)}` : "", { auth: true, skip: !hasPairs });
+  if (fig.loading || prof.loading) return <Skeleton h={300} />;
   const F = fig.data?.figures || {};
   const M = fig.data?.market?.figures || {};
-  const peers = fig.data?.market?.label ? `the average ${fig.data.market.label.toLowerCase()} brand` : "its industry";
+  const P = prof.data || (prof.error ? { withheld: "not_built_yet" } : {});
+  const ind = P.industry?.label || industryLabel || "Industry";
+  const indLow = ind.toLowerCase();
   const weeks = (pace.data?.weeks || []).slice(-8).filter((w) => Number.isFinite(w.pct));
   const change = Number.isFinite(pace.data?.pace?.pct) ? pace.data.pace.pct : null;
-  const live = when.data?.live;
-  const stand = [];
-  if (!F.withheld) {
-    if (F.offer != null && M.offer != null) stand.push(`Names a price, % off or code in ${pct(F.offer)} of its pushes, against ${pct(M.offer)} for ${peers}.`);
-    if (Number.isFinite(F.peak_hour)) stand.push(`Busiest hour ${hourBand(F.peak_hour)}${live?.busiest ? `; its industry peaks at ${hourText(live.busiest.hour)}` : ""}.`);
-    const t = mainTone(F.tone, families);
-    if (t) stand.push(`Leading tone: ${t.toLowerCase()}.`);
-  }
+  const stats = Object.fromEntries((P.peers?.stats || []).map((r) => [r.key, r]));
+  const fallback = (key, label) => ({ label, unit: "share", value: F.withheld ? null : F[key], industry: M[key] });
+  const t = P.timing || {};
+  const offers = P.offers?.weeks || [];
+  const pair = pairQ.data?.pair;
   return (
     <>
-      <Card className="mb-4">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-slate-900">What stands out · last 8 weeks</h2>
-          <Label kind="Observed" />
+      <SummaryCard prof={P} pair={pair} name={name} />
+
+      <div className="mb-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={`${cardCls} !p-4`}>
+          <p className="text-sm text-slate-600">Sending vs its usual week</p>
+          <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-slate-950">{change == null ? "\u2013" : signed(change)}</p>
+          <div className="mt-2"><Chip status={statusWord(change, { isNew: pace.data?.status === "new" })} /></div>
+          {weeks.length > 1 ? <Spark values={weeks.map((w) => 100 + w.pct)} w={180} h={36} className="mt-2 w-full" label={`${name}: last ${weeks.length} weeks against its usual week`} /> : null}
         </div>
-        {stand.length ? (
-          <ul className="list-disc space-y-1 pl-5 text-[15px] text-slate-800">{stand.map((s) => <li key={s}>{s}</li>)}</ul>
+        <PeerStat row={stats.offer || fallback("offer", "Pushes with an offer")} />
+        <PeerStat row={stats.emoji || fallback("emoji", "Pushes with an emoji")} />
+        <PeerStat row={stats.quiet_share || fallback("quiet_share", "Sent overnight")} />
+      </div>
+      <p className="mb-4 flex flex-wrap items-center gap-2 text-[12px] text-slate-500">
+        <span>Last 8 weeks. The dark tick is the average {indLow} brand; the chip says where {name} sits among {indLow} brands.</span>
+        <Label kind="Observed" />
+      </p>
+
+      <Card className="mb-4" title={`When ${name} sends, against ${indLow}`} action={<Label kind="Observed" />}>
+        {t.levels ? (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div>
+              <LevelHeatmap levels={t.levels} label={`${name}: pushes by hour and weekday, last 8 weeks`} />
+              {t.busiest ? <p className="mt-2 text-sm text-slate-700">Busiest: <b className="text-slate-950">{dayName(t.busiest.weekday, true)}</b>, around <b className="text-slate-950">{hourBand(t.busiest.hour)}</b></p> : null}
+            </div>
+            <div>
+              <p className="mb-1 text-sm font-semibold text-slate-900">Share of the day{"\u2019"}s pushes, by hour</p>
+              <CurveCompare brand={t.curve} industry={t.industry_curve} name={name} industryLabel={ind} />
+              {t.industry_busiest ? <p className="mt-2 text-sm text-slate-700">{ind} is busiest on <b>{dayName(t.industry_busiest.weekday, true)}</b>, {hourBand(t.industry_busiest.hour)}.</p> : null}
+            </div>
+          </div>
         ) : (
-          <p className="text-sm text-slate-600">This brand sent too little in the last 8 weeks for its own figures; its industry{"\u2019"}s are below.</p>
+          <p className="text-sm text-slate-600">{P.withheld === "not_built_yet" ? `${name}\u2019s own timing appears after the next nightly build.` : `${name} sent too little in the last 8 weeks for its own grid.`}</p>
         )}
       </Card>
-      <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Sending vs usual" value={change == null ? "\u2013" : signed(change)} note={<Chip status={statusWord(change, { isNew: pace.data?.status === "new" })} />} />
-        <Stat label="Pushes with an offer" value={F.withheld ? "\u2013" : pct(F.offer)} note={F.withheld ? "" : vsPeers(F.offer, M.offer)} />
-        <Stat label="Pushes with an emoji" value={F.withheld ? "\u2013" : pct(F.emoji)} note={F.withheld ? "" : vsPeers(F.emoji, M.emoji)} />
-        <Stat label="Sent overnight" value={F.withheld ? "\u2013" : pct(F.quiet_share)} note={F.withheld ? "" : vsPeers(F.quiet_share, M.quiet_share)} />
-      </div>
+
       <div className="mb-4 grid gap-4 lg:grid-cols-2">
         <Card title="8 weeks against its usual week" action={<Label kind="Observed" />}>
           {weeks.length ? (
             <HighlightBars label={`${name}: each week against its usual week`} rows={weeks.map((w) => ({ label: w.week, short: shortDate(w.week).split(" ")[0], value: Math.max(0, 100 + w.pct), text: signed(w.pct) }))} />
           ) : <p className="text-sm text-slate-600">Weekly figures start after three full weeks of history.</p>}
         </Card>
-        <Card title={`Tone vs ${industryLabel.toLowerCase() || "industry"} peers`} action={<Label kind="Inferred" />}>
+        <Card title={`Tone vs ${indLow} peers`} action={<Label kind="Inferred" />}>
           {F.withheld ? <p className="text-sm text-slate-600">Tone figures for this brand are still building.</p> : <ToneVsPeers F={F} M={M} families={families} />}
-          <p className="mt-3 text-[12px] text-slate-500">1.0{"\u00d7"} = the same share as its industry{"\u2019"}s average brand. Read by NotiFlow{"\u2019"}s tone model.</p>
+          <p className="mt-3 text-[12px] text-slate-500">1.0{"\u00d7"} = the same share as its industry{"\u2019"}s average brand, over the last 8 weeks.</p>
         </Card>
       </div>
-      <Card title="Recent notifications" action={<StarButton brand={name} />}>
-        <Recent name={name} followed={followed} />
+
+      <Card className="mb-4" title="Offers, week by week · last 52 weeks" action={<Label kind="Observed" />}>
+        {offers.length && P.offers?.enough ? (
+          <>
+            <OffersCalendar weeks={offers} name={name} />
+            {P.offers.now != null ? (
+              <p className="mt-3 text-sm text-slate-700">
+                Last 8 weeks: <b className="text-slate-950">{pct(P.offers.now)}</b> of pushes named a price, % off or code
+                {P.offers.year_ago != null ? <>, against <b className="text-slate-950">{pct(P.offers.year_ago)}</b> in the same weeks a year ago ({ptsDelta(P.offers.now, P.offers.year_ago)})</> : null}.
+              </p>
+            ) : null}
+          </>
+        ) : <p className="text-sm text-slate-600">{name}{"\u2019"}s offer calendar fills in as weeks with enough pushes build up.</p>}
+      </Card>
+
+      <Card title="Recent notifications" action={<span className="flex items-center gap-2"><Label kind="Observed" /><StarButton brand={name} /></span>}>
+        <Recent slug={slug} name={name} />
       </Card>
     </>
   );
@@ -198,7 +231,8 @@ export default function BrandProfile() {
   const meta = useGet("/web/explore/meta");
   const b = cov.data?.brand;
   const mk = b?.market?.key || "";
-  const when = useGet(mk ? `/web/explore/when?sector=${mk}` : "", { skip: !mk });
+  const signedOut = !isLoading && !isAuthenticated;
+  const when = useGet(mk && signedOut ? `/web/explore/when?sector=${mk}` : "", { skip: !mk || !signedOut });
   const name = b?.name || slug;
   const indLabel = b?.market?.label || "";
   const sure = sureWord(b?.history);
@@ -263,24 +297,25 @@ export default function BrandProfile() {
       </div>
 
       {isLoading ? <Skeleton h={300} /> : isAuthenticated ? (
-        <SignedInPanels slug={slug} name={name} families={meta.data?.families || []} when={when} industryLabel={indLabel} />
+        <SignedInPanels slug={slug} name={name} families={meta.data?.families || []} industryLabel={indLabel} />
       ) : (
-        <div className="mb-4">
-          <Locked title={`${name} against its industry`} text={`Sign in free to see ${name}\u2019s week against its usual, offer and emoji share next to its industry, and its tone against peers.`} />
-        </div>
-      )}
-
-      <Card className="mt-4" title={`When ${indLabel.toLowerCase() || "its industry"} sends`} action={<Label kind="Observed" />}>
-        {when.loading ? <Skeleton h={170} /> : live?.heat ? (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Heatmap heat={live.heat} label={`${indLabel}: share of pushes by hour and weekday`} />
-            <div>
-              <Curve heat={live.heat} />
-              {live.busiest ? <p className="mt-2 text-sm text-slate-700">Industry busiest: <b>{hourBand(live.busiest.hour)}</b></p> : null}
-            </div>
+        <>
+          <div className="mb-4">
+            <Locked title={`${name} against its industry`} text={`Sign in free to see ${name} in one line, when it sends against ${indLabel.toLowerCase() || "its industry"}, its offers week by week for a year, a before-and-after of its pushes and its latest notifications word for word.`} />
           </div>
-        ) : <p className="text-sm text-slate-600">Timing for this industry is still building.</p>}
-      </Card>
+          <Card className="mt-4" title={`When ${indLabel.toLowerCase() || "its industry"} sends`} action={<Label kind="Observed" />}>
+            {when.loading ? <Skeleton h={170} /> : live?.heat ? (
+              <div className="grid gap-6 lg:grid-cols-2">
+                <Heatmap heat={live.heat} label={`${indLabel}: share of pushes by hour and weekday`} />
+                <div>
+                  <IndustryCurve heat={live.heat} label={indLabel || "Industry"} />
+                  {live.busiest ? <p className="mt-2 text-sm text-slate-700">Industry busiest: <b>{hourBand(live.busiest.hour)}</b></p> : null}
+                </div>
+              </div>
+            ) : <p className="text-sm text-slate-600">Timing for this industry is still building.</p>}
+          </Card>
+        </>
+      )}
     </Shell>
   );
 }

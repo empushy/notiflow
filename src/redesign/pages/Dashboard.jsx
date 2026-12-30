@@ -7,13 +7,17 @@
 // - Heatmap: /web/explore/when?sector= heat (share by hour and weekday).
 // - Trending in: /web/explore/trending (status, growth vs a year ago, sparkline).
 // - Latest: /web/recent-notifications?market= with the push tagger's Offer / Trigger rows (Inferred).
+// - Signed in with followed brands (api BRAND_PROFILE_ENABLED): each row's busiest time from /web/brand-profile, a
+//   "Your brands in one line" card (deterministic summary, Inferred) with a before/after pair (/web/brand-profile/pair),
+//   and "Latest from your brands" (/web/brand-profile/pushes: any tracked brand, not only the first three stars).
 import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useTags } from "../ui.jsx";
-import { dayName, growthText, noveltyReady, hourBand, latestIndex, mainTone, pct, ptsDelta, shortDate, signed, statusWord, vsUsual } from "../lib.js";
+import { BeforeAfter } from "../brandViz.jsx";
+import { dayName, growthText, noveltyReady, hourBand, hourText, latestIndex, mainTone, pct, ptsDelta, shortDate, signed, statusWord, vsUsual } from "../lib.js";
 import { useStarred } from "../../components/watch/useStarred";
 import { brandSlug } from "../../nav.js";
 import { btn } from "../../components/ui/tokens";
@@ -36,7 +40,25 @@ function Kpi({ label, value, delta, deltaTone = "text-slate-600", spark, note })
 
 const toneOf = (n) => (n > 0 ? "text-green-700" : n < 0 ? "text-red-700" : "text-slate-600");
 
-function Insights({ overview, market, label }) {
+// "Your brands in one line": the first followed brand with a summary, its sentence and a before/after pair.
+function BrandSummary({ names }) {
+  const key = brandSlug(names[0] || "");
+  const prof = useGet(key ? `/web/brand-profile?brand=${encodeURIComponent(key)}` : "", { auth: true, skip: !key });
+  const pairQ = useGet(prof.data?.has_pairs ? `/web/brand-profile/pair?brand=${encodeURIComponent(key)}` : "", { auth: true, skip: !prof.data?.has_pairs });
+  const s = prof.data?.summary;
+  if (prof.loading) return <Skeleton h={120} />;
+  if (!s) return <p className="mt-3 text-[15px] text-slate-700">A one-line summary of {names[0]} appears once it has sent enough in the last 8 weeks. <Link to={`/brands/${key}`} className={btn.link}>Open {names[0]}</Link></p>;
+  return (
+    <div className="mt-3">
+      <p className="text-[15px] font-semibold text-slate-950">
+        <Link to={`/brands/${key}`} className="hover:text-pink-700">{prof.data.brand?.name || names[0]}</Link>: {s.text}
+      </p>
+      {pairQ.data?.pair ? <div className="mt-3"><BeforeAfter pair={pairQ.data.pair} /></div> : null}
+    </div>
+  );
+}
+
+function Insights({ overview, market, label, followed = [] }) {
   if (overview.loading) return <div className="grid gap-4 lg:grid-cols-2"><Skeleton h={220} /><Skeleton h={220} /></div>;
   const finds = (overview.data?.findings || []).filter((f) => !f.market || f.market === market?.key);
   const weeks = (market?.weekly_index || []).filter((w) => Number.isFinite(w.index));
@@ -67,10 +89,11 @@ function Insights({ overview, market, label }) {
       </Card>
       <Card className="flex flex-col">
         <div className="flex items-center justify-between gap-2">
-          <Eyebrow>Summary · vs last year</Eyebrow>
-          <Label kind="Observed" />
+          <Eyebrow>{followed.length ? "Summary · your brands" : "Summary · vs last year"}</Eyebrow>
+          <Label kind={followed.length ? "Inferred" : "Observed"} />
         </div>
-        {finds.length ? (
+        {followed.length ? <BrandSummary names={followed} /> : null}
+        {followed.length ? null : finds.length ? (
           <ul className="mt-3 space-y-3">
             {finds.slice(0, 2).map((f) => (
               <li key={f.text} className="rounded-xl bg-slate-50 p-3 text-[15px] text-slate-800">{f.text}</li>
@@ -93,7 +116,9 @@ function BrandRow({ name, families }) {
   const p = pace.data?.pace;
   const change = Number.isFinite(p?.pct) ? p.pct : null;
   const status = statusWord(change, { isNew: pace.data?.status === "new" });
+  const prof = useGet(`/web/brand-profile?brand=${encodeURIComponent(key)}`, { auth: true });
   const F = fig.data?.figures || {};
+  const busy = prof.data?.timing?.busiest;
   return (
     <tr className="border-t border-slate-100">
       <th scope="row" className="py-2.5 pr-3 text-left font-medium">
@@ -104,6 +129,7 @@ function BrandRow({ name, families }) {
       </th>
       <td className="py-2.5 pr-3"><Spark values={weeks.map((w) => (Number.isFinite(w.pct) ? 100 + w.pct : null))} w={90} h={24} area={false} /></td>
       <td className={`py-2.5 pr-3 text-right tabular-nums font-semibold ${toneOf(change)}`}>{change == null ? "\u2013" : signed(change)}</td>
+      <td className="py-2.5 pr-3 whitespace-nowrap tabular-nums">{busy ? `${dayName(busy.weekday)} ${hourText(busy.hour)}` : "\u2013"}</td>
       <td className="py-2.5 pr-3 text-right tabular-nums">{F.withheld ? "\u2013" : pct(F.offer)}</td>
       <td className="py-2.5 pr-3">{(!F.withheld && mainTone(F.tone, families)) || "\u2013"}</td>
       <td className="py-2.5"><Chip status={status} /></td>
@@ -127,12 +153,13 @@ function YourBrands({ families }) {
     );
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-sm">
+      <table className="w-full min-w-[640px] text-sm">
         <thead>
           <tr className="text-left text-[12px] font-semibold uppercase tracking-wide text-slate-500">
             <th className="pb-2 pr-3 font-semibold">Brand</th>
             <th className="pb-2 pr-3 font-semibold">8 weeks</th>
             <th className="pb-2 pr-3 text-right font-semibold">vs usual</th>
+            <th className="pb-2 pr-3 font-semibold">Busiest</th>
             <th className="pb-2 pr-3 text-right font-semibold">Offers</th>
             <th className="pb-2 pr-3 font-semibold">Main tone</th>
             <th className="pb-2 font-semibold">Status</th>
@@ -176,6 +203,16 @@ function Trending({ industry }) {
   );
 }
 
+// Latest from the followed brands: up to 4 brands, newest push of each first (GET /web/brand-profile/pushes).
+function BrandLatest({ name }) {
+  const key = brandSlug(name);
+  const r = useGet(`/web/brand-profile/pushes?brand=${encodeURIComponent(key)}&limit=2`, { auth: true });
+  const rows = r.data?.notifications || [];
+  const tags = useTags(rows, 2);
+  if (r.loading) return <Skeleton h={170} />;
+  return rows.map((n) => <PushCard key={n.id} n={n} tags={tags[n.id]} />);
+}
+
 function Latest({ industry }) {
   const r = useGet(`/web/recent-notifications?limit=4&market=${industry.key}`);
   const list = r.data?.market === industry.key ? r.data.notifications || [] : [];
@@ -191,6 +228,9 @@ function Latest({ industry }) {
 
 export default function Dashboard() {
   const industry = useIndustry();
+  const { isAuthenticated } = useAuth0();
+  const starred = useStarred();
+  const followed = isAuthenticated ? (starred.brands || []).slice(0, 4) : [];
   const k = industry.key;
   const meta = useGet("/web/explore/meta");
   const overview = useGet(k ? `/web/explore/overview?sector=${k}` : "", { skip: !k });
@@ -218,7 +258,7 @@ export default function Dashboard() {
           <h2 id="ins" className="text-lg font-semibold text-slate-900">Insights for you</h2>
           <Link to="/insights" className={btn.link}>All insights</Link>
         </div>
-        <Insights overview={overview} market={market} label={label} />
+        <Insights overview={overview} market={market} label={label} followed={followed} />
       </section>
 
       <section aria-label="Key figures" className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -259,6 +299,18 @@ export default function Dashboard() {
         </div>
         <Trending industry={industry} />
       </section>
+
+      {followed.length ? (
+        <section aria-labelledby="latest-yours" className="mb-6">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 id="latest-yours" className="text-lg font-semibold text-slate-900">Latest from your brands</h2>
+            <Label kind="Observed" />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {followed.map((n) => <BrandLatest key={n} name={n} />)}
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="latest">
         <div className="mb-3 flex items-baseline justify-between">

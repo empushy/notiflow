@@ -210,3 +210,57 @@ export function mainTone(tone, families = []) {
   const k = keys.sort((a, b) => tone[b] - tone[a])[0];
   return (families.find((f) => f.key === k) || {}).label || k;
 }
+
+// ---- Brand page (GET /web/brand-profile*, api BRAND_PROFILE_ENABLED) ----
+
+// A 52-week offers calendar cell: {share, state} -> ramp level 0..5 (state "ok" only), or "gap" / "quiet".
+export function offerCell(w) {
+  if (!w || w.state === "gap") return "gap";
+  if (w.state !== "ok" || !Number.isFinite(Number(w.share))) return "quiet";
+  const s = Number(w.share);
+  if (s <= 0) return 0;
+  return Math.max(1, Math.min(5, Math.ceil(s * 5)));
+}
+
+// Month labels for a run of Monday weeks ["2026-01-05", ...]: [{i, label}] at the first week of each month, 3+ weeks apart.
+export function monthTicks(weeks) {
+  const out = [];
+  let last = "";
+  (weeks || []).forEach((w, i) => {
+    const t = Date.parse(`${String(w?.week || w || "").slice(0, 10)}T00:00:00Z`);
+    if (!Number.isFinite(t)) return;
+    const m = new Date(t).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+    // a month whose first week sits within 3 weeks of the previous label is skipped (no "DecJan" overlap)
+    if (m !== last && (!out.length || i - out[out.length - 1].i >= 3)) out.push({ i, label: m });
+    last = m;
+  });
+  return out;
+}
+
+// An SVG polyline for 24 hourly shares, scaled to a shared max so two curves compare.
+export function curvePoints(values, max, w = 480, h = 120, pad = 6) {
+  const v = Array.isArray(values) ? values : [];
+  if (v.length < 2 || !(max > 0)) return "";
+  return v
+    .map((x, i) => `${((i / (v.length - 1)) * w).toFixed(1)},${(h - pad - ((Number(x) || 0) / max) * (h - 2 * pad)).toFixed(1)}`)
+    .join(" ");
+}
+
+// "2025-12-21T19:00:09+00:00" -> "21 Dec 2025"
+export function longDate(iso) {
+  const t = Date.parse(iso || "");
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
+}
+
+// Peer band -> chip colours (higher/lower are not good or bad, so pink / slate, never green / red).
+export const BAND_TONE = {
+  top_quarter: "bg-pink-50 text-pink-800 border-pink-200",
+  middle_half: "bg-slate-100 text-slate-700 border-slate-200",
+  bottom_quarter: "bg-slate-50 text-slate-700 border-slate-300",
+};
+
+// A peer stat value as text: shares as %, chars as "N characters".
+export function statText(row) {
+  if (!row || row.value == null) return "\u2013";
+  return row.unit === "chars" ? `${Math.round(row.value)} chars` : pct(row.value);
+}
