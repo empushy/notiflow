@@ -129,6 +129,9 @@ export const API_SCOPE_LINE = API_SCOPE_LINES[SCOPE];
 export const CUSTOM_DATA_LINE = CUSTOM_DATA_LINES[SCOPE];
 export const SANDBOX_LINE = SANDBOX_LINES[SCOPE];
 export const SAMPLE_CSV_PATH = "/samples/notiflow-sample-aggregates.csv";
+// Persona run 4 item 17: the long-history market CSV (2020 on, archive / panel_2025 / live eras, indices only)
+// and the README that documents both files.
+export const HISTORY_CSV_PATH = "/samples/notiflow-market-history.csv";
 // The sample dataset's README (columns, units, licence and citation), public/samples/README.txt.
 export const SAMPLE_README_PATH = "/samples/README.txt";
 

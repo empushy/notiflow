@@ -26,6 +26,15 @@ export const MARKETS = [
   { key: "lifestyle", label: "Lifestyle & health", status: "api", aliases: ["health", "fitness"] },
 ];
 
+// Persona run 4 items 2 + 16: names for the other markets of the API's one list (api app/services/market_keys.py
+// LABELS / ALIASES), so a page never shows "Travel" on one screen and "Experiences & events" on the next. Names
+// only: these markets are not added to the pickers.
+export const OTHER_NAMES = {
+  travel: "Travel & experiences", experiences: "Travel & experiences", events: "Travel & experiences",
+  finance: "Finance", sports: "Sport", sport: "Sport", food: "Food & drink", education: "Education", tools: "Tools",
+  social: "Social",
+};
+
 const norm = (k) => String(k || "").trim().toLowerCase();
 
 // The canonical entry for a key or alias (null when the key is not one of ours).
@@ -57,7 +66,7 @@ export function marketName(key, fallback = "") {
   const k = norm(key);
   if (!k || k === ALL_MARKETS) return ALL_MARKETS_LABEL;
   if (k === WEB_MARKET_KEY) return WEB_MARKET_LABEL;
-  return marketEntry(k)?.label || fallback || key;
+  return marketEntry(k)?.label || OTHER_NAMES[k] || fallback || key;
 }
 
 // "Coming soon" with no API answer to hand: only markets the list itself holds back. An "api" market is live as soon

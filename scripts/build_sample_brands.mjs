@@ -50,7 +50,7 @@ const MARKETS = {
   },
   fitness: {
     label: "Fitness",
-    market_label: "Health & fitness",
+    market_label: "Lifestyle & health",
     // run 3 (Rachel): a retention-led workout plan app first.
     brands: [
       ["Female Workout", "female-workout"],
@@ -59,7 +59,7 @@ const MARKETS = {
   },
   experiences: {
     label: "Experiences",
-    market_label: "Experiences & events",
+    market_label: "Travel & experiences",
     email_label: "Travel & experiences",
     // run 3 (Claire): gift boxes by email (email only: no push sections).
     brands: [

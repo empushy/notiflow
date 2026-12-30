@@ -26,11 +26,11 @@
     },
     "fitness": {
       "label": "Fitness",
-      "market_label": "Health & fitness"
+      "market_label": "Lifestyle & health"
     },
     "experiences": {
       "label": "Experiences",
-      "market_label": "Experiences & events"
+      "market_label": "Travel & experiences"
     }
   },
   "email_market": {

@@ -20,9 +20,11 @@ const MARKET_ALIASES = { UK: "GB", EL: "GR" };
 
 // Push sector keys (brand-meta schema A1) and their names on the dashboard.
 export const SECTOR_NAMES = {
-  retail: "Shopping & beauty", news: "News & weather", finance: "Finance", travel: "Travel", food: "Food & drink",
-  games: "Games", health: "Health & fitness", lifestyle: "Lifestyle", books: "Books & comics", education: "Education",
-  sport: "Sport", tools: "Tools & other", social: "Social", streaming: "Entertainment & video", other: "Other",
+  // persona run 4 items 2 + 16: the API's one market list (api app/services/market_keys.py LABELS); health folds
+  // into Lifestyle & health, sport is Sport, experiences are Travel & experiences
+  retail: "Shopping & beauty", news: "News & weather", finance: "Finance", travel: "Travel & experiences", food: "Food & drink",
+  games: "Games", health: "Lifestyle & health", lifestyle: "Lifestyle & health", books: "Books & comics", education: "Education",
+  sport: "Sport", tools: "Tools", social: "Social", streaming: "Entertainment & video", other: "Other",
 };
 export const LANGUAGE_NAMES = {
   en: "English", fr: "French", es: "Spanish", it: "Italian", de: "German", nl: "Dutch", pt: "Portuguese",

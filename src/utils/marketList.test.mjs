@@ -21,7 +21,9 @@ test("one list: names, order, short-drama tag, live where the API lists them", (
   assert.equal(marketName("fitness"), "Lifestyle & health");
   assert.equal(marketName("lifestyle"), "Lifestyle & health");
   assert.equal(marketName("web"), "Web push");
-  assert.equal(marketName("travel", "Travel"), "Travel");      // unknown keys keep the caller's label
+  assert.equal(marketName("travel", "Travel"), "Travel & experiences");   // run 4: the one list's name
+  assert.equal(marketName("experiences"), "Travel & experiences");
+  assert.equal(marketName("nope", "Nope"), "Nope");             // unknown keys keep the caller's label
   assert.equal(marketEntry("streaming").tag, "Short drama");
   // persona re-run 2026-12-29: Games and Health & fitness are built for push; nothing is held back by the list itself
   assert.ok(!isComingSoon("games") && !isComingSoon("lifestyle") && !isComingSoon("health"));

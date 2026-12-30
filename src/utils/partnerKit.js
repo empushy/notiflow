@@ -68,11 +68,12 @@ export const MARKETS = [
   ["games", "Games"],
   ["news", "News & weather"],
   ["streaming", "Entertainment & video"],
-  ["health", "Health & fitness"],
-  ["sports", "Sports"],
+  ["lifestyle", "Lifestyle & health"],
+  ["sports", "Sport"],
   ["finance", "Finance"],
-  ["travel", "Travel"],
-  ["all", "All app categories"],
+  ["travel", "Travel & experiences"],
+  ["books", "Books & comics"],
+  ["all", "All markets"],
 ];
 
 export function widgetSrc({ market = "retail", metric = "cadence", value = "", label = "Your app", theme = "light" } = {}) {
