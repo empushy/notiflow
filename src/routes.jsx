@@ -53,6 +53,7 @@ const REDESIGN_ROUTES = REDESIGN
       { path: "/industries", muted: true, Page: page(() => import("./redesign/pages/Industries")) },
       { path: "/industries/:key", muted: true, Page: page(() => import("./redesign/pages/Industries")) },
       { path: "/trends", muted: true, Page: page(() => import("./redesign/pages/Trends")) },
+      { path: "/notifications", muted: true, Page: page(() => import("./redesign/pages/Notifications")) },
     ]
   : [];
 
