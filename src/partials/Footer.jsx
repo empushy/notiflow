@@ -4,7 +4,7 @@
 // Decision 33 (structure B): Watch, Explore and Check lead the footer, then pricing and the detail pages.
 import React from "react";
 import { CONTACT_EMAIL, CONTACT_MAILTO, DOCS_URL, PRIVACY_PATH, TERMS_PATH } from "../constants.js";
-import { COOKIE_CONSENT, DATA_LICENCE, METHODOLOGY } from "../flags.js";
+import { COOKIE_CONSENT, DATA_LICENCE, GUIDE, METHODOLOGY } from "../flags.js";
 import { openCookieSettings } from "../analytics/consent.js";
 
 
@@ -14,6 +14,7 @@ const NAV = [
   { label: "Check", href: "/check" },
   { label: "Pricing", href: "/pricing" },
   ...(METHODOLOGY ? [{ label: "Methodology", href: "/methodology" }] : []),
+  ...(GUIDE ? [{ label: "Guide", href: "/guide" }] : []),
   { label: "API docs", href: DOCS_URL },
   { label: "About", href: "/about" },
   { label: "Newsletter", href: "/newsletter" },

@@ -37,6 +37,7 @@ import {
   ARCHIVE_VIEW,
   TRENDING,
   MENTIONS,
+  GUIDE,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -62,6 +63,8 @@ export const ROUTES = [
   { path: "/pricing", flag: TRACKER_BILLING, muted: true, Page: page(() => import("./pages/TrackerPricing")) },
   { path: "/pricing", flag: !TRACKER_BILLING, Page: page(() => import("./pages/Pricing")) },
   { path: "/methodology", flag: METHODOLOGY, muted: true, Page: page(() => import("./pages/Methodology")) },
+  // Feature guide (growth docs audit 2026-12-29): what each feature is, how to use it, why, one example.
+  { path: "/guide", flag: GUIDE, muted: true, Page: page(() => import("./pages/Guide")) },
   { path: "/data-card", flag: DATA_CARD, muted: true, Page: page(() => import("./pages/DataCard")) },
 
   // Free tools (public, no sign-in)

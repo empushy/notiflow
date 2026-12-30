@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 
 import * as T from "./trending.js";
 import * as flags from "../flags.js";
+import { GUIDE_ITEMS, TREND_GUIDE_ITEMS } from "../content/guide.js";
 import { EXPLORE_TABS, exploreTabs, navGroups } from "../nav.js";
 
 test("flags TRENDING and MENTIONS are off unless exactly 1", () => {
@@ -67,10 +68,13 @@ test("watchTrend: 404 / 403 draw nothing, other failures throw", async () => {
 });
 
 test("outward copy: what, how and value; no counts, panel, capture or Dublin", () => {
-  const copy = [...Object.values(T.INTRO), ...T.GUIDE.flatMap((g) => [g.what, g.how, g.value, g.example, g.plan]),
+  const copy = [...Object.values(T.INTRO), ...TREND_GUIDE_ITEMS.flatMap((g) => [g.what, g.how, g.value, g.example, g.plan]),
     ...Object.values(T.STATUS_HINT)];
   const bad = /\b\d+\s*(?:brands|apps|senders|messages|pushes|notifications)\b|panel|device|phone|emulator|collect|observ|dublin|click|open rate|tap rate/i;
   for (const s of copy) assert.doesNotMatch(s, bad, s);
-  for (const g of T.GUIDE) for (const k of ["id", "title", "to", "plan", "what", "how", "value", "example"]) assert.ok(g[k], `${g.id}.${k}`);
+  for (const g of TREND_GUIDE_ITEMS) for (const k of ["id", "title", "to", "plan", "what", "how", "value", "example"]) assert.ok(g[k], `${g.id}.${k}`);
   assert.ok(T.INTRO.trending.length < 260 && T.INTRO.mentions.length < 260);
+  assert.equal(TREND_GUIDE_ITEMS.length, 3);
+  assert.ok(!GUIDE_ITEMS.some((x) => TREND_GUIDE_ITEMS.includes(x)), "listed only with the flags on");
+  assert.ok(!("GUIDE" in T), "no GUIDE export (the name is the flag)");
 });

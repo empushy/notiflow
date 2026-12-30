@@ -136,14 +136,14 @@ function EmailSectionRun3({ b, file, market }) {
   const e = src.data;
   if (src.kind === "brand")
     return (
-      <Section title={src.title} sub={`${possessive(b.name)} marketing emails, ${windowText(DATA.to)}. Shares to the nearest 5 points. Irish time.`}>
+      <Section title={src.title} sub={`${possessive(b.name)} marketing emails, ${windowText(DATA.to)}. Shares to the nearest 5 points. UTC.`}>
         <EmailFigures e={e} />
       </Section>
     );
   const push = daypartOf(b.busiest_hour);
   const peak = [...(e.dayparts || [])].sort((x, y) => y.share - x.share)[0];
   return (
-    <Section title={src.title} sub={src.kind === "market" ? `${src.sub} Irish time.` : `When brands' marketing emails land, every market, ${dateText(e.from)} to ${dateText(e.to)}. Irish time.`}>
+    <Section title={src.title} sub={src.kind === "market" ? `${src.sub} UTC.` : `When brands' marketing emails land, every market, ${dateText(e.from)} to ${dateText(e.to)}. UTC.`}>
       {push && peak && !b.email_only ? (
         <p className="mb-3 text-sm text-slate-800 max-sm:text-base">
           {possessive(b.name)} pushes peak in the {push.replace(/ \(.*\)$/, "").toLowerCase()}; most of these emails land in the{" "}
@@ -168,7 +168,7 @@ function EmailSection({ b, file, market }) {
   const e = b.email;
   if (e) {
     return (
-      <Section title="Email" sub={`${possessive(b.name)} marketing emails over the same 4 weeks. Irish time.`}>
+      <Section title="Email" sub={`${possessive(b.name)} marketing emails over the same 4 weeks. UTC.`}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Tile value={hh(e.busiest_hour)} label="busiest email hour" />
           <Tile value={pct(e.offer_share)} label="of emails state a % off" />
@@ -189,7 +189,7 @@ function EmailSection({ b, file, market }) {
   const push = daypartOf(b.busiest_hour);
   const peak = [...m.dayparts].sort((x, y) => y.share - x.share)[0];
   return (
-    <Section title="Email, next to the pushes" sub={`When brands' marketing emails land, all markets, ${dateText(m.from)} to ${dateText(m.to)}. Irish time.`}>
+    <Section title="Email, next to the pushes" sub={`When brands' marketing emails land, all markets, ${dateText(m.from)} to ${dateText(m.to)}. UTC.`}>
       {push && peak ? (
         <p className="mb-3 text-sm text-slate-800 max-sm:text-base">
           {possessive(b.name)} pushes peak in the {push.replace(/ \(.*\)$/, "").toLowerCase()}; most brand emails land in the{" "}
@@ -303,7 +303,7 @@ function SampleView({ market, data }) {
       {SAMPLE_PAGES_V2 ? <EmailSection b={b} file={data} market={market} /> : null}
 
       {pushes.length ? (
-        <Section title="Pushes, word for word" sub={`A few from each week, newest first. Irish time. Codes masked; pushes picked for one person are never shown.`}>
+        <Section title="Pushes, word for word" sub={`A few from each week, newest first. Times in UTC. Codes masked; pushes picked for one person are never shown.`}>
           <ul className="grid gap-3">
             {pushes.map((p) => (
               <li key={p.at + p.text} className="rounded-xl border border-slate-200 bg-white p-4">
@@ -375,7 +375,7 @@ function EmailOnlyView({ market, m, b, data }) {
         </div>
       </section>
       <p className="text-xs text-slate-600">
-        A fixed sample: marketing emails tracked by NotiFlow over the {win}, Irish time. Shares to the nearest 5 points;
+        A fixed sample: marketing emails tracked by NotiFlow over the {win}, UTC. Shares to the nearest 5 points;
         brands segment their lists, so read every figure as directional.
       </p>
       <NextStep to="/watch">Watch your own rivals</NextStep>

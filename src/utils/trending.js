@@ -9,39 +9,7 @@ export const INTRO = {
   mentions: "The people, products, places and events brands name in their messages. Open one to see which sectors name it and when it peaked, and use the moment in your own copy.",
 };
 
-// Guide entries (what / how / value / example), for /guide when the docs page lists these features.
-export const GUIDE = [
-  {
-    id: "explore-trending",
-    title: "Trending",
-    to: "/explore/trending",
-    plan: "Free (signed out: this week's top five)",
-    what: "Words and short phrases that are starting to appear across many brands at once, with a status: new, rising, peaking, fading or seasonal.",
-    how: "Open Explore > Trending, filter by country, sector, channel and day or week, then open a term for its trend line, where it spread first and related terms.",
-    value: "Shows a theme before it peaks, so you can join it early or skip one that is already fading.",
-    example: "\"boxing day sale\" turns Rising in retail email on 19 Dec, a week before the day itself: plan your own send before the crowd.",
-  },
-  {
-    id: "explore-mentions",
-    title: "Mentions",
-    to: "/explore/mentions",
-    plan: "Free (signed out: this week's top five of each type)",
-    what: "The public figures, products, places, events and hashtags brands name, as a share of messages, with what is rising.",
-    how: "Open Explore > Mentions, pick a type or filter, then open one to see the sectors that name it, its peak and what it is named with.",
-    value: "Tells you which moments and names your market is using now, and which are about to be everywhere.",
-    example: "A singer named by music, ticketing and retail brands, peaking on a tour date: a reason to time your own message.",
-  },
-  {
-    id: "watchlist-terms",
-    title: "Terms and mentions of your rivals",
-    to: "/watch",
-    plan: "Watchlist",
-    what: "On a watched brand's page: the trending terms it started using (early, on time or late against its market) and what it names more than its market does.",
-    how: "Open a rival you watch on Watch. The two cards sit under Coming up.",
-    value: "Shows whether a rival is ahead of a trend or copying it, and which names and places it leans on.",
-    example: "A rival started \"advent calendar\" a week before its market and names Paris four times as often as its market does.",
-  },
-];
+// Guide entries for these features live in src/content/guide.js (TREND_GUIDE_ITEMS), shown when the flags are on.
 
 export const STATUS_TONE = {
   new: "border-sky-200 bg-sky-50 text-sky-800",

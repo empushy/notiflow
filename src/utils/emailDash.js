@@ -24,13 +24,13 @@ const DAY_NAMES = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thurs
 
 // slug -> API view, page title, account need ("free" = signed in, "paid" = Watchlist)
 export const EMAIL_VIEWS = [
-  { slug: "when", api: "overview", title: "When brands send", need: "public" },
-  { slug: "offers", api: "mix", title: "What they offer", need: "free" },
-  { slug: "subjects", api: "subjects", title: "Subject lines", need: "free" },
-  { slug: "welcome", api: "welcome", title: "The first week", need: "free" },
-  { slug: "tools", api: "esp", title: "Email tools", need: "free" },
-  { slug: "brands", api: "brand", title: "Your brands", need: "paid" },
-  { slug: "labels", api: "labels", title: "What they send", need: "labels" },
+  { slug: "when", api: "overview", title: "When brands send", need: "public", intro: "The share of a typical brand's emails by time of day and weekday. Pick a send time that matches or avoids the crowd." },
+  { slug: "offers", api: "mix", title: "What they offer", need: "free", intro: "How often emails carry a % off, and how deep it goes. See whether your discount stands out." },
+  { slug: "subjects", api: "subjects", title: "Subject lines", need: "free", intro: "What a typical subject line looks like here: length, emoji, questions and preheaders." },
+  { slug: "welcome", api: "welcome", title: "The first week", need: "free", intro: "What brands send in the first days after a sign-up. Benchmark your welcome series." },
+  { slug: "tools", api: "esp", title: "Email tools", need: "free", intro: "Which email platforms brands here send with, as shares." },
+  { slug: "brands", api: "brand", title: "Your brands", need: "paid", intro: "The email side of your Watchlist brands: send times, offers and subject lines." },
+  { slug: "labels", api: "labels", title: "What they send", need: "labels", intro: "Email themes by week, such as Christmas. See when a theme starts in the inbox." },
 ];
 export const viewBySlug = (slug) => EMAIL_VIEWS.find((v) => v.slug === slug) || null;
 

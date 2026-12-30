@@ -12,7 +12,7 @@ import CoverageChip, { ReadinessChip } from "../components/ui/CoverageChip";
 import { btn } from "../components/ui/tokens";
 import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
-import { MARKET_PICKERS, PII_STORAGE_LIVE } from "../flags.js";
+import { GUIDE, MARKET_PICKERS, PII_STORAGE_LIVE } from "../flags.js";
 import { marketName } from "../utils/marketList.js";
 import { ACADEMIC_FORM, ACADEMIC_PRICES, DATA_LICENCE } from "../flags.js";
 import AcademicForm from "../components/AcademicForm";
@@ -197,6 +197,15 @@ export default function Methodology() {
           how far to trust each figure.
         </p>
         <p className="text-[13px] text-slate-500 mt-2 sm:text-sm">{VERSION}. Changes to these rules are dated here.</p>
+        {GUIDE ? (
+          <p className="text-[15px] text-slate-700 mt-2">
+            How to use each feature:{" "}
+            <a href="/guide" className={btn.link}>
+              the guide
+            </a>
+            .
+          </p>
+        ) : null}
       </header>
 
       <section aria-labelledby="markets-h" id="markets">

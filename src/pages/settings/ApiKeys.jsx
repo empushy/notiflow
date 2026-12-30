@@ -104,7 +104,7 @@ function ApiKeys() {
     <AppShell title="API keys" path="/settings/api-keys" width="none">
           <div className={APP_COLUMN}>
             <div className="mb-8">
-              <PageHead kicker="Settings" title="API keys" />
+              <PageHead kicker="Settings" title="API keys" purpose="Your key for the NotiFlow API. Send it in the X-API-Key header; rotate it if it leaks." />
             </div>
 
             {/* Content */}
