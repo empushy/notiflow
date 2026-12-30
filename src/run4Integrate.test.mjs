@@ -45,7 +45,7 @@ test("brand page and archive page render the shared archive block", () => {
 test("BenchmarkDocs: neutral reason codes and schema 1.5", () => {
   const d = read("./pages/partner/BenchmarkDocs.jsx");
   assert.match(d, /<code>small_cell<\/code>/);
-  assert.match(d, /<code>schema_version<\/code>, now <code>1\.5<\/code>/);
+  assert.match(d, /<code>schema_version<\/code>, now <code>(?:1\.5|\{BENCH_SCHEMA\})<\/code>/);  // run 5: BENCH_SCHEMA (1.6 with EMAIL_LIVE, else 1.5)
   assert.doesNotMatch(d, /too_few_apps|too few apps/i);
 });
 

@@ -8,7 +8,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import AppShell from "../components/layout/AppShell";
 import { PageHead } from "../components/ui/PageHead";
 import { btn } from "../components/ui/tokens";
-import { API_URL, ARCHIVE_VIEW, BRAND_PREVIEW, BULK_COVERAGE, COHORT, MARKET_FALLBACK } from "../flags.js";
+import { API_URL, ARCHIVE_VIEW, BRAND_PREVIEW, BULK_COVERAGE, COHORT, EMAIL_LIVE, MARKET_FALLBACK, RUN5_WEB } from "../flags.js";
 import { CONTACT_EMAIL } from "../constants.js";
 import { planMailto } from "../utils/pricingPlans.js";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -16,7 +16,7 @@ import AskToAdd from "../components/coverage/AskToAdd";
 import SimilarBrands from "../components/cohort/SimilarBrands";
 import { cohortHref } from "../utils/cohort.js";
 import { FreeAccountTag } from "../components/explore/SignUpGate";
-import { archiveHref, archiveLines, archiveNote, channelLines, checkBrand, emailAddingLine, emailBeingAdded, headline, suggestBrands } from "../utils/coverage.js";
+import { EMAIL_NONE_LINE, archiveHref, archiveLines, archiveNote, channelLines, checkBrand, emailAddingLine, emailBeingAdded, emailStatus, fullPageLine, headline, suggestBrands } from "../utils/coverage.js";
 import { canonicalName, dedupeBrands, isAlias } from "../utils/brandAliases.js";
 import { coverageHistoryLine, possessive } from "../utils/marketView.js";
 
@@ -154,7 +154,15 @@ export default function Coverage() {
                   </span>
                 </li>
               )}
+              {/* run 5 item 8: a tracked brand without email says so, the same words on every brand */}
+              {EMAIL_LIVE && emailStatus(a.brand) === "none" && (
+                <li className="flex items-center gap-2 text-slate-700" data-email-none>
+                  <span aria-hidden="true" className="text-slate-500">·</span>
+                  <span>{EMAIL_NONE_LINE}</span>
+                </li>
+              )}
             </ul>
+            {RUN5_WEB && fullPageLine(a.brand) && <p className="text-base font-semibold text-slate-900" data-full-page>{fullPageLine(a.brand)}</p>}
             {/* every-persona A (MARKET_FALLBACK): thin history says so before purchase, and what fills the gap */}
             {MARKET_FALLBACK && coverageHistoryLine(a.brand) && (
               <p className="text-base text-slate-800" data-history-line>{coverageHistoryLine(a.brand)}</p>

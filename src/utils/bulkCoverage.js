@@ -5,7 +5,8 @@
 // GET /web/coverage/check, one at a time. Names, channels and months only: no counts, no totals. Pure + fetch.
 
 import { RUN4_WEB } from "../flags.js";
-import { displayNames, emailBeingAdded } from "./coverage.js";
+import { EMAIL_WORDS, displayNames, emailBeingAdded, emailStatus } from "./coverage.js";
+import { EMAIL_LIVE } from "../flags.js";
 
 export const BULK_MAX = 25;
 
@@ -38,7 +39,10 @@ export function tableRow(r) {
   const since = chans.map((c) => c.since_label).filter(Boolean);
   const base = { query: r?.query || "", brand: r?.name || r?.query || "", slug: r?.slug || "", push: cell(isPush), email: cell(isEmail), alias: r?.alias_of && r.alias_of !== r.query ? `${r.query} -> ${r.alias_of}` : "" };
   // run 4 (Aoife): a brand on the email capture list
-  if (!base.email && r?.status !== "not_tracked" && emailBeingAdded({ slug: r?.slug, name: r?.name, channels: chans })) base.email = "Being added";
+  if (!base.email && r?.status !== "not_tracked" && emailBeingAdded({ slug: r?.slug, name: r?.name, channels: chans, email_status: r?.email_status })) base.email = "Being added";
+  // run 5 item 8 (EMAIL_LIVE): every tracked brand without email says so in words, never a bare dash
+  if (EMAIL_LIVE && !base.email && r?.status && r.status !== "not_tracked")
+    base.email = EMAIL_WORDS[emailStatus({ slug: r?.slug, name: r?.name, channels: chans, email_status: r?.email_status })] || EMAIL_WORDS.none;
   // Earliest month: the channels arrive oldest first from the API; keep the first.
   base.since = since[0] || "";
   switch (r?.status) {

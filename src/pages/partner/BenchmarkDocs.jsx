@@ -8,8 +8,8 @@ import React, { useState } from "react";
 import { Card, Caveat, ToolShell } from "../../components/tools/ToolParts";
 import { API_URL, MARKETS, METRICS, WIDGET_ID, WINDOWS, widgetSrc } from "../../utils/partnerKit";
 import { CONTACT_EMAIL } from "../../constants.js";
-import { API_PRICES, BRAND_API, DATA_LICENCE, RUN4_WEB } from "../../flags.js";
-import { API_PRICE_LINE, API_SCOPE_LINE, HISTORY_CSV_URL, SAMPLE_CSV_PATH, SAMPLE_README_PATH } from "../../utils/pricingPlans.js";
+import { API_PRICES, BRAND_API, DATA_LICENCE, EMAIL_LIVE, RUN4_WEB, RUN5_WEB } from "../../flags.js";
+import { API_PRICE_LINE, API_SCOPE_LINE, HISTORY_CSV_URL, SAMPLE_CSV_PATH, SAMPLE_README_PATH, TEST_KEY_REPLY } from "../../utils/pricingPlans.js";
 
 const code = "block whitespace-pre overflow-x-auto max-w-[calc(100vw-4.5rem)] sm:max-w-full rounded-xl bg-slate-900 text-slate-100 text-[13px] leading-relaxed p-4";
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
@@ -20,7 +20,7 @@ const STEPS = [
   [
     "Get a sandbox key",
     API_PRICES
-      ? `Email ${CONTACT_EMAIL} from your work address. Test keys are free for 14 days and return market medians and quartiles, and the sample brands.`
+      ? `Email ${CONTACT_EMAIL} from your work address. Test keys are free for 14 days and return market medians and quartiles, and the sample brands.${RUN5_WEB ? ` ${TEST_KEY_REPLY}` : ""}`
       : `Email ${CONTACT_EMAIL} from your work address. Sandbox keys are free and return market medians and quartiles${BRAND_API ? ", and the sample brands" : " only"}.`,
   ],
   ["Call two endpoints", "List the markets, metrics and windows with /meta, then read one cell, such as Shopping & beauty cadence."],
@@ -89,6 +89,20 @@ const BENCH_EXAMPLES = [
   },
 ];
 
+// Run 5 (EMAIL_LIVE): the brand answer's email block, field for field as GET /bench/v1/brands/{name} sends it today
+// (api services/bench_brands.email_block = the sample-brand email shape). Made-up values. Schema line: BENCH_SCHEMA.
+export const BENCH_SCHEMA = EMAIL_LIVE ? "1.6" : "1.5";
+const EMAIL_BLOCK = EMAIL_LIVE
+  ? `"email": {
+    "ready": true, "window": "4w", "from": "2026-12-02", "to": "2026-12-29", "timezone": "UTC",
+    "busiest_hour": 9,
+    "dayparts": [ { "label": "Morning (6-12)", "share": 0.6 }, { "label": "Afternoon (12-18)", "share": 0.4 } ],
+    "offer_share": 0.1, "offer_depth": "50% or more",
+    "cadence": "1-2 a week",
+    "traits": [ { "label": "Emoji", "share": 0.65 }, { "label": "A % figure", "share": 0.1 } ]
+  }`
+  : `"email": { "ready": true, "...": "..." }`;
+
 const BRAND_EXAMPLES = [
   {
     id: "brands",
@@ -105,7 +119,7 @@ const BRAND_EXAMPLES = [
     "cadence_index_note": "..."
   },
   "weekly_index": [ { "week": "2026-11-02", "index": 92 }, { "week": "2026-11-09", "index": 108 } ],
-  "email": { "ready": true, "...": "..." }
+  ${EMAIL_BLOCK}
 }`,
   },
   {
@@ -450,9 +464,18 @@ export default function BenchmarkDocs() {
           </li>
           {RUN4_WEB ? (
             <li data-schema-version>
-              Every response carries <code>schema_version</code>, now <code>1.5</code>: <code>small_cell</code> replaces an
+              Every response carries <code>schema_version</code>, now <code>{BENCH_SCHEMA}</code>: <code>small_cell</code> replaces an
               older code with the same meaning, and cadence is an index (100 = the median app across all markets in the
               same window; <code>/compare</code> answers with <code>value_index</code> on the same scale).
+              {EMAIL_LIVE ? (
+                <>
+                  {" "}New in 1.6: brand answers carry an <code>email</code> block for brands we track by email
+                  (<code>dayparts</code>, <code>busiest_hour</code>, <code>offer_share</code>, <code>offer_depth</code> band,{" "}
+                  <code>cadence</code> band and subject-line <code>traits</code>, all shares or bands). A brand whose email is
+                  still being added answers <code>{'"email": { "ready": false }'}</code>; a brand with no email answers{" "}
+                  <code>{'"email": null'}</code>.
+                </>
+              ) : null}
             </li>
           ) : null}
           <li>Every live figure carries a coverage label (good, partial or thin). Archive figures are labelled archive.</li>
@@ -465,6 +488,7 @@ export default function BenchmarkDocs() {
         <h2 className={h2}>Partner terms</h2>
         <p className="text-slate-700">
           Licensed keys add {BRAND_API ? "brand lookups, " : ""}the full send-hour profile and higher limits. Co-branded benchmark reports are available.
+          {DATA_LICENCE ? " " : null}
           {DATA_LICENCE ? (
             <>
               API responses are covered by our <a href="/terms/data" className="font-semibold text-pink-700 hover:underline">data licence</a> (section 7 for keys and rate limits). Questions: {CONTACT_EMAIL}.

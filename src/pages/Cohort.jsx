@@ -17,7 +17,7 @@ import AskToAdd from "../components/coverage/AskToAdd";
 import SimilarBrands from "../components/cohort/SimilarBrands";
 import { PageHead } from "../components/ui/PageHead";
 import { btn, card } from "../components/ui/tokens";
-import { API_URL } from "../flags.js";
+import { API_URL, RUN5_WEB } from "../flags.js";
 import { REPORT_LINE } from "../utils/pricingPlans.js";
 import { possessive } from "../utils/marketView.js";
 import {
@@ -27,6 +27,7 @@ import {
   addMember,
   cohortExplainer,
   cohortHeadline,
+  cohortLayout,
   cohortPromise,
   FEW_EMAIL_DEPTH,
   FEW_EMAIL_WHEN,
@@ -36,6 +37,7 @@ import {
   marketLabel,
   offerPct,
   pct,
+  pooledLine,
   removeMember,
   reportMailto,
   sameMembers,
@@ -89,15 +91,25 @@ function Few({ children }) {
   return <p className="text-base text-slate-600" data-few>{children}</p>;
 }
 
-function MarketView({ mv }) {
+function MarketView({ mv, pooled = false }) {
   return (
-    <Section title={`Market view: ${marketLabel(mv.key)}`}>
-      <p className="text-base text-slate-700">The typical brand in this market, for comparison.</p>
+    <Section title={pooled ? `Push: the ${marketLabel(mv.key)} market view` : `Market view: ${marketLabel(mv.key)}`}>
+      {pooled ? (
+        <p className="text-base text-slate-700" data-pooled>{pooledLine(mv.key)}</p>
+      ) : (
+        <p className="text-base text-slate-700">The typical brand in this market, for comparison.</p>
+      )}
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Pushes with an offer" value={offerPct(mv.offer_share, mv.offer_at_least)} />
         <Stat label="Pushes with an emoji" value={pct(mv.emoji_share)} />
         <Stat label="Night (0-6)" value={pct(mv.night_share)} />
       </div>
+      {pooled && mv.tone?.length > 0 && (
+        <>
+          <h3 className="font-semibold text-slate-900">Tone of a typical {marketLabel(mv.key)} brand&rsquo;s pushes</h3>
+          <ShareBars rows={toneRows(mv.tone)} label={`Tone of a typical ${marketLabel(mv.key)} brand's pushes`} />
+        </>
+      )}
     </Section>
   );
 }
@@ -107,9 +119,10 @@ function Charts({ v }) {
   const email = v.email;
   const mv = v.push_market_view;
   // run 4 item 3: every cohort page has the same sections, per channel; a channel under 5 brands says so
-  const few = new Set(v.few || []);
-  const pushFew = !push && few.has("push");
-  const emailFew = !email && few.has("email");
+  const L = cohortLayout(v, RUN5_WEB);
+  const { pushFew, emailFew } = L;
+  // run 5 item 2: push under 5 brands is said once, at the top, with the market's chart (not in every section)
+  const pf = L.pushFewInSections;
   if (pushFew && emailFew) {
     // run 4 item 13 (fitness): both channels under 5 brands: say so once, then the market view
     return (
@@ -124,9 +137,10 @@ function Charts({ v }) {
   }
   return (
     <div className="space-y-5">
-      {(push?.when || email || pushFew || emailFew) && (
+      {L.pooled && <MarketView mv={mv} pooled />}
+      {(push?.when || email || pf || emailFew) && (
         <Section title="When they send">
-          {pushFew && <Few>{fewLine("push")}</Few>}
+          {pf && <Few>{fewLine("push")}</Few>}
           {push?.when && (
             <div className="space-y-3">
               <h3 className="font-semibold text-slate-900">Push, by day</h3>
@@ -149,9 +163,9 @@ function Charts({ v }) {
           {emailFew && <Few>{fewLine("email")}</Few>}
         </Section>
       )}
-      {(push?.offers || email?.offers || pushFew || emailFew) && (
+      {(push?.offers || email?.offers || pf || emailFew) && (
         <Section title="Offers">
-          {pushFew && <Few>{fewLine("push")}</Few>}
+          {pf && <Few>{fewLine("push")}</Few>}
           {emailFew && <Few>{fewLine("email")}</Few>}
           <div className="grid gap-3 sm:grid-cols-3">
             {push && <Stat label="Pushes naming a price, % off or code" value={offerPct(push.offers.offer_share, push.offers.at_least)} />}
@@ -167,13 +181,13 @@ function Charts({ v }) {
               <ShareBars rows={email.offers.depth} label="Share of % off emails by depth" />
             </>
           )}
-          {email && !email.offers?.depth && email.offers?.depth_few && <Few>{FEW_EMAIL_DEPTH}</Few>}
+          {L.depthFew && <Few>{FEW_EMAIL_DEPTH}</Few>}
           {push?.offers?.at_least && (
             <p className="text-sm text-slate-600">Games offers count in-app prices, bundles and passes our offer model finds, so they read &ldquo;at least&rdquo;.</p>
           )}
         </Section>
       )}
-      {pushFew && (
+      {pf && (
         <Section title="Tone of their pushes">
           <Few>{fewLine("push")}</Few>
         </Section>
@@ -234,7 +248,7 @@ function Charts({ v }) {
           </div>
         </Section>
       )}
-      {!push && mv && <MarketView mv={mv} />}
+      {L.marketViewBottom && <MarketView mv={mv} />}
     </div>
   );
 }

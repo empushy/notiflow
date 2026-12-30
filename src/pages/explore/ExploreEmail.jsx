@@ -23,9 +23,11 @@ import BrandCombobox from "../../components/ui/BrandCombobox";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { ExploreTabs } from "./Explore";
-import { API_URL, EMAIL_PUBLIC_CHART, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { API_URL, EMAIL_LIVE, EMAIL_PUBLIC_CHART, RUN5_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import SrHeatTable from "../../components/ui/SrHeatTable";
-import { DEFAULT_SEGMENT, LANGUAGE_NAMES, SECTOR_NAMES, SEGMENT_NAMES, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
+import { DEFAULT_SEGMENT, LANGUAGE_NAMES, SECTOR_NAMES, SEGMENT_NAMES, emailCanonSectors, emailSectorValue, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
+import { loadCanonMarkets } from "../../utils/trending.js";
+import { countryLabel } from "../../utils/countries.js";
 import { emailSectorOptions } from "../../utils/marketList.js";
 import { SAMPLE, fetchLabelsAccess, labelRows, sampleAllowed } from "../../utils/emailLabels.js";
 import { HEAT_RAMP } from "../../utils/explore";
@@ -39,15 +41,18 @@ import {
   dayName,
   fetchEmailBrands,
   fetchEmailView,
+  fetchPublicMixSubjects,
   heatBin,
   hourText,
   isOpenView,
+  NOT_READY_LINE,
   comeWith,
   marketName,
   message,
   publicDayparts,
   readEmailFilters,
   share,
+  teaserLine,
   viewBySlug,
   writeEmailFilters,
 } from "../../utils/emailDash.js";
@@ -100,7 +105,7 @@ function useEmailView(api, filters, { skip = false, needToken = false } = {}) {
 // 16 px and 44 px tall on phones: iOS zooms the page into any field under 16 px when it gets focus (UX audit 2026-12-18).
 const select = "min-h-[44px] sm:min-h-[40px] shrink-0 rounded-full border border-slate-300 bg-white pl-3 pr-8 text-base sm:text-sm font-semibold text-slate-900 hover:border-slate-900";
 
-function MoreFilters({ filters, onPick, signedOut }) {
+function MoreFilters({ filters, onPick, signedOut, canon = null }) {
   const { getAccessTokenSilently } = useAuth0();
   const [brandName, setBrandName] = useState("");
   useEffect(() => {
@@ -116,15 +121,27 @@ function MoreFilters({ filters, onPick, signedOut }) {
   const scope = `${filters.market}|${filters.sector}|${filters.segment || DEFAULT_SEGMENT}`;
   const pickSelect = (name) => (e) => onPick({ [name]: e.target.value }, signedOut && e.target.value !== "all");
   const gated = (label) => (signedOut && SIGNED_OUT_PREVIEWS ? `${label} (free account)` : label);
+  const sectorOpts = emailCanonSectors(canon);
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
       <label className="sr-only" htmlFor="email-sector">Sector</label>
-      <select id="email-sector" className={select} value={filters.sector} onChange={pickSelect("sector")}>
-        <option value="all">All sectors</option>
-        {/* one market list (persona re-run item 10): the push names and order first, then the email-only sectors */}
-        {/* run 3 item 11: signed out, the gate shows on each option before it is picked */}
-        {emailSectorOptions(SECTOR_NAMES).map(({ key: k, label }) => <option key={k} value={k}>{gated(label)}</option>)}
-      </select>
+      {RUN5_WEB ? (
+        // run 5 items 4 + 5: the one canonical market list (GET /web/explore/markets), one option per market, markets
+        // whose email is not live shown "coming soon" (disabled); no name twice
+        <select id="email-sector" className={select} value={emailSectorValue(filters.sector, sectorOpts)} onChange={pickSelect("sector")}>
+          <option value="all">All sectors</option>
+          {sectorOpts.map(({ key: k, label, soon }) => (
+            <option key={k} value={k} disabled={soon}>{soon ? `${label} (coming soon)` : gated(label)}</option>
+          ))}
+        </select>
+      ) : (
+        <select id="email-sector" className={select} value={filters.sector} onChange={pickSelect("sector")}>
+          <option value="all">All sectors</option>
+          {/* one market list (persona re-run item 10): the push names and order first, then the email-only sectors */}
+          {/* run 3 item 11: signed out, the gate shows on each option before it is picked */}
+          {emailSectorOptions(SECTOR_NAMES).map(({ key: k, label }) => <option key={k} value={k}>{gated(label)}</option>)}
+        </select>
+      )}
       <label className="sr-only" htmlFor="email-segment">Kind of sender</label>
       <select id="email-segment" className={select} value={filters.segment || DEFAULT_SEGMENT}
         onChange={(e) => onPick({ segment: e.target.value }, signedOut && e.target.value !== DEFAULT_SEGMENT)}>
@@ -175,7 +192,7 @@ function MoreFilters({ filters, onPick, signedOut }) {
 // other market and look-back.
 export const MORE_WITH_ACCOUNT = "More markets and look-backs with a free account";
 
-function Filters({ markets, filters, onPick, signedOut, returnTo }) {
+function Filters({ markets, filters, onPick, signedOut, returnTo, canon = null }) {
   const signUp = useSignUp(returnTo);
   if (signedOut)
     return (
@@ -187,7 +204,7 @@ function Filters({ markets, filters, onPick, signedOut, returnTo }) {
             {MORE_WITH_ACCOUNT}&nbsp;→
           </button>
         </div>
-        <MoreFilters filters={filters} onPick={onPick} signedOut={signedOut} />
+        <MoreFilters filters={filters} onPick={onPick} signedOut={signedOut} canon={canon} />
       </div>
     );
   return (
@@ -205,7 +222,7 @@ function Filters({ markets, filters, onPick, signedOut, returnTo }) {
           </button>
         ))}
       </div>
-      <MoreFilters filters={filters} onPick={onPick} signedOut={false} />
+      <MoreFilters filters={filters} onPick={onPick} signedOut={false} canon={canon} />
     </div>
   );
 }
@@ -309,6 +326,24 @@ function PublicChart({ d }) {
 // overview at the default look-back. A country the API keeps for accounts (401) is left out silently; nothing shows
 // until the API opens the country teaser (same rule as sector links).
 const PREVIEW_COUNTRIES = ["FR", "ES", "IT", "BE"];
+function CountryRow({ market, d }) {
+  const c = publicDayparts(d);
+  const line = message("when", { ...d, teaser: true });
+  const t = usePublicMixSubjects({ market }, !EMAIL_LIVE);
+  const name = EMAIL_LIVE ? countryLabel(market, marketName(market)) : marketName(market);
+  const extra = t ? (t.notReady ? NOT_READY_LINE : teaserLine(t)) : null;
+  return (
+    <li className="space-y-2">
+      <h3 className="text-sm font-semibold text-slate-900">{name}</h3>
+      {line ? <p className="text-sm text-slate-700">{line}</p> : null}
+      <ul aria-label={`${name}: share of a typical brand's emails by time of day`}>
+        {c.rows.map((r) => <Meter key={r.label} label={r.label} value={r.share} max={Math.max(...c.rows.map((x) => x.share)) * 1.15} valueText={r.text} />)}
+      </ul>
+      {extra ? <p className="text-sm text-slate-700" data-country-offers={market}>{extra}</p> : null}
+    </li>
+  );
+}
+
 function CountryPreview() {
   const [rows, setRows] = useState([]);
   useEffect(() => {
@@ -330,21 +365,74 @@ function CountryPreview() {
   return (
     <Section title="Country by country" aside={<span className="text-sm text-slate-600">Last 8 weeks · local time</span>}>
       <ul className="grid gap-4 sm:grid-cols-2" data-country-preview>
-        {rows.map(({ market, d }) => {
-          const c = publicDayparts(d);
-          const line = message("when", { ...d, teaser: true });
-          return (
-            <li key={market} className="space-y-2">
-              <h3 className="text-sm font-semibold text-slate-900">{marketName(market)}</h3>
-              {line ? <p className="text-sm text-slate-700">{line}</p> : null}
-              <ul aria-label={`${marketName(market)}: share of a typical brand's emails by time of day`}>
-                {c.rows.map((r) => <Meter key={r.label} label={r.label} value={r.share} max={Math.max(...c.rows.map((x) => x.share)) * 1.15} valueText={r.text} />)}
-              </ul>
-            </li>
-          );
-        })}
+        {rows.map(({ market, d }) => <CountryRow key={market} market={market} d={d} />)}
       </ul>
       <p className="text-sm max-sm:text-base text-slate-600">Each brand counts once. Every country and language view is free with an account.</p>
+    </Section>
+  );
+}
+
+// Run 5 (EMAIL_LIVE): signed out, the market-level offers and subject lines for one cut (all markets, one country or
+// one sector), from the public GET /web/email/mix and /subjects. A 401 (the API keeps the view for accounts) or any
+// failure draws nothing, so the account line below stays the way in; ready: false says so with no number.
+const onlySector = (f) => !!f && !!f.sector && f.sector !== "all" && isOpenView({ ...f, sector: "all" });
+function usePublicMixSubjects(cut, skip = false) {
+  const [state, setState] = useState(null);
+  const key = `${cut.market || "all"}|${cut.sector || "all"}`;
+  useEffect(() => {
+    if (!EMAIL_LIVE || skip) return undefined;
+    let live = true;
+    fetchPublicMixSubjects(API_URL, cut).then((r) => live && setState(r), () => live && setState(null));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, skip]);
+  return state?.teaser || null;
+}
+
+function TeaserBody({ t, label }) {
+  if (t.notReady) return <p className="text-sm text-slate-700">{NOT_READY_LINE}</p>;
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {t.offers ? (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-slate-900">Offers</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <Tile label="States a % off" value={share(t.offers.share)} foot="of a typical brand's emails" />
+            {t.offers.upto != null && <Tile label={'Framed as "up to"'} value={share(t.offers.upto)} foot="of those with a % off" />}
+          </div>
+          {t.offers.depth.length ? (
+            <ul aria-label={`${label}: how deep the % off goes`}>
+              {t.offers.depth.map((b) => <Meter key={b.label} label={b.label} value={b.share} valueText={share(b.share)} />)}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+      {t.subjects ? (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-slate-900">Subject lines</h3>
+          {t.subjects.length ? <p className="text-sm text-slate-700">Typical length: {t.subjects.length}</p> : null}
+          <ul aria-label={`${label}: what subject lines use`}>
+            {t.subjects.features.map((f) => <Meter key={f.label} label={f.label} value={f.share} valueText={share(f.share)} />)}
+            {t.subjects.preheader != null && <Meter label="A designed preheader" value={t.subjects.preheader} valueText={share(t.subjects.preheader)} />}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function PublicMixSubjects({ cut, title }) {
+  const t = usePublicMixSubjects(cut);
+  if (!t) return null;
+  const line = teaserLine(t);
+  return (
+    <Section title={title} aside={<span className="text-sm text-slate-600">{[t.window, "each brand counts once"].filter(Boolean).join(" · ")}</span>}>
+      <div data-public-mix className="space-y-3">
+        {line ? <Message>{line}</Message> : null}
+        <TeaserBody t={t} label={title} />
+      </div>
     </Section>
   );
 }
@@ -381,6 +469,8 @@ function Summary({ filters, signedOut, paid, beta, labels, teaser = null }) {
           ))}
         </div>
         {isOpenView(filters) && <PublicChart d={teaser} />}
+        {isOpenView(filters) && <PublicMixSubjects cut={{ market: "all" }} title="Offers and subject lines" />}
+        {EMAIL_LIVE && onlySector(filters) && <PublicMixSubjects cut={{ sector: filters.sector }} title={`Offers and subject lines: ${sectorName(filters.sector)}`} />}
         {isOpenView(filters) && <CountryPreview />}
         <p className="text-base text-slate-700">
           With a free account: {links(more)}.{watch.length ? <> {links(watch)} {comeWith(watch.map((v) => v.title))} with Watchlist.</> : null}
@@ -718,6 +808,16 @@ export default function ExploreEmail() {
   const paid = info.tier === "paid";
   const labels = useLabelsAccess();
   const [sheet, setSheet] = useState(false);
+  // run 5 item 4: the one market list for the sector picker (null until loaded or on failure: the shared names)
+  const [canon, setCanon] = useState(null);
+  useEffect(() => {
+    if (!RUN5_WEB) return undefined;
+    let live = true;
+    loadCanonMarkets(API_URL).then((c) => live && setCanon(c));
+    return () => {
+      live = false;
+    };
+  }, []);
   const pick = (patch, locked) => {
     if (locked) return setSheet(true);
     navigate(`${slug ? `/explore/email/${slug}` : "/explore/email"}${writeEmailFilters({ ...filters, ...patch })}`, { replace: true });
@@ -739,7 +839,7 @@ export default function ExploreEmail() {
         <EmptyState title="This page moved" action={<Link to="/explore/email" className="font-semibold text-pink-700 hover:underline">All email views</Link>} />
       ) : (
         <>
-          {view?.slug !== "brands" && <Filters markets={info.markets} filters={filters} onPick={pick} signedOut={signedOut} returnTo={`/explore/email${slug ? `/${slug}` : ""}`} />}
+          {view?.slug !== "brands" && <Filters markets={info.markets} filters={filters} onPick={pick} signedOut={signedOut} canon={canon} returnTo={`/explore/email${slug ? `/${slug}` : ""}`} />}
           {sheet && signedOut && (
             <div className="relative">
               <LockedSection section="email" returnTo={`/explore/email${slug ? `/${slug}` : ""}`} />

@@ -32,6 +32,8 @@ export const API_PRICE_BANDS = [
   ["Market API + 25 brands", "€1,500 a month. Look brands up by name; swap any brand after 30 days."],
   ["Data feed", "from €2,500 a month. Bulk weekly delivery and more brands."],
 ];
+// Marco (persona run 5, RUN5_WEB): a stated reply time for test-key requests.
+export const TEST_KEY_REPLY = "We reply within one working day.";
 export const API_PRICE_LINE = "Test key: free for 14 days. Market API: €500 a month. Market API + 25 brands: €1,500 a month. Data feed: from €2,500 a month.";
 export const REPORT_LINE =
   "€400 one-off: five brands, the last 12 weeks, as a PDF. Credited in full against your first two Watchlist months if you start within 30 days.";

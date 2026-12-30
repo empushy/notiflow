@@ -14,7 +14,7 @@ import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
 import { GUIDE, MARKET_PICKERS, PII_STORAGE_LIVE } from "../flags.js";
 import { marketName } from "../utils/marketList.js";
-import { ACADEMIC_FORM, ACADEMIC_PRICES, DATA_LICENCE, RUN4_WEB } from "../flags.js";
+import { ACADEMIC_FORM, ACADEMIC_PRICES, DATA_LICENCE, EMAIL_LIVE, RUN4_WEB } from "../flags.js";
 import { HISTORY_CSV_PATH, HISTORY_CSV_URL } from "../utils/pricingPlans.js";
 import AcademicForm from "../components/AcademicForm";
 // 1.2 (persona re-run 2026-12-29, items 5 + 13): the page covers email too, cites, and offers non-commercial research.
@@ -56,7 +56,19 @@ function Section({ title, children, open = false }) {
 // Persona re-run 2026-12-29 (item 5): one status per channel, Push and Email, in the app's words (Live / Thin history:
 // market view / Coming soon). Games and Lifestyle & health are push-live (API /web/explore/markets); travel, finance
 // and sport have email figures (Explore > Email) and no push market yet.
-const MARKETS = [
+// Run 5 (EMAIL_LIVE, Kieran "email should be live"): no "push coming soon" next to a live email market. Push status
+// follows GET /web/explore/markets push.status on 30 Dec 2026: travel, finance, sport and education are "tracked"
+// (brands tracked on push, market figures not built yet), food & drink has email only.
+const TRACKED_NOTE = "Email market figures are live in Explore > Email. Brands tracked on push have their own pages; market push figures start once enough brands have history.";
+const MARKETS_RUN5_TAIL = [
+  [marketName("travel"), "tracked", "live", TRACKED_NOTE],
+  [marketName("finance"), "tracked", "live", TRACKED_NOTE],
+  [marketName("sports"), "tracked", "live", TRACKED_NOTE],
+  [marketName("education"), "tracked", "live", TRACKED_NOTE],
+  [marketName("food"), "none", "live", "Email market figures are live in Explore > Email. Not tracked on push yet."],
+  ["Home", "none", "none", "Tell us if you need it."],
+];
+const MARKETS_ALL = [
   [marketName("retail"), "live", "live", "On sale now: follow up to five brands. The Watchlist sample on the home page is from this market."],
   [marketName("news"), "live", "live", "An international read: many publishers are outside Ireland and the UK."],
   [marketName("streaming"), "live", "live", MARKET_PICKERS ? "Includes short drama. Each figure carries its coverage label." : "Each figure carries its coverage label."],
@@ -69,6 +81,7 @@ const MARKETS = [
   ["Sport", "soon", "live", "Email figures in Explore > Email; push coming soon."],
   ["Home", "none", "none", "Tell us if you need it."],
 ];
+const MARKETS = EMAIL_LIVE ? [...MARKETS_ALL.slice(0, 6), ...MARKETS_RUN5_TAIL] : MARKETS_ALL;
 
 // Coverage timeline: months since Oct 2020 (0) to Dec 2026 (74). Gaps are striped and labelled, never drawn as zero.
 const T_END = 74;
