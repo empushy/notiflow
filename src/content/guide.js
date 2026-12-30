@@ -50,7 +50,7 @@ export const TREND_GUIDE_ITEMS = [
     title: "Mentions",
     to: "/explore/mentions",
     plan: "Free (signed out: this week's top five of each type; every filter with a free account)",
-    what: "The people, places and other brands named in brand messages, as a share of messages, with a Most named and a Rising list for each type.",
+    what: "The people, places, events (Christmas, Boxing Day, a winter sale) and other brands named in brand messages, as a share of messages, with a Most named and a Rising list for each type.",
     how: "1. Open Explore > Mentions. 2. Pick a type (People, Places, Brands, Events in weeks that have them, or Every type), a sector tab, a country, a channel and a look-back. 3. Read Most named (named most in the period) and Rising (growing fastest against its own recent weeks). 4. Open a name to see who names it by sector, country and channel, its peak, what it is named with and example messages.",
     value: "For content and campaign planners: which moments and names your market is using now, so you can time your own message or steer clear of a crowded one.",
     example: "Events, week of 21 Dec 2026: \"boxing day\" is Rising at under 1% of messages, named mostly by retail and news brands, and \"winter sale\" is Rising across retail and travel. The post-Christmas sale is the next moment brands are planning for.",
