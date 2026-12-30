@@ -174,6 +174,8 @@ async function call(apiUrl, path, { getToken, method = "GET", body, fetchImpl = 
     json = null;
   }
   if (!r.ok) throw Object.assign(new Error(json?.error || `cohort ${r.status}`), { status: r.status, body: json });
+  // a 200 that is not JSON (no API behind this build: the SPA's index.html) is an error, never a null body (run 5)
+  if (json === null && method === "GET") throw Object.assign(new Error("cohort: not JSON"), { status: r.status, body: null });
   return json;
 }
 

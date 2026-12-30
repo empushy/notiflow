@@ -12,7 +12,8 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { btn } from "../../components/ui/tokens";
 import { LoadingState } from "../../components/ui/States";
 import DATA from "../../data/samples/meta.json";
-import { RUN4_WEB, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../../flags.js";
+import { EMAIL_LIVE, RUN4_WEB, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../../flags.js";
+import { emailPeakPhrase, emailTzText } from "../../utils/sampleBrand.js";
 import {
   SAMPLE_BRIEF_PATH,
   SAMPLE_MARKETS,
@@ -138,7 +139,7 @@ function EmailSectionRun3({ b, file, market }) {
   const e = src.data;
   if (src.kind === "brand")
     return (
-      <Section title={src.title} sub={`${possessive(b.name)} marketing emails, ${windowText(DATA.to)}. Shares to the nearest 5 points. UTC.`}>
+      <Section title={src.title} sub={`${possessive(b.name)} marketing emails, ${windowText(DATA.to)}. Shares to the nearest 5 points. ${EMAIL_LIVE ? emailTzText(e) : "UTC."}`}>
         <EmailFigures e={e} />
       </Section>
     );
@@ -149,16 +150,22 @@ function EmailSectionRun3({ b, file, market }) {
       title={src.title}
       sub={
         src.kind === "market"
-          ? `${src.sub} UTC.`
+          ? `${src.sub} ${EMAIL_LIVE ? emailTzText(e) : "UTC."}`
           : RUN4_WEB
-            ? `Every market's marketing emails together, not ${possessive(b.name)} own: ${dateText(e.from)} to ${dateText(e.to)}. UTC.`
+            ? `Every market's marketing emails together, not ${possessive(b.name)} own: ${dateText(e.from)} to ${dateText(e.to)}. ${EMAIL_LIVE ? emailTzText(e) : "UTC."}`
             : `When brands' marketing emails land, every market, ${dateText(e.from)} to ${dateText(e.to)}. UTC.`
       }
     >
       {push && peak && !b.email_only ? (
         <p className="mb-3 text-sm text-slate-800 max-sm:text-base">
-          {possessive(b.name)} pushes peak in the {push.replace(/ \(.*\)$/, "").toLowerCase()}; most of these emails land in the{" "}
-          {peak.label.replace(/ \(.*\)$/, "").toLowerCase()}.
+          {EMAIL_LIVE && e.summary ? e.summary : EMAIL_LIVE ? (
+            <>{possessive(b.name)} pushes peak in the {push.replace(/ \(.*\)$/, "").toLowerCase()}; {emailPeakPhrase(e.dayparts)}.</>
+          ) : (
+            <>
+              {possessive(b.name)} pushes peak in the {push.replace(/ \(.*\)$/, "").toLowerCase()}; most of these emails land in the{" "}
+              {peak.label.replace(/ \(.*\)$/, "").toLowerCase()}.
+            </>
+          )}
         </p>
       ) : null}
       {src.kind === "market" ? <EmailFigures e={e} /> : <ShareBars items={e.dayparts} />}
@@ -388,7 +395,7 @@ function EmailOnlyView({ market, m, b, data }) {
         </div>
       </section>
       <p className="text-xs text-slate-600">
-        A fixed sample: marketing emails tracked by NotiFlow over the {win}, UTC. Shares to the nearest 5 points;
+        A fixed sample: marketing emails tracked by NotiFlow over the {win}, {EMAIL_LIVE ? "in each sender's local time" : "UTC"}. Shares to the nearest 5 points;
         brands segment their lists, so read every figure as directional.
       </p>
       <NextStep to="/watch">Watch your own rivals</NextStep>

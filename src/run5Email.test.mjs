@@ -184,3 +184,20 @@ test("markets s6: email.status coming_soon is a disabled email option", () => {
   const opts = emailCanonSectors([{ key: "sports", label: "Sport", email: { live: true, status: "coming_soon" } }, { key: "retail", label: "Shopping & beauty", email: { live: true, status: "live" } }]);
   assert.deepEqual(opts.map((o) => [o.key, o.soon]), [["sports", true], ["retail", false]]);
 });
+
+test("item 14 + s2: the email sentence follows the bars; email hours are never labelled UTC", async () => {
+  const { emailPeakPhrase, emailTzText } = await import("./utils/sampleBrand.js");
+  assert.match(emailPeakPhrase([{ label: "Morning (6-12)", share: 0.35 }, { label: "Afternoon (12-18)", share: 0.35 }, { label: "Evening (18-24)", share: 0.2 }]), /split evenly between the morning and the afternoon/);
+  assert.match(emailPeakPhrase([{ label: "Morning (6-12)", share: 0.54 }, { label: "Evening (18-24)", share: 0.14 }]), /^most of these emails land in the morning/);
+  assert.match(emailPeakPhrase([{ label: "Morning (6-12)", share: 0.4 }, { label: "Evening (18-24)", share: 0.3 }]), /most often in the morning/);
+  assert.equal(emailTzText({ timezone: "UTC" }), "Times are each sender's local time.");
+  assert.equal(emailTzText({ timezone_label: "Paris time" }), "Times are Paris time.");
+  const sample = src("./pages/sample/SampleBrand.jsx");
+  assert.match(sample, /EMAIL_LIVE \? emailTzText\(e\)/);
+});
+
+test("cohort: a 200 that is not JSON is an error, not a null body", async () => {
+  const { fetchCohortView } = await import("./utils/cohort.js");
+  const fetchImpl = async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError("html"); } });
+  await assert.rejects(fetchCohortView("", { q: "Cult Beauty", fetchImpl }), /not JSON/);
+});

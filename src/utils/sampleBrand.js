@@ -306,3 +306,22 @@ export function daypartOf(hour) {
   for (const [lo, l] of DAYPART_HOURS) if (h >= lo) label = l;
   return label;
 }
+
+// Run 5 (EMAIL_LIVE; item 14 + api contract s2): email hours are each market's local time, never "UTC". The API's
+// timezone_label wins ("Paris time"); a snapshot without one says "each sender's local time".
+export function emailTzText(e) {
+  const t = String(e?.timezone_label || "").trim();
+  const lab = t || "each sender's local time";
+  return `Times are ${lab}.`;
+}
+
+// Item 14: the sentence follows the bars. "Most" only for a real majority; a tie is named; otherwise "most often".
+const partName = (l) => String(l || "").replace(/ \(.*\)$/, "").toLowerCase();
+export function emailPeakPhrase(dayparts) {
+  const rows = [...(dayparts || [])].filter((d) => d && Number.isFinite(Number(d.share))).sort((x, y) => y.share - x.share);
+  if (!rows.length) return "";
+  const [a, b] = rows;
+  if (b && Math.abs(Number(a.share) - Number(b.share)) < 0.005) return `these emails split evenly between the ${partName(a.label)} and the ${partName(b.label)}`;
+  if (Number(a.share) > 0.5) return `most of these emails land in the ${partName(a.label)}`;
+  return `these emails land most often in the ${partName(a.label)}`;
+}
