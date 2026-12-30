@@ -56,6 +56,7 @@ const REDESIGN_ROUTES = REDESIGN
       { path: "/notifications", muted: true, Page: page(() => import("./redesign/pages/Notifications")) },
       { path: "/", Page: page(() => import("./redesign/pages/WebHome")) },
       { path: "/insights", Page: page(() => import("./redesign/pages/Insights")) },
+      { path: "/pricing", Page: page(() => import("./redesign/pages/Pricing")) },
     ]
   : [];
 
@@ -79,8 +80,8 @@ export const ROUTES = [
   { path: "/terms", Page: page(() => import("./pages/Legal"), "Terms") },
   { path: "/privacy", Page: page(() => import("./pages/Legal"), "Privacy") },
   // /pricing: the paid tracker page when in-app billing is on, otherwise the page that hands off to www /tracker.
-  { path: "/pricing", flag: TRACKER_BILLING, muted: true, Page: page(() => import("./pages/TrackerPricing")) },
-  { path: "/pricing", flag: !TRACKER_BILLING, Page: page(() => import("./pages/Pricing")) },
+  { path: "/pricing", flag: TRACKER_BILLING && !REDESIGN, muted: true, Page: page(() => import("./pages/TrackerPricing")) },
+  { path: "/pricing", flag: !TRACKER_BILLING && !REDESIGN, Page: page(() => import("./pages/Pricing")) },
   { path: "/methodology", flag: METHODOLOGY, muted: true, Page: page(() => import("./pages/Methodology")) },
   // Feature guide (growth docs audit 2026-12-29): what each feature is, how to use it, why, one example.
   { path: "/guide", flag: GUIDE, muted: true, Page: page(() => import("./pages/Guide")) },
