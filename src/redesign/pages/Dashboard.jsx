@@ -13,7 +13,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useTags } from "../ui.jsx";
-import { dayName, growthText, hourBand, latestIndex, mainTone, pct, ptsDelta, shortDate, signed, statusWord, vsUsual } from "../lib.js";
+import { dayName, growthText, noveltyReady, hourBand, latestIndex, mainTone, pct, ptsDelta, shortDate, signed, statusWord, vsUsual } from "../lib.js";
 import { useStarred } from "../../components/watch/useStarred";
 import { brandSlug } from "../../nav.js";
 import { btn } from "../../components/ui/tokens";
@@ -149,12 +149,14 @@ function YourBrands({ families }) {
 }
 
 function Trending({ industry }) {
-  const tr = useGet("/web/explore/trending");
+  // Rising and seasonal terms (tab=trending). The novelty list joins only once its detector is validated (noveltyReady).
+  const tr = useGet("/web/explore/trending?tab=trending");
   const sectors = tr.data?.filters?.sectors?.map((s) => s.key) || [];
   const inIndustry = sectors.includes(industry.key);
-  const tr2 = useGet(`/web/explore/trending?sector=${industry.key}`, { skip: !inIndustry });
+  const tr2 = useGet(`/web/explore/trending?tab=trending&sector=${industry.key}`, { skip: !inIndustry });
+  const nov = useGet(`/web/explore/trending?tab=new${inIndustry ? `&sector=${industry.key}` : ""}`);
   const d = inIndustry ? tr2.data : tr.data;
-  const items = [...(d?.items || []), ...(d?.recent || [])].slice(0, 4);
+  const items = [...(noveltyReady(nov.data) ? nov.data.items : []), ...(d?.items || [])].slice(0, 4);
   if (tr.loading || (inIndustry && tr2.loading)) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={150} />)}</div>;
   if (!items.length) return <p className="text-sm text-slate-600">{d?.empty_line || "Nothing new has spread across enough brands yet."}</p>;
   return (
@@ -166,7 +168,7 @@ function Trending({ industry }) {
             <p className="flex-none text-sm font-bold tabular-nums text-green-700">{growthText(t)}</p>
           </div>
           <Spark values={t.spark} w={200} h={44} className="mt-2 w-full" />
-          <p className="mt-2 text-[13px] text-slate-600">First seen {shortDate(t.first_seen)}{t.markets?.length ? ` · ${t.markets.join(", ")}` : ""}</p>
+          <p className="mt-2 text-[13px] text-slate-600">{t.status === "new" ? `First seen ${shortDate(t.first_seen)}` : "vs its usual share"}</p>
           <div className="mt-2"><Chip status={t.status_label} /></div>
         </Link>
       ))}

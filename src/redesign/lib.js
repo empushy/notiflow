@@ -56,6 +56,7 @@ export const STATUS_TONE = {
   New: "bg-amber-50 text-amber-900 border-amber-200",
   Rising: "bg-green-50 text-green-800 border-green-200",
   Peaked: "bg-slate-100 text-slate-700 border-slate-200",
+  Seasonal: "bg-pink-50 text-pink-800 border-pink-200",
 };
 
 // The latest complete point of a weekly index series [{week, index}] (gaps carry no index).
@@ -154,12 +155,19 @@ export function tagRows(labels) {
   return { offer, trigger: trig.length ? trig.slice(0, 2).join(", ") : "None" };
 }
 
-// A trend's growth: growth_index (100 = a year ago) -> "+85%"; ≥ 3× -> "3.2×"; new terms have none.
+// A trend's growth against its usual share (growth_index, 100 = usual): 185 -> "+85%", 1381 -> "13.8×".
+// New terms (the novelty list) have none.
 export function growthText(item) {
   const g = Number(item?.growth_index);
-  if (!Number.isFinite(g) || g <= 0) return item?.status === "new" ? "New" : "\u2013";
-  if (g >= 300) return `${(g / 100).toFixed(1)}\u00d7`;
+  if (item?.growth_index == null || !Number.isFinite(g) || g <= 0) return item?.status === "new" ? "New" : "\u2013";
+  if (g >= 200) return `${(g / 100).toFixed(1)}\u00d7`;
   return signed(Math.round(g - 100));
+}
+
+// The novelty list ("never seen before") shows only once its detector is validated: the API marks builds that are not
+// yet validated `draft: true`.
+export function noveltyReady(body) {
+  return !!body && body.draft === false && Array.isArray(body.items) && body.items.length > 0;
 }
 
 // "2026-12-21" -> "21 Dec"

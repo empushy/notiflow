@@ -1,0 +1,135 @@
+// Redesign screen 4: Trends (artboard DashTrends), /trends. Live source: /web/explore/trending (tab=trending: rising,
+// peaking, fading and seasonal terms with growth against their usual share and an 8-week line; tab=new: the novelty
+// list). Filters are the API's own (industry, country, period, channel). The "Never seen before" strip shows only
+// when the novelty build is validated (noveltyReady: the API stops marking it draft); until then it is hidden, and so
+// is the New segment.
+import React, { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+
+import Shell, { useIndustry } from "../Shell.jsx";
+import { Card, Chip, Label, Skeleton, Spark, useGet } from "../ui.jsx";
+import { growthText, noveltyReady, shortDate } from "../lib.js";
+import { btn } from "../../components/ui/tokens";
+
+const SEGMENTS = [
+  { key: "all", label: "All", test: () => true },
+  { key: "rising", label: "Rising", test: (t) => t.status === "rising" || t.status === "breaking_out" },
+  { key: "new", label: "New", test: (t) => t.status === "new", novelty: true },
+  { key: "peaked", label: "Peaked", test: (t) => t.status === "peaking" || t.status === "fading" },
+  { key: "seasonal", label: "Seasonal", test: (t) => t.status === "seasonal" },
+];
+const CHIP = { rising: "Rising", breaking_out: "Rising", peaking: "Peaked", fading: "Peaked", seasonal: "Seasonal", new: "New" };
+
+function Select({ label, value, onChange, options }) {
+  return (
+    <label className="flex flex-col gap-1 text-[12px] font-semibold text-slate-600">
+      {label}
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="min-h-[40px] rounded-lg border-slate-200 text-sm font-medium text-slate-900 focus:border-pink-700 focus:ring-pink-700">
+        {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function TrendCard({ t, sectors }) {
+  const tags = (t.sectors || []).slice(0, 3).map((k) => sectors.find((s) => s.key === k)?.label || k);
+  return (
+    <Link to={`/explore/trending/${encodeURIComponent(t.term_id)}`} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)] hover:border-pink-300">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-lg font-semibold text-slate-950">{t.term}</p>
+        <Chip status={CHIP[t.status] || "Steady"} />
+      </div>
+      <p className="mt-1 text-sm"><b className="tabular-nums text-green-700">{growthText(t)}</b> <span className="text-slate-600">vs its usual share</span></p>
+      <Spark values={t.spark} w={260} h={56} className="mt-3 w-full" label={`${t.term}, last ${t.spark?.length || 8} weeks`} />
+      <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
+        {tags.map((x) => <span key={x} className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-700">{x}</span>)}
+      </div>
+    </Link>
+  );
+}
+
+export default function Trends() {
+  const industry = useIndustry();
+  const [params, setParams] = useSearchParams();
+  const f = {
+    sector: params.get("sector") || "all",
+    market: params.get("market") || "all",
+    window: params.get("window") || "week",
+    channel: params.get("channel") || "all",
+  };
+  const [seg, setSeg] = useState(params.get("seg") || "all");
+  const set = (k, v) => {
+    const next = new URLSearchParams(params);
+    if (!v || v === "all" || (k === "window" && v === "week")) next.delete(k);
+    else next.set(k, v);
+    setParams(next, { replace: true });
+  };
+  const q = new URLSearchParams(Object.entries(f).filter(([k, v]) => v !== "all" && !(k === "window" && v === "week"))).toString();
+  const tr = useGet(`/web/explore/trending?tab=trending${q ? `&${q}` : ""}`);
+  const nov = useGet(`/web/explore/trending?tab=new${q ? `&${q}` : ""}`);
+  const showNovel = noveltyReady(nov.data);
+  const filters = tr.data?.filters || {};
+  const sectors = filters.sectors || [];
+  const segments = SEGMENTS.filter((s) => !s.novelty || showNovel);
+  const items = useMemo(() => {
+    const all = [...(showNovel ? nov.data.items : []), ...(tr.data?.items || [])];
+    const s = segments.find((x) => x.key === seg) || segments[0];
+    return all.filter(s.test);
+  }, [tr.data, nov.data, showNovel, seg, segments]);
+  const period = tr.data?.period;
+
+  return (
+    <Shell
+      title="Trends"
+      subtitle={`Words and phrases spreading across brand notifications${period ? ` · ${shortDate(period.start)} to ${shortDate(period.end)}` : ""}`}
+      industry={industry}
+      meta={{ title: "Trends", path: "/trends" }}
+      actions={<Link to="/explore/trending" className={btn.secondary}>Past weeks</Link>}
+    >
+      <Card className="mb-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Select label="Industry" value={f.sector} onChange={(v) => set("sector", v)} options={[{ key: "all", label: "All industries" }, ...sectors]} />
+          <Select label="Country" value={f.market} onChange={(v) => set("market", v)} options={[{ key: "all", label: "All countries" }, ...(filters.markets || [])]} />
+          <Select label="Period" value={f.window} onChange={(v) => set("window", v)} options={(filters.windows || [{ key: "week" }]).map((w) => ({ key: w.key, label: w.key === "week" ? "Last week" : "Last 14 days" }))} />
+          <Select label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={(filters.channels || ["all"]).map((c) => ({ key: c, label: { all: "All channels", mobile: "Mobile push", web: "Web push", email: "Email" }[c] || c }))} />
+        </div>
+        <div className="mt-4 inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Show">
+          {segments.map((s) => (
+            <button key={s.key} type="button" aria-pressed={seg === s.key} onClick={() => setSeg(s.key)}
+              className={`min-h-[40px] rounded-lg px-4 text-sm font-semibold ${seg === s.key ? "bg-white text-pink-800 shadow-sm" : "text-slate-700 hover:text-slate-950"}`}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      {showNovel ? (
+        <section aria-labelledby="novel" className="mb-5 rounded-2xl bg-slate-900 p-5 text-white">
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="novel" className="text-[12px] font-bold uppercase tracking-wider text-pink-200">Never seen before</h2>
+            <Label kind="Observed" />
+          </div>
+          <ul className="mt-3 flex gap-3 overflow-x-auto">
+            {nov.data.items.slice(0, 6).map((t) => (
+              <li key={t.term_id} className="min-w-[180px] rounded-xl bg-white/10 p-3">
+                <Link to={`/explore/trending/${encodeURIComponent(t.term_id)}`} className="font-semibold text-white hover:underline">{t.term}</Link>
+                <p className="mt-1 text-[12px] text-slate-200">First seen {shortDate(t.first_seen)}{t.sectors?.[0] ? ` · ${sectors.find((s) => s.key === t.sectors[0])?.label || t.sectors[0]}` : ""}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {tr.loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} h={220} />)}</div>
+      ) : items.length ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {items.map((t) => <TrendCard key={t.term_id} t={t} sectors={sectors} />)}
+        </div>
+      ) : (
+        <Card><p className="text-slate-700">{tr.data?.empty_line || "Nothing is spreading across enough brands in this view yet."}</p></Card>
+      )}
+      <p className="mt-4 text-[12px] text-slate-500">Growth is a term{"\u2019"}s share of notifications against its usual share. Shares only, never counts.</p>
+    </Shell>
+  );
+}
