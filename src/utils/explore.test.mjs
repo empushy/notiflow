@@ -60,6 +60,8 @@ test("cleanJoin drops the full stop the title/body join added", async () => {
   assert.equal(cleanJoin("What a game!. Highlights inside"), "What a game! Highlights inside");
   assert.equal(cleanJoin("Ready?. Go"), "Ready? Go");
   assert.equal(cleanJoin("Sale ends today.. Shop now"), "Sale ends today. Shop now");
+  assert.equal(cleanJoin("Miss us? \u{1F614}. Come back"), "Miss us? \u{1F614} Come back");
+  assert.equal(cleanJoin("Done. Next"), "Done. Next");
   assert.equal(cleanJoin("Wait... there is more"), "Wait... there is more");
   assert.equal(cleanJoin("Ends 12.30. Shop"), "Ends 12.30. Shop");
   assert.equal(cleanJoin(null), "");

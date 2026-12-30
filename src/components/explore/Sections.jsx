@@ -16,7 +16,7 @@ import useCanonMarkets from "./useCanonMarkets";
 import { MarketTeaser, TrendTeaser } from "./MarketTeaser";
 import { listedMarketsView, missingMarketTiles, withoutWebMarket } from "../../utils/marketList.js";
 import {
-  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, sectorServed, writeFilters,
+  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, cleanJoin, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, sectorServed, writeFilters,
 } from "../../utils/explore";
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
 import { LockedSection, SectorGate } from "./SignUpGate";
@@ -260,7 +260,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
                   {findings.map((f) => (
                     <li key={f.text} className={box}>
                       <p className="text-xs font-bold uppercase tracking-wider text-pink-700">{KIND[f.kind] || "Finding"}</p>
-                      <p className="mt-2 text-base leading-snug text-slate-900">{f.text}</p>
+                      <p className="mt-2 text-base leading-snug text-slate-900">{RUN6_WEB ? cleanJoin(f.text) : f.text}</p>
                       <Link
                         to={`/explore/when${writeFilters({ ...filters, market: f.market }, meta)}`}
                         className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-pink-700 hover:underline"

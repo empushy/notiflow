@@ -24,7 +24,7 @@ import { btn } from "../../components/ui/tokens";
 import { API_URL, RUN5_WEB, RUN6_WEB, TRENDING_WEEKS } from "../../flags.js";
 import { MARKET_KEY } from "../../utils/marketWeek";
 import { STORE_KEY as CHECK_MARKET_KEY } from "../../utils/tools/checkMarket";
-import { errorKind, fetchExplore, retryText } from "../../utils/explore";
+import { cleanJoin, errorKind, fetchExplore, retryText } from "../../utils/explore";
 import {
   BAND_LABELS, CHANNEL_LABELS, INTRO, WINDOW_LABELS, dayText, entityHref, growthText, isDefaultView,
   listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, readView, canonFilters, loadCanonMarkets, mentionTypes, mentionsIntro, mentionsLine, featureGone, liveViews, shownView, statusOf, seriesRows, sparkRows, termHref, viewHref,
@@ -142,7 +142,7 @@ function Examples({ rows }) {
     <ul className="space-y-1.5" aria-label="Example messages">
       {rows.map((x, i) => (
         <li key={i} className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800">
-          <span className="block">&ldquo;{x.text}&rdquo;</span>
+          <span className="block">&ldquo;{RUN6_WEB ? cleanJoin(x.text) : x.text}&rdquo;</span>
           <span className="mt-0.5 block text-xs text-slate-600">
             {[x.brand, CHANNEL_LABELS[x.channel] || x.channel, dayText(x.date)].filter(Boolean).join(" · ")}
           </span>
