@@ -78,3 +78,19 @@ test("outward copy: what, how and value; no counts, panel, capture or Dublin", (
   assert.ok(!GUIDE_ITEMS.some((x) => TREND_GUIDE_ITEMS.includes(x)), "listed only with the flags on");
   assert.ok(!("GUIDE" in T), "no GUIDE export (the name is the flag)");
 });
+
+test("novelty first: New is the default view, then Breaking out, then the rising / seasonal list", () => {
+  assert.deepEqual(T.VIEWS.map((v) => v.key), ["new", "breaking", "trending"]);
+  assert.equal(T.readView("").key, "new");
+  assert.equal(T.readView("?view=breaking").status, "breaking_out");
+  assert.equal(T.readView("?view=junk").key, "new");
+  assert.equal(T.viewHref("/explore/trending", "new", T.readTrendFilters("?market=GB")), "/explore/trending?market=GB");
+  assert.equal(T.viewHref("/explore/trending", "breaking", T.readTrendFilters("")), "/explore/trending?view=breaking");
+  assert.equal(T.isDefaultView(T.readTrendFilters("?view=breaking")), true);      // a view is not a filter
+  assert.equal(T.weeksAgoText(3), "3 weeks ago");
+  assert.equal(T.weeksAgoText(0), "this week");
+  assert.ok(T.STATUS_TONE.breaking_out && T.STATUS_HINT.breaking_out);
+  assert.match(T.INTRO.trending, /never used before/i);
+  const g = TREND_GUIDE_ITEMS.find((x) => x.id === "explore-trending");
+  assert.match(g.what, /^Concepts brands have never used/);
+});

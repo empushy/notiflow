@@ -21,7 +21,8 @@ import { API_URL } from "../../flags.js";
 import { errorKind, fetchExplore, retryText } from "../../utils/explore";
 import {
   BAND_LABELS, CHANNEL_LABELS, INTRO, WINDOW_LABELS, dayText, entityHref, growthText, isDefaultView,
-  listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, seriesRows, sparkRows, termHref, writeTrendFilters,
+  listJoin, listParams, namesOf, pctText, periodText, readTrendFilters, readView, seriesRows, sparkRows, termHref, VIEWS, viewHref,
+  weeksAgoText, writeTrendFilters,
 } from "../../utils/trending";
 
 function useTrend(path, params) {
@@ -129,7 +130,7 @@ function useListFilters(base) {
   return {
     f: signedOut ? readTrendFilters("") : f,
     signedOut,
-    onChange: (next) => navigate(`${base}${writeTrendFilters(next)}`, { replace: true }),
+    onChange: (next) => navigate(viewHref(base, readView(search).key, next), { replace: true }),
     onLocked: (next) => setSheet(`${base}${writeTrendFilters(next)}`),
     sheet: sheet ? <SignUpSheet section="filters" returnTo={sheet} onClose={() => setSheet(null)} /> : null,
   };
@@ -183,13 +184,69 @@ function TermRow({ t, filters }) {
   );
 }
 
+// One New / Breaking out concept: variants, when and where it started, how far it has spread, examples.
+function ConceptRow({ c, filters }) {
+  const sectors = namesOf(c.first_sectors, filters?.sectors).map((s) => String(s).toLowerCase());
+  const markets = namesOf(c.first_markets, filters?.markets);
+  const others = (c.variants || []).filter((v) => v !== c.label);
+  return (
+    <li className={`${box} space-y-3`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to={termHref(c.concept_id)} className="text-lg font-semibold text-slate-900 hover:text-pink-700 hover:underline">{c.label}</Link>
+            <StatusChip status={c.status} label={c.status_label} />
+            {c.mention_type ? <span className="text-xs text-slate-600">also in Mentions</span> : null}
+          </div>
+          {others.length ? <p className="text-sm text-slate-600">Also as {listJoin(others.map((v) => `\u201c${v}\u201d`))}</p> : null}
+          <p className="text-sm text-slate-700">
+            {[c.first_seen ? `First seen ${dayText(c.first_seen, true)}${c.weeks_since_first != null ? ` (${weeksAgoText(c.weeks_since_first)})` : ""}` : null,
+              sectors.length ? `first used by ${listJoin(sectors)} brands${markets.length ? ` in ${listJoin(markets)}` : ""}` : null].filter(Boolean).join(", ")}
+          </p>
+          <p className="text-xs text-slate-600">
+            {[c.spread?.markets?.length ? `Now in ${listJoin(namesOf(c.spread.markets, filters?.markets))}` : null,
+              c.spread?.channels?.length ? listJoin(c.spread.channels.map((x) => CHANNEL_LABELS[x] || x)) : null,
+              c.spread?.sector_share_pct != null ? `${pctText(c.spread.sector_share_pct)} of sectors` : null,
+              BAND_LABELS[c.spread?.breadth_band]].filter(Boolean).join(" \u00b7 ")}
+          </p>
+        </div>
+        <Spark rows={sparkRows(c.spark)} label={`${c.label}: weekly use since before it first appeared`} />
+      </div>
+      <Examples rows={(c.examples || []).slice(0, 3)} />
+    </li>
+  );
+}
+
+function ViewTabs({ view, f }) {
+  return (
+    <nav aria-label="Trending views" className="flex flex-wrap gap-2">
+      {VIEWS.map((v) => (
+        <Link key={v.key} to={viewHref("/explore/trending", v.key, f)} title={v.hint} aria-current={view.key === v.key ? "page" : undefined}
+          className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-sm font-semibold ${view.key === v.key ? "border-pink-700 bg-pink-50 text-pink-800" : "border-slate-200 text-slate-700 hover:border-slate-300"}`}>
+          {v.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+const NOVEL_EMPTY = {
+  new: "Nothing brand new has spread across enough brands in this view yet.",
+  breaking_out: "Nothing is breaking out in this view yet.",
+};
+
 export function TrendingPage() {
   const { f, signedOut, onChange, onLocked, sheet } = useListFilters("/explore/trending");
-  const state = useTrend("trending", listParams(f));
+  const { search } = useLocation();
+  const view = readView(search);
+  const state = useTrend("trending", { ...listParams(f), ...(view.api === "trending" ? { tab: "trending" } : {}) });
   const data = state.data;
+  const novel = view.api === "new";
+  const rows = novel ? (data?.items || []).filter((c) => c.status === view.status) : data?.items || [];
   return (
     <ExploreShell path="/explore/trending" title="Explore: trending terms" next={{ to: "/explore/mentions", label: "See who and what brands name" }} asOf={data?.data_to || null}>
       <Intro kind="trending" />
+      <ViewTabs view={view} f={f} />
       <TrendFilters filters={data?.filters} f={f} onChange={onChange} signedOut={signedOut} onLocked={onLocked} />
       {state.loading ? (
         <LoadingState label="Loading…" />
@@ -199,14 +256,14 @@ export function TrendingPage() {
         <div className="space-y-4">
           {data.period ? <p className="text-sm text-slate-600">{periodText(data.period)}</p> : null}
           <TeaserLine data={data} />
-          {data.items?.length ? (
+          {rows.length ? (
             <ol className="space-y-3">
-              {data.items.map((t) => (
-                <TermRow key={t.term_id} t={t} filters={data.filters} />
-              ))}
+              {novel
+                ? rows.map((c) => <ConceptRow key={c.concept_id} c={c} filters={data.filters} />)
+                : rows.map((t) => <TermRow key={t.term_id} t={t} filters={data.filters} />)}
             </ol>
           ) : (
-            <p role="status" className={`${box} text-sm text-slate-700`}>{data.empty_line}</p>
+            <p role="status" className={`${box} text-sm text-slate-700`}>{novel ? NOVEL_EMPTY[view.status] : data.empty_line}</p>
           )}
         </div>
       )}
@@ -270,10 +327,11 @@ export function TrendingTermPage() {
   const { id } = useParams();
   const state = useTrend(`trending/${encodeURIComponent(id)}`, {});
   const names = useMetaNames("trending");
-  const t = state.data;
+  const t = state.data ? { ...state.data, term: state.data.term || state.data.label } : null;
+  const isConcept = t?.kind === "concept";
   return (
     <ExploreShell path="/explore/trending" title={t?.term ? `Trending: ${t.term}` : "Trending term"} heading={t?.term || "Trending term"}
-      next={{ to: "/explore/trending", label: "Back to every trending term" }}>
+      next={{ to: "/explore/trending", label: "Back to what is new" }}>
       <Intro kind="trending" />
       {state.loading ? (
         <LoadingState label="Loading…" />
@@ -286,6 +344,30 @@ export function TrendingTermPage() {
             {t.first_seen ? <span>First seen {dayText(t.first_seen, true)}</span> : null}
             {t.peak ? <span>· peaked {dayText(t.peak, true)}</span> : null}
           </div>
+          {isConcept ? (
+            <Card title="Where it started">
+              {(t.variants || []).length > 1 ? <p className="text-sm text-slate-700">Variants counted together: {listJoin(t.variants.map((v) => `\u201c${v}\u201d`))}.</p> : null}
+              {t.first_sectors?.length ? (
+                <p className="text-sm text-slate-700">
+                  First used by {listJoin(t.first_sectors.map((s) => String(names.sectors[s] || s).toLowerCase()))} brands
+                  {t.first_markets?.length ? ` in ${listJoin(t.first_markets.map((m) => names.markets[m] || m))}` : ""}
+                  {t.first_seen ? `, ${dayText(t.first_seen, true)}` : ""}.
+                </p>
+              ) : null}
+              {t.spread_path?.length ? (
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-slate-900">How it spread</h3>
+                  <ol className="space-y-0.5 text-sm text-slate-700">
+                    {t.spread_path.map((s, i) => (
+                      <li key={i}>
+                        {dayText(s.date)}: {[names.markets[s.market] || s.market, names.sectors[s.sector] || s.sector, CHANNEL_LABELS[s.channel] || s.channel].filter(Boolean).join(", ")}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+            </Card>
+          ) : null}
           <Card title="Trend">
             <TrendLine rows={t.weekly} label={`${t.term}: weekly trend, 100 = its highest week`} />
             {t.daily?.length ? (

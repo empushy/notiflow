@@ -5,7 +5,7 @@
 
 // One line each: what it is, how to use it, why it matters (shown under the page title and in the guide).
 export const INTRO = {
-  trending: "Words and short phrases starting to appear across many brands at once. Pick a country, sector or channel, open a term to see where it is spreading, and use it before it peaks.",
+  trending: "Concepts brands have never used before, caught as they start to spread: a new product, format, slang word or campaign mechanic. Open one to see who used it first and how it spread, and use it before everyone does.",
   mentions: "The people, products, places and events brands name in their messages. Open one to see which sectors name it and when it peaked, and use the moment in your own copy.",
 };
 
@@ -13,13 +13,15 @@ export const INTRO = {
 
 export const STATUS_TONE = {
   new: "border-sky-200 bg-sky-50 text-sky-800",
+  breaking_out: "border-violet-200 bg-violet-50 text-violet-800",
   rising: "border-pink-200 bg-pink-50 text-pink-800",
   peaking: "border-amber-200 bg-amber-50 text-amber-900",
   fading: "border-slate-200 bg-slate-50 text-slate-700",
   seasonal: "border-emerald-200 bg-emerald-50 text-emerald-800",
 };
 export const STATUS_HINT = {
-  new: "Not used in the year before",
+  new: "Never used in a brand message before",
+  breaking_out: "Used rarely before, now spreading fast",
   rising: "Used more each week",
   peaking: "At its top",
   fading: "Past its peak",
@@ -31,6 +33,31 @@ export const BAND_LABELS = { wide: "Used widely", broad: "Used broadly", emergin
 export const VS_MARKET = { early: "Early", on_time: "On time", late: "Late" };
 
 export const FILTER_KEYS = ["window", "market", "channel", "sector", "type"];
+
+// Trending's three tabs (trend-1.1, Kieran 2026-12-30: novelty first). New and Breaking out read the API's tab=new
+// list split by status; Trending is tab=trending (rising, peaking, fading, seasonal). Not a filter: open signed out.
+export const VIEWS = [
+  { key: "new", label: "New", api: "new", status: "new", hint: "Never used in a brand message before" },
+  { key: "breaking", label: "Breaking out", api: "new", status: "breaking_out", hint: "Used rarely before, now spreading fast" },
+  { key: "trending", label: "Rising and seasonal", api: "trending", status: null, hint: "Rising, peaking, fading and seasonal terms" },
+];
+export function readView(search = "") {
+  const v = (new URLSearchParams(search || "").get("view") || "").trim().toLowerCase();
+  return VIEWS.find((x) => x.key === v) || VIEWS[0];
+}
+// The list URL for a view, keeping the filters.
+export function viewHref(base, view, f) {
+  const q = new URLSearchParams(writeTrendFilters(f).slice(1));
+  if (view !== "new") q.set("view", view);
+  const s = q.toString();
+  return `${base}${s ? `?${s}` : ""}`;
+}
+// "3 weeks ago" / "this week" from weeks_since_first.
+export function weeksAgoText(n) {
+  if (!Number.isFinite(n)) return "";
+  if (n <= 0) return "this week";
+  return n === 1 ? "1 week ago" : `${n} weeks ago`;
+}
 
 // Filters from the URL: only known keys, "all" / default dropped.
 export function readTrendFilters(search = "") {
