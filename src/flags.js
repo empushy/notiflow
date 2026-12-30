@@ -202,6 +202,9 @@ export const RUN5_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN5_WEB)
 // Trending past weeks (CONTRACT-2026-12-30-trending-weeks, Kieran "see what was trending weeks back"): a week picker on
 // /explore/trending (?week= in the URL). Hidden until the API serves weeks_available. Default ON ("0" = off).
 export const TRENDING_WEEKS = onByDefault(() => import.meta.env.VITE_FEATURE_TRENDING_WEEKS);
+// Persona run 6 (30 Dec 2026, REQUEST-2026-12-30-persona-run6-fixes): one market list on every page, sample tile and
+// coverage label from one rule, email date ranges, trending/mentions consistency, copy fixes. Default ON ("0" = off).
+export const RUN6_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN6_WEB);
 // Feature guide (growth docs audit 2026-12-29): /guide, one entry per feature (what, how, why, example), linked from
 // the footer, Pricing and Methodology. Default ON ("0" = off).
 export const GUIDE = onByDefault(() => import.meta.env.VITE_FEATURE_GUIDE);
@@ -248,6 +251,7 @@ export const DEFAULT_ON = [
   "EMAIL_LIVE",
   "RUN5_WEB",
   "TRENDING_WEEKS",
+  "RUN6_WEB",
 ];
 
 export const FLAGS = {
@@ -309,4 +313,5 @@ export const FLAGS = {
   EMAIL_LIVE,
   RUN5_WEB,
   TRENDING_WEEKS,
+  RUN6_WEB,
 };
