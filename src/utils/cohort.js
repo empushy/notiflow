@@ -48,7 +48,7 @@ export const FEW_EMAIL_DEPTH = "Fewer than 5 brands here state a % off in email.
 // "at least 6%" for a games share that counts the games offer head (run 4 item 12: a lower bound)
 export function offerPct(share, atLeast) {
   const p = pct(share);
-  return atLeast && p !== "–" ? `at least ${p}` : p;
+  return atLeast && share > 0 && p !== "0%" && p !== "–" ? `at least ${p}` : p; // "at least 0%" reads as broken
 }
 
 export function cohortPromise(v) {

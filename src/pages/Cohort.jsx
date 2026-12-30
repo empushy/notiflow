@@ -19,6 +19,7 @@ import { PageHead } from "../components/ui/PageHead";
 import { btn, card } from "../components/ui/tokens";
 import { API_URL } from "../flags.js";
 import { REPORT_LINE } from "../utils/pricingPlans.js";
+import { possessive } from "../utils/marketView.js";
 import {
   MAX_MEMBERS,
   MIN_MEMBERS,
@@ -400,7 +401,7 @@ export default function Cohort() {
       width="max-w-4xl"
       className="space-y-6"
     >
-      <PageHead kicker="Similar-brands cohort" title={q ? cohortHeadline(tracked ? v.brand?.name || q : archive ? archive.name || q : q, tracked, !!archive) : "Similar brands"} purpose={v ? cohortExplainer(tracked ? v.brand?.name || q : q, v.label) : q ? "" : "Type a rival we don't track. See similar brands we do track, and how the typical one sends."} />
+      <PageHead kicker="Similar-brands cohort" title={q && view.status !== "done" ? `Brands similar to ${q}` : q ? cohortHeadline(tracked ? v.brand?.name || q : archive ? archive.name || q : q, tracked, !!archive) : "Similar brands"} purpose={v ? cohortExplainer(tracked ? v.brand?.name || q : q, v.label) : q ? "" : "Type a rival we don't track. See similar brands we do track, and how the typical one sends."} />
 
       {!q && <CohortSearch />}
       {!q && (
@@ -415,9 +416,9 @@ export default function Cohort() {
       {view.status === "done" && tracked && (
         <p className="text-base text-slate-700">
           {v.brand?.slug ? (
-            <Link to={`/watch/${v.brand.slug}`} className={btn.link}>See {v.brand?.name || q}&apos;s own page&nbsp;→</Link>
+            <Link to={`/watch/${v.brand.slug}`} className={btn.link}>See {possessive(v.brand?.name || q)} own page&nbsp;→</Link>
           ) : (
-            <Link to={`/coverage?q=${encodeURIComponent(q)}`} className={btn.link}>See {v.brand?.name || q}&apos;s channels&nbsp;→</Link>
+            <Link to={`/coverage?q=${encodeURIComponent(q)}`} className={btn.link}>See {possessive(v.brand?.name || q)} channels&nbsp;→</Link>
           )}
         </p>
       )}

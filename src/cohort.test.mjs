@@ -136,6 +136,9 @@ test("run 4 item 12: games offer shares read 'at least', market figure next to t
   assert.equal(C.offerPct(0.064, true), "at least 6%");
   assert.equal(C.offerPct(0.064, false), C.pct(0.064));
   assert.equal(C.offerPct(null, true), C.pct(null));
+  assert.equal(C.offerPct(0, true), C.pct(0));
+  assert.match(read("./pages/Cohort.jsx"), /view\.status !== "done" \? `Brands similar to \$\{q\}`/);
+  assert.match(read("./pages/Cohort.jsx"), /possessive\(v\.brand\?\.name \|\| q\)/);
   const page = read("./pages/Cohort.jsx");
   assert.match(page, /offerPct\(push\.offers\.offer_share, push\.offers\.at_least\)/);
   assert.match(page, /offerPct\(push\.market\.offer_share, push\.market\.offer_at_least\)/);
