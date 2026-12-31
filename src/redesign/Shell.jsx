@@ -78,7 +78,7 @@ function SideLink({ to, children, small = false, onClick }) {
       onClick={onClick}
       end={to === "/dashboard"}
       className={({ isActive }) =>
-        `flex min-h-[40px] items-center rounded-lg px-3 text-sm ${small ? "text-slate-600" : "text-slate-700"} ${
+        `flex ${STRONGYES_WEB ? "min-h-[44px]" : "min-h-[40px]"} items-center rounded-lg px-3 text-sm ${small ? "text-slate-600" : "text-slate-700"} ${
           isActive ? "bg-pink-50 font-semibold text-pink-800" : "font-medium hover:bg-slate-50 hover:text-slate-950"
         }`
       }
