@@ -85,6 +85,8 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_RUN7_WEB',
   'VITE_FEATURE_TONE_MODEL',
   'VITE_FEATURE_CHECKOUT',
+  'VITE_FEATURE_STRONGYES_WEB',
+  'VITE_FEATURE_AGENCY_UI',
   // Stripe Payment Link URLs, one per plan (public buy pages, not secrets). Empty = "Request an invoice".
   'VITE_CHECKOUT_URL_WATCHLIST',
   'VITE_CHECKOUT_URL_AGENCY',

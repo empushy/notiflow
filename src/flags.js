@@ -254,6 +254,13 @@ export const TONE_MODEL = on(() => import.meta.env.VITE_FEATURE_TONE_MODEL);
 // Tone held back (run 7 bug 5): the tone mixes and chips come from LLM free-text labels mapped by word lists, not a
 // validated model, so they stay hidden while RUN7_WEB is on and TONE_MODEL is not.
 export const TONE_HELD = RUN7_WEB && !TONE_MODEL;
+// Persona run 7 "strong yes" (Kieran 31 Dec: move the no's and maybe's to strong yes's): plain-words explainer and
+// Start free on signed-out app pages, (i) tips, one website header, the push country filter, honest thin-brand and
+// not-tracked pages, a11y. Default ON ("0" = the run 7 behaviour). Only read while RUN7_WEB is on.
+export const STRONGYES_WEB = RUN7_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_STRONGYES_WEB);
+// Agency tools (Priya): client brand sets with a switcher, and an in-app white-label brief to print or save as PDF.
+// Default ON; shown only to callers the API reports as Agency (GET /web/watchlist/me plan: "agency"). "0" hides them.
+export const AGENCY_UI = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_AGENCY_UI);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -301,6 +308,8 @@ export const DEFAULT_ON = [
   "REDESIGN",
   "RUN7_WEB",
   "CHECKOUT",
+  "STRONGYES_WEB",
+  "AGENCY_UI",
 ];
 
 export const FLAGS = {
@@ -367,4 +376,6 @@ export const FLAGS = {
   RUN7_WEB,
   TONE_MODEL,
   CHECKOUT,
+  STRONGYES_WEB,
+  AGENCY_UI,
 };

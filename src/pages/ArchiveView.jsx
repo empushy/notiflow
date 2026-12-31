@@ -17,6 +17,7 @@ import { API_URL, RUN4_WEB, RUN5_WEB } from "../flags.js";
 import { CONTACT_EMAIL } from "../constants.js";
 import { archiveLines, checkBrand, fetchArchive, slugQuery } from "../utils/coverage.js";
 import { planMailto } from "../utils/pricingPlans.js";
+import { buyOr } from "../utils/checkout.js";
 import { marketName, sameMarket } from "../utils/marketList.js";
 import { TRACKED_FITNESS, possessive, slugName } from "../utils/marketView.js";
 import { fetchSimilar } from "../utils/cohort.js";
@@ -61,7 +62,7 @@ export function similarTargets(members, marketKey) {
 }
 
 export function reportHref(name) {
-  return planMailto("report", CONTACT_EMAIL, name ? `: ${name} (archive)` : "");
+  return buyOr("report", planMailto("report", CONTACT_EMAIL, name ? `: ${name} (archive)` : ""));
 }
 
 export default function ArchiveView() {

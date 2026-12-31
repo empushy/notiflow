@@ -141,3 +141,9 @@ export function checkoutAction(key, { enabled = CHECKOUT, urls = CHECKOUT_URLS, 
     ? { kind: "buy", href: url, label: CHECKOUT_PLANS[key].buy, invoiceHref }
     : { kind: "invoice", href: invoiceHref, label: INVOICE_LABEL, invoiceHref };
 }
+
+// A plan's Payment Link when its VITE_CHECKOUT_URL_<PLAN> is set, else `fallback` (a page's own tailored email, e.g. the
+// report request naming the five brands). Lets every Buy button switch to checkout with no code change.
+export function buyOr(key, fallback, urls = CHECKOUT_URLS) {
+  return urlFor(key, urls) || fallback;
+}

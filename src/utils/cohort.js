@@ -192,7 +192,8 @@ export function sameMembers(a, b) {
 
 // The EUR 400 one-off report (pricingPlans REPORT_LINE) asked for this cohort, by email.
 export function reportMailto(query, members) {
-  const names = (members || []).map((m) => m.name).join(", ");
+  // the report covers five brands (run 7 bug 47: the email listed six)
+  const names = (members || []).slice(0, 5).map((m) => m.name).join(", ");
   const subject = `NotiFlow competitor report: brands similar to ${String(query || "").trim() || "my rival"}`;
   const body = `Hello, I'd like the one-off competitor report for this cohort: ${names}.`;
   return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

@@ -11,6 +11,7 @@ import { btn } from "../components/ui/tokens";
 import { API_URL, ARCHIVE_VIEW, BRAND_PREVIEW, BULK_COVERAGE, COHORT, EMAIL_LIVE, MARKET_FALLBACK, RUN5_WEB } from "../flags.js";
 import { CONTACT_EMAIL } from "../constants.js";
 import { planMailto } from "../utils/pricingPlans.js";
+import { buyOr } from "../utils/checkout.js";
 import { useAuth0 } from "@auth0/auth0-react";
 import AskToAdd from "../components/coverage/AskToAdd";
 import SimilarBrands from "../components/cohort/SimilarBrands";
@@ -134,7 +135,7 @@ export default function Coverage() {
       </form>
 
       <div aria-live="polite" className="space-y-4">
-        {state.status === "error" && <p role="alert" className="text-base text-red-700">{state.msg}</p>}
+        {state.status === "error" && <p role="alert" className="text-base text-red-800">{state.msg}</p>}
         {state.status === "done" && a?.found && (
           <section className="rounded-2xl border border-green-200 bg-green-50 p-5 sm:p-6 space-y-3">
             <h2 className="text-xl font-semibold text-slate-900">{headline(a)}</h2>
@@ -142,7 +143,7 @@ export default function Coverage() {
             <ul className="space-y-1 text-base text-slate-900">
               {channelLines(a.brand).map((line) => (
                 <li key={line} className="flex items-center gap-2">
-                  <span aria-hidden="true" className="text-green-700">✓</span>
+                  <span aria-hidden="true" className="text-green-800">✓</span>
                   {line}
                 </li>
               ))}
@@ -207,7 +208,7 @@ export default function Coverage() {
               {ARCHIVE_VIEW && archiveHref(a) && (
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2" data-archive-links>
                   <Link to={archiveHref(a)} className={btn.cta}>See how {a.brand?.name || a.query} pushed then&nbsp;→</Link>
-                  <a href={planMailto("report", CONTACT_EMAIL, `: ${a.brand?.name || a.query} (archive)`)} className={btn.cta}>Order the €400 report on its archive&nbsp;→</a>
+                  <a href={buyOr("report", planMailto("report", CONTACT_EMAIL, `: ${a.brand?.name || a.query} (archive)`))} className={btn.cta}>Order the €400 report on its archive&nbsp;→</a>
                 </div>
               )}
               {/* Similar brands we track (API `similar`, never implying this brand is tracked). The similar-brands

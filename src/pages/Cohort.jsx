@@ -18,6 +18,7 @@ import SimilarBrands from "../components/cohort/SimilarBrands";
 import { PageHead } from "../components/ui/PageHead";
 import { btn, card } from "../components/ui/tokens";
 import { API_URL, RUN5_WEB, RUN6_WEB } from "../flags.js";
+import { buyOr } from "../utils/checkout.js";
 import { REPORT_LINE } from "../utils/pricingPlans.js";
 import { possessive } from "../utils/marketView.js";
 import {
@@ -437,7 +438,7 @@ export default function Cohort() {
         </p>
       )}
       {view.status === "loading" && <p className="text-base text-slate-600">Loading…</p>}
-      {view.status === "error" && <p role="alert" className="text-base text-red-700">{view.msg}</p>}
+      {view.status === "error" && <p role="alert" className="text-base text-red-800">{view.msg}</p>}
 
       {/* Run 3 item 1: a tracked brand gets its own page link and a cohort of similar brands, never "we don't track". */}
       {view.status === "done" && tracked && (
@@ -476,7 +477,7 @@ export default function Cohort() {
                     Saving a cohort is part of Watchlist. <Link to="/pricing" className={btn.link}>See Watchlist</Link>
                   </span>
                 )}
-                {save.status === "error" && <span role="alert" className="text-base text-red-700">Couldn&apos;t save. Please try again.</span>}
+                {save.status === "error" && <span role="alert" className="text-base text-red-800">Couldn&apos;t save. Please try again.</span>}
                 {members.length < MIN_MEMBERS && <span className="text-sm text-slate-600">A cohort needs at least {MIN_MEMBERS} brands.</span>}
               </div>
             )}
@@ -502,7 +503,7 @@ export default function Cohort() {
               <>
                 <h2 className="text-lg font-semibold text-slate-900">Competitor report for this cohort</h2>
                 <p className="text-base text-slate-700">{REPORT_LINE}</p>
-                <a href={reportMailto(q, members)} className={btn.primary}>Ask for the report</a>
+                <a href={buyOr("report", reportMailto(q, members))} className={btn.primary}>Ask for the report</a>
               </>
             )}
           </section>
