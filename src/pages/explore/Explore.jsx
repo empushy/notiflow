@@ -47,7 +47,8 @@ const tab = (on) =>
 
 export function ExploreTabs() {
   const live = useTrendLive();
-  const tabs = exploreTabs({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, TRENDING: live.trending, MENTIONS: live.mentions });
+  // run 7: the Tone tab is not listed while tone is held (/explore/tone opens the industry report)
+  const tabs = exploreTabs({ CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, TRENDING: live.trending, MENTIONS: live.mentions }).filter((t) => !(TONE_HELD && t.to === "/explore/tone"));
   const { isAuthenticated, isLoading } = useAuth0();
   // the filters (and only they) travel with the tabs that read them
   const { pathname, search } = useLocation();
