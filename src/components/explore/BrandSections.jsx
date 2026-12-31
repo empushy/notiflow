@@ -21,7 +21,7 @@ import { useStarred } from "../watch/useStarred";
 import { LoadingState } from "../ui/States";
 import { CSV_TIERS } from "../../utils/pricingPlans.js";
 import { brandMarketLine, possessive } from "../../utils/marketView.js";
-import { MARKET_FALLBACK } from "../../flags.js";
+import { MARKET_FALLBACK, TONE_HELD } from "../../flags.js";
 
 // One neutral line for a brand with no figure in the window: no threshold, no withheld wording.
 export const QUIET_BRAND = "Pick a brand with more activity in this window.";
@@ -97,7 +97,7 @@ export function BrandStrip({ meta, filters, state, scope }) {
                     ),
                   )}
                 </ul>
-                {F.tone && (
+                {!TONE_HELD && F.tone && (
                   <div>
                     <h3 className="pt-1 text-sm font-semibold text-slate-900">
                       Tone{d.tier === "paid" ? "" : " (preview: three leading families, nearest 5 points)"}
@@ -190,7 +190,7 @@ export function ExploreCompareSection({ meta, filters, brands = [], searchBrands
         <Loadable state={state}>
           {(d) => (
             <>
-              <CompareToneMix rows={d.brands || []} tier={d.tier} />
+              {TONE_HELD ? null : <CompareToneMix rows={d.brands || []} tier={d.tier} />}
               <CompareTable meta={meta} filters={filters} rows={d.brands || []} tier={d.tier} />
               {/* every-persona A: a thin brand's column reads against its market, said under the table */}
               {MARKET_FALLBACK &&
@@ -241,7 +241,7 @@ function CompareTable({ meta, filters, rows, tier }) {
     ...rows.map((r) => ({ key: r.brand.key, name: r.brand.name, icon: r.brand.icon, F: r.figures || {}, ramp: r.ramp })),
     { key: "_market", name: market.key === "all" ? "Average brand" : `Average ${market.label.toLowerCase()} brand`, F: market.figures || {}, avg: true },
   ];
-  const families = (meta?.families || []).map((f) => f.key).filter((k) => cols.some((c) => c.F.tone && c.F.tone[k] != null));
+  const families = (TONE_HELD ? [] : meta?.families || []).map((f) => f.key).filter((k) => cols.some((c) => c.F.tone && c.F.tone[k] != null));
   const cell = (c, fmt, k) => (c.F.withheld ? "–" : fmt(c.F[k]));
   return (
     <section className={`${box} overflow-x-auto`} aria-label="Brand comparison">
@@ -407,7 +407,7 @@ export function ExploreRankingsSection({ meta, filters }) {
               scope={cardScope("rankings", "tables", { filters, meta })} />
             {d.limited && <Upgrade>You see each ranking's top 3. Watchlist shows the top 10 and where your own brands sit.{CSV_EXPORT ? ` ${CSV_TIERS}` : ""}</Upgrade>}
             <div className="grid gap-4 lg:grid-cols-2">{general.map(card)}</div>
-            {tone.length > 0 && (
+            {!TONE_HELD && tone.length > 0 && (
               <>
                 <SectionHead title="Tone" note={d.limited ? "model labels; preview to the nearest 5 points" : "model labels, share of each brand's pushes"} />
                 <div className="grid gap-4 lg:grid-cols-2">{tone.map(card)}</div>

@@ -15,8 +15,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
-import { BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
-import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
+import { LoadError, BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
+import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, sureFromWeeks, validatedTriggers, vsUsual, weekSeries, yearAgoText } from "../lib.js";
+import { RUN7_WEB, TONE_HELD } from "../../flags.js";
 import { btn } from "../../components/ui/tokens";
 
 function Rate({ label, value, note, delta, spark }) {
@@ -46,10 +47,14 @@ function OffersAndTriggers({ data, label }) {
         <p className="mt-2 text-[12px] text-slate-500">{ob?.line || ""} Average brand, each brand counts once.</p>
       </Card>
       <Card title="Leading triggers" action={<Label kind="Inferred" />}>
-        {tr?.triggers?.length ? (
+        {(RUN7_WEB ? validatedTriggers(tr?.triggers) : tr?.triggers)?.length ? (
           <>
-            <HBars rows={tr.triggers.slice(0, 6)} label={label + ": share of pushes with each trigger"} />
-            <p className="mt-3 text-[12px] text-slate-500">{tr.line} Last 8 weeks.</p>
+            <HBars rows={(RUN7_WEB ? validatedTriggers(tr.triggers) : tr.triggers).slice(0, 6)} label={label + ": share of pushes with each trigger"} />
+            <p className="mt-3 text-[12px] text-slate-500">
+              {RUN7_WEB
+                ? "Read from the words of each push by NotiFlow\u2019s push model, a trained classifier checked against hand-labelled pushes. Each brand counts once. Last 8 weeks."
+                : `${tr.line} Last 8 weeks.`}
+            </p>
           </>
         ) : <p className="text-sm text-slate-600">Trigger figures for this industry are still building.</p>}
       </Card>
@@ -64,7 +69,7 @@ function PublicBrands({ k, label }) {
   const list = r.data?.brands || [];
   const view = publicBrandsView({ loading: r.loading, count: list.length });
   if (view === "loading") return <Skeleton h={160} />;
-  if (view === "locked") return <Locked title={`Brands in ${label.toLowerCase()}`} text="Sign in free to see this industry's leading tones and its brands A to Z, each with its week, busiest hour, offers and tone." />;
+  if (view === "locked") return <Locked title={`Brands in ${label.toLowerCase()}`} text={TONE_HELD ? "Sign in free to see this industry's brands A to Z, each with its week, busiest hour and offers." : "Sign in free to see this industry's leading tones and its brands A to Z, each with its week, busiest hour, offers and tone."} />;
   return (
     <section aria-labelledby="pub-brands" className="mb-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
@@ -165,17 +170,17 @@ function BrandCard({ k, b, families }) {
         <Chip status={statusWord(change, { isNew: pace.data?.status === "new" })} />
       </div>
       <Spark values={weeks.map((w) => (Number.isFinite(w.pct) ? 100 + w.pct : null))} w={220} h={36} className="mt-3 w-full" label={`${b.name}, 8 weeks`} />
-      <dl className="mt-2 grid grid-cols-3 gap-2 text-[12px]">
+      <dl className={`mt-2 grid ${TONE_HELD ? "grid-cols-2" : "grid-cols-3"} gap-2 text-[12px]`}>
         <div><dt className="text-slate-500">Busiest</dt><dd className="font-semibold tabular-nums text-slate-900">{F.withheld ? "\u2013" : hourText(F.peak_hour)}</dd></div>
         <div><dt className="text-slate-500">Offers</dt><dd className="font-semibold tabular-nums text-slate-900">{F.withheld ? "\u2013" : pct(F.offer)}</dd></div>
-        <div><dt className="text-slate-500">Tone</dt><dd className="truncate font-semibold text-slate-900">{(!F.withheld && mainTone(F.tone, families)) || "\u2013"}</dd></div>
+        {TONE_HELD ? null : <div><dt className="text-slate-500">Tone</dt><dd className="truncate font-semibold text-slate-900">{(!F.withheld && mainTone(F.tone, families)) || "\u2013"}</dd></div>}
       </dl>
     </Link>
   );
 }
 
 function SignedIn({ k, families }) {
-  const tone = useGet(`/web/explore/tone?sector=${k}`, { auth: true });
+  const tone = useGet(`/web/explore/tone?sector=${k}`, { auth: true, skip: TONE_HELD });
   const rank = useGet(`/web/explore/rankings?market=${k}`, { auth: true });
   const brands = Object.entries(rank.data?.brands || {}).filter(([, b]) => !b.market || b.market === k).sort((a, b) => a[1].name.localeCompare(b[1].name)).slice(0, 12);
   // /web/explore/tone: live.families [{key, share}] (free: top families, shares to the nearest 5 points)
@@ -183,6 +188,7 @@ function SignedIn({ k, families }) {
   const mx = Math.max(0.0001, ...rows.map((r) => r[1]));
   return (
     <>
+      {TONE_HELD ? null : (
       <Card className="mb-4" title="Leading tones" action={<Label kind="Inferred" />}>
         {tone.loading ? <Skeleton h={120} /> : rows.length ? (
           <ul className="space-y-2">
@@ -196,9 +202,10 @@ function SignedIn({ k, families }) {
           </ul>
         ) : <p className="text-sm text-slate-600">Tone figures for this industry are still building.</p>}
       </Card>
+      )}
       <section aria-labelledby="ind-brands">
         <h2 id="ind-brands" className="mb-3 text-lg font-semibold text-slate-900">Brands, A to Z</h2>
-        {rank.loading ? <Skeleton h={160} /> : brands.length ? (
+        {RUN7_WEB && rank.error ? <LoadError r={rank} /> : rank.loading ? <Skeleton h={160} /> : brands.length ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {brands.map(([key, b]) => <BrandCard key={key} k={key} b={b} families={families} />)}
           </div>
@@ -258,7 +265,10 @@ export default function Industries() {
   const tiles = ov.data?.tiles || {};
   const weeks = (m?.trend_52w || []);
   const hasYear = weeks.filter((w) => Number.isFinite(w.index)).length >= 26;
-  const sure = live ? (hasYear ? "high" : "medium") : "low";
+  // Run 7 (bug 3, DE-2): "how sure" came from whether /when answered, so a 429 read "How sure we are: low". It now
+  // comes from the weekly series only, and is left out until that has loaded.
+  const sure = RUN7_WEB ? (ov.data ? sureFromWeeks(weeks) : "") : live ? (hasYear ? "high" : "medium") : "low";
+  const failed = RUN7_WEB ? [ov, when, meta].find((r) => r.error) : null;
   const dataTo = meta.data?.data_to;
   const ind = useIndustryData(k);
   const K = sameWindowKpis(ind.data?.kpis, m, dataTo);     // same window as the Dashboard tiles (live bug 31 Dec)
@@ -273,7 +283,7 @@ export default function Industries() {
   return (
     <Shell
       title={label}
-      subtitle={`Industry report · last 8 weeks${dataTo ? ` to ${shortDate(dataTo)}` : ""} · How sure we are: ${sure}`}
+      subtitle={`Industry report · last 8 weeks${dataTo ? ` to ${shortDate(dataTo)}` : ""}${sure ? ` · How sure we are: ${sure}` : ""}`}
       industry={industry}
       meta={{ title: `${label} notifications`, path: `/industries/${k}` }}
       actions={<Link to={`/explore?market=${k}`} className={btn.secondary}>Open in Explore</Link>}
@@ -300,6 +310,7 @@ export default function Industries() {
         </nav>
 
         <div className="min-w-0">
+          {failed ? <LoadError r={failed} className="mb-4" /> : null}
           <section aria-label="Summary rates" className="mb-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
             {ov.loading || when.loading ? [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} h={96} />) : (
               <>

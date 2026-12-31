@@ -16,7 +16,7 @@
 // and the brand overlay show a lock and a sign-up sheet (components/explore/SignUpGate.jsx); the API answers 401.
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import AppShell from "../../components/layout/AppShell";
 import ChannelSwitch from "../../components/explore/ChannelSwitch";
@@ -26,7 +26,7 @@ import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../..
 import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExplore } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
-import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS, SEARCH_COVERAGE } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS, SEARCH_COVERAGE, TONE_HELD } from "../../flags.js";
 import useTrendLive from "../../components/explore/useTrendLive";
 import { EXPLORE_TABS, MAIN_NAV, exploreTabs, withKeptFilters } from "../../nav.js";
 import {
@@ -287,6 +287,7 @@ export function ExploreWhen() {
 }
 
 export function ExploreTone() {
+  if (TONE_HELD) return <Navigate to="/industries" replace />;
   return <FilteredExplore path="/explore/tone" title="Explore: tone" Section={ExploreToneSection} tab="tone" account="tone" />;
 }
 

@@ -15,10 +15,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
-import { Card, Label, Locked, PushCard, Skeleton, useGet, useTags } from "../ui.jsx";
+import { Card, Label, LoadError, Locked, PushCard, Skeleton, useGet, useTags } from "../ui.jsx";
 import { tagRows } from "../lib.js";
 import { cleanPushes } from "../../utils/starred";
-import { API_URL } from "../../flags.js";
+import { API_URL, RUN7_WEB } from "../../flags.js";
 import { btn } from "../../components/ui/tokens";
 
 const TIMES = [
@@ -43,14 +43,25 @@ function Toggle({ on, onClick, children }) {
 
 function useSearch(q, type, industryKey) {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
-  const [state, setState] = useState({ idle: true });
+  const [state, setStateRaw] = useState({ idle: true });
+  // Run 7 (bug 11): fast channel clicks let an older, slower answer overwrite the newer one ("Web push" chip over
+  // mobile cards). Each run aborts the previous request and only the newest run may set state.
+  const seq = React.useRef(0);
+  const ctl = React.useRef(null);
   const run = React.useCallback(async () => {
     if (!q || !isAuthenticated) return;
+    const mine = ++seq.current;
+    if (RUN7_WEB) {
+      ctl.current?.abort();
+      ctl.current = typeof AbortController !== "undefined" ? new AbortController() : null;
+    }
+    const signal = RUN7_WEB ? ctl.current?.signal : undefined;
+    const setState = (v) => (!RUN7_WEB || mine === seq.current) && setStateRaw(v);
     setState({ loading: true });
     try {
       const token = await getAccessTokenSilently();
       const np = new URLSearchParams({ q, limit: "48", industry: industryKey || "all", channel: CHANNEL_KEY[type] || "all" });
-      const nr = await fetch(`${API_URL}/web/redesign/notifications/search?${np}`, { headers: { Authorization: `Bearer ${token}` } });
+      const nr = await fetch(`${API_URL}/web/redesign/notifications/search?${np}`, { headers: { Authorization: `Bearer ${token}` }, signal });
       if (nr.ok) {
         const nj = await nr.json();
         const rows = (nj.results || []).flatMap((n) => (n.channel === "email" ? [n] : cleanPushes([n])));
@@ -63,12 +74,13 @@ function useSearch(q, type, industryKey) {
       }
       const p = new URLSearchParams({ q: q.startsWith('"') || /[*?]/.test(q) ? q : `"${q}"`, limit: "48" });
       if (type) p.set("type", type);
-      const r = await fetch(`${API_URL}/web/notification-text?${p}`, { headers: { Authorization: `Bearer ${token}` } });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const r = await fetch(`${API_URL}/web/notification-text?${p}`, { headers: { Authorization: `Bearer ${token}` }, signal });
+      if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
       const j = await r.json();
       const rows = cleanPushes(j.data || []).map((n) => ({ id: n.id, brand: n.appName || n.brand, text: n.text || n.message, posted: n.posted, icon: n.icon }));
       setState({ rows });
     } catch (e) {
+      if (e?.name === "AbortError") return;
       setState({ error: e });
     }
   }, [q, type, industryKey, isAuthenticated, getAccessTokenSilently]);
@@ -181,7 +193,7 @@ function csv(rows, tags) {
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = [["brand", "time_utc", "text", "offer_inferred", "trigger_inferred"].join(",")];
   for (const n of rows) {
-    const t = tagRows(tags[n.id]) || {};
+    const t = tagRows(tags[n.id], { validated: RUN7_WEB }) || {};
     lines.push([n.brand, n.posted, n.text || n.subject, t.offer || "", t.trigger || ""].map(esc).join(","));
   }
   const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
@@ -301,7 +313,9 @@ export default function Notifications() {
           ) : null}
           {q && !isAuthenticated ? (
             <Locked title="Search every notification" text="Sign in free to search the words and emoji brands used in the last 90 days." />
-          ) : loading ? (
+          ) : RUN7_WEB && !openBoard && (q ? search.error : latest.error) ? (
+            <LoadError r={q ? { error: search.error } : latest} />
+          ) : loading || (RUN7_WEB && !q && !openBoard && !latest.data && !latest.skipped) ? (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} h={170} />)}</div>
           ) : shown.length ? (
             <>

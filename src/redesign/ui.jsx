@@ -4,9 +4,10 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL } from "../flags.js";
+import { API_URL, RUN7_WEB } from "../flags.js";
+import { errorText, getJSON } from "./fetcher.js";
 import { btn } from "../components/ui/tokens";
-import { DAYS, HEAT_RAMP, STATUS_TONE, dualPaths, heatLevels, pct, shortDate, sparkPath, tagRows, timeOf } from "./lib.js";
+import { DAYS, HEAT_RAMP, STATUS_TONE, dualPaths, heatLevels, pct, shortDate, sparkPath, tagRows, tidyJoin, timeOf } from "./lib.js";
 
 export const cardCls = "rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_6px_24px_rgba(15,23,42,0.06)]";
 
@@ -123,7 +124,7 @@ export function BrandMark({ src, name, size = 32 }) {
 // A rendered notification (lock-screen frame) with the model's Offer / Trigger rows, labelled Inferred.
 // `save`: optional node (the "+ Save" control) shown under the frame.
 export function PushCard({ n, tags, save }) {
-  const t = tags ? tagRows(tags) : null;
+  const t = tags ? tagRows(tags, { validated: RUN7_WEB }) : null;
   if (n?.channel === "email") return <SubjectCard n={n} save={save} />;
   return (
     <article className={`${cardCls} !p-4 flex flex-col gap-3`}>
@@ -135,7 +136,7 @@ export function PushCard({ n, tags, save }) {
               <b className="truncate font-semibold text-slate-900">{n.brand}</b>
               <span className="flex-none tabular-nums text-slate-500">{timeOf(n.posted)}</span>
             </p>
-            <p className="mt-0.5 line-clamp-3 text-sm text-slate-800">{n.text}</p>
+            <p className="mt-0.5 line-clamp-3 text-sm text-slate-800">{RUN7_WEB ? tidyJoin(n.text) : n.text}</p>
           </div>
         </div>
       </div>
@@ -143,7 +144,8 @@ export function PushCard({ n, tags, save }) {
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
           <dt className="text-slate-500">Trigger</dt><dd className="font-medium text-slate-800">{t.trigger}</dd>
           <dt className="text-slate-500">Offer</dt><dd className="font-medium text-slate-800">{t.offer}</dd>
-          <dt className="sr-only">Source</dt><dd className="col-span-2"><Label kind="Inferred" /></dd>
+          <dt className="sr-only">Source</dt>
+          <dd className="col-span-2 flex flex-wrap items-center gap-2"><Label kind="Inferred" />{RUN7_WEB ? <span className="text-[11px] text-slate-500">NotiFlow push model</span> : null}</dd>
         </dl>
       ) : null}
       {save ? <div className="mt-auto">{save}</div> : null}
@@ -331,7 +333,65 @@ export function Skeleton({ h = 120 }) {
 }
 
 // GET `${API_URL}${path}` (JSON). auth: send the Auth0 token when signed in. skip: don't fetch.
-export function useGet(path, { auth = false, skip = false } = {}) {
+// RUN7_WEB: every call sends the token when signed in (per-user API limits, not the office address), identical calls
+// share one request (fetcher.js), and a 429 waits for Retry-After and tries again; if it is still limited the state
+// carries `error.status === 429` and the hook tries once more by itself after the wait. `retry()` reloads.
+export function useGet(path, opts = {}) {
+  return RUN7_WEB ? useGetShared(path, opts) : useGetOld(path, opts);
+}
+
+function useGetShared(path, { auth = true, skip = false } = {}) {
+  const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
+  const [state, setState] = useState({ loading: !skip });
+  const [nonce, setNonce] = useState(0);
+  useEffect(() => {
+    if (skip || !path) {
+      setState({ skipped: true });
+      return undefined;
+    }
+    if (isLoading) return undefined;
+    let live = true;
+    let timer = null;
+    setState((s) => (s.data && s.path === path ? { ...s, loading: true } : { loading: true, path }));
+    (async () => {
+      let token = "";
+      if (auth && isAuthenticated) {
+        try {
+          token = await getAccessTokenSilently();
+        } catch {
+          token = "";
+        }
+      }
+      return getJSON(API_URL, path, { token, fresh: nonce > 0 });
+    })().then(
+      (data) => live && setState({ data, path }),
+      (error) => {
+        if (!live) return;
+        setState({ error, path });
+        if (error?.status === 429 && nonce < 2) timer = setTimeout(() => live && setNonce((n) => n + 1), (error.retryAfter || 5) * 1000);
+      },
+    );
+    return () => {
+      live = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [path, auth, skip, isAuthenticated, isLoading, getAccessTokenSilently, nonce]);
+  return { ...state, retry: () => setNonce((n) => n + 1) };
+}
+
+// A failed load, in words that never read as data: busy (429, retrying by itself) or couldn't load, with a Retry.
+export function LoadError({ r, className = "" }) {
+  if (!r?.error) return null;
+  const busy = r.error.status === 429;
+  return (
+    <div role="status" className={`flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 ${className}`}>
+      <span>{errorText(r.error)}</span>
+      {r.retry && !busy ? <button type="button" onClick={r.retry} className="font-semibold text-pink-800 underline underline-offset-2">Try again</button> : null}
+    </div>
+  );
+}
+
+function useGetOld(path, { auth = false, skip = false } = {}) {
   const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
   const [state, setState] = useState({ loading: !skip });
   useEffect(() => {
@@ -376,7 +436,95 @@ export function useGet(path, { auth = false, skip = false } = {}) {
 
 // Offer / trigger labels for a few pushes from the deployed push tagger (POST /web/tools/tag). One at a time, at most
 // `max`; a push the model can't answer (warming, busy, off) simply has no tag rows.
+// RUN7_WEB: one POST /web/tools/tag/batch for the whole list (up to 48, so filters and the CSV see every card), with
+// the token when signed in, and answers kept per text for the visit; an API without the batch route (404) falls back
+// to the one-at-a-time calls.
 export function useTags(pushes, max = 6) {
+  return RUN7_WEB ? useTagsBatch(pushes, Math.max(max, 48)) : useTagsOne(pushes, max);
+}
+
+const tagMemo = new Map();
+let batchMissing = false;
+const tagOf = (j) => (j?.labels ? { ...j.labels, offer_text: (j.spans || []).find((s) => s?.label === "discount")?.text || "" } : null);
+
+function useTagsBatch(pushes, max) {
+  const { isAuthenticated, getAccessTokenSilently } = useAuth0();
+  const [tags, setTags] = useState({});
+  const list = (pushes || []).slice(0, max);
+  const key = list.map((p) => p.id).join(",");
+  useEffect(() => {
+    let live = true;
+    const text = (p) => String(p.text || "").slice(0, 300);
+    const known = {};
+    const todo = [];
+    for (const p of list) {
+      const hit = tagMemo.get(text(p));
+      if (hit) known[p.id] = hit;
+      else todo.push(p);
+    }
+    setTags(known);
+    if (!todo.length) return undefined;
+    (async () => {
+      if (!batchMissing) {
+        const headers = { "Content-Type": "application/json" };
+        if (isAuthenticated) {
+          try {
+            headers.Authorization = `Bearer ${await getAccessTokenSilently()}`;
+          } catch {
+            /* address limit */
+          }
+        }
+        try {
+          const r = await fetch(`${API_URL}/web/tools/tag/batch`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ items: todo.map((p) => ({ id: String(p.id), title: "", body: text(p) })) }),
+          });
+          if (r.status === 404) batchMissing = true;
+          else if (r.ok) {
+            const j = await r.json();
+            const got = {};
+            for (const p of todo) {
+              const t = tagOf(j?.results?.[String(p.id)]);
+              if (t) {
+                tagMemo.set(text(p), t);
+                got[p.id] = t;
+              }
+            }
+            if (tagMemo.size > 2000) tagMemo.clear();
+            if (live) setTags((cur) => ({ ...cur, ...got }));
+            return;
+          } else return;
+        } catch {
+          return;
+        }
+      }
+      for (const p of todo.slice(0, 12)) {
+        if (!live) return;
+        try {
+          const r = await fetch(`${API_URL}/web/tools/tag`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: "", body: text(p) }),
+          });
+          if (!r.ok) continue;
+          const t = tagOf(await r.json());
+          if (t) tagMemo.set(text(p), t);
+          if (live && t) setTags((cur) => ({ ...cur, [p.id]: t }));
+        } catch {
+          /* no tags */
+        }
+      }
+    })();
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, isAuthenticated]);
+  return tags;
+}
+
+function useTagsOne(pushes, max = 6) {
   const [tags, setTags] = useState({});
   const key = (pushes || []).slice(0, max).map((p) => p.id).join(",");
   useEffect(() => {

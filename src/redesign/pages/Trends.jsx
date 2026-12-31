@@ -5,12 +5,13 @@
 // is the New segment.
 // 12 months per card (/web/redesign/trends/series, one call for the cards shown): a term whose history supports it
 // gets its last 52 weeks; any other keeps its 8-week line, labelled as such.
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import Shell, { useIndustry } from "../Shell.jsx";
-import { Card, Chip, Label, Skeleton, Spark, useGet } from "../ui.jsx";
-import { growthText, noveltyReady, shortDate } from "../lib.js";
+import { Card, Chip, Label, LoadError, Locked, Skeleton, Spark, useGet } from "../ui.jsx";
+import { filterOptions, growthText, noveltyReady, shortDate } from "../lib.js";
+import { RUN7_WEB } from "../../flags.js";
 import { btn } from "../../components/ui/tokens";
 
 const SEGMENTS = [
@@ -80,8 +81,16 @@ export default function Trends() {
   const tr = useGet(`/web/explore/trending?tab=trending${q ? `&${q}` : ""}`);
   const nov = useGet(`/web/explore/trending?tab=new${q ? `&${q}` : ""}`);
   const showNovel = noveltyReady(nov.data);
-  const filters = tr.data?.filters || {};
+  // Run 7 (bug 2): the filter lists come from the last good answer, so a failed or locked view never empties the
+  // selects (they snapped back while the URL kept ?market=FR). Only countries the build has are offered.
+  const [lastFilters, setLastFilters] = useState(null);
+  useEffect(() => {
+    if (tr.data?.filters) setLastFilters(tr.data.filters);
+  }, [tr.data]);
+  const filters = (RUN7_WEB ? tr.data?.filters || lastFilters : tr.data?.filters) || {};
+  const opts = RUN7_WEB ? filterOptions(filters, f) : null;
   const sectors = filters.sectors || [];
+  const locked = RUN7_WEB && (tr.error?.status === 401 || tr.error?.status === 403);
   const segments = SEGMENTS.filter((s) => !s.novelty || showNovel);
   const items = useMemo(() => {
     const all = [...(showNovel ? nov.data.items : []), ...(tr.data?.items || [])];
@@ -103,10 +112,21 @@ export default function Trends() {
     >
       <Card className="mb-5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Select label="Industry" value={f.sector} onChange={(v) => set("sector", v)} options={[{ key: "all", label: "All industries" }, ...sectors]} />
-          <Select label="Country" value={f.market} onChange={(v) => set("market", v)} options={[{ key: "all", label: "All countries" }, ...(filters.markets || [])]} />
-          <Select label="Period" value={f.window} onChange={(v) => set("window", v)} options={(filters.windows || [{ key: "week" }]).map((w) => ({ key: w.key, label: w.key === "week" ? "Last week" : "Last 14 days" }))} />
-          <Select label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={(filters.channels || ["all"]).map((c) => ({ key: c, label: { all: "All channels", mobile: "Mobile push", web: "Web push", email: "Email" }[c] || c }))} />
+          {opts ? (
+            <>
+              <Select label="Industry" value={f.sector} onChange={(v) => set("sector", v)} options={opts.sector} />
+              <Select label="Country" value={f.market} onChange={(v) => set("market", v)} options={opts.market} />
+              <Select label="Period" value={f.window} onChange={(v) => set("window", v)} options={opts.window} />
+              <Select label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={opts.channel} />
+            </>
+          ) : (
+            <>
+              <Select label="Industry" value={f.sector} onChange={(v) => set("sector", v)} options={[{ key: "all", label: "All industries" }, ...sectors]} />
+              <Select label="Country" value={f.market} onChange={(v) => set("market", v)} options={[{ key: "all", label: "All countries" }, ...(filters.markets || [])]} />
+              <Select label="Period" value={f.window} onChange={(v) => set("window", v)} options={(filters.windows || [{ key: "week" }]).map((w) => ({ key: w.key, label: w.key === "week" ? "Last week" : "Last 14 days" }))} />
+              <Select label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={(filters.channels || ["all"]).map((c) => ({ key: c, label: { all: "All channels", mobile: "Mobile push", web: "Web push", email: "Email" }[c] || c }))} />
+            </>
+          )}
         </div>
         <div className="mt-4 inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Show">
           {segments.map((s) => (
@@ -135,7 +155,11 @@ export default function Trends() {
         </section>
       ) : null}
 
-      {tr.loading ? (
+      {locked ? (
+        <Locked title="Filter Trends with a free account" text="Signed out, Trends shows this week across every industry and country. Sign in free to filter by country, period and channel." />
+      ) : RUN7_WEB && tr.error ? (
+        <LoadError r={tr} />
+      ) : tr.loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} h={220} />)}</div>
       ) : items.length ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

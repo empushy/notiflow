@@ -160,9 +160,14 @@ export function publicBrandsView({ loading, count }) {
 // industry figures are used only when they come from the same window as the explore build (same data_to) and agree
 // with its offer and emoji shares to the whole point shown; otherwise the tiles use the explore figures, without a
 // year-ago delta, so one page never shows two numbers for one measure.
+// Run 7 (bug 14, the 38 vs 34 root cause): the build's 8-week tile was one pooled share over brands with 10+ pushes,
+// while its weekly series averaged brands with 3+ pushes each week. The API (RUN7_ENABLED) now serves the tile as the
+// mean of the weeks it serves (`window.basis: "mean_of_weeks"`), so tile, sparkline and weekly chart agree; such a
+// window is used as it is (the explore overview still pools, so it is not compared).
 export function sameWindowKpis(K, market, dataTo) {
   if (!K?.window) return null;
   if (dataTo && K.window.to && K.window.to !== dataTo) return null;
+  if (K.window.basis === "mean_of_weeks") return K;
   for (const k of ["offer", "emoji"]) {
     const a = K.window[k], b = market?.[k];
     if (Number.isFinite(a) && Number.isFinite(b) && Math.round(a * 100) !== Math.round(b * 100)) return null;
@@ -179,8 +184,31 @@ export function industryState(key, list, all, loading) {
   return (all || []).some((m) => m.key === key) ? "building" : "unknown";
 }
 
+// Triggers of the push tagger that passed a check against hand-labelled pushes (tagger v3 held-out 300 and the
+// 10 Dec top-up: urgency, social proof, reward, personalised). Curiosity and seasonal did not pass, so with
+// `validated` they are not shown (run 7 bug 5).
+export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward", "personalised"];
+export function validatedTriggers(rows) {
+  return (rows || []).filter((r) => r && VALIDATED_TRIGGERS.includes(r.key));
+}
+
+// Summary findings beside the KPI tiles: when the tiles are the mean of the weeks (run 7), the build's pooled
+// offer / emoji sentences would show a second figure for the same measure, so they give way to the tiles; tone
+// sentences go while tone is held.
+export function findingsBeside(finds, K, { toneHeld = false } = {}) {
+  const mean = K?.window?.basis === "mean_of_weeks";
+  return (finds || []).filter((f) => !(mean && (f.kind === "offers" || f.kind === "wording")) && !(toneHeld && f.kind === "tone"));
+}
+
+// How sure, from the data only (never from whether a call succeeded): three quarters of a year of weekly points -> high (run 7 bug 16: 27 of 52 was "high"), 8+ -> medium.
+export function sureFromWeeks(weeks) {
+  const n = (weeks || []).filter((w) => Number.isFinite(w?.index)).length;
+  if (n >= 39) return "high";
+  return n >= 8 ? "medium" : "low";
+}
+
 // Push tagger labels (POST /web/tools/tag, the deployed model) -> the card's Offer and Trigger rows. Inferred.
-export function tagRows(labels) {
+export function tagRows(labels, { validated = false } = {}) {
   if (!labels || typeof labels !== "object") return null;
   // offer_type is the string "none" when the model finds no offer, so it never counts as an offer on its own.
   // With an offer but no % named: the offer's own words (offer_text, from the model's discount span) or its kind.
@@ -190,8 +218,8 @@ export function tagRows(labels) {
   else if (labels.promo_code) offer = "Code";
   else if (labels.discount) offer = offerWords(labels.offer_text) || OFFER_KIND[labels.offer_type] || "Discount";
   const TRIG = [["urgency", "Urgency"], ["curiosity", "Curiosity"], ["social_proof", "Social proof"], ["reward", "Reward"], ["personalised", "Personal"]];
-  const trig = TRIG.filter(([k]) => labels[k]).map(([, l]) => l);
-  if (Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");
+  const trig = TRIG.filter(([k]) => labels[k] && (!validated || VALIDATED_TRIGGERS.includes(k))).map(([, l]) => l);
+  if (!validated && Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");
   return { offer, trigger: trig.length ? trig.slice(0, 2).join(", ") : "None" };
 }
 
@@ -365,4 +393,37 @@ export function dualPaths(a, b, w = 640, h = 160, pad = 10) {
 export function momentRow(m, key) {
   const rows = m?.industries || [];
   return rows.find((r) => r.key === key) || rows[0] || null;
+}
+
+// Run 7 (bug 2): the Trends selects from the API's filters block. Countries: only those the build has (available is
+// not false); the value in the URL is always one of the options, so the select and the URL never disagree.
+const CHANNEL_LABEL = { all: "All channels", mobile: "Mobile push", web: "Web push", email: "Email" };
+export function filterOptions(filters, current = {}) {
+  const fl = filters || {};
+  const keep = (list, value, label) => (value && value !== "all" && !list.some((o) => o.key === value) ? [...list, { key: value, label: label(value) }] : list);
+  const sector = keep([{ key: "all", label: "All industries" }, ...(fl.sectors || []).map((x) => ({ key: x.key, label: x.label || x.key }))], current.sector, (v) => v.charAt(0).toUpperCase() + v.slice(1));
+  const countries = (fl.markets || []).filter((m) => m && m.available !== false).map((m) => ({ key: m.key, label: m.label || m.key }));
+  const market = keep([{ key: "all", label: "All countries" }, ...countries], current.market, (v) => ((fl.markets || []).find((m) => m.key === v) || {}).label || v);
+  const window = (fl.windows?.length ? fl.windows : [{ key: "week" }]).map((w) => ({ key: w.key, label: w.key === "week" ? "Last week" : w.key === "day" ? "Last 14 days" : w.key }));
+  const channel = keep((fl.channels?.length ? fl.channels : ["all"]).map((c) => ({ key: c, label: CHANNEL_LABEL[c] || c })), current.channel, (v) => CHANNEL_LABEL[v] || v);
+  return { sector, market, window: keep(window, current.window, (v) => v), channel };
+}
+
+// Run 7 (bug 6): /brands/rte showed the RTE News header with empty panels because every panel asked for "rte". The
+// coverage answer names the tracked brand (brand.key, else brand.slug; the API resolves aliases), so an alias opens the
+// tracked brand's own URL. "" when the URL is already the tracked brand's (or nothing is known yet), and never when
+// the explore list itself knows the URL's key (`ex`: /web/explore/brands?key=).
+export function canonicalSlug(slug, cov, ex) {
+  if ((ex?.brands || []).some((x) => x?.key === slug)) return "";
+  const b = cov?.found ? cov.brand : null;
+  const key = String(b?.key || b?.slug || "").trim().toLowerCase();
+  if (!key || !/^[a-z0-9][a-z0-9._-]*$/.test(key)) return "";
+  return key === String(slug || "").trim().toLowerCase() ? "" : key;
+}
+
+// Run 7 (bug 27, twice failed): the collector joins title + ". " + body unless the title ends in ".", so
+// "Last chance!" + body reads "Last chance!. ...". The API tidies it (RUN7_ENABLED); this keeps the cards right
+// against an API without that fix. Only a dot straight after ! ? … or : (a closing quote may sit between) goes.
+export function tidyJoin(text) {
+  return String(text ?? "").replace(/([!?\u2026:]["'\u201d\u2019)]?)\.(\s|$)/g, "$1$2");
 }

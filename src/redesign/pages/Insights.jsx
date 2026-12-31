@@ -14,6 +14,7 @@ import { Link } from "react-router-dom";
 import WebShell from "../WebShell.jsx";
 import { Spark, useGet } from "../ui.jsx";
 import { shortDate } from "../lib.js";
+import { TONE_HELD } from "../../flags.js";
 import { btn } from "../../components/ui/tokens";
 
 const CATS = ["All", "Timing", "Words", "Offers", "Moments", "Industries"];
@@ -74,7 +75,7 @@ function useFindings() {
     const seen = new Set();
     const out = [];
     for (const st of [a, b, c]) {
-      for (const f of st.data?.findings || []) {
+      for (const f of (st.data?.findings || []).filter((x) => !(TONE_HELD && x.kind === "tone"))) {
         if (seen.has(f.text)) continue;
         seen.add(f.text);
         const shares = findingShares(f.text);

@@ -17,9 +17,10 @@ import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
-import { BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useIndustryData, useTags } from "../ui.jsx";
+import { LoadError, BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useIndustryData, useTags } from "../ui.jsx";
 import { BeforeAfter } from "../brandViz.jsx";
-import { dayName, daysUntil, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
+import { dayName, daysUntil, findingsBeside, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
+import { RUN7_WEB, TONE_HELD } from "../../flags.js";
 import { useStarred } from "../../components/watch/useStarred";
 import { brandSlug } from "../../nav.js";
 import { btn } from "../../components/ui/tokens";
@@ -60,9 +61,11 @@ function BrandSummary({ names }) {
   );
 }
 
-function Insights({ overview, market, label, followed = [] }) {
+function Insights({ overview, market, label, followed = [], K = null }) {
   if (overview.loading) return <div className="grid gap-4 lg:grid-cols-2"><Skeleton h={220} /><Skeleton h={220} /></div>;
-  const finds = (overview.data?.findings || []).filter((f) => !f.market || f.market === market?.key);
+  if (RUN7_WEB && overview.error) return <LoadError r={overview} />;
+  const all = (overview.data?.findings || []).filter((f) => !f.market || f.market === market?.key);
+  const finds = RUN7_WEB ? findingsBeside(all, K, { toneHeld: TONE_HELD }) : all;
   const weeks = (market?.weekly_index || []).filter((w) => Number.isFinite(w.index));
   const last = latestIndex(weeks);
   const ch = last ? vsUsual(last.index) : null;
@@ -133,7 +136,7 @@ function BrandRow({ name, families }) {
       <td className={`py-2.5 pr-3 text-right tabular-nums font-semibold ${toneOf(change)}`}>{change == null ? "\u2013" : signed(change)}</td>
       <td className="py-2.5 pr-3 whitespace-nowrap tabular-nums">{busy ? `${dayName(busy.weekday)} ${hourText(busy.hour)}` : "\u2013"}</td>
       <td className="py-2.5 pr-3 text-right tabular-nums">{F.withheld ? "\u2013" : pct(F.offer)}</td>
-      <td className="py-2.5 pr-3">{(!F.withheld && mainTone(F.tone, families)) || "\u2013"}</td>
+      {TONE_HELD ? null : <td className="py-2.5 pr-3">{(!F.withheld && mainTone(F.tone, families)) || "\u2013"}</td>}
       <td className="py-2.5"><Chip status={status} /></td>
     </tr>
   );
@@ -144,7 +147,7 @@ function YourBrands({ families }) {
   const starred = useStarred();
   if (isLoading) return <Skeleton h={180} />;
   if (!isAuthenticated)
-    return <Locked title="Follow your rivals here" text="Sign in free and star up to three brands: each gets its week against its usual, offer share, main tone and a status." />;
+    return <Locked title="Follow your rivals here" text={`Sign in free and star up to three brands: each gets its week against its usual, offer share${TONE_HELD ? "" : ", main tone"} and a status.`} />;
   if (starred.loading) return <Skeleton h={180} />;
   const list = starred.brands || [];
   if (!list.length)
@@ -163,7 +166,7 @@ function YourBrands({ families }) {
             <th className="pb-2 pr-3 text-right font-semibold">vs usual</th>
             <th className="pb-2 pr-3 font-semibold">Busiest</th>
             <th className="pb-2 pr-3 text-right font-semibold">Offers</th>
-            <th className="pb-2 pr-3 font-semibold">Main tone</th>
+            {TONE_HELD ? null : <th className="pb-2 pr-3 font-semibold">Main tone</th>}
             <th className="pb-2 font-semibold">Status</th>
           </tr>
         </thead>
@@ -292,7 +295,7 @@ export default function Dashboard() {
           <h2 id="ins" className="text-lg font-semibold text-slate-900">Insights for you</h2>
           <Link to="/insights" className={btn.link}>All insights</Link>
         </div>
-        <Insights overview={overview} market={market} label={label} followed={followed} />
+        <Insights overview={overview} market={market} label={label} followed={followed} K={K} />
       </section>
 
       <section aria-label="Key figures" className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -313,7 +316,7 @@ export default function Dashboard() {
           <YourBrands families={meta.data?.families || []} />
         </Card>
         <Card title={`When ${label.toLowerCase()} sends`} labelledBy="when" action={<Label kind="Observed" />}>
-          {when.loading ? <Skeleton h={170} /> : live?.heat ? (
+          {RUN7_WEB && when.error ? <LoadError r={when} /> : when.loading ? <Skeleton h={170} /> : live?.heat ? (
             <>
               <Heatmap heat={live.heat} label={`${label}: share of pushes by hour and weekday`} />
               {live.busiest ? (

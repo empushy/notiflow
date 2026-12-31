@@ -10,18 +10,26 @@
 // - Signed out: the industry's timing (/web/explore/when?sector=) and a sign-in panel; brand figures are an account
 //   feature (decision 36).
 // No tone label per push: there is no deployed tone classifier, and rules or a runtime LLM are not allowed.
-import React, { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
-import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, cardCls, useGet, useTags } from "../ui.jsx";
+import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, LoadError, Locked, PushCard, Skeleton, Spark, cardCls, useGet, useTags } from "../ui.jsx";
 import { BeforeAfter, CurveCompare, LevelHeatmap, OffersCalendar, PeerStat } from "../brandViz.jsx";
-import { dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord } from "../lib.js";
+import { canonicalSlug, dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord } from "../lib.js";
+import { RUN7_WEB, TONE_HELD } from "../../flags.js";
 import StarButton from "../../components/watch/StarButton";
 import { btn } from "../../components/ui/tokens";
 
 const TABS = ["Overview", "Timing", "Offers", "Tone & triggers", "Notifications"];
+// Run 7 (bug 22): the tabs did nothing. Signed in they are now links to their sections on this one page.
+const SECTIONS = [
+  { id: "bp-overview", label: "Overview" },
+  { id: "bp-timing", label: "Timing" },
+  { id: "bp-offers", label: "Offers" },
+  { id: "bp-recent", label: "Notifications" },
+];
 
 function Switcher() {
   const [open, setOpen] = useState(false);
@@ -152,6 +160,7 @@ function SignedInPanels({ slug, name, families, industryLabel }) {
   const pair = pairQ.data?.pair;
   return (
     <>
+      <div id="bp-overview" className="scroll-mt-24" />
       <SummaryCard prof={P} pair={pair} name={name} />
 
       <div className="mb-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -170,7 +179,8 @@ function SignedInPanels({ slug, name, families, industryLabel }) {
         <Label kind="Observed" />
       </p>
 
-      <Card className="mb-4" title={`When ${name} sends, against ${indLow}`} action={<Label kind="Observed" />}>
+      {RUN7_WEB && !t.levels && P.withheld !== "not_built_yet" ? null : (
+      <Card className="mb-4 scroll-mt-24" labelledBy="bp-timing-h" title={<span id="bp-timing">{`When ${name} sends, against ${indLow}`}</span>} action={<Label kind="Observed" />}>
         {t.levels ? (
           <div className="grid gap-6 lg:grid-cols-2">
             <div>
@@ -187,20 +197,23 @@ function SignedInPanels({ slug, name, families, industryLabel }) {
           <p className="text-sm text-slate-600">{P.withheld === "not_built_yet" ? `${name}\u2019s own timing appears after the next nightly build.` : `${name} sent too little in the last 8 weeks for its own grid.`}</p>
         )}
       </Card>
+      )}
 
-      <div className="mb-4 grid gap-4 lg:grid-cols-2">
+      <div className={`mb-4 grid gap-4 ${TONE_HELD ? "" : "lg:grid-cols-2"}`}>
         <Card title="8 weeks against its usual week" action={<Label kind="Observed" />}>
           {weeks.length ? (
             <HighlightBars label={`${name}: each week against its usual week`} rows={weeks.map((w) => ({ label: w.week, short: shortDate(w.week).split(" ")[0], value: Math.max(0, 100 + w.pct), text: signed(w.pct) }))} />
           ) : <p className="text-sm text-slate-600">Weekly figures start after three full weeks of history.</p>}
         </Card>
-        <Card title={`Tone vs ${indLow} peers`} action={<Label kind="Inferred" />}>
-          {F.withheld ? <p className="text-sm text-slate-600">Tone figures for this brand are still building.</p> : <ToneVsPeers F={F} M={M} families={families} />}
-          <p className="mt-3 text-[12px] text-slate-500">1.0{"\u00d7"} = the same share as its industry{"\u2019"}s average brand, over the last 8 weeks.</p>
-        </Card>
+        {TONE_HELD ? null : (
+          <Card title={`Tone vs ${indLow} peers`} action={<Label kind="Inferred" />}>
+            {F.withheld ? <p className="text-sm text-slate-600">Tone figures for this brand are still building.</p> : <ToneVsPeers F={F} M={M} families={families} />}
+            <p className="mt-3 text-[12px] text-slate-500">1.0{"\u00d7"} = the same share as its industry{"\u2019"}s average brand, over the last 8 weeks.</p>
+          </Card>
+        )}
       </div>
 
-      <Card className="mb-4" title="Offers, week by week · last 52 weeks" action={<Label kind="Observed" />}>
+      <Card className="mb-4 scroll-mt-24" title={<span id="bp-offers">Offers, week by week · last 52 weeks</span>} action={<Label kind="Observed" />}>
         {offers.length && P.offers?.enough ? (
           <>
             <OffersCalendar weeks={offers} name={name} />
@@ -214,7 +227,7 @@ function SignedInPanels({ slug, name, families, industryLabel }) {
         ) : <p className="text-sm text-slate-600">{name}{"\u2019"}s offer calendar fills in as weeks with enough pushes build up.</p>}
       </Card>
 
-      <Card title="Recent notifications" action={<span className="flex items-center gap-2"><Label kind="Observed" /><StarButton brand={name} /></span>}>
+      <Card className="scroll-mt-24" title={<span id="bp-recent">Recent notifications</span>} action={<span className="flex items-center gap-2"><Label kind="Observed" />{RUN7_WEB ? null : <StarButton brand={name} />}</span>}>
         <Recent slug={slug} name={name} />
       </Card>
     </>
@@ -239,8 +252,17 @@ export default function BrandProfile() {
   const chans = (b?.channels || []).map((c) => (c.channel === "mobile_push" ? "Mobile" : c.channel === "web_push" ? "Web" : c.label)).join(" · ");
   const ico = icon.data?.brands?.[0]?.icon;
   const live = when.data?.live;
+  // Run 7 (bug 6): an alias (/brands/rte, /brands/thejournal) opens the tracked brand's own page; the API names it.
+  const canon = RUN7_WEB ? canonicalSlug(slug, cov.data, icon.data) : "";
 
+  if (canon) return <Navigate to={`/brands/${canon}`} replace />;
   if (cov.loading) return <Shell title="Brand" industry={industry}><Skeleton h={400} /></Shell>;
+  if (RUN7_WEB && cov.error)
+    return (
+      <Shell title="Brand" industry={industry} meta={{ title: "Brand", noindex: true }}>
+        <LoadError r={cov} />
+      </Shell>
+    );
   if (cov.error)
     return (
       <Shell title="Brand" industry={industry} meta={{ title: "Brand", noindex: true }}>
@@ -271,6 +293,7 @@ export default function BrandProfile() {
       filters={<Switcher />}
       actions={
         <>
+          {RUN7_WEB && isAuthenticated ? <StarButton brand={name} /> : null}
           <Link to={`/explore/compare?brands=${encodeURIComponent(slug)}`} className={btn.secondary}>+ Compare</Link>
           <Link to={`/watch/${slug}`} className={btn.primary}>Watch {name}</Link>
         </>
@@ -290,11 +313,21 @@ export default function BrandProfile() {
           </div>
         ) : null}
       </div>
+      {RUN7_WEB ? (
+        isAuthenticated ? (
+          <nav className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200" aria-label="On this page">
+            {SECTIONS.map((x) => (
+              <a key={x.id} href={`#${x.id}`} className="inline-flex min-h-[44px] items-center whitespace-nowrap border-b-[3px] border-transparent px-3 text-sm font-semibold text-slate-600 hover:border-pink-300 hover:text-pink-800">{x.label}</a>
+            ))}
+          </nav>
+        ) : null
+      ) : (
       <div className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200" role="tablist" aria-label="Brand views">
         {TABS.map((t, i) => (
           <span key={t} role="tab" aria-selected={i === 0} className={`inline-flex min-h-[44px] items-center whitespace-nowrap border-b-[3px] px-3 text-sm font-semibold ${i === 0 ? "border-pink-700 text-pink-800" : "border-transparent text-slate-500"}`}>{t}</span>
         ))}
       </div>
+      )}
 
       {isLoading ? <Skeleton h={300} /> : isAuthenticated ? (
         <SignedInPanels slug={slug} name={name} families={meta.data?.families || []} industryLabel={indLabel} />

@@ -8,6 +8,7 @@ import { btn } from "../ui/tokens";
 import { PLAN_LIMITS, numberWord } from "../../constants.js";
 import { isStarred, starCountText } from "../../utils/starred";
 import { useStarred } from "./useStarred";
+import { RUN7_WEB } from "../../flags.js";
 
 export const UPGRADE_LINE = `Watchlist follows ${numberWord(PLAN_LIMITS.watchlistBrands)} brands, each against its own usual week, with full history.`;
 
@@ -72,10 +73,15 @@ export default function StarButton({ brand, compact = false, className = "" }) {
   // Free accounts see their count before the cap ("2 of 3 free stars"); Watchlist (no limit) sees nothing.
   const count = s.signedIn && !s.loading ? starCountText(s.brands, s.limit) : null;
   const label = on ? `Unstar ${brand}` : `Star ${brand}`;
+  // Run 7 (bug 1): a star that failed to save (the API refused it) used to leave the button unpressed with no word.
+  const [failed, setFailed] = useState(false);
   const click = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    onResult(await s.toggle(brand));
+    setFailed(false);
+    const r = await s.toggle(brand);
+    if (RUN7_WEB && r === "error") setFailed(true);
+    onResult(r);
   };
   return (
     <>
@@ -94,6 +100,11 @@ export default function StarButton({ brand, compact = false, className = "" }) {
         </button>
       )}
       {count && !compact ? <span className={`ml-3 text-sm text-slate-600 ${className}`}>{count}</span> : null}
+      {failed ? (
+        <span role="alert" className={`${compact ? "sr-only" : "ml-3"} text-sm font-semibold text-red-800`}>
+          Couldn{"\u2019"}t save your star. Please try again.
+        </span>
+      ) : null}
       {sheets}
     </>
   );

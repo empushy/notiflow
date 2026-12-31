@@ -11,6 +11,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Skeleton, Spark, useGet } from "../ui.jsx";
 import { hourText, mainTone, pct, statusWord, sureWord } from "../lib.js";
+import { TONE_HELD } from "../../flags.js";
 import { useStarred } from "../../components/watch/useStarred";
 import { brandSlug } from "../../nav.js";
 import { btn } from "../../components/ui/tokens";
@@ -47,7 +48,7 @@ function Row({ b, hit, industries, families, signedIn }) {
           <td className="py-3 pr-3"><Spark values={weeks.map((w) => (Number.isFinite(w.pct) ? 100 + w.pct : null))} w={90} h={24} area={false} label={`${b.name}, sending over 8 weeks`} /></td>
           <td className="py-3 pr-3 tabular-nums">{F.withheld ? "\u2013" : hourText(F.peak_hour)}</td>
           <td className="py-3 pr-3 text-right tabular-nums">{F.withheld ? "\u2013" : pct(F.offer)}</td>
-          <td className="py-3 pr-3">{(!F.withheld && mainTone(F.tone, families)) || "\u2013"}</td>
+          {TONE_HELD ? null : <td className="py-3 pr-3">{(!F.withheld && mainTone(F.tone, families)) || "\u2013"}</td>}
           <td className="py-3 pr-3"><Chip status={statusWord(change, { isNew: pace.data?.status === "new" })} /></td>
         </>
       ) : (
@@ -152,7 +153,7 @@ export default function Brands() {
                       <th className="pb-2 pr-3 font-semibold">Sending, 8 weeks</th>
                       <th className="pb-2 pr-3 font-semibold">Busiest</th>
                       <th className="pb-2 pr-3 text-right font-semibold">Offers</th>
-                      <th className="pb-2 pr-3 font-semibold">Main tone</th>
+                      {TONE_HELD ? null : <th className="pb-2 pr-3 font-semibold">Main tone</th>}
                       <th className="pb-2 pr-3 font-semibold">Status</th>
                     </>
                   ) : (
@@ -176,7 +177,7 @@ export default function Brands() {
             <p className="p-2 text-slate-700">
               Type two letters of a brand to find it.{isAuthenticated ? " Brands you follow show here." : ""}{" "}
               {!isAuthenticated ? <Link to={`/auth?next=${encodeURIComponent("/brands")}`} className={btn.link}>Sign in free</Link> : null}
-              {!isAuthenticated ? " to see each brand\u2019s week, busiest hour, offers and tone in this list." : null}
+              {!isAuthenticated ? ` to see each brand\u2019s week, busiest hour, offers${TONE_HELD ? "" : " and tone"} in this list.` : null}
             </p>
           )}
         </div>
