@@ -103,7 +103,7 @@ test("brand aliases: the coverage answer's key opens the tracked brand, without 
 
 test("triggers: only those that passed the hand-label check, with validated on", () => {
   const rows = [{ key: "seasonal" }, { key: "urgency" }, { key: "curiosity" }, { key: "reward" }, { key: "social_proof" }, { key: "personalised" }];
-  assert.deepEqual(L.validatedTriggers(rows).map((r) => r.key), ["urgency", "reward", "social_proof", "personalised"]);
+  assert.deepEqual(L.validatedTriggers(rows).map((r) => r.key), ["urgency", "reward", "social_proof"]);
   const lab = { urgency: true, curiosity: true, seasonal: ["xmas"], headline_pct: 20 };
   assert.equal(L.tagRows(lab, { validated: true }).trigger, "Urgency");
   assert.equal(L.tagRows(lab).trigger, "Urgency, Curiosity");

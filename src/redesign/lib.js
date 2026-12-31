@@ -185,9 +185,10 @@ export function industryState(key, list, all, loading) {
 }
 
 // Triggers of the push tagger that passed a check against hand-labelled pushes (tagger v3 held-out 300 and the
-// 10 Dec top-up: urgency, social proof, reward, personalised). Curiosity and seasonal did not pass, so with
-// `validated` they are not shown (run 7 bug 5).
-export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward", "personalised"];
+// 10 Dec top-up: urgency, social proof, reward). Curiosity and seasonal did not pass, and personalised failed its
+// check (P .71, R .47) and is shaped by rule filters, so with `validated` none of those is shown (run 7 bug 5;
+// coordinator 31 Dec, ML-only rule).
+export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward"];
 export function validatedTriggers(rows) {
   return (rows || []).filter((r) => r && VALIDATED_TRIGGERS.includes(r.key));
 }
