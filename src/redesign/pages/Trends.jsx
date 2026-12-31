@@ -3,6 +3,8 @@
 // list). Filters are the API's own (industry, country, period, channel). The "Never seen before" strip shows only
 // when the novelty build is validated (noveltyReady: the API stops marking it draft); until then it is hidden, and so
 // is the New segment.
+// 12 months per card (/web/redesign/trends/series, one call for the cards shown): a term whose history supports it
+// gets its last 52 weeks; any other keeps its 8-week line, labelled as such.
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -31,7 +33,7 @@ function Select({ label, value, onChange, options }) {
   );
 }
 
-function TrendCard({ t, sectors }) {
+function TrendCard({ t, sectors, year }) {
   const tags = (t.sectors || []).slice(0, 3).map((k) => sectors.find((s) => s.key === k)?.label || k);
   return (
     <Link to={`/explore/trending/${encodeURIComponent(t.term_id)}`} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)] hover:border-pink-300">
@@ -40,7 +42,17 @@ function TrendCard({ t, sectors }) {
         <Chip status={CHIP[t.status] || "Steady"} />
       </div>
       <p className="mt-1 text-sm"><b className="tabular-nums text-green-700">{growthText(t)}</b> <span className="text-slate-600">vs its usual share</span></p>
-      <Spark values={t.spark} w={260} h={56} className="mt-3 w-full" label={`${t.term}, last ${t.spark?.length || 8} weeks`} />
+      {year?.supports ? (
+        <>
+          <Spark values={year.weeks.map((w) => w.index)} w={260} h={56} className="mt-3 w-full" label={`${t.term}, last 12 months`} />
+          <p className="mt-1 flex justify-between text-[11px] text-slate-500"><span>{shortDate(year.weeks[0]?.week)}</span><span>12 months</span><span>{shortDate(year.weeks[year.weeks.length - 1]?.week)}</span></p>
+        </>
+      ) : (
+        <>
+          <Spark values={t.spark} w={260} h={56} className="mt-3 w-full" label={`${t.term}, last ${t.spark?.length || 8} weeks`} />
+          <p className="mt-1 text-right text-[11px] text-slate-500">{t.spark?.length || 8} weeks</p>
+        </>
+      )}
       <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
         {tags.map((x) => <span key={x} className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-700">{x}</span>)}
       </div>
@@ -77,6 +89,9 @@ export default function Trends() {
     return all.filter(s.test);
   }, [tr.data, nov.data, showNovel, seg, segments]);
   const period = tr.data?.period;
+  const ids = items.slice(0, 24).map((t) => t.term_id).filter(Boolean).join(",");
+  const ser = useGet(ids ? `/web/redesign/trends/series?ids=${encodeURIComponent(ids)}` : "", { skip: !ids });
+  const series = ser.data?.series || {};
 
   return (
     <Shell
@@ -124,7 +139,7 @@ export default function Trends() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} h={220} />)}</div>
       ) : items.length ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((t) => <TrendCard key={t.term_id} t={t} sectors={sectors} />)}
+          {items.map((t) => <TrendCard key={t.term_id} t={t} sectors={sectors} year={series[t.term_id]} />)}
         </div>
       ) : (
         <Card><p className="text-slate-700">{tr.data?.empty_line || "Nothing is spreading across enough brands in this view yet."}</p></Card>

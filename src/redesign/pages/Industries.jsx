@@ -6,22 +6,110 @@
 // - Sending over 52 weeks against the usual week, gaps left as gaps (overview trend_52w + its breaks).
 // - Signed in: tone mix (/web/explore/tone?sector=, Inferred) and brand cards A-Z from the industry's published
 //   rankings (/web/explore/rankings: names only, re-sorted A-Z, never by volume), each with its own figures.
+// - /web/redesign/industry/<key> (gaps 7 + 13): each rate card against the same weeks last year (+ how sure), offer
+//   share by week this year vs last (one axis, last year dashed), leading triggers (push model, Inferred).
+// - /web/redesign/industry/<key>/brands (gap 14): signed out, 8 brands A to Z with bands (decision 47).
+// - /web/redesign/moments: the seasonal moments this industry moves on (gap 16).
 import React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
-import { BrandMark, Card, Chip, Label, Locked, Skeleton, Spark, useGet } from "../ui.jsx";
-import { hourBand, hourText, latestIndex, mainTone, pct, shortDate, signed, statusWord, vsUsual } from "../lib.js";
+import { BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
+import { hourBand, hourText, latestIndex, liftText, mainTone, pct, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
 import { btn } from "../../components/ui/tokens";
 
-function Rate({ label, value, note }) {
+function Rate({ label, value, note, delta, spark }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)]">
       <p className="text-sm text-slate-600">{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-slate-950">{value}</p>
+      <div className="mt-1 flex items-end justify-between gap-2">
+        <p className="text-2xl font-bold tabular-nums tracking-tight text-slate-950">{value}</p>
+        {spark ? <Spark values={spark} w={70} h={28} area={false} label={label + ", 8 weeks"} /> : null}
+      </div>
+      {delta ? <p className="mt-1 text-[12px] font-semibold tabular-nums text-slate-700">{delta}</p> : null}
       {note ? <p className="mt-1 text-[12px] text-slate-500">{note}</p> : null}
     </div>
+  );
+}
+
+// Offer share by week, this year against the same weeks a year earlier, and the leading triggers.
+function OffersAndTriggers({ data, label }) {
+  const ob = data?.offers_by_week;
+  const tr = data?.triggers;
+  if (!ob && !tr) return null;
+  const rows = (ob?.this_year || []).map((w, i) => ({ label: w.week, a: w.share, b: ob.last_year?.[i]?.share }));
+  return (
+    <div className="mb-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <Card title="Offer share by week" action={<Label kind="Observed" />}>
+        {ob ? <DualLine rows={rows} label={label + ": share of pushes with an offer each week, this year and the same weeks last year"} /> : <p className="text-sm text-slate-600">Still building.</p>}
+        <p className="mt-2 text-[12px] text-slate-500">{ob?.line || ""} Average brand, each brand counts once.</p>
+      </Card>
+      <Card title="Leading triggers" action={<Label kind="Inferred" />}>
+        {tr?.triggers?.length ? (
+          <>
+            <HBars rows={tr.triggers.slice(0, 6)} label={label + ": share of pushes with each trigger"} />
+            <p className="mt-3 text-[12px] text-slate-500">{tr.line} Last 8 weeks.</p>
+          </>
+        ) : <p className="text-sm text-slate-600">Trigger figures for this industry are still building.</p>}
+      </Card>
+    </div>
+  );
+}
+
+// Signed out: up to 8 brands of the industry, A to Z, with bands (how often, when, offers). Never ranked by volume.
+function PublicBrands({ k, label }) {
+  const r = useGet(k ? "/web/redesign/industry/" + k + "/brands" : "", { skip: !k });
+  const list = r.data?.brands || [];
+  if (r.loading) return <Skeleton h={160} />;
+  if (!list.length) return null;
+  return (
+    <section aria-labelledby="pub-brands" className="mb-4">
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <h2 id="pub-brands" className="text-lg font-semibold text-slate-900">Brands in {label.toLowerCase()}, A to Z</h2>
+        <Label kind="Observed" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {list.map((b) => (
+          <Link key={b.key} to={"/brands/" + b.key} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)] hover:border-pink-300">
+            <div className="flex items-center gap-2.5">
+              <BrandMark src={b.icon} name={b.name} size={30} />
+              <p className="min-w-0 flex-1 truncate font-semibold text-slate-950">{b.name}</p>
+            </div>
+            {b.bands ? (
+              <dl className="mt-3 space-y-1 text-[12px]">
+                <div className="flex justify-between gap-2"><dt className="text-slate-500">Sends</dt><dd className="font-semibold text-slate-900">{b.bands.cadence || "\u2013"}</dd></div>
+                <div className="flex justify-between gap-2"><dt className="text-slate-500">Busiest</dt><dd className="font-semibold text-slate-900">{b.bands.daypart || "\u2013"}</dd></div>
+                <div className="flex justify-between gap-2"><dt className="text-slate-500">Offers</dt><dd className="font-semibold text-slate-900">{b.bands.offers || "\u2013"}</dd></div>
+              </dl>
+            ) : null}
+          </Link>
+        ))}
+      </div>
+      <p className="mt-2 text-[12px] text-slate-500">{r.data.few ? r.data.few_line + ". " : ""}{r.data.line} <Link to="/brands" className={btn.link}>Find any brand</Link></p>
+    </section>
+  );
+}
+
+// The seasonal moments this industry moves on, from past years.
+function IndustryMoments({ k, label }) {
+  const r = useGet("/web/redesign/moments");
+  const rows = (r.data?.moments || []).map((m) => ({ m, i: (m.industries || []).find((x) => x.key === k) })).filter((x) => x.i && x.i.sure !== "low");
+  if (!rows.length) return null;
+  return (
+    <Card className="mb-4" title={"Moments for " + label.toLowerCase()} action={<Link to={"/moments?industry=" + k} className={btn.link}>All moments</Link>}>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {rows.map(({ m, i }) => (
+          <Link key={m.key} to={"/moments/" + m.key + "?industry=" + k} className="rounded-xl border border-slate-200 p-3 hover:border-pink-300">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-pink-800">{shortDate(m.next_date)}</p>
+            <p className="mt-0.5 font-semibold text-slate-950">{m.name}</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-slate-950">{liftText(i.lift)}</p>
+            <p className="text-[12px] text-slate-600">{i.lift >= 1 ? "its usual day" : "against a usual day"}{i.offers?.moment != null ? ", offers " + pct(i.offers.moment) + " (usually " + pct(i.offers.usual) + ")" : ""}</p>
+            <p className="mt-1 text-[11px] text-slate-500">How sure we are: {i.sure}</p>
+          </Link>
+        ))}
+      </div>
+    </Card>
   );
 }
 
@@ -137,6 +225,8 @@ export default function Industries() {
   const hasYear = weeks.filter((w) => Number.isFinite(w.index)).length >= 26;
   const sure = live ? (hasYear ? "high" : "medium") : "low";
   const dataTo = meta.data?.data_to;
+  const ind = useIndustryData(k);
+  const K = ind.data?.kpis;
   const pick = (key) => {
     industry.set(key);
     nav(`/industries/${key}?industry=${key}`);
@@ -175,10 +265,10 @@ export default function Industries() {
           <section aria-label="Summary rates" className="mb-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
             {ov.loading || when.loading ? [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} h={96} />) : (
               <>
-                <Rate label="With an offer" value={pct(m?.offer ?? tiles.offer?.value)} note="price, % off or code" />
-                <Rate label="With an emoji" value={pct(m?.emoji ?? tiles.emoji?.value)} note="average brand" />
-                <Rate label="Ask a question" value={pct(tiles.question?.value)} note="average brand" />
-                <Rate label="Sent overnight" value={pct(live?.quiet_share)} note="23:00 to 06:59" />
+                <Rate label="With an offer" value={pct(K?.window?.offer ?? m?.offer ?? tiles.offer?.value)} note="price, % off or code" delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer") : ""} spark={K ? weekSeries(K.weeks, "offer") : null} />
+                <Rate label="With an emoji" value={pct(K?.window?.emoji ?? m?.emoji ?? tiles.emoji?.value)} note="average brand" delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji") : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} />
+                <Rate label="Ask a question" value={pct(K?.window?.question ?? tiles.question?.value)} note="average brand" delta={K ? yearAgoText(K.window.question, K.year_ago, "question") : ""} spark={K ? weekSeries(K.weeks, "question") : null} />
+                <Rate label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} note="23:00 to 06:59" delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight") : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} />
                 <Rate label="Busiest hour" value={live?.busiest ? hourText(live.busiest.hour) : "\u2013"} note={live?.busiest ? hourBand(live.busiest.hour) : ""} />
               </>
             )}
@@ -188,10 +278,16 @@ export default function Industries() {
             {ov.loading ? <Skeleton h={160} /> : <YearLine rows={weeks} />}
           </Card>
 
+          <OffersAndTriggers data={ind.data} label={label} />
+          <IndustryMoments k={k} label={label} />
+
           {isLoading ? <Skeleton h={200} /> : isAuthenticated ? (
             <SignedIn k={k} families={meta.data?.families || []} />
           ) : (
+            <>
+            <PublicBrands k={k} label={label} />
             <Locked title={`Brands in ${label.toLowerCase()}`} text="Sign in free to see this industry's leading tones and its brands A to Z, each with its week, busiest hour, offers and tone." />
+            </>
           )}
         </div>
       </div>

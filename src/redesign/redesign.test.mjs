@@ -128,3 +128,27 @@ test("brand page reads the brand-profile API and shows no per-push tone", () => 
   assert.ok(!/\bTone\b<\/dt>/.test(viz + read("ui.jsx")), "no tone row on push cards (no deployed tone model)");
   assert.ok(viz.includes('kind="Inferred"'));
 });
+
+test("industry data helpers: week series, year-ago words, lifts, dual paths", () => {
+  const weeks = [{ week: "a", offer: 0.2, last_year: { offer: 0.1 } }, { week: "b", withheld: "gap_in_data", last_year: { withheld: "x" } }];
+  assert.deepEqual(L.weekSeries(weeks, "offer"), [0.2, null]);
+  assert.deepEqual(L.weekSeries(weeks, "offer", true), [0.1, null]);
+  assert.equal(L.yearAgoText(0.34, { sure: "high", offer: 0.15 }, "offer"), "+19 pts vs last year");
+  assert.equal(L.yearAgoText(0.34, { sure: "medium", offer: 0.3 }, "offer"), "+4 pts vs last year (how sure: medium)");
+  assert.match(L.yearAgoText(0.34, { sure: "low" }, "offer"), /how sure we are: low/);
+  assert.equal(L.liftText(1.74), "1.7\u00d7");
+  assert.equal(L.liftText(0.84), "\u221216%");
+  assert.equal(L.liftText(1.01), "As usual");
+  assert.equal(L.daysUntil("2027-01-10", Date.parse("2027-01-01T12:00:00Z")), 9);
+  const p = L.dualPaths([0.1, null, 0.3], [0.2, 0.2, 0.2], 100, 50);
+  assert.equal((p.a.match(/M/g) || []).length, 2);
+  assert.ok(p.b.startsWith("M0.0 "));
+  assert.equal(L.dualPaths([null], []), null);
+  assert.equal(L.momentRow({ industries: [{ key: "news" }, { key: "retail" }] }, "retail").key, "retail");
+});
+
+test("the Moments page is a redesign route and the sidebar opens it", () => {
+  const routes = fs.readFileSync(path.join(DIR, "..", "routes.jsx"), "utf8");
+  assert.match(routes, /path: "\/moments"/);
+  assert.match(read("Shell.jsx"), /to: "\/moments", label: "Moments"/);
+});
