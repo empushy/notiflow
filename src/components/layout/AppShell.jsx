@@ -13,7 +13,18 @@ import Header from "../../partials/Header";
 import Footer from "../../partials/Footer";
 import Sidebar from "../../partials/Sidebar";
 import usePageMeta from "./usePageMeta";
-import { IS_DEV } from "../../flags.js";
+import { useLocation } from "react-router-dom";
+import { IS_DEV, RUN7_WEB } from "../../flags.js";
+import { AppChrome } from "../../redesign/Shell.jsx";
+
+// Run 7 (bug 8): with the redesign on, the app pages that still use this layout (Compare, the reports, Watch, Check,
+// Search, Settings) render inside the redesign's chrome, so a sidebar link never drops into the old UI. Signed out,
+// pages outside these app paths keep the public header and footer.
+export const APP_PREFIXES = ["/explore", "/watch", "/check", "/settings", "/search", "/tracker", "/campaign-insights", "/email"];
+export function inAppChrome(pathname, signedIn) {
+  if (!RUN7_WEB) return false;
+  return signedIn || APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
 
 // The signed-in page column (pages that pass width="none" use it for their own wrapper).
 export const APP_COLUMN = "mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10";
@@ -31,7 +42,21 @@ export default function AppShell({
   children,
 }) {
   const { isAuthenticated } = useAuth0();
+  const { pathname } = useLocation();
   usePageMeta({ title, description, path, noindex: !index });
+  if (inAppChrome(pathname, isAuthenticated)) {
+    return (
+      <AppChrome>
+        <main id="nf-main" tabIndex={-1} className={`grow focus:outline-none ${mainClassName}`}>
+          {width === "none" ? children : (
+            <div className="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-6 sm:px-6">
+              <div className={`w-full ${width} ${className}`}>{children}</div>
+            </div>
+          )}
+        </main>
+      </AppChrome>
+    );
+  }
 
   // Dev-only previews (?preview=1) render signed-out; show the sidebar there too so the layout can be reviewed.
   const preview = IS_DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("preview");

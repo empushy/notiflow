@@ -11,7 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, BRAND_PREVIEW, CAMPAIGN_INSIGHTS, COVERAGE_SEARCH, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
+import { API_URL, RUN7_WEB, BRAND_PREVIEW, CAMPAIGN_INSIGHTS, COVERAGE_SEARCH, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
 import useTrendLive from "../explore/useTrendLive";
 import { coverageResults, searchCoverage } from "../../utils/coverage.js";
 import { FreeAccountTag } from "../explore/SignUpGate";
@@ -24,6 +24,12 @@ import { matchPages } from "../../utils/vizInsights";
 import { MARKET_KEY } from "../../utils/marketWeek";
 
 export const OPEN_EVENT = "nf:open-palette";
+// Run 7 (bug 8): with the redesign on, a brand result opens the new brand page, not the old /watch/<slug> page.
+export function brandTo(to) {
+  if (!RUN7_WEB || typeof to !== "string") return to;
+  const m = /^\/watch\/([^/?#]+)$/.exec(to);
+  return m ? `/brands/${m[1]}` : to;
+}
 export const openPalette = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
 const QUESTIONS = [
@@ -132,7 +138,7 @@ export default function CommandPalette() {
           label: b.name,
           hint: b.channels || b.market,
           note: [b.alias, b.history].filter(Boolean).join(" · "),
-          to: b.to || `/watch/${b.slug}`,
+          to: brandTo(b.to || `/watch/${b.slug}`),
           id: `b-${b.slug || b.name}`,
           brand: true,
         })),
@@ -146,7 +152,7 @@ export default function CommandPalette() {
       const sim = miss.similar.map((h) => ({
         label: h.name,
         hint: "Similar brand we track",
-        to: h.key ? `/watch/${h.slug || h.key}` : coverageHref(h.name),
+        to: h.key ? brandTo(`/watch/${h.slug || h.key}`) : coverageHref(h.name),
         id: `s-${h.slug || h.name}`,
       }));
       out.push({ label: miss.headline, items: [...sim, { label: `Request ${text}`, hint: "Check or ask", to: coverageHref(text), id: "coverage" }] });

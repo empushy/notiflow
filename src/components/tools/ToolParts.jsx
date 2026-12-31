@@ -4,6 +4,9 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { toolNext } from "../../nav.js";
 import PublicShell from "../layout/PublicShell";
+import usePageMeta from "../layout/usePageMeta";
+import { RUN7_WEB } from "../../flags.js";
+import { AppChrome } from "../../redesign/Shell.jsx";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "../../constants.js";
 import "./tools.css";
 
@@ -15,6 +18,8 @@ export const labelClass = "block font-bold text-[15px] text-slate-900 mb-1.5";
 
 // Tool pages use the shared public layout; `nf-tools` scopes the tool styles (tools.css).
 export function ToolShell({ title, description, path, skipLabel = "Skip to the tool", wide = false, children }) {
+  // Run 7 (bug 8): Calendars is one of the app's reports, so it opens inside the app chrome.
+  if (RUN7_WEB && path === "/tools/calendar") return <ToolInApp title={title} description={description} path={path} wide={wide}>{children}</ToolInApp>;
   return (
     <PublicShell
       title={title}
@@ -26,6 +31,17 @@ export function ToolShell({ title, description, path, skipLabel = "Skip to the t
     >
       {children}
     </PublicShell>
+  );
+}
+
+function ToolInApp({ title, description, path, wide, children }) {
+  usePageMeta({ title, description, path });
+  return (
+    <AppChrome>
+      <main id="nf-main" tabIndex={-1} className="nf-tools focus:outline-none">
+        <div className={`mx-auto w-full ${wide ? "max-w-5xl" : "max-w-3xl"} space-y-6 px-4 pb-16 pt-6 sm:px-6`}>{children}</div>
+      </main>
+    </AppChrome>
   );
 }
 
