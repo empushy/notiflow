@@ -272,7 +272,7 @@ export const GUIDE_SECTIONS = [
         how: "1. Open Explore > Email. 2. Pick France, Spain, Italy or Belgium in the country filter, or pick a language. 3. Read the offers and subject-line cards. 4. Sign in free to open send times, the first week and email tools for that country.",
         value: "For teams running email in several European markets: the local norm before you translate one campaign for all of them.",
         example: "Eight weeks to 30 Dec 2026: about a quarter of Belgian emails that state a % off go to 50% or more, against a fifth in Spain, where about two thirds stay under 20%. In France half of subject lines run 31 to 50 characters.",
-        limits: "Shares of a typical brand's emails in that country, not totals. Email history is shorter than push. Country and language are separate filters: a French-language email can come from a Belgian brand.",
+        limits: "Shares of a typical brand's emails in that country, not totals. Email history is shorter than push. Country and language are separate filters: a French-language email can come from a Belgian brand. Ireland, the United Kingdom and the United States are being added; until then they have no email figures of their own.",
         more: { to: "/methodology#markets", label: "Methodology: markets" },
       },
       {
