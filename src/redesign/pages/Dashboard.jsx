@@ -19,7 +19,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useIndustryData, useTags } from "../ui.jsx";
 import { BeforeAfter } from "../brandViz.jsx";
-import { dayName, daysUntil, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
+import { dayName, daysUntil, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
 import { useStarred } from "../../components/watch/useStarred";
 import { brandSlug } from "../../nav.js";
 import { btn } from "../../components/ui/tokens";
@@ -275,7 +275,8 @@ export default function Dashboard() {
   const label = industry.label || "This industry";
   const dataTo = meta.data?.data_to;
   const ind = useIndustryData(k);
-  const K = ind.data?.kpis;
+  // one window for the tiles and the summary finding beside them (live bug 31 Dec: 34% tile next to a 38% finding)
+  const K = sameWindowKpis(ind.data?.kpis, market, dataTo);
 
   return (
     <Shell

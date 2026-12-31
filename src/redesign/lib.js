@@ -154,6 +154,31 @@ export function publicBrandsView({ loading, count }) {
   return count > 0 ? "grid" : "locked";
 }
 
+// Live bug 2026-12-31 (a): the KPI tiles read the industry build (/web/redesign/industry/<key>) while the summary
+// finding next to them reads the explore build (/web/explore/overview). On 31 Dec the industry route still served
+// its bundled snapshot (an older window), so the tile said 34% (+19 pts) beside a finding of 38% (vs 14%). The
+// industry figures are used only when they come from the same window as the explore build (same data_to) and agree
+// with its offer and emoji shares to the whole point shown; otherwise the tiles use the explore figures, without a
+// year-ago delta, so one page never shows two numbers for one measure.
+export function sameWindowKpis(K, market, dataTo) {
+  if (!K?.window) return null;
+  if (dataTo && K.window.to && K.window.to !== dataTo) return null;
+  for (const k of ["offer", "emoji"]) {
+    const a = K.window[k], b = market?.[k];
+    if (Number.isFinite(a) && Number.isFinite(b) && Math.round(a * 100) !== Math.round(b * 100)) return null;
+  }
+  return K;
+}
+
+// Live bug 2026-12-31 (b): /industries/<key> for a key with no live figures. "ok" = an industry with figures;
+// "building" = a market on the one list that has no live push figures yet (travel, finance); "unknown" = no such
+// industry; "loading" until the markets list arrives.
+export function industryState(key, list, all, loading) {
+  if (loading) return "loading";
+  if ((list || []).some((m) => m.key === key)) return "ok";
+  return (all || []).some((m) => m.key === key) ? "building" : "unknown";
+}
+
 // Push tagger labels (POST /web/tools/tag, the deployed model) -> the card's Offer and Trigger rows. Inferred.
 export function tagRows(labels) {
   if (!labels || typeof labels !== "object") return null;

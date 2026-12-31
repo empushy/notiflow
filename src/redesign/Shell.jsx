@@ -41,6 +41,8 @@ export function useIndustry() {
     () => (markets.data?.markets || []).filter((m) => m.push?.live_data !== false && m.status === "live").map((m) => ({ key: m.key, label: m.label })),
     [markets.data],
   );
+  // every market on the one list (also those with no live push figures yet: travel, finance), for "still building"
+  const all = useMemo(() => (markets.data?.markets || []).map((m) => ({ key: m.key, label: m.label, status: m.status })), [markets.data]);
   let saved = "";
   try {
     saved = localStorage.getItem(STORE) || "";
@@ -60,7 +62,7 @@ export function useIndustry() {
     next.set("industry", k);
     setParams(next, { replace: true });
   };
-  return { key, label: hit?.label || "", list, set, loading: markets.loading };
+  return { key, label: hit?.label || "", list, all, set, loading: markets.loading };
 }
 
 function SideLink({ to, children, small = false }) {

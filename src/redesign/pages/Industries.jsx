@@ -16,7 +16,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
-import { hourBand, hourText, latestIndex, liftText, mainTone, pct, publicBrandsView, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
+import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
 import { btn } from "../../components/ui/tokens";
 
 function Rate({ label, value, note, delta, spark }) {
@@ -209,6 +209,37 @@ function SignedIn({ k, families }) {
   );
 }
 
+// Live bug 2026-12-31 (b): /industries/travel rendered "Industry" with every tile a dash. A market on the one list with
+// no live push figures yet says it is still building; any other key says not found. Both offer the industries with
+// figures now (never a count).
+function NoFigures({ state, k, label, industry }) {
+  const building = state === "building";
+  return (
+    <Shell
+      title={label}
+      subtitle={building ? "Industry report \u00b7 still building" : "No industry with this name"}
+      industry={industry}
+      meta={{ title: building ? `${label} notifications` : "Industry not found", path: `/industries/${k}`, noindex: true }}
+    >
+      <Card className="max-w-2xl">
+        <p className="text-[15px] text-slate-800">
+          {building
+            ? `Figures for ${label.toLowerCase()} are still building: an industry report appears once NotiFlow has enough live notifications from its brands. Industries with figures now:`
+            : "We could not find that industry. Industries with figures now:"}
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {industry.list.map((x) => (
+            <li key={x.key}>
+              <Link to={`/industries/${x.key}?industry=${x.key}`} className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-800 hover:border-pink-300">{x.label}</Link>
+            </li>
+          ))}
+        </ul>
+        {building ? <p className="mt-4 text-sm text-slate-600">Seasonal moments from past years may still include it: <Link to="/moments" className={btn.link}>see Moments</Link>.</p> : null}
+      </Card>
+    </Shell>
+  );
+}
+
 export default function Industries() {
   const { key: routeKey } = useParams();
   const nav = useNavigate();
@@ -220,7 +251,9 @@ export default function Industries() {
   const ov = useGet(k ? `/web/explore/overview?sector=${k}` : "", { skip: !k });
   const when = useGet(k ? `/web/explore/when?sector=${k}` : "", { skip: !k });
   const m = (ov.data?.markets || []).find((x) => x.key === k);
-  const label = industry.list.find((x) => x.key === k)?.label || m?.label || "Industry";
+  const state = industryState(k, industry.list, industry.all, industry.loading);
+  const known = industry.all.find((x) => x.key === k);
+  const label = industry.list.find((x) => x.key === k)?.label || m?.label || known?.label || (state === "unknown" ? "Industry not found" : "Industry");
   const live = when.data?.live;
   const tiles = ov.data?.tiles || {};
   const weeks = (m?.trend_52w || []);
@@ -228,11 +261,14 @@ export default function Industries() {
   const sure = live ? (hasYear ? "high" : "medium") : "low";
   const dataTo = meta.data?.data_to;
   const ind = useIndustryData(k);
-  const K = ind.data?.kpis;
+  const K = sameWindowKpis(ind.data?.kpis, m, dataTo);     // same window as the Dashboard tiles (live bug 31 Dec)
   const pick = (key) => {
     industry.set(key);
     nav(`/industries/${key}?industry=${key}`);
   };
+
+  if (state === "building" || state === "unknown")
+    return <NoFigures state={state} k={k} label={label} industry={industry} />;
 
   return (
     <Shell

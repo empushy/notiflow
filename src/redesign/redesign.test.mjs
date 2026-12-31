@@ -173,3 +173,27 @@ test("the Moments page is a redesign route and the sidebar opens it", () => {
   assert.match(routes, /path: "\/moments"/);
   assert.match(read("Shell.jsx"), /to: "\/moments", label: "Moments"/);
 });
+
+test("KPI tiles use the industry build only when it shares the explore window (live bug 31 Dec a)", () => {
+  const K = { window: { to: "2026-12-29", offer: 0.3422, emoji: 0.6719 }, year_ago: { offer: 0.148, sure: "high" } };
+  const market = { offer: 0.3753, emoji: 0.6562 };
+  assert.equal(L.sameWindowKpis(K, market, "2026-12-30"), null);                 // the 34% / +19 pts snapshot
+  const live = { window: { to: "2026-12-30", offer: 0.3753, emoji: 0.6562 }, year_ago: { offer: 0.1445, sure: "high" } };
+  assert.equal(L.sameWindowKpis(live, market, "2026-12-30"), live);              // 38% vs 14%, as the finding says
+  assert.equal(L.sameWindowKpis({ window: { to: "2026-12-30", offer: 0.34 } }, market, "2026-12-30"), null);
+  assert.equal(L.sameWindowKpis(live, null, ""), live);                          // nothing to disagree with
+  assert.equal(L.sameWindowKpis(null, market, "2026-12-30"), null);
+});
+
+test("industry page state: ok, still building, not found (live bug 31 Dec b)", () => {
+  const list = [{ key: "retail" }];
+  const all = [{ key: "retail" }, { key: "travel" }];
+  assert.equal(L.industryState("retail", list, all, false), "ok");
+  assert.equal(L.industryState("travel", list, all, false), "building");
+  assert.equal(L.industryState("zzz", list, all, false), "unknown");
+  assert.equal(L.industryState("travel", [], [], true), "loading");
+  const src = read("pages/Industries.jsx");
+  assert.match(src, /state === "building" \|\| state === "unknown"/);
+  assert.match(src, /sameWindowKpis\(ind\.data\?\.kpis, m, dataTo\)/);
+  assert.match(read("pages/Dashboard.jsx"), /sameWindowKpis\(ind\.data\?\.kpis, market, dataTo\)/);
+});
