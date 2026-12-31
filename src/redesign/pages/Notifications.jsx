@@ -4,8 +4,12 @@
 //   (/web/notification-text, the same route as Explore > Search), channel via its `type` filter.
 // - Each card: lock-screen frame with Offer / Trigger rows from the deployed push tagger (POST /web/tools/tag),
 //   labelled Inferred. Offer and time-of-day filters work on what is shown. Export CSV: the shown cards only.
-// Not built until the API serves them (API gaps): an industry filter on search, a per-push tone label, email subject
-// lines in search, and saved boards.
+// - Search with an industry filter and channels mobile / web / email (/web/redesign/notifications/search, gap 9).
+//   Email results are subject-line frames, only when the API serves subject lines (it holds them while decision 50
+//   stands and says so in one line). Without that route the page falls back to /web/notification-text.
+// - Boards (gap 10): "+ Save" on each card and "Your boards" in the rail, stored per signed-in user
+//   (/web/redesign/boards). Hidden when the API's boards flag is off.
+// Not built: a per-push tone label (the tagger returns offer and trigger only; the other engineer's scope).
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -37,7 +41,7 @@ function Toggle({ on, onClick, children }) {
   );
 }
 
-function useSearch(q, type) {
+function useSearch(q, type, industryKey) {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [state, setState] = useState({ idle: true });
   const run = React.useCallback(async () => {
@@ -45,6 +49,18 @@ function useSearch(q, type) {
     setState({ loading: true });
     try {
       const token = await getAccessTokenSilently();
+      const np = new URLSearchParams({ q, limit: "48", industry: industryKey || "all", channel: CHANNEL_KEY[type] || "all" });
+      const nr = await fetch(`${API_URL}/web/redesign/notifications/search?${np}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (nr.ok) {
+        const nj = await nr.json();
+        const rows = (nj.results || []).flatMap((n) => (n.channel === "email" ? [n] : cleanPushes([n])));
+        setState({ rows, email: nj.email, scoped: true });
+        return;
+      }
+      if (type === "email") {
+        setState({ rows: [], email: { held: true, line: "Email search is not available yet." } });
+        return;
+      }
       const p = new URLSearchParams({ q: q.startsWith('"') || /[*?]/.test(q) ? q : `"${q}"`, limit: "48" });
       if (type) p.set("type", type);
       const r = await fetch(`${API_URL}/web/notification-text?${p}`, { headers: { Authorization: `Bearer ${token}` } });
@@ -55,11 +71,110 @@ function useSearch(q, type) {
     } catch (e) {
       setState({ error: e });
     }
-  }, [q, type, isAuthenticated, getAccessTokenSilently]);
+  }, [q, type, industryKey, isAuthenticated, getAccessTokenSilently]);
   React.useEffect(() => {
     run();
   }, [run]);
   return state;
+}
+
+const CHANNEL_KEY = { "mobile push": "mobile", "web push": "web", email: "email" };
+
+// Saved boards (/web/redesign/boards): list, create, save, remove. `on` false when signed out or the API flag is off.
+function useBoards() {
+  const { isAuthenticated, getAccessTokenSilently } = useAuth0();
+  const [state, setState] = useState({ on: false, boards: [] });
+  const call = React.useCallback(
+    async (path = "", method = "GET", body) => {
+      const token = await getAccessTokenSilently();
+      const r = await fetch(`${API_URL}/web/redesign/boards${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+      const j = await r.json();
+      setState({ on: true, boards: j.boards || [] });
+      return j;
+    },
+    [getAccessTokenSilently],
+  );
+  React.useEffect(() => {
+    if (!isAuthenticated) return;
+    call().catch(() => setState({ on: false, boards: [] }));
+  }, [isAuthenticated, call]);
+  return {
+    ...state,
+    create: (name) => call("", "POST", { name }),
+    save: (id, n) => call(`/${id}/items`, "POST", { item: { id: n.id, brand: n.brand, text: n.text || n.subject, posted: n.posted, channel: n.channel || "mobile", icon: n.icon } }),
+    remove: (id, itemId) => call(`/${id}/items/${encodeURIComponent(itemId)}`, "DELETE"),
+    drop: (id) => call(`/${id}`, "DELETE"),
+  };
+}
+
+function SaveButton({ n, boards }) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState("");
+  if (!boards.on) return null;
+  const pick = async (b) => {
+    try {
+      await boards.save(b.id, n);
+      setDone(b.name);
+    } catch {
+      setDone("");
+    }
+    setOpen(false);
+  };
+  return (
+    <div className="relative">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-h-[36px] rounded-lg border border-slate-200 px-3 text-[13px] font-semibold text-pink-800 hover:border-pink-700">
+        {done ? `Saved to ${done}` : "+ Save"}
+      </button>
+      {open ? (
+        <ul className="absolute bottom-full left-0 z-20 mb-1 w-52 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+          {boards.boards.map((b) => (
+            <li key={b.id}><button type="button" onClick={() => pick(b)} className="block min-h-[36px] w-full rounded-lg px-3 text-left text-sm hover:bg-pink-50">{b.name}</button></li>
+          ))}
+          {!boards.boards.length ? <li className="px-3 py-2 text-sm text-slate-600">Make a board first, in the filters.</li> : null}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+function BoardsRail({ boards, active, onOpen }) {
+  const [name, setName] = useState("");
+  if (!boards.on) return null;
+  const add = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    try {
+      await boards.create(name.trim());
+      setName("");
+    } catch {
+      /* limit reached or offline: the list stays as it was */
+    }
+  };
+  return (
+    <fieldset>
+      <legend className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-500">Your boards</legend>
+      <ul className="space-y-1">
+        {boards.boards.map((b) => (
+          <li key={b.id}>
+            <button type="button" aria-pressed={active === b.id} onClick={() => onOpen(active === b.id ? "" : b.id)}
+              className={`flex min-h-[36px] w-full items-center justify-between rounded-lg px-2 text-left text-sm ${active === b.id ? "bg-pink-50 font-semibold text-pink-800" : "text-slate-700 hover:bg-slate-50"}`}>
+              <span className="truncate">{b.name}</span><span className="text-[12px] text-slate-500">{b.items.length ? "saved" : "empty"}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={add} className="mt-2 flex gap-1.5">
+        <label className="sr-only" htmlFor="new-board">New board</label>
+        <input id="new-board" value={name} onChange={(e) => setName(e.target.value)} placeholder="New board" maxLength={60} className="min-h-[36px] w-full rounded-lg border-slate-200 text-sm focus:border-pink-700 focus:ring-pink-700" />
+        <button type="submit" className="min-h-[36px] rounded-lg bg-pink-700 px-3 text-sm font-semibold text-white">Add</button>
+      </form>
+    </fieldset>
+  );
 }
 
 function csv(rows, tags) {
@@ -67,7 +182,7 @@ function csv(rows, tags) {
   const lines = [["brand", "time_utc", "text", "offer_inferred", "trigger_inferred"].join(",")];
   for (const n of rows) {
     const t = tagRows(tags[n.id]) || {};
-    lines.push([n.brand, n.posted, n.text, t.offer || "", t.trigger || ""].map(esc).join(","));
+    lines.push([n.brand, n.posted, n.text || n.subject, t.offer || "", t.trigger || ""].map(esc).join(","));
   }
   const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
   const a = document.createElement("a");
@@ -87,9 +202,12 @@ export default function Notifications() {
   const [offer, setOffer] = useState("");
   const [time, setTime] = useState("");
   const latest = useGet(!q ? `/web/recent-notifications?limit=10&market=${industry.key}` : "", { skip: !!q || !industry.key });
-  const search = useSearch(q, type);
-  const base = q ? search.rows || [] : latest.data?.market === industry.key ? cleanPushes(latest.data.notifications || []) : [];
-  const tags = useTags(base, 12);
+  const search = useSearch(q, type, industry.key);
+  const boards = useBoards();
+  const [board, setBoard] = useState("");
+  const openBoard = boards.boards.find((b) => b.id === board);
+  const base = openBoard ? openBoard.items : q ? search.rows || [] : latest.data?.market === industry.key ? cleanPushes(latest.data.notifications || []) : [];
+  const tags = useTags(base.filter((n) => n.channel !== "email"), 12);
   const shown = useMemo(
     () =>
       base.filter((n) => {
@@ -104,7 +222,7 @@ export default function Notifications() {
       }),
     [base, time, offer, tags],
   );
-  const active = [type && (type === "web push" ? "Web push" : "Mobile push"), offer && (offer === "yes" ? "With an offer" : "No offer"), time && TIMES.find((t) => t.key === time)?.label].filter(Boolean);
+  const active = [openBoard && `Board: ${openBoard.name}`, q && search.scoped && industry.label, type && ({ "web push": "Web push", "mobile push": "Mobile push", email: "Email" }[type]), offer && (offer === "yes" ? "With an offer" : "No offer"), time && TIMES.find((t) => t.key === time)?.label].filter(Boolean);
   const clear = () => {
     setType("");
     setOffer("");
@@ -129,7 +247,7 @@ export default function Notifications() {
     >
       <div className="grid gap-6 lg:grid-cols-[230px_1fr]">
         <aside className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 lg:self-start" aria-label="Filters">
-          {!q ? (
+          {!openBoard ? (
             <fieldset>
               <legend className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-500">Industry</legend>
               <div className="flex flex-wrap gap-1.5">
@@ -143,6 +261,7 @@ export default function Notifications() {
               <div className="flex flex-wrap gap-1.5">
                 <Toggle on={type === "mobile push"} onClick={() => setType(type === "mobile push" ? "" : "mobile push")}>Mobile push</Toggle>
                 <Toggle on={type === "web push"} onClick={() => setType(type === "web push" ? "" : "web push")}>Web push</Toggle>
+                <Toggle on={type === "email"} onClick={() => setType(type === "email" ? "" : "email")}>Email</Toggle>
               </div>
             </fieldset>
           ) : null}
@@ -160,6 +279,7 @@ export default function Notifications() {
             </div>
           </fieldset>
           <button type="button" onClick={clear} className={btn.link}>Clear all</button>
+          <BoardsRail boards={boards} active={board} onOpen={setBoard} />
         </aside>
 
         <div className="min-w-0">
@@ -176,6 +296,9 @@ export default function Notifications() {
               {active.map((a) => <span key={a} className="rounded-full bg-pink-50 px-2.5 py-0.5 font-semibold text-pink-800">{a}</span>)}
             </div>
           ) : null}
+          {q && search.email?.held && (type === "email" || !type) ? (
+            <p className="mb-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700">{search.email.line}</p>
+          ) : null}
           {q && !isAuthenticated ? (
             <Locked title="Search every notification" text="Sign in free to search the words and emoji brands used in the last 90 days." />
           ) : loading ? (
@@ -184,7 +307,7 @@ export default function Notifications() {
             <>
               <div className="mb-3 flex items-center gap-2 text-[13px] text-slate-600"><Label kind="Inferred" /> Offer and trigger rows are read by NotiFlow{"\u2019"}s push model.</div>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {shown.map((n) => <PushCard key={n.id} n={n} tags={tags[n.id]} />)}
+                {shown.map((n) => <PushCard key={n.id} n={n} tags={tags[n.id]} save={boards.on ? <SaveButton n={n} boards={boards} /> : null} />)}
               </div>
             </>
           ) : (

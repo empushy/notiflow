@@ -1,7 +1,9 @@
 // Redesign screen 1: Dashboard (artboard DashHome). Every figure comes from a live API route:
 // - Insights for you: the industry's validated findings (/web/explore/overview?sector=) + its sending vs usual by week.
-// - KPI cards: sending vs usual (8 weeks, overview weekly_index), offer share and emoji share (overview markets),
-//   overnight share (/web/explore/when quiet_share), each against the same weeks last year where the API has it.
+// - KPI cards: sending vs usual (8 weeks, overview weekly_index); offer, emoji and overnight shares with their real
+//   8-week lines and the same weeks last year (+ how sure) from /web/redesign/industry/<key> (gaps 6 + 7). Without
+//   that route (API flag off) the cards fall back to the overview / when figures.
+// - Coming up: the next seasonal moment for this industry from past years (/web/redesign/moments, gap 16).
 // - Your brands: the signed-in user's starred brands, each with its pace (/web/explore/pace) and figures
 //   (/web/explore/brand). Signed out: one sign-in line, never sample rows.
 // - Heatmap: /web/explore/when?sector= heat (share by hour and weekday).
@@ -12,8 +14,8 @@ import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
-import { BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useTags } from "../ui.jsx";
-import { dayName, growthText, noveltyReady, hourBand, latestIndex, mainTone, pct, ptsDelta, shortDate, signed, statusWord, vsUsual } from "../lib.js";
+import { BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useIndustryData, useTags } from "../ui.jsx";
+import { dayName, daysUntil, growthText, liftText, momentRow, noveltyReady, hourBand, latestIndex, mainTone, pct, ptsDelta, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
 import { useStarred } from "../../components/watch/useStarred";
 import { brandSlug } from "../../nav.js";
 import { btn } from "../../components/ui/tokens";
@@ -176,6 +178,35 @@ function Trending({ industry }) {
   );
 }
 
+// The next seasonal moment this industry shows up in, from past years (gap 16). Hidden when the route is off.
+function comingLine(row, label) {
+  const lt = liftText(row.lift);
+  const send = lt === "As usual" ? "about its usual amount" : row.lift >= 1 ? lt + " its usual day" : lt + " against a usual day";
+  const off = row.offers?.moment != null ? ", with an offer in " + pct(row.offers.moment) + " of pushes (usually " + pct(row.offers.usual) + ")" : "";
+  return "In past years " + label.toLowerCase() + " sent " + send + off + ". How sure we are: " + row.sure + ".";
+}
+
+function ComingUp({ industry }) {
+  const r = useGet("/web/redesign/moments");
+  const list = (r.data?.moments || []).filter((m) => (daysUntil(m.next_date) ?? -1) >= 0);
+  const m = list.find((x) => x.industries?.some((i) => i.key === industry.key)) || list[0];
+  if (!m) return null;
+  const row = momentRow(m, industry.key);
+  const d = daysUntil(m.next_date);
+  return (
+    <section aria-labelledby="coming" className="mb-6">
+      <Card className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2"><Eyebrow>Coming up · in {d} day{d === 1 ? "" : "s"}</Eyebrow><Label kind="Observed" /></div>
+          <h2 id="coming" className="mt-1 text-lg font-semibold text-slate-950">{m.name}, {shortDate(m.next_date)}</h2>
+          <p className="mt-1 text-sm text-slate-700">{row?.key === industry.key ? comingLine(row, row.label) : m.summary}</p>
+        </div>
+        <Link to={"/moments/" + m.key + "?industry=" + industry.key} className={btn.secondary}>Open the moment</Link>
+      </Card>
+    </section>
+  );
+}
+
 function Latest({ industry }) {
   const r = useGet(`/web/recent-notifications?limit=4&market=${industry.key}`);
   const list = r.data?.market === industry.key ? r.data.notifications || [] : [];
@@ -203,6 +234,8 @@ export default function Dashboard() {
   const ya = when.data?.year_ago;
   const label = industry.label || "This industry";
   const dataTo = meta.data?.data_to;
+  const ind = useIndustryData(k);
+  const K = ind.data?.kpis;
 
   return (
     <Shell
@@ -222,14 +255,14 @@ export default function Dashboard() {
       </section>
 
       <section aria-label="Key figures" className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {overview.loading || when.loading ? (
+        {overview.loading || when.loading || ind.loading ? (
           [0, 1, 2, 3].map((i) => <Skeleton key={i} h={130} />)
         ) : (
           <>
             <Kpi label="Sending vs usual" value={ch == null ? "\u2013" : signed(ch)} delta={last ? `week of ${shortDate(last.week)}` : ""} deltaTone={toneOf(ch)} spark={weeks.map((w) => w.index)} note="8 weeks, against the usual week" />
-            <Kpi label="Pushes with an offer" value={pct(market?.offer)} delta={overview.data?.tiles?.offer?.year_ago != null ? ptsDelta(overview.data.tiles.offer.value, overview.data.tiles.offer.year_ago) : ""} note="Price, % off or code, average brand" />
-            <Kpi label="Sent overnight" value={pct(live?.quiet_share)} delta={ya?.quiet_share != null ? ptsDelta(live?.quiet_share, ya.quiet_share) : ""} note="23:00 to 06:59" />
-            <Kpi label="Pushes with an emoji" value={pct(market?.emoji)} delta={overview.data?.tiles?.emoji?.year_ago != null ? ptsDelta(overview.data.tiles.emoji.value, overview.data.tiles.emoji.year_ago) : ""} note="Average brand" />
+            <Kpi label="Pushes with an offer" value={pct(K?.window?.offer ?? market?.offer)} delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer") : overview.data?.tiles?.offer?.year_ago != null ? ptsDelta(overview.data.tiles.offer.value, overview.data.tiles.offer.year_ago) : ""} spark={K ? weekSeries(K.weeks, "offer") : null} note="Price, % off or code, average brand, 8 weeks" />
+            <Kpi label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight") : ya?.quiet_share != null ? ptsDelta(live?.quiet_share, ya.quiet_share) : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} note="23:00 to 06:59, 8 weeks" />
+            <Kpi label="Pushes with an emoji" value={pct(K?.window?.emoji ?? market?.emoji)} delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji") : overview.data?.tiles?.emoji?.year_ago != null ? ptsDelta(overview.data.tiles.emoji.value, overview.data.tiles.emoji.year_ago) : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} note="Average brand, 8 weeks" />
           </>
         )}
       </section>
@@ -251,6 +284,8 @@ export default function Dashboard() {
           ) : <p className="text-sm text-slate-600">Timing for this industry is still building.</p>}
         </Card>
       </div>
+
+      <ComingUp industry={industry} />
 
       <section aria-labelledby="trend" className="mb-6">
         <div className="mb-3 flex items-baseline justify-between">

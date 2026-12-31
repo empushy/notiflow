@@ -6,7 +6,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import { API_URL } from "../flags.js";
 import { btn } from "../components/ui/tokens";
-import { DAYS, HEAT_RAMP, STATUS_TONE, heatLevels, sparkPath, tagRows, timeOf } from "./lib.js";
+import { DAYS, HEAT_RAMP, STATUS_TONE, dualPaths, heatLevels, pct, shortDate, sparkPath, tagRows, timeOf } from "./lib.js";
 
 export const cardCls = "rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_6px_24px_rgba(15,23,42,0.06)]";
 
@@ -121,8 +121,10 @@ export function BrandMark({ src, name, size = 32 }) {
 }
 
 // A rendered notification (lock-screen frame) with the model's Offer / Trigger rows, labelled Inferred.
-export function PushCard({ n, tags }) {
+// `save`: optional node (the "+ Save" control) shown under the frame.
+export function PushCard({ n, tags, save }) {
   const t = tags ? tagRows(tags) : null;
+  if (n?.channel === "email") return <SubjectCard n={n} save={save} />;
   return (
     <article className={`${cardCls} !p-4 flex flex-col gap-3`}>
       <div className="rounded-xl bg-slate-100 p-3">
@@ -144,8 +146,172 @@ export function PushCard({ n, tags }) {
           <dt className="sr-only">Source</dt><dd className="col-span-2"><Label kind="Inferred" /></dd>
         </dl>
       ) : null}
+      {save ? <div className="mt-auto">{save}</div> : null}
     </article>
   );
+}
+
+// An email in an inbox row: sender, time and the subject line (subject-line frame). Only shown when the API serves
+// subject lines (REDESIGN_EMAIL_SUBJECTS_ENABLED); the card never shows a body.
+export function SubjectCard({ n, save }) {
+  return (
+    <article className={`${cardCls} !p-4 flex flex-col gap-3`}>
+      <div className="rounded-xl border border-slate-200 bg-white p-3">
+        <p className="flex items-baseline justify-between gap-2 text-[13px]">
+          <b className="truncate font-semibold text-slate-900">{n.brand}</b>
+          <span className="flex-none tabular-nums text-slate-500">{shortDate(n.posted)}</span>
+        </p>
+        <p className="mt-1 line-clamp-2 text-sm font-semibold text-slate-800">{n.subject}</p>
+        <p className="mt-1 text-[12px] text-slate-500">Email · subject line</p>
+      </div>
+      {save ? <div className="mt-auto">{save}</div> : null}
+    </article>
+  );
+}
+
+// This year (pink-500, solid) against the same weeks a year earlier (slate, dashed: context) on ONE y axis, with a
+// direct label on each line, a legend, a crosshair tooltip per week and gaps left as gaps. rows: [{label, a, b}],
+// a / b shares 0..1.
+export function DualLine({ rows, label, aName = "This year", bName = "Last year", h = 170, fmt = (v) => pct(v) }) {
+  const W = 640;
+  const [hover, setHover] = useState(null);
+  const p = dualPaths(rows.map((r) => r.a), rows.map((r) => r.b), W, h);
+  if (!p) return <p className="text-sm text-slate-600">Not enough weeks with figures yet.</p>;
+  const lastIdx = (key) => {
+    for (let i = rows.length - 1; i >= 0; i--) if (Number.isFinite(rows[i][key])) return i;
+    return -1;
+  };
+  const ia = lastIdx("a"), ib = lastIdx("b");
+  const ticks = [p.max, (p.max + p.min) / 2, p.min];
+  const months = rows.map((r, i) => ({ i, m: String(r.label).slice(5, 7), d: r.label })).filter((r, i, a) => i === 0 || r.m !== a[i - 1].m);
+  const hv = hover != null ? rows[hover] : null;
+  return (
+    <figure aria-label={label}>
+      <div className="mb-2 flex flex-wrap gap-4 text-[12px] text-slate-700" aria-hidden="true">
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-0.5 w-5 bg-[#F53F85]" />{aName}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-5 border-t-2 border-dashed border-slate-500" />{bName}</span>
+      </div>
+      <div className="relative">
+        <svg viewBox={`0 0 ${W} ${h}`} className="w-full" style={{ height: h }} preserveAspectRatio="none" role="img" aria-label={label}
+          onMouseLeave={() => setHover(null)}
+          onMouseMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const i = Math.round(((e.clientX - r.left) / r.width) * (rows.length - 1));
+            setHover(Math.max(0, Math.min(rows.length - 1, i)));
+          }}>
+          {ticks.map((t) => <line key={t} x1="0" x2={W} y1={p.y(t)} y2={p.y(t)} stroke="#E2E8F0" strokeWidth="1" />)}
+          <path d={p.b} fill="none" stroke="#64748B" strokeWidth="2" strokeDasharray="6 5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path d={p.a} fill="none" stroke="#F53F85" strokeWidth="2.4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          {hover != null ? <line x1={p.x(hover)} x2={p.x(hover)} y1="0" y2={h} stroke="#94A3B8" strokeWidth="1" vectorEffect="non-scaling-stroke" /> : null}
+        </svg>
+        {ia >= 0 ? <span className="pointer-events-none absolute right-0 -translate-y-1/2 rounded bg-white/90 px-1 text-[11px] font-semibold text-slate-900" style={{ top: p.y(rows[ia].a) }}>{fmt(rows[ia].a)}</span> : null}
+        {ib >= 0 ? <span className="pointer-events-none absolute -translate-y-1/2 rounded bg-white/90 px-1 text-[11px] text-slate-600" style={{ top: p.y(rows[ib].b), left: `calc(${(ib / Math.max(1, rows.length - 1)) * 100}% - 2.5rem)` }}>{fmt(rows[ib].b)}</span> : null}
+        {hv ? (
+          <div className="pointer-events-none absolute top-0 z-10 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] shadow" style={{ left: `min(calc(${(hover / Math.max(1, rows.length - 1)) * 100}% + 8px), calc(100% - 150px))` }}>
+            <p className="font-semibold text-slate-900">Week of {shortDate(hv.label)}</p>
+            <p className="tabular-nums text-slate-700">{aName}: {Number.isFinite(hv.a) ? fmt(hv.a) : "no figure"}</p>
+            <p className="tabular-nums text-slate-700">{bName}: {Number.isFinite(hv.b) ? fmt(hv.b) : "no figure"}</p>
+          </div>
+        ) : null}
+      </div>
+      <div className="relative mt-1 h-4 text-[11px] text-slate-500" aria-hidden="true">
+        {months.filter((_, k) => k % 2 === 0).map((m) => (
+          <span key={m.d} className="absolute" style={{ left: `${(m.i / Math.max(1, rows.length - 1)) * 100}%` }}>{shortDate(m.d).split(" ")[1]}</span>
+        ))}
+      </div>
+      <table className="sr-only">
+        <caption>{label}</caption>
+        <thead><tr><th>Week</th><th>{aName}</th><th>{bName}</th></tr></thead>
+        <tbody>{rows.map((r) => <tr key={r.label}><td>{r.label}</td><td>{Number.isFinite(r.a) ? fmt(r.a) : "none"}</td><td>{Number.isFinite(r.b) ? fmt(r.b) : "none"}</td></tr>)}</tbody>
+      </table>
+    </figure>
+  );
+}
+
+// Horizontal share bars, one series (pink-500), value labels in text ink: rows [{key, label, share}].
+export function HBars({ rows, label, max }) {
+  const mx = max || Math.max(0.0001, ...rows.map((r) => r.share || 0));
+  return (
+    <ul className="space-y-2" aria-label={label}>
+      {rows.map((r) => (
+        <li key={r.key} className="grid grid-cols-[7.5rem_1fr_3rem] items-center gap-3 text-sm" title={`${r.label}: ${pct(r.share)}`}>
+          <span className="truncate text-slate-700">{r.label}</span>
+          <span className="h-3 rounded bg-slate-100"><span className="block h-3 rounded-r bg-pink-500" style={{ width: `${Math.max(1, (r.share / mx) * 100)}%` }} /></span>
+          <span className="text-right font-semibold tabular-nums text-slate-900">{pct(r.share)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// A moment's sending around its day: index per day (100 = usual day) from 14 days before to 7 after; the usual day
+// dashed, the day itself marked. points: [{day, index}]
+export function MomentCurve({ points, label, h = 150 }) {
+  const [hover, setHover] = useState(null);
+  const pts = (points || []).filter((p) => Number.isFinite(p.index));
+  if (pts.length < 3) return <p className="text-sm text-slate-600">Not enough years for a daily line.</p>;
+  const W = 640, pad = 10;
+  const d0 = pts[0].day, d1 = pts[pts.length - 1].day;
+  const mx = Math.max(130, ...pts.map((p) => p.index)), mn = Math.min(70, ...pts.map((p) => p.index));
+  const x = (d) => ((d - d0) / Math.max(1, d1 - d0)) * W;
+  const y = (v) => h - pad - ((v - mn) / (mx - mn)) * (h - 2 * pad);
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${x(p.day).toFixed(1)} ${y(p.index).toFixed(1)}`).join(" ");
+  const area = `${line} L${x(d1)} ${h} L${x(d0)} ${h} Z`;
+  const hv = hover != null ? pts[hover] : null;
+  return (
+    <figure aria-label={label}>
+      <div className="relative">
+        <svg viewBox={`0 0 ${W} ${h}`} className="w-full" style={{ height: h }} preserveAspectRatio="none" role="img" aria-label={label}
+          onMouseLeave={() => setHover(null)}
+          onMouseMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const d = d0 + ((e.clientX - r.left) / r.width) * (d1 - d0);
+            let best = 0;
+            pts.forEach((p, i) => { if (Math.abs(p.day - d) < Math.abs(pts[best].day - d)) best = i; });
+            setHover(best);
+          }}>
+          <path d={area} fill="#FDD9E7" opacity="0.7" />
+          <line x1="0" x2={W} y1={y(100)} y2={y(100)} stroke="#64748B" strokeDasharray="6 5" vectorEffect="non-scaling-stroke" />
+          <line x1={x(0)} x2={x(0)} y1="0" y2={h} stroke="#D10B57" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path d={line} fill="none" stroke="#F53F85" strokeWidth="2.4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          {hv ? <line x1={x(hv.day)} x2={x(hv.day)} y1="0" y2={h} stroke="#94A3B8" vectorEffect="non-scaling-stroke" /> : null}
+        </svg>
+        {hv ? (
+          <div className="pointer-events-none absolute top-0 z-10 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] shadow" style={{ left: `min(calc(${((hv.day - d0) / Math.max(1, d1 - d0)) * 100}% + 8px), calc(100% - 160px))` }}>
+            <p className="font-semibold text-slate-900">{hv.day === 0 ? "The day itself" : hv.day < 0 ? `${-hv.day} days before` : `${hv.day} days after`}</p>
+            <p className="tabular-nums text-slate-700">{hv.index - 100 >= 0 ? "+" : "\u2212"}{Math.abs(hv.index - 100)}% vs a usual day</p>
+          </div>
+        ) : null}
+      </div>
+      <div className="mt-1 flex justify-between text-[11px] text-slate-500" aria-hidden="true">
+        <span>{-d0} days before</span><span className="font-semibold text-pink-800">The day</span><span>{d1} after</span>
+      </div>
+      <figcaption className="mt-2 text-[12px] text-slate-500">Dashed line: a usual day. Each brand counts once; the middle of past years.</figcaption>
+      <table className="sr-only"><caption>{label}</caption><tbody>{pts.map((p) => <tr key={p.day}><td>{p.day}</td><td>{p.index}</td></tr>)}</tbody></table>
+    </figure>
+  );
+}
+
+// Moment vs usual shares (offers) as two bars: the moment in pink-500, the usual day in slate (context), labelled.
+export function PairBars({ now, before, nowLabel, beforeLabel }) {
+  return (
+    <div className="space-y-1.5">
+      {[[nowLabel, now, "bg-pink-500"], [beforeLabel, before, "bg-slate-400"]].map(([l, v, c]) => (
+        <div key={l} className="grid grid-cols-[6.5rem_1fr_2.75rem] items-center gap-2 text-[12px] text-slate-700">
+          <span>{l}</span>
+          <span className="h-3 rounded bg-slate-100"><span className={`block h-3 rounded-r ${c}`} style={{ width: `${Math.min(100, Math.max(1, (v || 0) * 100))}%` }} /></span>
+          <span className="text-right font-semibold tabular-nums text-slate-900">{pct(v)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// GET /web/redesign/industry/<key> (8-week KPIs, same weeks last year, offers by week, triggers). A 404 (flag off on
+// the API) or an error leaves `data` empty, so pages keep their older panels.
+export function useIndustryData(key) {
+  const r = useGet(key ? `/web/redesign/industry/${encodeURIComponent(key)}` : "", { skip: !key });
+  return { ...r, data: r.data && !r.data.error ? r.data : null };
 }
 
 // A panel that needs an account (or Watchlist): one line and one button, never fake figures.

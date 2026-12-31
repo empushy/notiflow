@@ -210,3 +210,65 @@ export function mainTone(tone, families = []) {
   const k = keys.sort((a, b) => tone[b] - tone[a])[0];
   return (families.find((f) => f.key === k) || {}).label || k;
 }
+
+// ---------------------------------------------------------------- industry data (/web/redesign/*, API gaps 6-16)
+// One share per week from the KPI weeks ([{week, offer, emoji, overnight, last_year: {...}}]); withheld weeks -> null.
+export function weekSeries(weeks, key, lastYear = false) {
+  return (weeks || []).map((w) => {
+    const src = lastYear ? w?.last_year : w;
+    return src && Number.isFinite(src[key]) ? src[key] : null;
+  });
+}
+
+// The same-weeks-last-year line for a KPI tile: a points change when we are sure enough, else the confidence words.
+export function yearAgoText(now, yearAgo, key) {
+  if (!yearAgo) return "";
+  if (yearAgo.sure === "low" || !Number.isFinite(yearAgo[key])) return "Last year: too little data (how sure we are: low)";
+  return ptsDelta(now, yearAgo[key]) + (yearAgo.sure === "medium" ? " (how sure: medium)" : "");
+}
+
+// A moment's sending against the usual day: 1.74 -> "1.7×", 0.84 -> "−16%", 1.0 -> "As usual".
+export function liftText(lift) {
+  if (!Number.isFinite(lift)) return "\u2013";
+  if (Math.abs(lift - 1) < 0.03) return "As usual";
+  if (lift >= 1) return lift.toFixed(1) + "\u00d7";
+  return MINUS + Math.round((1 - lift) * 100) + "%";
+}
+
+// "2027-11-26" -> whole days from now (UTC), for "in 12 days".
+export function daysUntil(iso, now = Date.now()) {
+  const t = Date.parse(String(iso || "").slice(0, 10) + "T00:00:00Z");
+  if (!Number.isFinite(t)) return null;
+  return Math.ceil((t - now) / 86400000);
+}
+
+// Two aligned weekly series (this year, last year) as SVG paths on ONE shared y scale (never two axes); nulls break
+// the line, so gaps stay gaps.
+export function dualPaths(a, b, w = 640, h = 160, pad = 10) {
+  const all = [...(a || []), ...(b || [])].filter((v) => Number.isFinite(v));
+  if (all.length < 2) return null;
+  const mx = Math.max(...all), mn = Math.min(0, ...all), r = mx - mn || 1;
+  const n = Math.max((a || []).length, (b || []).length);
+  const x = (i) => (n > 1 ? (i / (n - 1)) * w : 0);
+  const y = (v) => h - pad - ((v - mn) / r) * (h - 2 * pad);
+  const path = (vals) => {
+    let d = "";
+    let pen = false;
+    (vals || []).forEach((v, i) => {
+      if (!Number.isFinite(v)) {
+        pen = false;
+        return;
+      }
+      d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1) + " ";
+      pen = true;
+    });
+    return d.trim();
+  };
+  return { a: path(a), b: path(b), x, y, max: mx, min: mn };
+}
+
+// A moment's row for one industry, else its first (most sure) row.
+export function momentRow(m, key) {
+  const rows = m?.industries || [];
+  return rows.find((r) => r.key === key) || rows[0] || null;
+}

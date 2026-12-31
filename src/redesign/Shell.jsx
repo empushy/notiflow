@@ -16,7 +16,7 @@ export const NAV = [
   { to: "/brands", label: "Brands" },
   { to: "/industries", label: "Industries" },
   { to: "/trends", label: "Trends" },
-  { to: "/tools/calendar", label: "Moments" },
+  { to: "/moments", label: "Moments" },
   { to: "/explore/compare", label: "Compare" },
 ];
 // Reports open the existing Explore views until each has its own page.

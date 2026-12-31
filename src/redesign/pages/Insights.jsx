@@ -3,12 +3,16 @@
 //   numbers", re-approved 8 Dec): 1 in 6 overnight, 1.9x emoji, 1.2x Black Friday, 4.6/day news.
 // - "This week": the findings the API itself publishes per industry after its checks (/web/explore/overview
 //   ?sector=<key> findings: this period against the same weeks last year), with the two shares it states.
+// - "From NotiFlow data": story cards the API writes from stored builds (/web/redesign/stories): an industry's offer,
+//   emoji or overnight share against the same weeks last year (only when that cell is sure enough and the change is
+//   5+ points) and the seasonal moments with a high-confidence lift. Each carries its build doc and date (source), so
+//   every figure traces to a stored, reproducible query.
 // Nothing else is published here until it is checked. Credit line "Source: NotiFlow".
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import WebShell from "../WebShell.jsx";
-import { useGet } from "../ui.jsx";
+import { Spark, useGet } from "../ui.jsx";
 import { shortDate } from "../lib.js";
 import { btn } from "../../components/ui/tokens";
 
@@ -50,9 +54,11 @@ function StoryCard({ s }) {
       <p className="text-[12px] font-semibold uppercase tracking-wide text-pink-800">{s.cat}{s.date ? ` \u00b7 ${s.date}` : ""}</p>
       <p className="mt-2 text-4xl font-extrabold tabular-nums tracking-tight text-slate-950">{s.big}</p>
       <Pair shares={s.shares} />
+      {s.curve ? <Spark values={s.curve} w={300} h={56} className="mt-3 w-full" label={s.head} /> : null}
       <h3 className="mt-3 text-lg font-semibold text-slate-900">{s.head}</h3>
       <p className="mt-1 text-[15px] text-slate-700">{s.sum}</p>
       <p className="mt-auto pt-3 text-[12px] text-slate-500">{s.label}</p>
+      {s.source ? <p className="mt-1 text-[11px] text-slate-500">Observed {"\u00b7"} {s.source}</p> : null}
     </article>
   );
 }
@@ -88,10 +94,33 @@ function useFindings() {
   }, [a, b, c, meta.data]);
 }
 
+// Story cards from the API's stored builds (validated cells only); each keeps the build it came from.
+function useBuiltStories() {
+  const r = useGet("/web/redesign/stories");
+  return useMemo(
+    () =>
+      (r.data?.stories || []).map((x) => ({
+        id: x.id,
+        cat: x.cat,
+        big: x.big,
+        shares: x.chart?.kind === "pair" ? [x.chart.now, x.chart.before] : null,
+        curve: x.chart?.kind === "curve" ? (x.chart.points || []).map((p) => p.index) : null,
+        head: x.head,
+        sum: x.sum,
+        date: x.source?.data_to ? `to ${shortDate(x.source.data_to)}` : "",
+        label: x.cat === "Moments" ? "From NotiFlow data \u00b7 past years, how sure: high" : `From NotiFlow data \u00b7 how sure: ${x.sure}`,
+        source: x.source?.data_to ? `built from NotiFlow data to ${shortDate(x.source.data_to)}` : "",
+      })),
+    [r.data],
+  );
+}
+
 export default function Insights() {
   const [cat, setCat] = useState("All");
   const live = useFindings();
-  const stories = [...REVIEW.slice(1).map((s) => ({ ...s, label: "From NotiFlow\u2019s 2026 review" })), ...live];
+  const built = useBuiltStories();
+  const builtText = new Set(built.map((b) => b.sum));
+  const stories = [...REVIEW.slice(1).map((s) => ({ ...s, label: "From NotiFlow\u2019s 2026 review" })), ...built, ...live.filter((f) => !builtText.has(f.sum) && !(built.length && ["Offers", "Words"].includes(f.cat)))];
   const shown = stories.filter((s) => cat === "All" || s.cat === cat);
   const feat = REVIEW[0];
   return (
