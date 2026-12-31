@@ -329,7 +329,7 @@ function Picker({ snap, initial, onSave, onCancel }) {
           {picked.length} of {max} picked
         </span>
       </div>
-      {state.error && <p className="mt-3 text-sm text-red-700">Couldn't save your brands. Please try again.</p>}
+      {state.error && <p className="mt-3 text-sm text-red-800">Couldn't save your brands. Please try again.</p>}
       {FEATURE_TRACKER_BILLING && (
         <div className="mt-6 pt-5 border-t border-slate-200">
           <BrandRequestForm page="tracker" compact />
@@ -590,7 +590,7 @@ function MarketPanel({ me, onSave }) {
             </button>
           )}
         </div>
-        <p role="status" aria-live="polite" className="mt-3 text-sm text-red-700">
+        <p role="status" aria-live="polite" className="mt-3 text-sm text-red-800">
           {state.error ? "Couldn't save your market. Please try again." : ""}
         </p>
       </form>

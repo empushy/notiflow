@@ -117,8 +117,9 @@ textarea {
   transition: all 180ms ease;
 }
 
+/* Run 7 bug 36 (UI-6): the pink ring at 45% was about 1.8:1; slate-900 is the button focus colour in tokens.js. */
 :focus-visible {
-  outline: 2px solid rgba(245, 63, 133, 0.45);
+  outline: 2px solid #0f172a;
   outline-offset: 2px;
 }
 

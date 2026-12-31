@@ -57,7 +57,7 @@ function StarredList() {
           <Link to="/pricing" className="font-semibold text-pink-700 hover:underline">follow them all with Watchlist</Link>.
         </p>
       )}
-      {s.error === "save" && <p className="text-sm text-red-700">Could not save. Please try again.</p>}
+      {s.error === "save" && <p className="text-sm text-red-800">Could not save. Please try again.</p>}
     </>
   );
 }

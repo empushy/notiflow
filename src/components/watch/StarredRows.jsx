@@ -174,7 +174,7 @@ export default function StarredRows({ pages = [], suffix = "", empty = <StarStep
         </p>
       )}
       {loadFailed && <StarsLoadError onRetry={s.reload} />}
-      {s.error === "save" && <p className="text-sm max-sm:text-base text-red-700">Could not save your starred brands. Please try again.</p>}
+      {s.error === "save" && <p className="text-sm max-sm:text-base text-red-800">Could not save your starred brands. Please try again.</p>}
       {upgrade && <UpgradeSheet limit={s.limit ?? PLAN_LIMITS.freeStars} onClose={() => setUpgrade(false)} />}
     </section>
   );

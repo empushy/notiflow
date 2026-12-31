@@ -223,7 +223,7 @@ function SignedInWatch() {
             <FirstVisit s={s} onSave={saveBrands} saving={saving} />
           ) : (
             <>
-              {msg ? <p className="text-sm max-sm:text-base text-red-700">{msg}</p> : null}
+              {msg ? <p className="text-sm max-sm:text-base text-red-800">{msg}</p> : null}
               <Fold id="edit" summary="Add or remove Watchlist rivals" open={typeof window !== "undefined" && window.location.hash === "#edit"}>
                 <Picker search={s.search} picked={s.picked} picks={s.me.brands || []} saving={saving} onSave={saveBrands} />
               </Fold>

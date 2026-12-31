@@ -59,7 +59,7 @@ export function CoverageSummary({ brand }) {
       <ul className="space-y-1 text-base text-slate-900">
         {lines.map((l) => (
           <li key={l} className="flex items-center gap-2">
-            <span aria-hidden="true" className="text-green-700">✓</span>
+            <span aria-hidden="true" className="text-green-800">✓</span>
             {l}
           </li>
         ))}
