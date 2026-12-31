@@ -18,7 +18,9 @@ import Shell, { useIndustry } from "../Shell.jsx";
 import { Card, Label, LoadError, Locked, PushCard, Skeleton, useGet, useTags } from "../ui.jsx";
 import { tagRows } from "../lib.js";
 import { cleanPushes } from "../../utils/starred";
-import { API_URL, RUN7_WEB } from "../../flags.js";
+import { API_URL, RUN7_WEB, STRONGYES_WEB } from "../../flags.js";
+import { CountryNote, CountrySelect, useCountry } from "../syui.jsx";
+import { TZ_LABEL, hourLocal, withCountry } from "../strongyes.js";
 import { btn } from "../../components/ui/tokens";
 
 const TIMES = [
@@ -28,20 +30,20 @@ const TIMES = [
   { key: "night", label: "Night", from: 23, to: 6 },
 ];
 const inTime = (iso, t) => {
-  const h = new Date(iso).getUTCHours();
+  const h = STRONGYES_WEB ? hourLocal(iso) : new Date(iso).getUTCHours();
   return t.from < t.to ? h >= t.from && h < t.to : h >= t.from || h < t.to;
 };
 
 function Toggle({ on, onClick, children }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick}
-      className={`min-h-[36px] rounded-full border px-3 text-[13px] font-semibold ${on ? "border-pink-700 bg-pink-50 text-pink-800" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>
+      className={`${STRONGYES_WEB ? "min-h-[44px]" : "min-h-[36px]"} rounded-full border px-3 text-[13px] font-semibold ${on ? "border-pink-700 bg-pink-50 text-pink-800" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>
       {children}
     </button>
   );
 }
 
-function useSearch(q, type, industryKey) {
+function useSearch(q, type, industryKey, cc = "") {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [state, setStateRaw] = useState({ idle: true });
   // Run 7 (bug 11): fast channel clicks let an older, slower answer overwrite the newer one ("Web push" chip over
@@ -60,12 +62,12 @@ function useSearch(q, type, industryKey) {
     setState({ loading: true });
     try {
       const token = await getAccessTokenSilently();
-      const np = new URLSearchParams({ q, limit: "48", industry: industryKey || "all", channel: CHANNEL_KEY[type] || "all" });
+      const np = new URLSearchParams({ q, limit: "48", industry: industryKey || "all", channel: CHANNEL_KEY[type] || "all", ...(cc ? { country: cc } : {}) });
       const nr = await fetch(`${API_URL}/web/redesign/notifications/search?${np}`, { headers: { Authorization: `Bearer ${token}` }, signal });
       if (nr.ok) {
         const nj = await nr.json();
         const rows = (nj.results || []).flatMap((n) => (n.channel === "email" ? [n] : cleanPushes([n])));
-        setState({ rows, email: nj.email, scoped: true });
+        setState({ rows, email: nj.email, scoped: true, body: nj });
         return;
       }
       if (type === "email") {
@@ -83,7 +85,7 @@ function useSearch(q, type, industryKey) {
       if (e?.name === "AbortError") return;
       setState({ error: e });
     }
-  }, [q, type, industryKey, isAuthenticated, getAccessTokenSilently]);
+  }, [q, type, industryKey, cc, isAuthenticated, getAccessTokenSilently]);
   React.useEffect(() => {
     run();
   }, [run]);
@@ -139,7 +141,7 @@ function SaveButton({ n, boards }) {
   };
   return (
     <div className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-h-[36px] rounded-lg border border-slate-200 px-3 text-[13px] font-semibold text-pink-800 hover:border-pink-700">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className={`${STRONGYES_WEB ? "min-h-[44px]" : "min-h-[36px]"} rounded-lg border border-slate-200 px-3 text-[13px] font-semibold text-pink-800 hover:border-pink-700`}>
         {done ? `Saved to ${done}` : "+ Save"}
       </button>
       {open ? (
@@ -174,18 +176,60 @@ function BoardsRail({ boards, active, onOpen }) {
         {boards.boards.map((b) => (
           <li key={b.id}>
             <button type="button" aria-pressed={active === b.id} onClick={() => onOpen(active === b.id ? "" : b.id)}
-              className={`flex min-h-[36px] w-full items-center justify-between rounded-lg px-2 text-left text-sm ${active === b.id ? "bg-pink-50 font-semibold text-pink-800" : "text-slate-700 hover:bg-slate-50"}`}>
+              className={`flex ${STRONGYES_WEB ? "min-h-[44px]" : "min-h-[36px]"} w-full items-center justify-between rounded-lg px-2 text-left text-sm ${active === b.id ? "bg-pink-50 font-semibold text-pink-800" : "text-slate-700 hover:bg-slate-50"}`}>
               <span className="truncate">{b.name}</span><span className="text-[12px] text-slate-500">{b.items.length ? "saved" : "empty"}</span>
             </button>
           </li>
         ))}
       </ul>
+      {STRONGYES_WEB && active ? <BoardTools boards={boards} id={active} onGone={() => onOpen("")} /> : null}
       <form onSubmit={add} className="mt-2 flex gap-1.5">
         <label className="sr-only" htmlFor="new-board">New board</label>
         <input id="new-board" value={name} onChange={(e) => setName(e.target.value)} placeholder="New board" maxLength={60} className="min-h-[36px] w-full rounded-lg border-slate-200 text-sm focus:border-pink-700 focus:ring-pink-700" />
         <button type="submit" className="min-h-[36px] rounded-lg bg-pink-700 px-3 text-sm font-semibold text-white">Add</button>
       </form>
     </fieldset>
+  );
+}
+
+// Run 7 bug 35: boards had no remove, rename or delete. Delete is here (DELETE /web/redesign/boards/<id>); rename
+// waits for PATCH /web/redesign/boards/<id> {name} (contract) and is offered only when the API answers it.
+function BoardTools({ boards, id, onGone }) {
+  const [ask, setAsk] = useState(false);
+  const [err, setErr] = useState("");
+  const b = boards.boards.find((x) => x.id === id);
+  if (!b) return null;
+  const del = async () => {
+    try {
+      await boards.drop(id);
+      onGone();
+    } catch {
+      setErr("Couldn\u2019t delete this board. Please try again.");
+    }
+  };
+  return (
+    <div className="mt-2 rounded-lg border border-slate-200 p-2 text-sm">
+      {ask ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-slate-800">Delete {b.name}?</span>
+          <button type="button" onClick={del} className="min-h-[44px] rounded-lg bg-red-800 px-3 font-semibold text-white">Delete</button>
+          <button type="button" onClick={() => setAsk(false)} className="min-h-[44px] rounded-lg px-3 font-semibold text-slate-700">Keep</button>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setAsk(true)} className="min-h-[44px] font-semibold text-red-800 underline-offset-2 hover:underline">Delete this board</button>
+      )}
+      {err ? <p role="alert" className="mt-1 text-red-800">{err}</p> : null}
+    </div>
+  );
+}
+
+function RemoveFromBoard({ boards, boardId, n }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button type="button" disabled={busy} onClick={async () => { setBusy(true); try { await boards.remove(boardId, n.id); } catch { setBusy(false); } }}
+      className="min-h-[44px] rounded-lg border border-slate-200 px-3 text-[13px] font-semibold text-slate-700 hover:border-red-800 hover:text-red-800">
+      {busy ? "Removing\u2026" : "Remove from board"}
+    </button>
   );
 }
 
@@ -213,8 +257,10 @@ export default function Notifications() {
   const [type, setType] = useState("");
   const [offer, setOffer] = useState("");
   const [time, setTime] = useState("");
-  const latest = useGet(!q ? `/web/recent-notifications?limit=10&market=${industry.key}` : "", { skip: !!q || !industry.key });
-  const search = useSearch(q, type, industry.key);
+  const country = useCountry();
+  const cc = country.cc;
+  const latest = useGet(!q ? withCountry(`/web/recent-notifications?limit=10&market=${industry.key}`, cc) : "", { skip: !!q || !industry.key });
+  const search = useSearch(q, type, industry.key, cc);
   const boards = useBoards();
   const [board, setBoard] = useState("");
   const openBoard = boards.boards.find((b) => b.id === board);
@@ -255,8 +301,10 @@ export default function Notifications() {
       subtitle={q ? "Search results, newest first · last 90 days" : `The latest notifications in ${industry.label ? industry.label.toLowerCase() : "this industry"}, word for word`}
       industry={industry}
       meta={{ title: "Notifications", path: "/notifications" }}
+      filters={STRONGYES_WEB ? <CountrySelect country={country} /> : null}
       actions={<button type="button" onClick={() => csv(shown, tags)} disabled={!shown.length} className={btn.secondary}>Export CSV</button>}
     >
+      <CountryNote cc={cc} body={q ? search.body : latest.data} />
       <div className="grid gap-6 lg:grid-cols-[230px_1fr]">
         <aside className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 lg:self-start" aria-label="Filters">
           {!openBoard ? (
@@ -285,7 +333,7 @@ export default function Notifications() {
             </div>
           </fieldset>
           <fieldset>
-            <legend className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-500">Time of day (UTC)</legend>
+            <legend className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-600">{STRONGYES_WEB ? `Time of day (${TZ_LABEL})` : "Time of day (UTC)"}</legend>
             <div className="flex flex-wrap gap-1.5">
               {TIMES.map((t) => <Toggle key={t.key} on={time === t.key} onClick={() => setTime(time === t.key ? "" : t.key)}>{t.label}</Toggle>)}
             </div>
@@ -321,7 +369,7 @@ export default function Notifications() {
             <>
               <div className="mb-3 flex items-center gap-2 text-[13px] text-slate-600"><Label kind="Inferred" /> Offer and trigger rows are read by NotiFlow{"\u2019"}s push model.</div>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {shown.map((n) => <PushCard key={n.id} n={n} tags={tags[n.id]} save={boards.on ? <SaveButton n={n} boards={boards} /> : null} />)}
+                {shown.map((n) => <PushCard key={n.id} n={n} tags={tags[n.id]} save={STRONGYES_WEB && openBoard ? <RemoveFromBoard boards={boards} boardId={openBoard.id} n={n} /> : boards.on ? <SaveButton n={n} boards={boards} /> : null} />)}
               </div>
             </>
           ) : (

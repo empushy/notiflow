@@ -11,7 +11,10 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Skeleton, Spark, useGet } from "../ui.jsx";
 import { hourText, mainTone, pct, statusWord, sureWord } from "../lib.js";
-import { TONE_HELD } from "../../flags.js";
+import { STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { CountryNote, CountrySelect, InfoTip, useCountry } from "../syui.jsx";
+import NotTracked from "../NotTracked.jsx";
+import { withCountry } from "../strongyes.js";
 import { useStarred } from "../../components/watch/useStarred";
 import { brandSlug } from "../../nav.js";
 import { btn } from "../../components/ui/tokens";
@@ -62,7 +65,12 @@ function Row({ b, hit, industries, families, signedIn }) {
   );
 }
 
-function NoMatch({ q }) {
+function NoMatch({ q, miss = null }) {
+  if (STRONGYES_WEB) return <div className="p-2"><p className="mb-4 text-slate-800">No tracked brand matches {"\u201c"}{q}{"\u201d"}.</p><NotTracked q={q} miss={miss} compact /></div>;
+  return <NoMatchOld q={q} />;
+}
+
+function NoMatchOld({ q }) {
   const sim = useGet(`/web/cohort/similar?q=${encodeURIComponent(q)}`);
   const members = sim.data?.members || [];
   return (
@@ -88,8 +96,9 @@ export default function Brands() {
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(params.get("q") || "");
   const [chip, setChip] = useState(params.get("in") || "all");
+  const country = useCountry();
   const dq = useDebounced(q.trim());
-  const hits = useGet(dq.length >= 2 ? `/web/explore/brands?q=${encodeURIComponent(dq)}` : "", { auth: true, skip: dq.length < 2 });
+  const hits = useGet(dq.length >= 2 ? withCountry(`/web/explore/brands?q=${encodeURIComponent(dq)}`, country.cc) : "", { auth: true, skip: dq.length < 2 });
   const cov = useGet(dq.length >= 2 ? `/web/coverage/search?q=${encodeURIComponent(dq)}` : "", { skip: dq.length < 2 });
   const covBy = useMemo(() => Object.fromEntries((cov.data?.brands || []).map((x) => [x.key || x.slug, x])), [cov.data]);
   useEffect(() => {
@@ -98,6 +107,7 @@ export default function Brands() {
     else next.delete("q");
     if (chip !== "all") next.set("in", chip);
     else next.delete("in");
+    if (country.cc) next.set("country", country.cc);
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dq, chip]);
@@ -115,7 +125,9 @@ export default function Brands() {
       subtitle="Find any brand we track and open its profile. Lists run A to Z, never by volume."
       industry={industry}
       meta={{ title: "Brands", path: "/brands" }}
+      filters={STRONGYES_WEB ? <CountrySelect country={country} /> : null}
     >
+      {dq.length >= 2 ? <CountryNote cc={country.cc} body={hits.data} meta={meta.data} /> : null}
       <Card>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <label className="flex min-h-[44px] flex-1 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 focus-within:border-pink-700">
@@ -159,7 +171,7 @@ export default function Brands() {
                   ) : (
                     <>
                       <th className="pb-2 pr-3 font-semibold">Tracked</th>
-                      <th className="pb-2 pr-3 font-semibold">Confidence</th>
+                      <th className="pb-2 pr-3 font-semibold">{STRONGYES_WEB ? <span className="inline-flex items-center gap-1 normal-case">How sure<InfoTip tip="sure" label="What how sure means" /></span> : "Confidence"}</th>
                     </>
                   )}
                   <th className="pb-2"><span className="sr-only">Open</span></th>
@@ -172,7 +184,7 @@ export default function Brands() {
               </tbody>
             </table>
           ) : dq.length >= 2 ? (
-            <NoMatch q={dq} />
+            <NoMatch q={dq} miss={cov.data?.miss || null} />
           ) : (
             <p className="p-2 text-slate-700">
               Type two letters of a brand to find it.{isAuthenticated ? " Brands you follow show here." : ""}{" "}

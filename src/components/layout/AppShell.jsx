@@ -14,7 +14,8 @@ import Footer from "../../partials/Footer";
 import Sidebar from "../../partials/Sidebar";
 import usePageMeta from "./usePageMeta";
 import { useLocation } from "react-router-dom";
-import { IS_DEV, RUN7_WEB } from "../../flags.js";
+import { IS_DEV, RUN7_WEB, STRONGYES_WEB } from "../../flags.js";
+import { WebFooter, WebHeader } from "../../redesign/WebShell.jsx";
 import { AppChrome } from "../../redesign/Shell.jsx";
 
 // Run 7 (bug 8): with the redesign on, the app pages that still use this layout (Compare, the reports, Watch, Check,
@@ -73,7 +74,7 @@ export default function AppShell({
       </a>
       {withSidebar && <Sidebar />}
       <div className="relative flex flex-col flex-1 min-w-0">
-        <Header inApp={withSidebar} />
+        {STRONGYES_WEB && !withSidebar ? <WebHeader /> : <Header inApp={withSidebar} />}
         <main id="main" tabIndex={-1} className={`grow focus:outline-none ${withFooter ? "" : "pb-16 lg:pb-0"} ${mainClassName}`}>
           {width === "none" ? (
             children
@@ -85,7 +86,7 @@ export default function AppShell({
             <div className={`px-4 sm:px-6 lg:px-8 py-8 w-full ${width} mx-auto ${className}`}>{children}</div>
           )}
         </main>
-        {withFooter ? <Footer /> : null}
+        {withFooter ? (STRONGYES_WEB && !withSidebar ? <WebFooter /> : <Footer />) : null}
       </div>
     </div>
   );

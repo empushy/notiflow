@@ -6,6 +6,8 @@ import React, { useRef } from "react";
 import Header from "../../partials/Header";
 import Footer from "../../partials/Footer";
 import usePageMeta from "./usePageMeta";
+import { STRONGYES_WEB } from "../../flags.js";
+import { WebFooter, WebHeader } from "../../redesign/WebShell.jsx";
 
 export default function PublicShell({
   title,
@@ -37,11 +39,11 @@ export default function PublicShell({
       >
         {skipLabel}
       </a>
-      <Header />
+      {STRONGYES_WEB ? <WebHeader /> : <Header />}
       <main id="main" ref={mainRef} tabIndex={-1} className="grow focus:outline-none">
         {width === "none" ? children : <div className={`w-full mx-auto ${width} ${innerClassName}`}>{children}</div>}
       </main>
-      <Footer />
+      {STRONGYES_WEB ? <WebFooter /> : <Footer />}
     </div>
   );
 }

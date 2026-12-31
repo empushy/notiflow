@@ -42,7 +42,7 @@ function TrendCard({ t, sectors, year }) {
         <p className="text-lg font-semibold text-slate-950">{t.term}</p>
         <Chip status={CHIP[t.status] || "Steady"} />
       </div>
-      <p className="mt-1 text-sm"><b className="tabular-nums text-green-700">{growthText(t)}</b> <span className="text-slate-600">vs its usual share</span></p>
+      <p className="mt-1 text-sm"><b className="tabular-nums text-green-800">{growthText(t)}</b> <span className="text-slate-600">vs its usual share</span></p>
       {year?.supports ? (
         <>
           <Spark values={year.weeks.map((w) => w.index)} w={260} h={56} className="mt-3 w-full" label={`${t.term}, last 12 months`} />

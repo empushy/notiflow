@@ -171,7 +171,7 @@ test("industry data helpers: week series, year-ago words, lifts, dual paths", ()
 test("the Moments page is a redesign route and the sidebar opens it", () => {
   const routes = fs.readFileSync(path.join(DIR, "..", "routes.jsx"), "utf8");
   assert.match(routes, /path: "\/moments"/);
-  assert.match(read("Shell.jsx"), /to: "\/moments", label: "Moments"/);
+  assert.match(read("Shell.jsx"), /to: "\/moments", label: STRONGYES_WEB \? "Key dates" : "Moments"/);
 });
 
 test("KPI tiles use the industry build only when it shares the explore window (live bug 31 Dec a)", () => {

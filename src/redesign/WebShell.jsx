@@ -6,6 +6,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import usePageMeta from "../components/layout/usePageMeta";
 import { btn } from "../components/ui/tokens";
+import { STRONGYES_WEB } from "../flags.js";
 
 const LINKS = [
   { to: "/#product", label: "Product" },
@@ -14,12 +15,12 @@ const LINKS = [
   { to: "/pricing", label: "Pricing" },
 ];
 
-export default function WebShell({ children, meta }) {
-  usePageMeta(meta || {});
+// The one website header (STRONGYES_WEB, run 7 bug 8: two headers with two logos). Also used by PublicShell and the
+// signed-out AppShell pages, so /about, /academic, /methodology, /guide, /coverage... carry the same frame as /.
+export function WebHeader() {
   const { isAuthenticated } = useAuth0();
   const { pathname } = useLocation();
   return (
-    <div className="min-h-screen font-inter text-slate-900">
       <header className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-pink-700 text-sm font-extrabold text-white">N</span>
@@ -45,16 +46,33 @@ export default function WebShell({ children, meta }) {
           )}
         </div>
       </header>
-      <main>{children}</main>
-      <footer className="mx-auto mt-16 flex max-w-[1200px] flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 px-4 py-8 text-sm text-slate-600 sm:px-6">
+  );
+}
+
+export function WebFooter() {
+  return (
+      <footer className="mx-auto mt-16 flex w-full max-w-[1200px] flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 px-4 py-8 text-sm text-slate-600 sm:px-6">
         <span>{"\u00a9"} NotiFlow</span>
-        <Link to="/methodology" className="hover:text-slate-950">Methodology</Link>
-        <Link to="/guide" className="hover:text-slate-950">Guide</Link>
-        <Link to="/explore" className="hover:text-slate-950">Explore</Link>
-        <Link to="/partner/benchmark-api" className="hover:text-slate-950">API</Link>
-        <Link to="/terms" className="hover:text-slate-950">Terms</Link>
-        <Link to="/privacy" className="hover:text-slate-950">Privacy</Link>
+        <Link to="/methodology" className={STRONGYES_WEB ? "inline-flex min-h-[44px] items-center hover:text-slate-950" : "hover:text-slate-950"}>Methodology</Link>
+        <Link to="/guide" className={STRONGYES_WEB ? "inline-flex min-h-[44px] items-center hover:text-slate-950" : "hover:text-slate-950"}>Guide</Link>
+        <Link to="/explore" className={STRONGYES_WEB ? "inline-flex min-h-[44px] items-center hover:text-slate-950" : "hover:text-slate-950"}>Explore</Link>
+        <Link to="/partner/benchmark-api" className={STRONGYES_WEB ? "inline-flex min-h-[44px] items-center hover:text-slate-950" : "hover:text-slate-950"}>API</Link>
+        <Link to="/terms" className={STRONGYES_WEB ? "inline-flex min-h-[44px] items-center hover:text-slate-950" : "hover:text-slate-950"}>Terms</Link>
+        <Link to="/privacy" className={STRONGYES_WEB ? "inline-flex min-h-[44px] items-center hover:text-slate-950" : "hover:text-slate-950"}>Privacy</Link>
+        {STRONGYES_WEB ? <Link to="/academic" className={STRONGYES_WEB ? "inline-flex min-h-[44px] items-center hover:text-slate-950" : "hover:text-slate-950"}>Universities</Link> : null}
+        {STRONGYES_WEB ? <Link to="/about" className={STRONGYES_WEB ? "inline-flex min-h-[44px] items-center hover:text-slate-950" : "hover:text-slate-950"}>About</Link> : null}
       </footer>
+  );
+}
+
+export default function WebShell({ children, meta }) {
+  usePageMeta(meta || {});
+  return (
+    <div className="min-h-screen font-inter text-slate-900">
+      {STRONGYES_WEB ? <a href="#nf-web-main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:bg-slate-900 focus:px-3 focus:py-2 focus:font-semibold focus:text-white">Skip to content</a> : null}
+      <WebHeader />
+      <main id="nf-web-main" tabIndex={-1} className="focus:outline-none">{children}</main>
+      <WebFooter />
     </div>
   );
 }

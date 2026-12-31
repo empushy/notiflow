@@ -343,9 +343,10 @@ export function weekSeries(weeks, key, lastYear = false) {
 }
 
 // The same-weeks-last-year line for a KPI tile: a points change when we are sure enough, else the confidence words.
-export function yearAgoText(now, yearAgo, key) {
+export function yearAgoText(now, yearAgo, key, { quiet = false } = {}) {
   if (!yearAgo) return "";
-  if (yearAgo.sure === "low" || !Number.isFinite(yearAgo[key])) return "Last year: too little data (how sure we are: low)";
+  // quiet (STRONGYES_WEB, run 7 bug 24): no withheld-style line; the delta is simply left out
+  if (yearAgo.sure === "low" || !Number.isFinite(yearAgo[key])) return quiet ? "" : "Last year: too little data (how sure we are: low)";
   return ptsDelta(now, yearAgo[key]) + (yearAgo.sure === "medium" ? " (how sure: medium)" : "");
 }
 

@@ -17,19 +17,21 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
 import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, sureFromWeeks, validatedTriggers, vsUsual, weekSeries, yearAgoText } from "../lib.js";
-import { RUN7_WEB, TONE_HELD } from "../../flags.js";
+import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { CountryNote, CountrySelect, InfoTip, useCountry } from "../syui.jsx";
+import { TZ_LABEL, withCountry } from "../strongyes.js";
 import { btn } from "../../components/ui/tokens";
 
-function Rate({ label, value, note, delta, spark }) {
+function Rate({ label, value, note, delta, spark, tip }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_6px_24px_rgba(15,23,42,0.06)]">
-      <p className="text-sm text-slate-600">{label}</p>
+      <p className="flex items-center gap-1 text-sm text-slate-600">{label}{tip ? <InfoTip tip={tip} label={`What ${label.toLowerCase()} means`} /> : null}</p>
       <div className="mt-1 flex items-end justify-between gap-2">
         <p className="text-2xl font-bold tabular-nums tracking-tight text-slate-950">{value}</p>
         {spark ? <Spark values={spark} w={70} h={28} area={false} label={label + ", 8 weeks"} /> : null}
       </div>
       {delta ? <p className="mt-1 text-[12px] font-semibold tabular-nums text-slate-700">{delta}</p> : null}
-      {note ? <p className="mt-1 text-[12px] text-slate-500">{note}</p> : null}
+      {note ? <p className={`mt-1 text-[12px] ${STRONGYES_WEB ? "text-slate-600" : "text-slate-500"}`}>{note}</p> : null}
     </div>
   );
 }
@@ -52,7 +54,7 @@ function OffersAndTriggers({ data, label }) {
             <HBars rows={(RUN7_WEB ? validatedTriggers(tr.triggers) : tr.triggers).slice(0, 6)} label={label + ": share of pushes with each trigger"} />
             <p className="mt-3 text-[12px] text-slate-500">
               {RUN7_WEB
-                ? "Read from the words of each push by NotiFlow\u2019s push model, a trained classifier checked against hand-labelled pushes. Each brand counts once. Last 8 weeks."
+                ? `Read from the words of each push by NotiFlow\u2019s push model, a trained classifier checked against hand-labelled pushes. Each brand counts once. Last 8 weeks.${STRONGYES_WEB ? " A push can carry more than one trigger, or none, so the bars don\u2019t add up to 100%." : ""}`
                 : `${tr.line} Last 8 weeks.`}
             </p>
           </>
@@ -151,7 +153,12 @@ function YearLine({ rows }) {
           <span key={m.d} className="absolute" style={{ left: `${(m.i / (rows.length - 1)) * 100}%` }}>{shortDate(m.d).split(" ")[1]}</span>
         ))}
       </div>
-      <figcaption className="mt-2 text-[12px] text-slate-500">Dashed line: the usual week. Breaks are weeks with no figures.</figcaption>
+      {STRONGYES_WEB ? (
+        <figcaption className="mt-2 flex items-start gap-1 text-[13px] text-slate-700">
+          <span>Dashed line: the usual week. Gaps in the line are weeks we leave out: our collection paused from April to October 2026, and a few weeks can{"\u2019"}t be compared fairly. We leave a gap rather than guess.</span>
+          <InfoTip tip="gaps" label="Why the line has gaps" />
+        </figcaption>
+      ) : <figcaption className="mt-2 text-[12px] text-slate-500">Dashed line: the usual week. Breaks are weeks with no figures.</figcaption>}
     </figure>
   );
 }
@@ -253,10 +260,12 @@ export default function Industries() {
   const industry = useIndustry();
   const k = routeKey || industry.key;
   const { isAuthenticated, isLoading } = useAuth0();
+  const country = useCountry();
+  const cc = country.cc;
   const meta = useGet("/web/explore/meta");
   const all = useGet("/web/explore/overview");
-  const ov = useGet(k ? `/web/explore/overview?sector=${k}` : "", { skip: !k });
-  const when = useGet(k ? `/web/explore/when?sector=${k}` : "", { skip: !k });
+  const ov = useGet(k ? withCountry(`/web/explore/overview?sector=${k}`, cc) : "", { skip: !k });
+  const when = useGet(k ? withCountry(`/web/explore/when?sector=${k}`, cc) : "", { skip: !k });
   const m = (ov.data?.markets || []).find((x) => x.key === k);
   const state = industryState(k, industry.list, industry.all, industry.loading);
   const known = industry.all.find((x) => x.key === k);
@@ -270,7 +279,7 @@ export default function Industries() {
   const sure = RUN7_WEB ? (ov.data ? sureFromWeeks(weeks) : "") : live ? (hasYear ? "high" : "medium") : "low";
   const failed = RUN7_WEB ? [ov, when, meta].find((r) => r.error) : null;
   const dataTo = meta.data?.data_to;
-  const ind = useIndustryData(k);
+  const ind = useIndustryData(k, cc);
   const K = sameWindowKpis(ind.data?.kpis, m, dataTo);     // same window as the Dashboard tiles (live bug 31 Dec)
   const pick = (key) => {
     industry.set(key);
@@ -283,11 +292,14 @@ export default function Industries() {
   return (
     <Shell
       title={label}
-      subtitle={`Industry report · last 8 weeks${dataTo ? ` to ${shortDate(dataTo)}` : ""}${sure ? ` · How sure we are: ${sure}` : ""}`}
+      subtitle={`Industry report · last 8 weeks${dataTo ? ` to ${shortDate(dataTo)}` : ""}${STRONGYES_WEB ? ` · ${TZ_LABEL}` : ""}${sure ? ` · How sure we are: ${sure}` : ""}`}
+      subtitleTip={sure ? <InfoTip tip="sure" label="What how sure means" /> : null}
       industry={industry}
       meta={{ title: `${label} notifications`, path: `/industries/${k}` }}
+      filters={STRONGYES_WEB ? <CountrySelect country={country} /> : null}
       actions={<Link to={`/explore?market=${k}`} className={btn.secondary}>Open in Explore</Link>}
     >
+      <CountryNote cc={cc} body={ov.data} meta={meta.data} />
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <nav aria-label="Industries" className="rounded-2xl border border-slate-200 bg-white p-2 lg:self-start">
           <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">Sending vs usual</p>
@@ -301,7 +313,7 @@ export default function Industries() {
                   <button type="button" onClick={() => pick(x.key)} aria-current={on ? "page" : undefined}
                     className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-sm ${on ? "bg-pink-50 font-semibold text-pink-800" : "text-slate-700 hover:bg-slate-50"}`}>
                     <span className="truncate">{x.label}</span>
-                    <span className={`flex-none tabular-nums text-[13px] font-semibold ${ch > 0 ? "text-green-700" : ch < 0 ? "text-red-700" : "text-slate-500"}`}>{ch == null ? "\u2013" : signed(ch)}</span>
+                    <span className={`flex-none tabular-nums text-[13px] font-semibold ${ch > 0 ? (STRONGYES_WEB ? "text-green-800" : "text-green-700") : ch < 0 ? (STRONGYES_WEB ? "text-red-800" : "text-red-700") : "text-slate-600"}`}>{ch == null ? "\u2013" : signed(ch)}</span>
                   </button>
                 </li>
               );
@@ -314,16 +326,16 @@ export default function Industries() {
           <section aria-label="Summary rates" className="mb-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
             {ov.loading || when.loading ? [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} h={96} />) : (
               <>
-                <Rate label="With an offer" value={pct(K?.window?.offer ?? m?.offer ?? tiles.offer?.value)} note="price, % off or code" delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer") : ""} spark={K ? weekSeries(K.weeks, "offer") : null} />
-                <Rate label="With an emoji" value={pct(K?.window?.emoji ?? m?.emoji ?? tiles.emoji?.value)} note="average brand" delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji") : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} />
-                <Rate label="Ask a question" value={pct(K?.window?.question ?? tiles.question?.value)} note="average brand" delta={K ? yearAgoText(K.window.question, K.year_ago, "question") : ""} spark={K ? weekSeries(K.weeks, "question") : null} />
-                <Rate label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} note="23:00 to 06:59" delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight") : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} />
+                <Rate tip={STRONGYES_WEB ? "pts" : undefined} label="With an offer" value={pct(K?.window?.offer ?? m?.offer ?? tiles.offer?.value)} note={STRONGYES_WEB ? "average brand" : "price, % off or code"} delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer", { quiet: STRONGYES_WEB }) : ""} spark={K ? weekSeries(K.weeks, "offer") : null} />
+                <Rate label="With an emoji" value={pct(K?.window?.emoji ?? m?.emoji ?? tiles.emoji?.value)} note="average brand" delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji", { quiet: STRONGYES_WEB }) : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} />
+                <Rate label="Ask a question" value={pct(K?.window?.question ?? tiles.question?.value)} note="average brand" delta={K ? yearAgoText(K.window.question, K.year_ago, "question", { quiet: STRONGYES_WEB }) : ""} spark={K ? weekSeries(K.weeks, "question") : null} />
+                <Rate label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} note={STRONGYES_WEB ? "23:00 to 06:59 UK & Irish time" : "23:00 to 06:59"} tip={STRONGYES_WEB ? "overnight" : undefined} delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight", { quiet: STRONGYES_WEB }) : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} />
                 <Rate label="Busiest hour" value={live?.busiest ? hourText(live.busiest.hour) : "\u2013"} note={live?.busiest ? hourBand(live.busiest.hour) : ""} />
               </>
             )}
           </section>
 
-          <Card className="mb-4" title="Sending, last 52 weeks" action={<Label kind="Observed" />}>
+          <Card className="mb-4" title={STRONGYES_WEB ? <span className="inline-flex items-center gap-1">Sending, last 52 weeks, against the usual week<InfoTip tip="usual" label="What the usual week means" /></span> : "Sending, last 52 weeks"} action={<Label kind="Observed" />}>
             {ov.loading ? <Skeleton h={160} /> : <YearLine rows={weeks} />}
           </Card>
 

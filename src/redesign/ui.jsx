@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, RUN7_WEB } from "../flags.js";
+import { API_URL, RUN7_WEB, STRONGYES_WEB } from "../flags.js";
+import { TIPS, TZ_LABEL, monthMarks, whenLocal } from "./strongyes.js";
 import { errorText, getJSON } from "./fetcher.js";
 import { btn } from "../components/ui/tokens";
 import { DAYS, HEAT_RAMP, STATUS_TONE, dualPaths, heatLevels, pct, shortDate, sparkPath, tagRows, tidyJoin, timeOf } from "./lib.js";
@@ -28,7 +29,8 @@ export function Card({ title, action, children, className = "", as: As = "sectio
 // "Observed" (counted from what brands sent), "Inferred" (a model's reading) or "Illustrative" (a mock-up).
 export function Label({ kind = "Observed" }) {
   const tone = kind === "Inferred" ? "bg-amber-50 text-amber-900 border-amber-200" : kind === "Illustrative" ? "bg-slate-100 text-slate-700 border-slate-300" : "bg-pink-50 text-pink-800 border-pink-200";
-  return <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tone}`}>{kind}</span>;
+  const tip = STRONGYES_WEB ? (kind === "Inferred" ? TIPS.inferred : kind === "Observed" ? TIPS.observed : "") : "";
+  return <span title={tip || undefined} className={`inline-flex items-center rounded-full border px-2 py-0.5 ${STRONGYES_WEB ? "text-[12px]" : "text-[11px]"} font-semibold ${tone}`}>{kind}{tip ? <span className="sr-only">: {tip}</span> : null}</span>;
 }
 
 export function Eyebrow({ children }) {
@@ -57,24 +59,41 @@ export function Spark({ values, w = 120, h = 36, area = true, label = "", classN
 }
 
 // Bars with the last (or a chosen) bar highlighted: [{label, value}]
-export function HighlightBars({ rows, highlight = -1, height = 96, unit = "", label = "" }) {
+// STRONGYES_WEB (Mom-test MOM-7, UI-4): `usual` draws the usual level as a dashed line with its name, and the week
+// labels get a month row (bars whose label is an ISO date), so "3 10 17" reads as weeks of a named month.
+export function HighlightBars({ rows, highlight = -1, height = 96, unit = "", label = "", usual = null, usualLabel = "usual week" }) {
   const vals = (rows || []).map((r) => (Number.isFinite(r.value) ? r.value : 0));
-  const mx = Math.max(1, ...vals);
+  const withUsual = STRONGYES_WEB && Number.isFinite(usual);
+  const mx = Math.max(1, ...vals, withUsual ? usual * 1.08 : 0);
   const hi = highlight < 0 ? rows.length - 1 : highlight;
+  const marks = STRONGYES_WEB ? monthMarks(rows) : [];
+  const usualY = withUsual ? (usual / mx) * (height - 4) : 0;
   return (
     <figure aria-label={label}>
-      <div className="flex items-end gap-1.5" style={{ height }}>
+      <div className="relative flex items-end gap-1.5" style={{ height }}>
         {rows.map((r, i) => (
           <div key={r.label} className="flex flex-1 flex-col items-center justify-end" title={`${r.label}: ${r.text ?? r.value}${unit}`}>
             <div className={`w-full rounded-t ${i === hi ? "bg-pink-700" : "bg-slate-300"}`} style={{ height: `${Math.max(3, (vals[i] / mx) * (height - 4))}px` }} />
           </div>
         ))}
+        {withUsual ? (
+          <div className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-slate-600" style={{ bottom: usualY }} aria-hidden="true">
+            <span className="absolute -top-[18px] right-0 rounded bg-white/90 px-1 text-[11px] font-semibold text-slate-700">{usualLabel}</span>
+          </div>
+        ) : null}
       </div>
-      <div className="mt-1 flex gap-1.5 text-[11px] tabular-nums text-slate-500">
+      <div className={`mt-1 flex gap-1.5 text-[11px] tabular-nums ${STRONGYES_WEB ? "text-slate-600" : "text-slate-500"}`}>
         {rows.map((r, i) => (
           <span key={r.label} className={`flex-1 text-center ${i === hi ? "font-semibold text-pink-800" : ""}`}>{r.short ?? r.label}</span>
         ))}
       </div>
+      {marks.length ? (
+        <div className="relative mt-0.5 h-4 text-[11px] font-semibold text-slate-700" aria-hidden="true">
+          {marks.map((m) => (
+            <span key={m.i} className="absolute" style={{ left: `${(m.i / Math.max(1, rows.length)) * 100}%` }}>{m.text}</span>
+          ))}
+        </div>
+      ) : null}
     </figure>
   );
 }
@@ -134,7 +153,7 @@ export function PushCard({ n, tags, save }) {
           <div className="min-w-0 flex-1">
             <p className="flex items-baseline justify-between gap-2 text-[13px]">
               <b className="truncate font-semibold text-slate-900">{n.brand}</b>
-              <span className="flex-none tabular-nums text-slate-500">{timeOf(n.posted)}</span>
+              {STRONGYES_WEB ? <time dateTime={n.posted} title={TZ_LABEL} className="flex-none tabular-nums text-slate-600">{whenLocal(n.posted)}</time> : <span className="flex-none tabular-nums text-slate-500">{timeOf(n.posted)}</span>}
             </p>
             <p className="mt-0.5 line-clamp-3 text-sm text-slate-800">{RUN7_WEB ? tidyJoin(n.text) : n.text}</p>
           </div>
@@ -224,7 +243,7 @@ export function DualLine({ rows, label, aName = "This year", bName = "Last year"
       <table className="sr-only">
         <caption>{label}</caption>
         <thead><tr><th>Week</th><th>{aName}</th><th>{bName}</th></tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.label}><td>{r.label}</td><td>{Number.isFinite(r.a) ? fmt(r.a) : "none"}</td><td>{Number.isFinite(r.b) ? fmt(r.b) : "none"}</td></tr>)}</tbody>
+        <tbody>{rows.map((r) => <tr key={r.label}><td>{r.label}</td><td>{Number.isFinite(r.a) ? fmt(r.a) : STRONGYES_WEB ? "gap week" : "none"}</td><td>{Number.isFinite(r.b) ? fmt(r.b) : STRONGYES_WEB ? "gap week" : "none"}</td></tr>)}</tbody>
       </table>
     </figure>
   );
@@ -311,8 +330,8 @@ export function PairBars({ now, before, nowLabel, beforeLabel }) {
 
 // GET /web/redesign/industry/<key> (8-week KPIs, same weeks last year, offers by week, triggers). A 404 (flag off on
 // the API) or an error leaves `data` empty, so pages keep their older panels.
-export function useIndustryData(key) {
-  const r = useGet(key ? `/web/redesign/industry/${encodeURIComponent(key)}` : "", { skip: !key });
+export function useIndustryData(key, cc = "") {
+  const r = useGet(key ? `/web/redesign/industry/${encodeURIComponent(key)}${cc ? `?country=${cc}` : ""}` : "", { skip: !key });
   return { ...r, data: r.data && !r.data.error ? r.data : null };
 }
 

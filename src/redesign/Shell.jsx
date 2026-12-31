@@ -8,8 +8,9 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { openPalette } from "../components/layout/CommandPalette";
 import usePageMeta from "../components/layout/usePageMeta";
 import { btn } from "../components/ui/tokens";
-import { RUN7_WEB, TONE_HELD } from "../flags.js";
+import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../flags.js";
 import { useGet } from "./ui.jsx";
+import { ClientSwitcher, SignedOutIntro } from "./syui.jsx";
 
 export const NAV = [
   { to: "/dashboard", label: "Dashboard" },
@@ -17,7 +18,8 @@ export const NAV = [
   { to: "/brands", label: "Brands" },
   { to: "/industries", label: "Industries" },
   { to: "/trends", label: "Trends" },
-  { to: "/moments", label: "Moments" },
+  // Mom-test (run 7): "Moments" read as jargon; the page is the year's key dates (Black Friday, Christmas...).
+  { to: "/moments", label: STRONGYES_WEB ? "Key dates" : "Moments" },
   { to: "/explore/compare", label: "Compare" },
 ];
 // Reports open the existing Explore views until each has its own page.
@@ -186,8 +188,10 @@ export function initialsOf(user) {
 }
 
 function Brand({ q, onNavigate }) {
+  const { isAuthenticated } = useAuth0();
+  const home = STRONGYES_WEB && !isAuthenticated ? "/" : `/dashboard${q}`;
   return (
-    <Link to={`/dashboard${q}`} onClick={onNavigate} className="mb-5 flex items-center gap-2 px-2">
+    <Link to={home} onClick={onNavigate} aria-label={STRONGYES_WEB ? (isAuthenticated ? "NotiFlow dashboard" : "NotiFlow home") : undefined} className="mb-5 flex items-center gap-2 px-2">
       <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-pink-700 text-sm font-extrabold text-white">N</span>
       <span className="text-lg font-extrabold tracking-tight text-slate-950">NotiFlow</span>
     </Link>
@@ -219,7 +223,7 @@ function NavBody({ industry, q, onNavigate, suffix = "" }) {
         }}
         className="mt-6 flex min-h-[44px] items-center gap-2 rounded-xl border border-pink-200 bg-pink-50 px-3 text-sm font-semibold text-pink-800 hover:border-pink-700 lg:mt-auto"
       >
-        <span aria-hidden="true">{"\u2726"}</span> {RUN7_WEB ? "Search NotiFlow" : "Ask NotiFlow"}
+        <span aria-hidden="true">{"\u2726"}</span> {STRONGYES_WEB ? "Search brands and pages" : RUN7_WEB ? "Search NotiFlow" : "Ask NotiFlow"}
       </button>
     </>
   );
@@ -298,8 +302,10 @@ export function AppChrome({ industry: industryProp, children }) {
             <span className="truncate">{RUN7_WEB ? "Search brands and terms" : "Search brands, notifications, terms\u2026"}</span>
             <kbd className="ml-auto hidden rounded border border-slate-300 bg-white px-1.5 text-[11px] text-slate-500 sm:inline">Ctrl K</kbd>
           </button>
+          {STRONGYES_WEB ? <ClientSwitcher /> : null}
           <div className="ml-auto flex-none"><Account /></div>
         </header>
+        <SignedOutIntro />
         {!RUN7_WEB ? (
           <nav className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 lg:hidden" aria-label="Main (mobile)">
             {NAV.slice(0, 5).map((n) => (
@@ -315,7 +321,7 @@ export function AppChrome({ industry: industryProp, children }) {
   );
 }
 
-export default function Shell({ title, subtitle, actions, filters, industry: industryProp, children, meta }) {
+export default function Shell({ title, subtitle, subtitleTip, actions, filters, industry: industryProp, children, meta }) {
   const own = useIndustry();
   const industry = industryProp || own;
   usePageMeta({ title: meta?.title || title, description: meta?.description || subtitle, path: meta?.path, noindex: meta?.noindex });
@@ -325,7 +331,7 @@ export default function Shell({ title, subtitle, actions, filters, industry: ind
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{title}</h1>
-            {subtitle ? <p className="mt-1 text-sm text-slate-600 max-sm:text-base">{subtitle}</p> : null}
+            {subtitle ? <p className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-slate-600 max-sm:text-base"><span>{subtitle}</span>{subtitleTip || null}</p> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {filters}

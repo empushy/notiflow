@@ -11,7 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, RUN7_WEB, BRAND_PREVIEW, CAMPAIGN_INSIGHTS, COVERAGE_SEARCH, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
+import { API_URL, RUN7_WEB, STRONGYES_WEB, BRAND_PREVIEW, CAMPAIGN_INSIGHTS, COVERAGE_SEARCH, EMAIL_INSIGHTS, SEARCH_COVERAGE, TRACKER } from "../../flags.js";
 import useTrendLive from "../explore/useTrendLive";
 import { coverageResults, searchCoverage } from "../../utils/coverage.js";
 import { FreeAccountTag } from "../explore/SignUpGate";
@@ -32,11 +32,22 @@ export function brandTo(to) {
 }
 export const openPalette = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
+// STRONGYES_WEB (run 7 bug 10, MOM-5): "What tone works" implied performance data and tone is held: dropped. The year's
+// key dates are findable by name (bug 34: "black friday" opened the brand Blackfriday or nothing).
+const KEY_DATES = [
+  ["valentines", "Valentine\u2019s Day", "valentine valentines love"],
+  ["easter", "Easter", "easter"],
+  ["halloween", "Halloween", "halloween"],
+  ["black_friday", "Black Friday", "black friday blackfriday bf"],
+  ["cyber_monday", "Cyber Monday", "cyber monday"],
+  ["christmas", "Christmas", "christmas xmas"],
+  ["boxing_day", "Boxing Day", "boxing day"],
+].map(([k, label, keywords]) => ({ label, hint: "Key date: how brands send around it", to: `/moments/${k}`, keywords }));
 const QUESTIONS = [
   { label: "When should I send?", hint: "Busiest and quietest hours in a market", to: "/explore/when", keywords: "time hour day schedule send best" },
   { label: "How do my rivals push?", hint: "Brands side by side with their market", to: "/explore/compare", keywords: "competitors compare rivals" },
   { label: "What offers do rivals run?", hint: "Who names a price, % off or code most", to: "/explore/rankings", keywords: "discount sale offer deal price code" },
-  { label: "What tone works in my market?", hint: "The tone families pushes use", to: "/explore/tone", keywords: "tone urgency excitement emotion" },
+  ...(STRONGYES_WEB ? KEY_DATES : [{ label: "What tone works in my market?", hint: "The tone families pushes use", to: "/explore/tone", keywords: "tone urgency excitement emotion" }]),
 ];
 const EXTRA = [
   { label: "Pricing", hint: "Watchlist plans", to: "/pricing", group: "Account" },

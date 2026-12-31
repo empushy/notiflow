@@ -11,14 +11,17 @@
 //   feature (decision 36).
 // No tone label per push: there is no deployed tone classifier, and rules or a runtime LLM are not allowed.
 import React, { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, LoadError, Locked, PushCard, Skeleton, Spark, cardCls, useGet, useTags } from "../ui.jsx";
 import { BeforeAfter, CurveCompare, LevelHeatmap, OffersCalendar, PeerStat } from "../brandViz.jsx";
 import { canonicalSlug, dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord } from "../lib.js";
-import { RUN7_WEB, TONE_HELD } from "../../flags.js";
+import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { InfoTip } from "../syui.jsx";
+import NotTracked from "../NotTracked.jsx";
+import { isThinBrand } from "../strongyes.js";
 import StarButton from "../../components/watch/StarButton";
 import { btn } from "../../components/ui/tokens";
 
@@ -116,14 +119,14 @@ function SummaryCard({ prof, pair, name }) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-slate-900">{name} in one line</h2>
         <span className="flex items-center gap-2">
-          {s?.sure ? <span className="text-[12px] text-slate-600">How sure we are: {s.sure}</span> : null}
+          {s?.sure ? <span className="inline-flex items-center text-[12px] text-slate-600">How sure we are: {s.sure}<InfoTip tip="sure" label="What how sure means" /></span> : null}
           <Label kind="Inferred" />
         </span>
       </div>
       {s ? (
         <p className="text-lg font-semibold leading-snug text-slate-950">{s.text}</p>
       ) : (
-        <p className="text-sm text-slate-600">{prof?.withheld === "not_built_yet" ? `${name}\u2019s summary appears after the next nightly build.` : `${name} sent too little in the last 8 weeks for a summary; its industry\u2019s figures are below.`}</p>
+        <p className="text-sm text-slate-600">{prof?.withheld === "not_built_yet" ? `${name}\u2019s summary appears after the next nightly build.` : STRONGYES_WEB ? `A one-line summary of ${name} appears here once its last 8 weeks can be set against its industry.` : `${name} sent too little in the last 8 weeks for a summary; its industry\u2019s figures are below.`}</p>
       )}
       {s?.basis ? <p className="mt-1 text-[12px] text-slate-500">From its {s.basis}, worked out from the figures on this page.</p> : null}
       {pair ? (
@@ -139,7 +142,72 @@ function SummaryCard({ prof, pair, name }) {
   );
 }
 
-function SignedInPanels({ slug, name, families, industryLabel }) {
+function ThinBrand({ name, slug, ind, M }) {
+  const rows = [["Pushes with an offer", M.offer], ["Pushes with an emoji", M.emoji], ["Sent overnight", M.quiet_share]].filter(([, v]) => Number.isFinite(v));
+  return (
+    <>
+      <Card className="mb-4" title={`About ${name}\u2019s figures`} action={<Label kind="Observed" />}>
+        <p className="text-[15px] text-slate-800">
+          Averages of offers, timing and emoji need a steady flow of pushes across 8 weeks, or a handful of pushes would swing them. Until {name} has that, this page leads with what {name} actually sent, word for word, beside the average {ind.toLowerCase()} brand.
+        </p>
+        <p className="mt-2 text-sm text-slate-700">Its own figures switch on by themselves once it has sent across enough of the last 8 weeks. Starring it keeps it on your dashboard in the meantime.</p>
+        {rows.length ? (
+          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+            {rows.map(([l, v]) => (
+              <div key={l} className="rounded-xl bg-slate-50 p-3">
+                <dt className="text-[13px] text-slate-600">{l}, average {ind.toLowerCase()} brand</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-950">{pct(v)}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </Card>
+      <Card className="scroll-mt-24" title={<span id="bp-recent">What {name} sent recently</span>} action={<Label kind="Observed" />}>
+        <Recent slug={slug} name={name} />
+      </Card>
+    </>
+  );
+}
+
+// Run 7 bug 22 (STRONGYES_WEB): tabs that switch what the page shows, kept in the URL hash (#timing).
+const TAB_LIST = [
+  { id: "overview", label: "Overview" },
+  { id: "timing", label: "Timing" },
+  { id: "offers", label: "Offers" },
+  { id: "notifications", label: "Notifications" },
+];
+function useTab() {
+  const { hash } = useLocation();
+  const nav = useNavigate();
+  const t = String(hash || "").replace(/^#/, "");
+  const tab = TAB_LIST.some((x) => x.id === t) ? t : "overview";
+  return [tab, (id) => nav({ hash: id === "overview" ? "" : `#${id}` }, { replace: true })];
+}
+
+function Tabs({ tab, setTab }) {
+  const refs = React.useRef({});
+  const move = (e, i) => {
+    const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!n) return;
+    e.preventDefault();
+    const next = TAB_LIST[(i + n + TAB_LIST.length) % TAB_LIST.length];
+    setTab(next.id);
+    refs.current[next.id]?.focus();
+  };
+  return (
+    <div className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200" role="tablist" aria-label="Brand views">
+      {TAB_LIST.map((x, i) => (
+        <button key={x.id} ref={(el) => (refs.current[x.id] = el)} type="button" role="tab" id={`tab-${x.id}`} aria-selected={tab === x.id} aria-controls="bp-view" tabIndex={tab === x.id ? 0 : -1}
+          onClick={() => setTab(x.id)} onKeyDown={(e) => move(e, i)}
+          className={`inline-flex min-h-[44px] items-center whitespace-nowrap border-b-[3px] px-3 text-sm font-semibold ${tab === x.id ? "border-pink-700 text-pink-800" : "border-transparent text-slate-600 hover:border-pink-300 hover:text-pink-800"}`}>
+          {x.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SignedInPanels({ slug, name, families, industryLabel, tab = "", setTab = null }) {
   const fig = useGet(`/web/explore/brand?brand=${encodeURIComponent(slug)}`, { auth: true });
   const pace = useGet(`/web/explore/pace?brand=${encodeURIComponent(name)}`, { auth: true });
   const prof = useGet(`/web/brand-profile?brand=${encodeURIComponent(slug)}`, { auth: true });
@@ -158,8 +226,13 @@ function SignedInPanels({ slug, name, families, industryLabel }) {
   const t = P.timing || {};
   const offers = P.offers?.weeks || [];
   const pair = pairQ.data?.pair;
-  return (
+  if (STRONGYES_WEB && isThinBrand(fig.data?.figures, prof.data)) return <ThinBrand name={name} slug={slug} ind={ind} M={M} />;
+  // with tabs: show only the chosen view (STRONGYES_WEB); without: everything, as before
+  const show = (id) => !tab || tab === id;
+  const body = (
     <>
+      {show("overview") ? (
+      <>
       <div id="bp-overview" className="scroll-mt-24" />
       <SummaryCard prof={P} pair={pair} name={name} />
 
@@ -178,8 +251,10 @@ function SignedInPanels({ slug, name, families, industryLabel }) {
         <span>Last 8 weeks. The dark tick is the average {indLow} brand; the chip says where {name} sits among {indLow} brands.</span>
         <Label kind="Observed" />
       </p>
+      </>
+      ) : null}
 
-      {RUN7_WEB && !t.levels && P.withheld !== "not_built_yet" ? null : (
+      {!show("timing") || (RUN7_WEB && !t.levels && P.withheld !== "not_built_yet" && !tab) ? null : (
       <Card className="mb-4 scroll-mt-24" labelledBy="bp-timing-h" title={<span id="bp-timing">{`When ${name} sends, against ${indLow}`}</span>} action={<Label kind="Observed" />}>
         {t.levels ? (
           <div className="grid gap-6 lg:grid-cols-2">
@@ -194,15 +269,16 @@ function SignedInPanels({ slug, name, families, industryLabel }) {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-slate-600">{P.withheld === "not_built_yet" ? `${name}\u2019s own timing appears after the next nightly build.` : `${name} sent too little in the last 8 weeks for its own grid.`}</p>
+          <p className="text-sm text-slate-600">{P.withheld === "not_built_yet" ? `${name}\u2019s own timing appears after the next nightly build.` : STRONGYES_WEB ? `${name}\u2019s own grid appears here once it has sent across enough of the last 8 weeks; its industry\u2019s timing is on the industry page.` : `${name} sent too little in the last 8 weeks for its own grid.`}</p>
         )}
       </Card>
       )}
 
+      {show("overview") ? (
       <div className={`mb-4 grid gap-4 ${TONE_HELD ? "" : "lg:grid-cols-2"}`}>
-        <Card title="8 weeks against its usual week" action={<Label kind="Observed" />}>
+        <Card title={STRONGYES_WEB ? <span className="inline-flex items-center gap-1">8 weeks against its usual week<InfoTip tip="usual" label="What the usual week means" /></span> : "8 weeks against its usual week"} action={<Label kind="Observed" />}>
           {weeks.length ? (
-            <HighlightBars label={`${name}: each week against its usual week`} rows={weeks.map((w) => ({ label: w.week, short: shortDate(w.week).split(" ")[0], value: Math.max(0, 100 + w.pct), text: signed(w.pct) }))} />
+            <HighlightBars label={`${name}: each week against its usual week`} rows={weeks.map((w) => ({ label: w.week, short: shortDate(w.week).split(" ")[0], value: Math.max(0, 100 + w.pct), text: signed(w.pct) }))} usual={100} usualLabel="its usual week" />
           ) : <p className="text-sm text-slate-600">Weekly figures start after three full weeks of history.</p>}
         </Card>
         {TONE_HELD ? null : (
@@ -212,7 +288,9 @@ function SignedInPanels({ slug, name, families, industryLabel }) {
           </Card>
         )}
       </div>
+      ) : null}
 
+      {show("offers") ? (
       <Card className="mb-4 scroll-mt-24" title={<span id="bp-offers">Offers, week by week · last 52 weeks</span>} action={<Label kind="Observed" />}>
         {offers.length && P.offers?.enough ? (
           <>
@@ -226,10 +304,20 @@ function SignedInPanels({ slug, name, families, industryLabel }) {
           </>
         ) : <p className="text-sm text-slate-600">{name}{"\u2019"}s offer calendar fills in as weeks with enough pushes build up.</p>}
       </Card>
+      ) : null}
 
+      {show("notifications") ? (
       <Card className="scroll-mt-24" title={<span id="bp-recent">Recent notifications</span>} action={<span className="flex items-center gap-2"><Label kind="Observed" />{RUN7_WEB ? null : <StarButton brand={name} />}</span>}>
         <Recent slug={slug} name={name} />
       </Card>
+      ) : null}
+    </>
+  );
+  if (!tab) return body;
+  return (
+    <>
+      <Tabs tab={tab} setTab={setTab} />
+      <div id="bp-view" role="tabpanel" aria-labelledby={`tab-${tab}`}>{body}</div>
     </>
   );
 }
@@ -254,6 +342,7 @@ export default function BrandProfile() {
   const live = when.data?.live;
   // Run 7 (bug 6): an alias (/brands/rte, /brands/thejournal) opens the tracked brand's own page; the API names it.
   const canon = RUN7_WEB ? canonicalSlug(slug, cov.data, icon.data) : "";
+  const [tab, setTab] = useTab();
 
   if (canon) return <Navigate to={`/brands/${canon}`} replace />;
   if (cov.loading) return <Shell title="Brand" industry={industry}><Skeleton h={400} /></Shell>;
@@ -267,6 +356,12 @@ export default function BrandProfile() {
     return (
       <Shell title="Brand" industry={industry} meta={{ title: "Brand", noindex: true }}>
         <Card><p className="text-slate-800">This brand couldn{"\u2019"}t be loaded just now. Please try again in a few minutes.</p></Card>
+      </Shell>
+    );
+  if (STRONGYES_WEB && (!cov.data?.found || !b))
+    return (
+      <Shell title="Brand not tracked yet" subtitle={`We don\u2019t track \u201c${slug.replace(/-/g, " ")}\u201d yet. Here are similar brands we do, and a way to ask for it.`} industry={industry} meta={{ title: "Brand", noindex: true }}>
+        <Card><NotTracked q={slug} /></Card>
       </Shell>
     );
   if (!cov.data?.found || !b)
@@ -290,6 +385,7 @@ export default function BrandProfile() {
       industry={industry}
       meta={{ title: `${name} notifications`, path: `/brands/${slug}` }}
       subtitle={[indLabel, chans, b.since_label ? `Tracked since ${b.since_label}` : "", sure ? `How sure we are: ${sure}` : ""].filter(Boolean).join(" \u00b7 ")}
+      subtitleTip={sure ? <InfoTip tip="sure" label="What how sure means" /> : null}
       filters={<Switcher />}
       actions={
         <>
@@ -313,7 +409,7 @@ export default function BrandProfile() {
           </div>
         ) : null}
       </div>
-      {RUN7_WEB ? (
+      {STRONGYES_WEB ? null : RUN7_WEB ? (
         isAuthenticated ? (
           <nav className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200" aria-label="On this page">
             {SECTIONS.map((x) => (
@@ -330,7 +426,7 @@ export default function BrandProfile() {
       )}
 
       {isLoading ? <Skeleton h={300} /> : isAuthenticated ? (
-        <SignedInPanels slug={slug} name={name} families={meta.data?.families || []} industryLabel={indLabel} />
+        <SignedInPanels slug={slug} name={name} families={meta.data?.families || []} industryLabel={indLabel} tab={STRONGYES_WEB ? tab : ""} setTab={setTab} />
       ) : (
         <>
           <div className="mb-4">

@@ -5,6 +5,7 @@
 import React from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { STRONGYES_WEB } from "../../flags.js";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { Card, Eyebrow, Label, MomentCurve, PairBars, Skeleton, useGet } from "../ui.jsx";
 import { daysUntil, liftText, momentRow, pct, shortDate } from "../lib.js";
@@ -157,14 +158,16 @@ function Detail({ k, industry }) {
 export default function Moments() {
   const { key } = useParams();
   const industry = useIndustry();
-  const title = key ? key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Moments";
+  // Mom-test (run 7): "Moments" read as jargon; STRONGYES_WEB calls them the year's key dates.
+  const all = STRONGYES_WEB ? "Key dates" : "Moments";
+  const title = key ? key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : all;
   return (
     <Shell
-      title={key ? title.replace("Valentines", "Valentine\u2019s Day") : "Moments"}
-      subtitle={key ? "How each industry shifts sending, offers and words around the day, from past years" : "Seasonal moments from past years: sending, offers and words, by industry"}
+      title={key ? title.replace("Valentines", "Valentine\u2019s Day") : all}
+      subtitle={key ? "How each industry shifts sending, offers and words around the day, from past years" : STRONGYES_WEB ? "The year\u2019s key dates (Black Friday, Christmas, Valentine\u2019s Day...) from past years: how much brands send, their offers and their words, by industry" : "Seasonal moments from past years: sending, offers and words, by industry"}
       industry={industry}
-      meta={{ title: key ? `${title} notifications` : "Seasonal moments", path: key ? `/moments/${key}` : "/moments" }}
-      actions={key ? <Link to="/moments" className={btn.secondary}>All moments</Link> : <Link to="/tools/calendar" className={btn.secondary}>Retail calendar</Link>}
+      meta={{ title: key ? `${title} notifications` : STRONGYES_WEB ? "Key dates" : "Seasonal moments", path: key ? `/moments/${key}` : "/moments" }}
+      actions={key ? <Link to="/moments" className={btn.secondary}>{STRONGYES_WEB ? "All key dates" : "All moments"}</Link> : <Link to="/tools/calendar" className={btn.secondary}>Retail calendar</Link>}
     >
       <div className="mb-4 flex items-center gap-2"><Eyebrow>Past years</Eyebrow><Label kind="Observed" /></div>
       {key ? <Detail k={key} industry={industry} /> : <List industry={industry} />}
