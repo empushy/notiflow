@@ -226,6 +226,16 @@ export const GUIDE = onByDefault(() => import.meta.env.VITE_FEATURE_GUIDE);
 // /pricing. Default ON since 2026-12-31 (Kieran "Push redesign"; "0" = off, no Vercel edit needed). Old URLs keep
 // their pages either way.
 export const REDESIGN = onByDefault(() => import.meta.env.VITE_FEATURE_REDESIGN);
+// Persona run 7 (31 Dec 2026, REPLY-2026-12-31-persona-run7): redesign shell on phones (drawer, avatar, Sign out),
+// shared GET layer (token, in-flight sharing, 429 retry state), Trends filters, star errors, tone held, app links kept
+// in the new shell. Default ON ("0" = off).
+export const RUN7_WEB = REDESIGN && onByDefault(() => import.meta.env.VITE_FEATURE_RUN7_WEB);
+// Tone chips and mixes in the redesign: off until a validated tone model is switched on (tone-1 passed only two
+// classes, not deployed). "1" shows them again. Only read while RUN7_WEB is on.
+export const TONE_MODEL = on(() => import.meta.env.VITE_FEATURE_TONE_MODEL);
+// Tone held back (run 7 bug 5): the tone mixes and chips come from LLM free-text labels mapped by word lists, not a
+// validated model, so they stay hidden while RUN7_WEB is on and TONE_MODEL is not.
+export const TONE_HELD = RUN7_WEB && !TONE_MODEL;
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -271,6 +281,7 @@ export const DEFAULT_ON = [
   "TRENDING_WEEKS",
   "RUN6_WEB",
   "REDESIGN",
+  "RUN7_WEB",
 ];
 
 export const FLAGS = {
@@ -334,4 +345,6 @@ export const FLAGS = {
   TRENDING_WEEKS,
   REDESIGN,
   RUN6_WEB,
+  RUN7_WEB,
+  TONE_MODEL,
 };

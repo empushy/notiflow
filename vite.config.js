@@ -82,6 +82,8 @@ export const PUBLIC_ENV = [
   'VITE_FEATURE_RUN6_WEB',
   'VITE_FEATURE_TRENDING_WEEKS',
   'VITE_FEATURE_REDESIGN',
+  'VITE_FEATURE_RUN7_WEB',
+  'VITE_FEATURE_TONE_MODEL',
   // Redesign pricing stub (src/redesign/checkoutStub.js): the same Payment Link names as unmerged aac1d8a.
   'VITE_CHECKOUT_URL_WATCHLIST',
   'VITE_CHECKOUT_URL_AGENCY',
