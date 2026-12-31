@@ -9,7 +9,8 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import WebShell, { RivalLookup } from "../WebShell.jsx";
 import { btn } from "../../components/ui/tokens";
-import { ACADEMIC_PLANS, AGENCY_NOTES, API_PRICE_BANDS, PLAN_ROWS, REPORT_LINE } from "../../utils/pricingPlans.js";
+import { ACADEMIC_PLANS, AGENCY_NOTES, API_PRICE_BANDS, PLAN_ROWS, REPORT_LINE, WHITE_LABEL_PDF } from "../../utils/pricingPlans.js";
+import { AGENCY_UI, STRONGYES_WEB } from "../../flags.js";
 import { checkoutAction as action } from "../../utils/checkout.js";
 import { CONTACT_EMAIL } from "../../constants.js";
 
@@ -18,13 +19,27 @@ const col = (i) => PLAN_ROWS.filter((r) => live(r[i])).map((r) => r[i]);
 const band = (name) => (API_PRICE_BANDS.find((b) => b[0] === name) || [])[1] || "";
 const acad = (name) => ACADEMIC_PLANS.find((p) => p.name.startsWith(name)) || {};
 
+// Run 7 bug 31 (STRONGYES_WEB): the Agency card said "As Watchlist" and never named the white-label PDF.
+const AGENCY_ITEMS = [
+  "Everything in Watchlist",
+  "Five brands for each of up to five clients",
+  AGENCY_UI ? "A client switcher: each client's brands on your dashboard" : "A Watchlist login for each client",
+  AGENCY_UI ? "A white-label PDF brief per client, with your logo and no NotiFlow branding, made in the app any time" : "A white-label PDF brief per client each month, with your logo",
+  "CSV export of every chart",
+];
+// Agency-only rows for the compare table (the shared PLAN_ROWS keep "As Watchlist" for the older page).
+const AGENCY_ROWS = [
+  ["Client watchlists", "", "", AGENCY_UI ? "Up to five, with a client switcher" : "Up to five client logins"],
+  ["White-label client brief (PDF)", "", "", AGENCY_UI ? "Per client, your logo, any time" : "Per client each month, your logo"],
+];
+
 const SEGMENTS = {
   brands: {
     label: "Brands & agencies",
     plans: [
       { name: "Free", price: "€0", per: "no card needed", who: "Look around before you buy.", items: col(1), cta: { to: "/auth?next=%2Fdashboard", label: "Start free" } },
       { name: "Watchlist", price: "€99", per: "a month", who: "For a brand team watching its rivals.", items: col(2), key: "watchlist", featured: true },
-      { name: "Agency", price: "€249", per: "a month", who: "For agencies with several clients.", items: ["Everything in Watchlist", ...col(3).filter((t) => !/^(As Watchlist|Included)$/.test(t)), AGENCY_NOTES[0].a.split(". ")[0] + "."], key: "agency" },
+      { name: "Agency", price: "€249", per: "a month", who: "For agencies with several clients.", items: STRONGYES_WEB ? AGENCY_ITEMS : ["Everything in Watchlist", ...col(3).filter((t) => !/^(As Watchlist|Included)$/.test(t)), AGENCY_NOTES[0].a.split(". ")[0] + "."], key: "agency", link: STRONGYES_WEB ? { href: WHITE_LABEL_PDF, label: "See a sample white-label brief (PDF)" } : null },
       { name: "Competitor report", price: "€400", per: "one-off", who: "Done for you.", items: [REPORT_LINE.replace(/^€400 one-off: (.)/, (_, c) => c.toUpperCase())], key: "report" },
     ],
   },
@@ -84,6 +99,7 @@ function PlanCard({ plan }) {
           </li>
         ))}
       </ul>
+      {plan.link ? <a href={plan.link.href} className={`mt-3 text-sm font-semibold underline underline-offset-4 ${dark ? "text-pink-200" : "text-pink-800"}`}>{plan.link.label}</a> : null}
       <div className="mt-auto pt-5"><Buy plan={plan} dark={dark} /></div>
     </article>
   );
@@ -95,12 +111,31 @@ const FAQ = [
   ["Can I pay by invoice?", "Yes, on any paid plan: use Request an invoice. Universities pay by invoice or purchase order."],
   ["Is VAT added?", "No. Nothing is added at checkout."],
 ];
+// Run 7 bug 31 (STRONGYES_WEB): one FAQ per tab instead of the brand FAQ on every tab.
+const FAQS = {
+  brands: [
+    FAQ[0],
+    FAQ[1],
+    ["How do I pay?", "By card on a secure payment page when the Buy button shows, or by invoice on any plan: use Request an invoice and we reply within one working day. The price shown is what you pay."],
+    ["What does an agency get?", "Five brands for each of up to five clients, a switcher between them, and a white-label PDF brief per client with your logo and no NotiFlow branding."],
+  ],
+  data: [
+    ["What is in the API?", "Industry and market aggregates as shares and indices (100 = the usual week), never raw counts. Market API + 25 brands adds brand-level figures."],
+    ["Can I try it first?", "Yes: a test key on real aggregates for 14 days. See the API page."],
+    ["How do I pay?", "By card on a secure payment page when the Buy button shows, or by invoice: use Request an invoice."],
+  ],
+  uni: [
+    ["Who can use the university plans?", "Staff and students at universities and research institutes, for research and teaching."],
+    ["How do universities pay?", "By invoice or purchase order: use Request an invoice."],
+    ["Can I cite the data?", "Yes. The methodology page has the citation, and research data cuts carry a DOI."],
+  ],
+};
 
 export default function Pricing() {
   const [params] = useSearchParams();
   const [seg, setSeg] = useState(SEGMENTS[params.get("for")] ? params.get("for") : "brands");
   const S = SEGMENTS[seg];
-  const rows = PLAN_ROWS.filter((r) => r.slice(1).every((v) => v !== "Coming soon"));
+  const rows = [...PLAN_ROWS.filter((r) => r.slice(1).every((v) => v !== "Coming soon")), ...(STRONGYES_WEB ? AGENCY_ROWS : [])];
   return (
     <WebShell meta={{ title: "Pricing", description: "Free, Watchlist €99 a month, Agency €249 a month, API and university plans.", path: "/pricing" }}>
       <section className="mx-auto max-w-[1200px] px-4 pt-6 text-center sm:px-6">
@@ -119,6 +154,11 @@ export default function Pricing() {
       <section className="mx-auto mt-8 grid max-w-[1200px] gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4" aria-label={S.label}>
         {S.plans.map((p) => <PlanCard key={p.name} plan={p} />)}
       </section>
+      {STRONGYES_WEB && seg === "brands" ? (
+        <p className="mx-auto mt-4 max-w-[1200px] px-4 text-sm text-slate-700 sm:px-6">
+          More brands or clients? <button type="button" onClick={() => setSeg("data")} className="min-h-[44px] font-semibold text-pink-800 underline underline-offset-4">Custom plans start at €500 a month</button>.
+        </p>
+      ) : null}
 
       {seg === "brands" ? (
         <section className="mx-auto mt-10 max-w-[1200px] px-4 sm:px-6" aria-labelledby="cmp">
@@ -137,7 +177,7 @@ export default function Pricing() {
                 {rows.map((r) => (
                   <tr key={r[0]} className="border-t border-slate-100 align-top">
                     <th scope="row" className="p-3 text-left font-medium text-slate-700">{r[0]}</th>
-                    {r.slice(1).map((v, i) => <td key={i} className="p-3 text-slate-800">{v || "\u2013"}</td>)}
+                    {r.slice(1).map((v, i) => <td key={i} className="p-3 text-slate-800">{STRONGYES_WEB && i === 2 && v === "As Watchlist" ? "As Watchlist, for each client" : v || "\u2013"}</td>)}
                   </tr>
                 ))}
               </tbody>
@@ -148,7 +188,7 @@ export default function Pricing() {
 
       <section className="mx-auto mt-10 grid max-w-[1200px] gap-4 px-4 sm:px-6 md:grid-cols-2" aria-labelledby="faq">
         <h2 id="faq" className="text-xl font-bold text-slate-950 md:col-span-2">Questions</h2>
-        {FAQ.map(([q, a]) => (
+        {(STRONGYES_WEB ? FAQS[seg] : FAQ).map(([q, a]) => (
           <div key={q} className="rounded-2xl border border-slate-200 bg-white p-5">
             <h3 className="font-semibold text-slate-900">{q}</h3>
             <p className="mt-1 text-slate-700">{a}</p>

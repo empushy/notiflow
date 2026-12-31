@@ -40,6 +40,7 @@ import {
   GUIDE,
   RUN5_WEB,
   REDESIGN,
+  AGENCY_UI,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -59,6 +60,9 @@ const REDESIGN_ROUTES = REDESIGN
       { path: "/", Page: page(() => import("./redesign/pages/WebHome")) },
       { path: "/insights", Page: page(() => import("./redesign/pages/Insights")) },
       { path: "/pricing", Page: page(() => import("./redesign/pages/Pricing")) },
+      // Agency tools (AGENCY_UI, run 7 Priya): client watchlists and the white-label client brief.
+      { path: "/clients", flag: AGENCY_UI, muted: true, Page: page(() => import("./redesign/pages/Clients")) },
+      { path: "/clients/brief", flag: AGENCY_UI, muted: true, Page: page(() => import("./redesign/pages/ClientBrief")) },
     ]
   : [];
 
