@@ -212,6 +212,15 @@ export function monthTicks(rows) {
   }
   return out;
 }
+// Run 6 item 16 (Dr Byrne): even steps. One tick per month, or every second month when more than `max` months show,
+// on even calendar steps (Jan, Mar, May ... for two-monthly), each drawn (recharts interval 0), so none is dropped
+// unevenly by the label-collision rule.
+export function evenMonthTicks(rows, max = 7) {
+  const months = monthTicks(rows);
+  if (months.length <= max) return months;
+  const step = months.length <= 2 * max ? 2 : Math.ceil(months.length / max);
+  return months.filter((w) => (Number(String(w).slice(5, 7)) - 1) % step === 0);
+}
 export function monthTick(week) {
   const [y, m] = String(week).split("-").map(Number);
   if (!y || !m) return String(week);

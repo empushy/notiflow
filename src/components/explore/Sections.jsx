@@ -11,12 +11,12 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 
 import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
-import { API_URL, MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { API_URL, MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, RUN6_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import useCanonMarkets from "./useCanonMarkets";
 import { MarketTeaser, TrendTeaser } from "./MarketTeaser";
-import { listedMarketsView, missingMarketTiles } from "../../utils/marketList.js";
+import { listedMarketsView, missingMarketTiles, withoutWebMarket } from "../../utils/marketList.js";
 import {
-  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, sectorServed, writeFilters,
+  HEAT_RAMP, WEEKDAYS, WINDOW_LABEL, cardScope, cleanJoin, deltaPts, errorKind, fetchExplore, retryText, hh, marketLabel, marketNoun, pct, sectorServed, writeFilters,
 } from "../../utils/explore";
 import { Meter, Spark, Tile, Withheld, box } from "./parts";
 import { LockedSection, SectorGate } from "./SignUpGate";
@@ -199,7 +199,9 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
     <Loadable state={state}>
       {(raw) => {
         // one market list (audit 2026-12-29 C10): its names; "coming soon" markets are not shown
-        const d = MARKET_PICKERS ? listedMarketsView(raw) : raw;
+        const d0 = MARKET_PICKERS ? listedMarketsView(raw) : raw;
+        // run 6 item 5: web push is a channel (the switch above), never a market card on the overview
+        const d = RUN6_WEB && (filters.channel || "all") !== "web" && Array.isArray(d0?.markets) ? { ...d0, markets: withoutWebMarket(d0.markets) } : d0;
         const t = d.tiles || {};
         const yago = filters.compare;
         const mk = one ? (d.markets || []).find((m) => m.key === filters.market) : null;
@@ -236,11 +238,18 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
         // persona re-run item 9: a picked market with nothing flagged leads with its own week against its usual week
         const change = MARKET_TEASERS && one && !own.length ? weekChangeLine(mk, label) : "";
         const mine = change ? [{ kind: "when", market: filters.market, text: change }] : own;
-        const findings = mine.length ? mine : allFindings;
+        // run 6 (Rachel): with one market picked, "What changed" stays on that market (never every market's findings)
+        const findings = mine.length ? mine : RUN6_WEB && one ? [] : allFindings;
         const findingsScope = cardScope("overview", "findings", mine.length ? ctx : { ...ctx, filters: { ...filters, market: "all" } });
         const markets = [...(d.markets || [])].sort((a, b) => (b.key === filters.market) - (a.key === filters.market));
         return (
           <div className="space-y-8">
+            {RUN6_WEB && one && !findings.length && (
+              <section className="space-y-3" aria-labelledby="ex-findings" data-findings-market={filters.market}>
+                <SectionHead title="What changed" note={cardScope("overview", "findings", ctx)} id="ex-findings" />
+                <p className={`${box} text-sm max-sm:text-base text-slate-700`}>Nothing flagged for {label.toLowerCase()} in these weeks.</p>
+              </section>
+            )}
             {findings.length > 0 && (
               <section className="space-y-3" aria-labelledby="ex-findings">
                 <SectionHead title="What changed" note={findingsScope} id="ex-findings" />
@@ -251,7 +260,7 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
                   {findings.map((f) => (
                     <li key={f.text} className={box}>
                       <p className="text-xs font-bold uppercase tracking-wider text-pink-700">{KIND[f.kind] || "Finding"}</p>
-                      <p className="mt-2 text-base leading-snug text-slate-900">{f.text}</p>
+                      <p className="mt-2 text-base leading-snug text-slate-900">{RUN6_WEB ? cleanJoin(f.text) : f.text}</p>
                       <Link
                         to={`/explore/when${writeFilters({ ...filters, market: f.market }, meta)}`}
                         className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-pink-700 hover:underline"

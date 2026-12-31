@@ -11,7 +11,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { pickPushes, coverageLabel, cleanTabs, toneTeaser, busiestDay, EMAIL_SECTOR } from "../src/utils/sampleBrand.js";
+import { pickPushes, sampleCoverage, cleanTabs, toneTeaser, busiestDay, EMAIL_SECTOR } from "../src/utils/sampleBrand.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API = (process.env.VITE_NOTIFLOW_API_URL || "https://api.notiflow.empushy.com").replace(/\/+$/, "");
@@ -53,10 +53,13 @@ const MARKETS = {
     market_label: "Lifestyle & health",
     // run 3 (Rachel): a retention-led workout plan app first. Run 5 item 18: Female Workout's pushes are all built from
     // the person's own progress (never quoted), so a coaching app with quotable pushes (Fitness Coach) leads.
+    // Run 6 item 19 (Rachel): Fitness Coach's newest push was 15 Dec and it had two tones. A coaching app that pushes
+    // every week with three tones (Lose Weight for Men) leads; Step Counter pushes daily; Fitness Coach third.
+    // Female Workout dropped: every push is built from the person's own progress, so none can be quoted.
     brands: [
-      ["Fitness Coach", "fitness-coach"],
-      ["Female Workout", "female-workout"],
+      ["Lose Weight App for Men", "lose-weight-app-for-men", "Lose Weight for Men"],
       ["Step Counter - Pedometer", "step-counter-pedometer", "Step Counter"],
+      ["Fitness Coach", "fitness-coach"],
     ],
   },
   experiences: {
@@ -165,11 +168,13 @@ async function brand(name, slug, to, display, opts = {}) {
       .map((t) => ({ key: t.key, label: t.label, at_least: !!t.at_least, items: t.items.map((i) => ({ label: i.label, share: Math.round(i.share * 100) / 100 })) })),
   );
   const emotion = (bd.tabs || []).find((t) => t.key === "emotion");
+  // run 6 items 6, 8, 15: every brand carries its tracked-since month and the one coverage rule (sampleCoverage)
+  const since = await sinceLabel(display || name);
   return {
     name: display || name,
     slug,
     active_day_share: active == null ? null : Math.round(active * 100) / 100,
-    coverage_label: coverageLabel(active),
+    coverage_label: sampleCoverage({ days, active_day_share: active, since_label: since }, to).label,
     busiest_hour: bd.busiest_hour ? bd.busiest_hour.hour : null,
     busiest_day: busiest,
     busiest_note,
@@ -178,7 +183,7 @@ async function brand(name, slug, to, display, opts = {}) {
     tabs,
     tone: emotion ? toneTeaser(emotion.items) : [],
     email: await brandEmail(slug, display || name),
-    since_label: active != null && active < 0.5 ? await sinceLabel(display || name) : null,
+    since_label: since,
     pushes: pickPushes(records, { to, weeks: 4, perWeek: 2 }),
   };
 }

@@ -60,12 +60,25 @@ export function weekRangeText(p) {
 }
 
 // Picker options: This week, then every past week newest first; a week the tier cannot open is marked locked.
-export function weekOptions(data) {
+// run6 (persona run 6 item 3): the first option names its week ("Week of 21 Dec (latest)", it read "This week" and the
+// next option jumped to 14 Dec), and every week of the past year is listed (PAST_YEAR_WEEKS before the latest), a week
+// without a list marked "(no data)" and not pickable (noData), so the 52 weeks promised are all there.
+export const PAST_YEAR_WEEKS = 51;
+export function weekOptions(data, { run6 = false } = {}) {
   const all = Array.isArray(data?.weeks_available) ? data.weeks_available.filter(isMonday) : [];
   const open = new Set(Array.isArray(data?.weeks_open) ? data.weeks_open : []);
   const cur = data?.current_week || null;
-  return [{ value: "", label: "This week", locked: false },
-    ...all.map((w) => ({ value: w, label: weekLabel(w, cur), locked: !open.has(w) }))];
+  if (!run6 || !isMonday(cur) || !all.length)
+    return [{ value: "", label: "This week", locked: false },
+      ...all.map((w) => ({ value: w, label: weekLabel(w, cur), locked: !open.has(w) }))];
+  const have = new Set(all);
+  const out = [{ value: "", label: `${weekLabel(cur, cur)} (latest)`, locked: false }];
+  for (let i = 1; i <= PAST_YEAR_WEEKS; i += 1) {
+    const w = addDays(cur, -7 * i);
+    if (have.has(w)) out.push({ value: w, label: weekLabel(w, cur), locked: !open.has(w) });
+    else out.push({ value: w, label: `${weekLabel(w, cur)} (no data)`, locked: false, noData: true });
+  }
+  return out;
 }
 
 // What a locked week says to this tier.

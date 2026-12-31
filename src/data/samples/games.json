@@ -6,7 +6,7 @@
       "name": "F1 Clash",
       "slug": "f1-clash",
       "active_day_share": 0.61,
-      "coverage_label": "Coverage: fair (pushes on at least half the days); read as directional",
+      "coverage_label": "Coverage: fair (pushes on at least half the days); read as directional.",
       "busiest_hour": 19,
       "busiest_day": null,
       "days": [
@@ -177,11 +177,11 @@
           "points": 10
         }
       ],
-      "since_label": null,
+      "since_label": "January 2025",
       "pushes": [
         {
           "at": "2026-12-26T19:02:41.000Z",
-          "text": "🎰 Free Spin Waiting. Don’t miss out - your daily spin is ready to use. Log in now to claim it!."
+          "text": "🎰 Free Spin Waiting. Don’t miss out - your daily spin is ready to use. Log in now to claim it!"
         },
         {
           "at": "2026-12-17T12:08:28.000Z",
@@ -195,7 +195,7 @@
       "name": "Woodoku",
       "slug": "woodoku",
       "active_day_share": 1,
-      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks).",
       "busiest_hour": 17,
       "busiest_day": null,
       "days": [
@@ -358,15 +358,15 @@
           "points": 15
         }
       ],
-      "since_label": null,
+      "since_label": "March 2025",
       "pushes": [
         {
           "at": "2026-12-28T17:35:01.000Z",
-          "text": "Play a game!. Time to train your brain 🧠."
+          "text": "Play a game! Time to train your brain 🧠."
         },
         {
           "at": "2026-12-25T17:34:30.000Z",
-          "text": "Victory is yours!. Beat your highscore today! 🏆."
+          "text": "Victory is yours! Beat your highscore today! 🏆"
         }
       ],
       "busiest_note": "steady",

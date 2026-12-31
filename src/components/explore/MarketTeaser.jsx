@@ -9,10 +9,10 @@ import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, Responsiv
 
 import { box } from "./parts";
 import { useExplore } from "./Sections";
-import { MARKET_FALLBACK, MARKET_TEASERS, RUN4_WEB, RUN5_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { MARKET_FALLBACK, MARKET_TEASERS, RUN4_WEB, RUN5_WEB, RUN6_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import { niceIndexAxis } from "../../utils/explore";
 import { listedMarketsView, marketName } from "../../utils/marketList.js";
-import { findMarketCard, gapRuns, indexDomain, lastIndex, longTrend, marketViewLabel, monthTick, monthTicks, weekChangeLine } from "../../utils/marketView.js";
+import { evenMonthTicks, findMarketCard, gapRuns, indexDomain, lastIndex, longTrend, marketViewLabel, monthTick, monthTicks, weekChangeLine } from "../../utils/marketView.js";
 import { indexVsUsual } from "../../utils/pace";
 
 const pct = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
@@ -43,7 +43,9 @@ function IndexLine({ rows, name, height = 160 }) {
             dataKey="week"
             tickFormatter={monthly ? monthTick : short}
             tick={TICK}
-            {...(monthly ? { ticks: monthTicks(rows), interval: "preserveStartEnd", minTickGap: 6 } : { interval: "preserveStartEnd", minTickGap: 24 })}
+            {...(monthly && RUN6_WEB
+              ? { ticks: evenMonthTicks(rows), interval: 0 }
+              : monthly ? { ticks: monthTicks(rows), interval: "preserveStartEnd", minTickGap: 6 } : { interval: "preserveStartEnd", minTickGap: 24 })}
           />
           {/* run 5 item 16: even, round ticks (utils/explore niceIndexAxis) */}
           <YAxis tick={TICK} {...(RUN5_WEB ? niceIndexAxis(rows) : { domain: indexDomain(rows, { zero: RUN4_WEB }) })} allowDecimals={false} allowDataOverflow />

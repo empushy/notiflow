@@ -3,10 +3,380 @@
   "market_label": "Lifestyle & health",
   "brands": [
     {
+      "name": "Lose Weight for Men",
+      "slug": "lose-weight-app-for-men",
+      "active_day_share": 1,
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks).",
+      "busiest_hour": 20,
+      "busiest_day": null,
+      "busiest_note": "tied",
+      "every_day": true,
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 103
+        },
+        {
+          "date": "2026-12-02",
+          "index": 103
+        },
+        {
+          "date": "2026-12-03",
+          "index": 103
+        },
+        {
+          "date": "2026-12-04",
+          "index": 103
+        },
+        {
+          "date": "2026-12-05",
+          "index": 103
+        },
+        {
+          "date": "2026-12-06",
+          "index": 103
+        },
+        {
+          "date": "2026-12-07",
+          "index": 103
+        },
+        {
+          "date": "2026-12-08",
+          "index": 103
+        },
+        {
+          "date": "2026-12-09",
+          "index": 103
+        },
+        {
+          "date": "2026-12-10",
+          "index": 103
+        },
+        {
+          "date": "2026-12-11",
+          "index": 103
+        },
+        {
+          "date": "2026-12-12",
+          "index": 103
+        },
+        {
+          "date": "2026-12-13",
+          "index": 103
+        },
+        {
+          "date": "2026-12-14",
+          "index": 103
+        },
+        {
+          "date": "2026-12-15",
+          "index": 103
+        },
+        {
+          "date": "2026-12-16",
+          "index": 103
+        },
+        {
+          "date": "2026-12-17",
+          "index": 103
+        },
+        {
+          "date": "2026-12-18",
+          "index": 103
+        },
+        {
+          "date": "2026-12-19",
+          "index": 103
+        },
+        {
+          "date": "2026-12-20",
+          "index": 103
+        },
+        {
+          "date": "2026-12-21",
+          "index": 103
+        },
+        {
+          "date": "2026-12-22",
+          "index": 103
+        },
+        {
+          "date": "2026-12-23",
+          "index": 103
+        },
+        {
+          "date": "2026-12-24",
+          "index": 103
+        },
+        {
+          "date": "2026-12-25",
+          "index": 103
+        },
+        {
+          "date": "2026-12-26",
+          "index": 103
+        },
+        {
+          "date": "2026-12-27",
+          "index": 103
+        },
+        {
+          "date": "2026-12-28",
+          "index": 103
+        }
+      ],
+      "tabs": [
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Activity",
+              "share": 0.28
+            },
+            {
+              "label": "Personal Reminder",
+              "share": 0.21
+            },
+            {
+              "label": "Time",
+              "share": 0.07
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Reminder",
+              "share": 0.41
+            },
+            {
+              "label": "Reward-based",
+              "share": 0.21
+            },
+            {
+              "label": "Engagement",
+              "share": 0.17
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Encouragement",
+          "points": 30
+        },
+        {
+          "label": "Reward-based",
+          "points": 20
+        },
+        {
+          "label": "Reminder",
+          "points": 15
+        }
+      ],
+      "since_label": "January 2025",
+      "pushes": [
+        {
+          "at": "2026-12-28T20:00:03.000Z",
+          "text": "Have we been forgotten? 😔 Even a quick workout can recharge your day! 🔋"
+        },
+        {
+          "at": "2026-12-26T20:00:03.000Z",
+          "text": "😓 No exercise yet? Our reminders must be too polite! 😕"
+        },
+        {
+          "at": "2026-12-21T20:00:03.000Z",
+          "text": "Click to check workout report 📊. View your reports and start your workout today! 🙌"
+        },
+        {
+          "at": "2026-12-20T20:00:02.000Z",
+          "text": "Gain extra Premium time! 🙌 Kickstart your workout streak and get rewarded! 🌟"
+        },
+        {
+          "at": "2026-12-13T20:00:05.000Z",
+          "text": "Don't fall behind, sir! 👋 Join the 75% who have completed daily goals! 🎉"
+        },
+        {
+          "at": "2026-12-05T20:00:04.000Z",
+          "text": "New workout plan delivered 📮. Check your perfect workout plan right now! 🎉"
+        }
+      ]
+    },
+    {
+      "name": "Step Counter",
+      "slug": "step-counter-pedometer",
+      "active_day_share": 1,
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks).",
+      "busiest_hour": 9,
+      "busiest_day": null,
+      "busiest_note": "tied",
+      "every_day": true,
+      "days": [
+        {
+          "date": "2026-12-01",
+          "index": 103
+        },
+        {
+          "date": "2026-12-02",
+          "index": 103
+        },
+        {
+          "date": "2026-12-03",
+          "index": 103
+        },
+        {
+          "date": "2026-12-04",
+          "index": 103
+        },
+        {
+          "date": "2026-12-05",
+          "index": 103
+        },
+        {
+          "date": "2026-12-06",
+          "index": 103
+        },
+        {
+          "date": "2026-12-07",
+          "index": 103
+        },
+        {
+          "date": "2026-12-08",
+          "index": 103
+        },
+        {
+          "date": "2026-12-09",
+          "index": 103
+        },
+        {
+          "date": "2026-12-10",
+          "index": 103
+        },
+        {
+          "date": "2026-12-11",
+          "index": 103
+        },
+        {
+          "date": "2026-12-12",
+          "index": 103
+        },
+        {
+          "date": "2026-12-13",
+          "index": 103
+        },
+        {
+          "date": "2026-12-14",
+          "index": 103
+        },
+        {
+          "date": "2026-12-15",
+          "index": 103
+        },
+        {
+          "date": "2026-12-16",
+          "index": 103
+        },
+        {
+          "date": "2026-12-17",
+          "index": 103
+        },
+        {
+          "date": "2026-12-18",
+          "index": 103
+        },
+        {
+          "date": "2026-12-19",
+          "index": 103
+        },
+        {
+          "date": "2026-12-20",
+          "index": 103
+        },
+        {
+          "date": "2026-12-21",
+          "index": 103
+        },
+        {
+          "date": "2026-12-22",
+          "index": 103
+        },
+        {
+          "date": "2026-12-23",
+          "index": 103
+        },
+        {
+          "date": "2026-12-24",
+          "index": 103
+        },
+        {
+          "date": "2026-12-25",
+          "index": 103
+        },
+        {
+          "date": "2026-12-26",
+          "index": 103
+        },
+        {
+          "date": "2026-12-27",
+          "index": 103
+        },
+        {
+          "date": "2026-12-28",
+          "index": 103
+        }
+      ],
+      "tabs": [
+        {
+          "key": "context",
+          "label": "Context",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Activity",
+              "share": 0.72
+            }
+          ]
+        },
+        {
+          "key": "triggers",
+          "label": "Behavioral triggers",
+          "at_least": false,
+          "items": [
+            {
+              "label": "Daily Summary",
+              "share": 0.28
+            }
+          ]
+        }
+      ],
+      "tone": [
+        {
+          "label": "Motivation",
+          "points": 70
+        }
+      ],
+      "since_label": "January 2025",
+      "pushes": [
+        {
+          "at": "2026-12-27T09:00:01.000Z",
+          "text": "Let's get moving 👟."
+        },
+        {
+          "at": "2026-12-26T09:00:03.000Z",
+          "text": "💪 Every step matters."
+        }
+      ]
+    },
+    {
       "name": "Fitness Coach",
       "slug": "fitness-coach",
       "active_day_share": 0.21,
-      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional",
+      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional.",
       "busiest_hour": 20,
       "busiest_day": null,
       "busiest_note": "tied",
@@ -175,7 +545,7 @@
       "pushes": [
         {
           "at": "2026-12-15T20:30:01.000Z",
-          "text": "Fitness Coach. Never give up! Start exercising!."
+          "text": "Fitness Coach. Never give up! Start exercising!"
         },
         {
           "at": "2026-12-14T20:30:03.000Z",
@@ -183,340 +553,11 @@
         },
         {
           "at": "2026-12-13T20:30:07.000Z",
-          "text": "Fitness Coach. Just a few minutes a day and you'll be in shape in no time. Let's get started!."
+          "text": "Fitness Coach. Just a few minutes a day and you'll be in shape in no time. Let's get started!"
         },
         {
           "at": "2026-12-07T20:30:01.000Z",
           "text": "Fitness Coach. Regular exercise every day can reduce the incidence of heart disease by 57%."
-        }
-      ]
-    },
-    {
-      "name": "Female Workout",
-      "slug": "female-workout",
-      "active_day_share": 1,
-      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
-      "busiest_hour": 20,
-      "busiest_day": null,
-      "busiest_note": "tied",
-      "every_day": true,
-      "days": [
-        {
-          "date": "2026-12-01",
-          "index": 80
-        },
-        {
-          "date": "2026-12-02",
-          "index": 106
-        },
-        {
-          "date": "2026-12-03",
-          "index": 106
-        },
-        {
-          "date": "2026-12-04",
-          "index": 106
-        },
-        {
-          "date": "2026-12-05",
-          "index": 80
-        },
-        {
-          "date": "2026-12-06",
-          "index": 106
-        },
-        {
-          "date": "2026-12-07",
-          "index": 106
-        },
-        {
-          "date": "2026-12-08",
-          "index": 106
-        },
-        {
-          "date": "2026-12-09",
-          "index": 106
-        },
-        {
-          "date": "2026-12-10",
-          "index": 106
-        },
-        {
-          "date": "2026-12-11",
-          "index": 106
-        },
-        {
-          "date": "2026-12-12",
-          "index": 106
-        },
-        {
-          "date": "2026-12-13",
-          "index": 106
-        },
-        {
-          "date": "2026-12-14",
-          "index": 106
-        },
-        {
-          "date": "2026-12-15",
-          "index": 106
-        },
-        {
-          "date": "2026-12-16",
-          "index": 106
-        },
-        {
-          "date": "2026-12-17",
-          "index": 106
-        },
-        {
-          "date": "2026-12-18",
-          "index": 106
-        },
-        {
-          "date": "2026-12-19",
-          "index": 106
-        },
-        {
-          "date": "2026-12-20",
-          "index": 106
-        },
-        {
-          "date": "2026-12-21",
-          "index": 106
-        },
-        {
-          "date": "2026-12-22",
-          "index": 106
-        },
-        {
-          "date": "2026-12-23",
-          "index": 106
-        },
-        {
-          "date": "2026-12-24",
-          "index": 80
-        },
-        {
-          "date": "2026-12-25",
-          "index": 106
-        },
-        {
-          "date": "2026-12-26",
-          "index": 106
-        },
-        {
-          "date": "2026-12-27",
-          "index": 106
-        },
-        {
-          "date": "2026-12-28",
-          "index": 106
-        }
-      ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Activity",
-              "share": 0.74
-            },
-            {
-              "label": "Time",
-              "share": 0.26
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Daily Summary",
-              "share": 0.74
-            },
-            {
-              "label": "Reminder",
-              "share": 0.26
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Motivation",
-          "points": 100
-        }
-      ],
-      "since_label": null,
-      "pushes": []
-    },
-    {
-      "name": "Step Counter",
-      "slug": "step-counter-pedometer",
-      "active_day_share": 1,
-      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
-      "busiest_hour": 9,
-      "busiest_day": null,
-      "busiest_note": "tied",
-      "every_day": true,
-      "days": [
-        {
-          "date": "2026-12-01",
-          "index": 103
-        },
-        {
-          "date": "2026-12-02",
-          "index": 103
-        },
-        {
-          "date": "2026-12-03",
-          "index": 103
-        },
-        {
-          "date": "2026-12-04",
-          "index": 103
-        },
-        {
-          "date": "2026-12-05",
-          "index": 103
-        },
-        {
-          "date": "2026-12-06",
-          "index": 103
-        },
-        {
-          "date": "2026-12-07",
-          "index": 103
-        },
-        {
-          "date": "2026-12-08",
-          "index": 103
-        },
-        {
-          "date": "2026-12-09",
-          "index": 103
-        },
-        {
-          "date": "2026-12-10",
-          "index": 103
-        },
-        {
-          "date": "2026-12-11",
-          "index": 103
-        },
-        {
-          "date": "2026-12-12",
-          "index": 103
-        },
-        {
-          "date": "2026-12-13",
-          "index": 103
-        },
-        {
-          "date": "2026-12-14",
-          "index": 103
-        },
-        {
-          "date": "2026-12-15",
-          "index": 103
-        },
-        {
-          "date": "2026-12-16",
-          "index": 103
-        },
-        {
-          "date": "2026-12-17",
-          "index": 103
-        },
-        {
-          "date": "2026-12-18",
-          "index": 103
-        },
-        {
-          "date": "2026-12-19",
-          "index": 103
-        },
-        {
-          "date": "2026-12-20",
-          "index": 103
-        },
-        {
-          "date": "2026-12-21",
-          "index": 103
-        },
-        {
-          "date": "2026-12-22",
-          "index": 103
-        },
-        {
-          "date": "2026-12-23",
-          "index": 103
-        },
-        {
-          "date": "2026-12-24",
-          "index": 103
-        },
-        {
-          "date": "2026-12-25",
-          "index": 103
-        },
-        {
-          "date": "2026-12-26",
-          "index": 103
-        },
-        {
-          "date": "2026-12-27",
-          "index": 103
-        },
-        {
-          "date": "2026-12-28",
-          "index": 103
-        }
-      ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Activity",
-              "share": 0.72
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Daily Summary",
-              "share": 0.28
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Motivation",
-          "points": 70
-        }
-      ],
-      "since_label": null,
-      "pushes": [
-        {
-          "at": "2026-12-27T09:00:01.000Z",
-          "text": "Let's get moving 👟."
-        },
-        {
-          "at": "2026-12-26T09:00:03.000Z",
-          "text": "💪 Every step matters."
         }
       ]
     }

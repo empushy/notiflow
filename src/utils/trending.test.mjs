@@ -132,7 +132,8 @@ test("Mentions names only the types it serves", () => {
   assert.equal(T.mentionsLine(T.mentionTypes(data)), "People, places and brands in brand messages.");
   assert.deepEqual(T.mentionTypes({ type_labels: { person: "People", place: "Places" }, types: [] }), ["person", "place"]);
   for (const s of [T.INTRO.mentions, T.mentionsIntro([]), T.mentionsLine([])]) assert.doesNotMatch(s, /event|product/i);
-  assert.doesNotMatch(TREND_GUIDE_ITEMS.find((g) => g.id === "explore-mentions").what, /event|product/i);
+  // run 6 item 21: Events were released on 30 Dec (mn-span-2 passed), so the guide names them; products are still held
+  assert.doesNotMatch(TREND_GUIDE_ITEMS.find((g) => g.id === "explore-mentions").what, /product/i);
 });
 
 test("pickers: full country names; sectors from the canonical market list", async () => {

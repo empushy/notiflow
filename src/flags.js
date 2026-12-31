@@ -58,7 +58,20 @@ export const IS_DEV = (() => {
 })();
 
 // Public API base URL (not a secret). Empty under node.
-export const API_URL = str(() => import.meta.env.VITE_NOTIFLOW_API_URL);
+// Run 6 item 14 (RUN6_WEB): one API host everywhere. The Vercel env var still named the Render host on 30 Dec 2026, so
+// the site's own calls went to notiflow-api.onrender.com while docs, curl examples, widget.js and CSV links said
+// api.notiflow.empushy.com (the same service). That host is mapped to the public one; any other value (a local API)
+// is kept, and the Render host stays a hidden fallback only by setting VITE_FEATURE_RUN6_WEB=0.
+export const PUBLIC_API_HOST = "https://api.notiflow.empushy.com";
+const RENDER_API_HOST = /^https?:\/\/notiflow-api\.onrender\.com\/?$/i;
+export function publicApiUrl(raw, run6 = true) {
+  const v = String(raw || "").trim();
+  return run6 && RENDER_API_HOST.test(v) ? PUBLIC_API_HOST : v;
+}
+export const API_URL = publicApiUrl(
+  str(() => import.meta.env.VITE_NOTIFLOW_API_URL),
+  onByDefault(() => import.meta.env.VITE_FEATURE_RUN6_WEB),
+);
 
 export const TRACKER = onByDefault(() => import.meta.env.VITE_FEATURE_TRACKER);
 export const TRACKER_BILLING = TRACKER && on(() => import.meta.env.VITE_FEATURE_TRACKER_BILLING);
@@ -202,13 +215,17 @@ export const RUN5_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN5_WEB)
 // Trending past weeks (CONTRACT-2026-12-30-trending-weeks, Kieran "see what was trending weeks back"): a week picker on
 // /explore/trending (?week= in the URL). Hidden until the API serves weeks_available. Default ON ("0" = off).
 export const TRENDING_WEEKS = onByDefault(() => import.meta.env.VITE_FEATURE_TRENDING_WEEKS);
+// Persona run 6 (30 Dec 2026, REQUEST-2026-12-30-persona-run6-fixes): one market list on every page, sample tile and
+// coverage label from one rule, email date ranges, trending/mentions consistency, copy fixes. Default ON ("0" = off).
+export const RUN6_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN6_WEB);
 // Feature guide (growth docs audit 2026-12-29): /guide, one entry per feature (what, how, why, example), linked from
 // the footer, Pricing and Methodology. Default ON ("0" = off).
 export const GUIDE = onByDefault(() => import.meta.env.VITE_FEATURE_GUIDE);
 // Redesign (REQUEST-2026-12-30-redesign-minimal-cards, dashboard direction + one theme 21:28): the app shell with
 // /dashboard, /brands, /brands/<slug>, /industries, /trends, /notifications, and the new website home, /insights and
-// /pricing. Default OFF: only "1" switches it on (Kieran flips it). Old URLs keep their pages either way.
-export const REDESIGN = on(() => import.meta.env.VITE_FEATURE_REDESIGN);
+// /pricing. Default ON since 2026-12-31 (Kieran "Push redesign"; "0" = off, no Vercel edit needed). Old URLs keep
+// their pages either way.
+export const REDESIGN = onByDefault(() => import.meta.env.VITE_FEATURE_REDESIGN);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -252,6 +269,8 @@ export const DEFAULT_ON = [
   "EMAIL_LIVE",
   "RUN5_WEB",
   "TRENDING_WEEKS",
+  "RUN6_WEB",
+  "REDESIGN",
 ];
 
 export const FLAGS = {
@@ -314,4 +333,5 @@ export const FLAGS = {
   RUN5_WEB,
   TRENDING_WEEKS,
   REDESIGN,
+  RUN6_WEB,
 };

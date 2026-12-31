@@ -9,18 +9,24 @@ import { Card, Caveat, ToolShell } from "../../components/tools/ToolParts";
 import { API_URL, MARKETS, METRICS, WIDGET_ID, WINDOWS, widgetSrc } from "../../utils/partnerKit";
 import { CONTACT_EMAIL } from "../../constants.js";
 import GuideLink from "../../components/ui/GuideLink";
-import { API_PRICES, BRAND_API, DATA_LICENCE, EMAIL_LIVE, RUN4_WEB, RUN5_WEB } from "../../flags.js";
-import { API_PRICE_LINE, API_SCOPE_LINE, HISTORY_CSV_URL, SAMPLE_CSV_PATH, SAMPLE_README_PATH, TEST_KEY_REPLY } from "../../utils/pricingPlans.js";
+import { API_PRICES, BRAND_API, DATA_LICENCE, EMAIL_LIVE, RUN4_WEB, RUN5_WEB, RUN6_WEB } from "../../flags.js";
+import { API_KEY_PATH, API_PRICE_LINE, API_SCOPE_LINE, HISTORY_CSV_URL, SAMPLE_CSV_PATH, SAMPLE_README_PATH, TEST_KEY_REPLY } from "../../utils/pricingPlans.js";
 
 const code = "block whitespace-pre overflow-x-auto max-w-[calc(100vw-4.5rem)] sm:max-w-full rounded-xl bg-slate-900 text-slate-100 text-[13px] leading-relaxed p-4";
 const h2 = "font-extrabold text-2xl text-slate-950 mb-3";
 const td = "py-2 pr-4 align-top";
 const tdCode = "py-2 pr-4 align-top break-all w-2/5";
 
+// Run 6 item 13: the one cadence definition (api app/services/bench_spec.py CADENCE_LINE says the same).
+const CADENCE_ONE_LINE =
+  "Cadence: market cells are an index (100 = the median app across all markets). Send your own pushes per active day as value (for example 1.4); the answer gives value_index on the same scale. The widget takes the same number and draws it on the same index.";
+
 const STEPS = [
   [
     "Get a sandbox key",
-    API_PRICES
+    RUN6_WEB
+      ? `${API_KEY_PATH.replace("email us", `email ${CONTACT_EMAIL}`)} ${TEST_KEY_REPLY}`
+      : API_PRICES
       ? `Email ${CONTACT_EMAIL} from your work address. Test keys are free for 14 days and return market medians and quartiles, and the sample brands.${RUN5_WEB ? ` ${TEST_KEY_REPLY}` : ""}`
       : `Email ${CONTACT_EMAIL} from your work address. Sandbox keys are free and return market medians and quartiles${BRAND_API ? ", and the sample brands" : " only"}.`,
   ],
@@ -79,9 +85,19 @@ const BENCH_EXAMPLES = [
   {
     id: "ex-compare",
     title: "GET /bench/v1/compare/{market}/{metric}?value=",
-    what: "Where one of your own values sits in its market. The value is compared, not stored.",
-    req: curl("/bench/v1/compare/retail/emoji_share?value=0.55"),
-    res: `{
+    what: RUN6_WEB
+      ? `Where one of your own values sits in its market. The value is compared, not stored. ${CADENCE_ONE_LINE}`
+      : "Where one of your own values sits in its market. The value is compared, not stored.",
+    req: RUN6_WEB ? curl("/bench/v1/compare/retail/cadence?value=1.4") : curl("/bench/v1/compare/retail/emoji_share?value=0.55"),
+    res: RUN6_WEB
+      ? `{
+  "value": 1.4,
+  "value_index": 117,
+  "band": "median_p75",
+  "band_label": "in the upper middle of the market (between the median and p75)",
+  "market_cell": { "unit": "index (100 = the median app)", "median": 104, "p25": 71, "p75": 139, "...": "..." }
+}`
+      : `{
   "value": 0.55,
   "band": "median_p75",
   "band_label": "in the upper middle of the market (between the median and p75)",
@@ -345,6 +361,7 @@ export default function BenchmarkDocs() {
                 <td className={td}>
                   Where your value sits: <code>below_p25</code>, <code>p25_median</code>, <code>median_p75</code> or{" "}
                   <code>above_p75</code>. The value is compared, not stored.
+                  {RUN6_WEB ? <span data-cadence-def>{" "}For cadence, <code>value</code> is your pushes per active day and the answer adds <code>value_index</code> (100 = the median app).</span> : null}
                 </td>
               </tr>
               {BRAND_API ? (

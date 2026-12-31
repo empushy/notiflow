@@ -23,7 +23,7 @@ import BrandCombobox from "../../components/ui/BrandCombobox";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { ExploreTabs } from "./Explore";
-import { API_URL, EMAIL_LIVE, EMAIL_PUBLIC_CHART, RUN5_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { API_URL, EMAIL_LIVE, EMAIL_PUBLIC_CHART, RUN5_WEB, RUN6_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import SrHeatTable from "../../components/ui/SrHeatTable";
 import { DEFAULT_SEGMENT, LANGUAGE_NAMES, SECTOR_NAMES, SEGMENT_NAMES, emailCanonSectors, emailSectorValue, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
 import { loadCanonMarkets } from "../../utils/trending.js";
@@ -46,6 +46,7 @@ import {
   hourText,
   isOpenView,
   NOT_READY_LINE,
+  countryNotReady,
   comeWith,
   marketName,
   message,
@@ -331,7 +332,7 @@ function CountryRow({ market, d }) {
   const line = message("when", { ...d, teaser: true });
   const t = usePublicMixSubjects({ market }, !EMAIL_LIVE);
   const name = EMAIL_LIVE ? countryLabel(market, marketName(market)) : marketName(market);
-  const extra = t ? (t.notReady ? NOT_READY_LINE : teaserLine(t)) : null;
+  const extra = t ? (t.notReady ? (RUN6_WEB ? countryNotReady(name) : NOT_READY_LINE) : teaserLine(t)) : null;
   return (
     <li className="space-y-2">
       <h3 className="text-sm font-semibold text-slate-900">{name}</h3>

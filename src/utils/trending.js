@@ -325,17 +325,35 @@ export function defaultMentionSector(tabs, saved = [], canon = null) {
 // Item 10: New (or Breaking out) has nothing this week: say so plainly, then show what the builds do have, labelled:
 // first the other novelty status from the same answer, else the terms rising fastest from the Rising list. Never
 // invented, never padded.
-export function novelFallback(view, data, trendingData) {
+// run6 (persona run 6 item 3): signed out saw one term where the guide promises this week's top five. With nothing
+// new, the fallback is the week's top five terms (rising, peaking and seasonal, in list order), never three.
+export const FALLBACK_TOP = 5;
+export function novelFallback(view, data, trendingData, { run6 = false } = {}) {
   const isNew = view?.status === "new";
   const items = data?.items || [];
   const other = isNew ? "breaking_out" : "new";
-  const sameAnswer = items.filter((c) => c && c.status === other).slice(0, 3);
+  const n = run6 ? FALLBACK_TOP : 3;
+  const sameAnswer = items.filter((c) => c && c.status === other).slice(0, n);
   if (sameAnswer.length)
     return { line: isNew ? "No brand-new concepts this week. Breaking out now:" : "Nothing breaking out this week. Brand new now:", rows: sameAnswer, kind: "concept" };
-  const rising = (trendingData?.items || []).filter((t) => t && ["breaking_out", "rising", "peaking"].includes(t.status)).slice(0, 3);
+  const ok = run6 ? ["new", "breaking_out", "rising", "peaking", "seasonal"] : ["breaking_out", "rising", "peaking"];
+  const rising = (trendingData?.items || []).filter((t) => t && ok.includes(t.status)).slice(0, n);
   if (rising.length)
-    return { line: `No ${isNew ? "brand-new" : "breaking-out"} concepts this week. The terms rising fastest instead:`, rows: rising, kind: "term" };
+    return { line: run6 ? `No ${isNew ? "brand-new" : "breaking-out"} concepts this week. This week's top terms instead:` : `No ${isNew ? "brand-new" : "breaking-out"} concepts this week. The terms rising fastest instead:`, rows: rising, kind: "term" };
   return null;
+}
+
+// run6 item 4: "Nothing else rising" sat under rows tagged Rising. The empty Rising line says where they are.
+const UP_TAGS = ["new", "breaking_out", "rising", "peaking"];
+export function risingEmptyText(top) {
+  return (top || []).some((e) => e && UP_TAGS.includes(e.status)) ? "The rising names are marked in Most named above." : "Nothing is rising this week.";
+}
+
+// run6 items 3 + 5 (Claire): a country or market of the one list that this build has too little for is listed but not
+// pickable, "(not enough yet)", never a count.
+export function optionText(label, unavailable, run6 = false) {
+  if (!unavailable) return label;
+  return run6 ? `${label} (not enough yet)` : `${label} (coming soon)`;
 }
 
 // Spark numbers (0-100, null = gap) -> rows for components/explore/parts Spark ({index}).

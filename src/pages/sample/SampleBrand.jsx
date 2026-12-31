@@ -12,8 +12,8 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { btn } from "../../components/ui/tokens";
 import { LoadingState } from "../../components/ui/States";
 import DATA from "../../data/samples/meta.json";
-import { EMAIL_LIVE, RUN4_WEB, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../../flags.js";
-import { emailPeakPhrase, emailTzText } from "../../utils/sampleBrand.js";
+import { API_URL, EMAIL_LIVE, RUN4_WEB, RUN6_WEB, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../../flags.js";
+import { busiestHourNote, emailPeakPhrase, emailTzText, sampleCoverage, toneHeading } from "../../utils/sampleBrand.js";
 import {
   SAMPLE_BRIEF_PATH,
   SAMPLE_MARKETS,
@@ -112,7 +112,7 @@ function EmailFigures({ e }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Tile value={hh(e.busiest_hour)} label="busiest email hour" />
+        <Tile value={hh(e.busiest_hour)} label={RUN6_WEB ? "single busiest email hour" : "busiest email hour"} />
         <Tile value={pct(e.offer_share)} label="of emails state a % off" />
         <Tile value={e.offer_depth || "–"} label="most common offer depth" />
         {/* run 4 item 8: no "– sending pace" tile when the pace is not known */}
@@ -122,6 +122,7 @@ function EmailFigures({ e }) {
         <div className="mt-5">
           <h3 className="mb-2 text-sm font-semibold text-slate-700">When the emails land</h3>
           <ShareBars items={e.dayparts} />
+          {RUN6_WEB && busiestHourNote(e.busiest_hour, e.dayparts) ? <p className="mt-2 text-sm text-slate-600">{busiestHourNote(e.busiest_hour, e.dayparts)}</p> : null}
         </div>
       ) : null}
       {(e.traits || []).length ? (
@@ -134,13 +135,38 @@ function EmailFigures({ e }) {
   );
 }
 
+// Run 6 item 7 (RUN6_WEB): the all-markets block reads the same public GET /web/email/overview as /explore/email when
+// the page loads (same consumer-sender basis, same dates); the dated snapshot only when the API does not answer.
+function useLiveOverview(on) {
+  const [live, setLive] = useState(null);
+  useEffect(() => {
+    if (!on || !API_URL) return undefined;
+    let alive = true;
+    fetch(`${API_URL}/web/email/overview`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (alive && d && Array.isArray(d.dayparts) && d.dayparts.length && d.from && d.to)
+          setLive({ from: d.from, to: d.to, dayparts: d.dayparts.map((x) => ({ label: x.label, share: x.share })) });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [on]);
+  return live;
+}
+
+const rangeText = (e, fallback = "") => (e && e.from && e.to ? `${dateText(e.from)} to ${dateText(e.to)}` : fallback);
+
 function EmailSectionRun3({ b, file, market }) {
-  const src = emailSource(b, file, DATA);
-  if (!src) return null;
+  const src0 = emailSource(b, file, DATA);
+  const live = useLiveOverview(RUN6_WEB && src0?.kind === "all");
+  if (!src0) return null;
+  const src = live && src0.kind === "all" ? { ...src0, data: live } : src0;
   const e = src.data;
   if (src.kind === "brand")
     return (
-      <Section title={src.title} sub={`${possessive(b.name)} marketing emails, ${windowText(DATA.to)}. Shares to the nearest 5 points. ${EMAIL_LIVE ? emailTzText(e) : "UTC."}`}>
+      <Section title={src.title} sub={`${possessive(b.name)} marketing emails, ${RUN6_WEB ? rangeText(e, windowText(DATA.to)) : windowText(DATA.to)}. Shares to the nearest 5 points. ${EMAIL_LIVE ? emailTzText(e) : "UTC."}`}>
         <EmailFigures e={e} />
       </Section>
     );
@@ -151,9 +177,9 @@ function EmailSectionRun3({ b, file, market }) {
       title={src.title}
       sub={
         src.kind === "market"
-          ? `${src.sub} ${EMAIL_LIVE ? emailTzText(e) : "UTC."}`
+          ? `${src.sub}${RUN6_WEB && rangeText(e) ? ` ${rangeText(e)}.` : ""} ${EMAIL_LIVE ? emailTzText(e) : "UTC."}`
           : RUN4_WEB
-            ? `Every market's marketing emails together, not ${possessive(b.name)} own: ${dateText(e.from)} to ${dateText(e.to)}. ${EMAIL_LIVE ? emailTzText(e) : "UTC."}`
+            ? `Every market's marketing emails together, not ${possessive(b.name)} own: ${dateText(e.from)} to ${dateText(e.to)}.${RUN6_WEB ? " Consumer senders, the same figures as Explore > Email." : ""} ${EMAIL_LIVE ? emailTzText(e) : "UTC."}`
             : `When brands' marketing emails land, every market, ${dateText(e.from)} to ${dateText(e.to)}. UTC.`
       }
     >
@@ -260,6 +286,8 @@ function SampleView({ market, data }) {
   const busy = SAMPLES_RUN3 ? busiestDay(b.days) : b.busiest_day;
   // run 4 item 8: the first tile already says "Every day", so the third says "Steady" (never "Every day" twice)
   const steady = RUN4_WEB && b.active_day_share === 1 ? steadyTile(0) : steadyTile(b.active_day_share);
+  // run 6 items 6, 8, 15: the first tile and the coverage line come from one rule (utils/sampleBrand sampleCoverage)
+  const cov = RUN6_WEB ? sampleCoverage(b, DATA.to) : null;
   if (SAMPLES_RUN3 && b.email_only) return <EmailOnlyView market={market} m={m} b={b} data={data} />;
 
   return (
@@ -286,7 +314,11 @@ function SampleView({ market, data }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Tile value={b.active_day_share === 1 ? "Every day" : pct(b.active_day_share)} label={b.active_day_share === 1 ? "a push on each of the 28 days" : "of days had a push"} />
+        {cov ? (
+          <Tile value={cov.tile.value} label={cov.tile.label} />
+        ) : (
+          <Tile value={b.active_day_share === 1 ? "Every day" : pct(b.active_day_share)} label={b.active_day_share === 1 ? "a push on each of the 28 days" : "of days had a push"} />
+        )}
         <Tile value={hh(b.busiest_hour)} label="busiest send hour (Irish time)" />
         {busy || !SAMPLES_RUN3 ? (
           <Tile value={busy ? dateText(busy.date).replace(/ \d{4}$/, "") : "–"} label="busiest day" />
@@ -295,8 +327,8 @@ function SampleView({ market, data }) {
         )}
       </div>
       <p className="text-sm text-slate-600">
-        {b.coverage_label}
-        {SAMPLES_RUN3 && recentSince(b.since_label, DATA.to) ? ` Tracked since ${b.since_label}: its own weeks fill in as history builds.` : ""}
+        {cov ? cov.label : b.coverage_label}
+        {!cov && SAMPLES_RUN3 && recentSince(b.since_label, DATA.to) ? ` Tracked since ${b.since_label}: its own weeks fill in as history builds.` : ""}
       </p>
 
       <Section title="Timeline" sub={`Each day against ${possessive(b.name)} own average day, ${win}.`}>
@@ -317,7 +349,7 @@ function SampleView({ market, data }) {
       ) : null}
 
       {tone.length ? (
-        <Section title="Tone" sub="The three leading tones in the brand's pushes, to the nearest 5 points.">
+        <Section title="Tone" sub={RUN6_WEB ? toneHeading(tone.length) : "The three leading tones in the brand's pushes, to the nearest 5 points."}>
           <ToneTeaser items={tone} />
         </Section>
       ) : null}

@@ -97,7 +97,7 @@
       "name": "AllEvents",
       "slug": "allevents",
       "active_day_share": 1,
-      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks)",
+      "coverage_label": "Coverage: good (pushes on most days of the 4 weeks).",
       "busiest_hour": 10,
       "busiest_day": {
         "date": "2026-12-06",
@@ -271,7 +271,7 @@
           "points": 15
         }
       ],
-      "since_label": null,
+      "since_label": "February 2025",
       "pushes": [
         {
           "at": "2026-12-28T10:10:11.000Z",
@@ -279,7 +279,7 @@
         },
         {
           "at": "2026-12-25T10:10:14.000Z",
-          "text": "Have yourself a merry little day. There's plenty of festive fun to enjoy!🎅."
+          "text": "Have yourself a merry little day. There's plenty of festive fun to enjoy!🎅"
         },
         {
           "at": "2026-12-21T10:10:09.000Z",
@@ -287,11 +287,11 @@
         },
         {
           "at": "2026-12-19T10:10:08.000Z",
-          "text": "The festive season is in full swing. Markets, music and merry little things!🎶."
+          "text": "The festive season is in full swing. Markets, music and merry little things!🎶"
         },
         {
           "at": "2026-12-14T10:10:07.000Z",
-          "text": "One of 2026’s last Mondays. Shake off the blues. Go out?."
+          "text": "One of 2026’s last Mondays. Shake off the blues. Go out?"
         },
         {
           "at": "2026-12-11T19:15:08.000Z",
@@ -313,7 +313,7 @@
       "name": "Fever",
       "slug": "fever",
       "active_day_share": 0.29,
-      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional",
+      "coverage_label": "Coverage: thin (pushes on fewer than half the days); read as directional.",
       "busiest_hour": 13,
       "busiest_day": null,
       "days": [
@@ -504,11 +504,11 @@
         },
         {
           "at": "2026-12-06T17:12:52.000Z",
-          "text": "Same bar again? 👀. 🎻 Try live music surrounded by thousands of candles instead."
+          "text": "Same bar again? 👀 🎻 Try live music surrounded by thousands of candles instead."
         },
         {
           "at": "2026-12-03T19:13:45.000Z",
-          "text": "Ho, ho, ho! 🎁. Still looking for the right gift? Candlelight awaits!."
+          "text": "Ho, ho, ho! 🎁 Still looking for the right gift? Candlelight awaits!"
         }
       ],
       "busiest_note": "tied",

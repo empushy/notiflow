@@ -122,9 +122,10 @@ export function sparkSegments(rows, width = 120, height = 28, pad = 3) {
 
 // Stored push text is "title. body"; when the title already ends in ! ? … : or . the join left "goals!. Next" or
 // "sale.. Shop". Drop the extra full stop (a real "..." is kept).
+// Run 6 item 18: also after an emoji that follows the mark ("Ready? 😔." -> "Ready? 😔").
 export function cleanJoin(s) {
   return String(s || "")
-    .replace(/([!?…:])\.(?=\s|$)/g, "$1")
+    .replace(/([!?…:](?:\s*[\p{Extended_Pictographic}\u{FE0F}\u{200D}])*)\.(?=\s|$)/gu, "$1")
     .replace(/([^.])\.\.(?=\s|$)/g, "$1.");
 }
 

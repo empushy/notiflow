@@ -4,7 +4,7 @@
 // The same helpers run in the build script and again at render, so a quote is filtered and masked twice.
 // Tested with `node --test src/utils/sampleBrand.test.mjs`.
 
-import { RUN5_WEB, SAMPLE_PAGES_V2 } from "../flags.js";
+import { RUN5_WEB, RUN6_WEB, SAMPLE_PAGES_V2 } from "../flags.js";
 
 // Persona re-run 2026-12-29 (SAMPLE_PAGES_V2): news, games, fitness, beauty and experiences samples join retail and
 // short drama; each page also carries the email next to the pushes, a tone teaser and a link to the sample brief.
@@ -108,7 +108,7 @@ export function maskCodes(text) {
 export function quotable(text) {
   const t = String(text || "").replace(/\s+/g, " ").trim();
   if (!t || isPersonalised(t) || PLACE.test(t) || SENSITIVE.test(t)) return null;
-  return maskCodes(t);
+  return RUN6_WEB ? tidyPunct(maskCodes(t)) : maskCodes(t);
 }
 
 // Records {text, at (ISO)} -> up to `perWeek` quotes per 7-day block ending on `to` (newest block first, newest
@@ -150,6 +150,85 @@ export function coverageLabel(activeDayShare) {
   if (s >= 0.75) return "Coverage: good (pushes on most days of the 4 weeks)";
   if (s >= 0.5) return "Coverage: fair (pushes on at least half the days); read as directional";
   return "Coverage: thin (pushes on fewer than half the days); read as directional";
+}
+
+// Persona run 6 items 6, 8, 15 (RUN6_WEB): ONE rule for the first tile and the coverage line of every sample, from the
+// same inputs as the coverage page: the timeline's days (a day with index null is a gap in the data, not a quiet day)
+// and the brand's tracked-since month (GET /web/coverage/check). Before, the tile said "a push on each of the 28 days"
+// (share of the days WITH data) while the label said "fair" and the chart shaded gap days (lookfantastic, The Irish
+// Times). The thin rule is the coverage page's: a brand first tracked under PREVIEW_WEEKS weeks before the window's
+// last day is a preview until month start + PREVIEW_WEEKS weeks (DramaBox: December 2026 -> 23 Feb 2027).
+export const PREVIEW_WEEKS = 12;
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function monthStart(label) {
+  const m = String(label || "").trim().match(/^([A-Za-z]+)\s+(\d{4})$/);
+  if (!m) return null;
+  const i = MONTH_NAMES.findIndex((n) => n.toLowerCase() === m[1].toLowerCase());
+  return i < 0 ? null : Date.UTC(Number(m[2]), i, 1);
+}
+const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+export function previewUntil(sinceLabel, to) {
+  const st = monthStart(sinceLabel);
+  const end = Date.parse(`${to}T00:00:00Z`);
+  if (st == null || !Number.isFinite(end)) return null;
+  const until = st + PREVIEW_WEEKS * 7 * 86400000;
+  return until > end ? isoDay(until) : null;
+}
+
+const GRADE = ["thin", "fair", "good"];
+const gradeOf = (s, good, fair) => (s >= good ? 2 : s >= fair ? 1 : 0);
+
+// b: {days [{date, index|null}], active_day_share, since_label}; to: the window's last day (YYYY-MM-DD).
+// -> {grade: good|fair|thin|preview|ungraded, label, tile: {value, label}, gaps, preview_until}
+export function sampleCoverage(b, to) {
+  const days = Array.isArray(b?.days) ? b.days : [];
+  const withData = days.filter((d) => d && typeof d.index === "number");
+  const gaps = days.length - withData.length;
+  const active = withData.length ? withData.filter((d) => d.index > 0).length / withData.length : Number(b?.active_day_share);
+  const n = days.length || 28;
+  const until = previewUntil(b?.since_label, to);
+  let tile;
+  if (!Number.isFinite(active)) tile = { value: "–", label: "of days had a push" };
+  else if (active >= 1 && !gaps) tile = { value: "Every day", label: `a push on each of the ${n} days` };
+  else if (active >= 1) tile = { value: "Every day with data", label: "a push on each day we have data for; shaded days are gaps" };
+  else tile = { value: `${Math.round(active * 100)}%`, label: gaps ? "of the days with data had a push; shaded days are gaps" : "of days had a push" };
+  if (until)
+    return {
+      grade: "preview", gaps, preview_until: until, tile,
+      label: `Coverage: preview. Tracked since ${b.since_label}, so its own figures are a preview until ${dateText(until)}; read as directional.`,
+    };
+  if (!Number.isFinite(active)) return { grade: "ungraded", gaps, preview_until: null, tile, label: "Coverage: not graded" };
+  // the grade is the lower of: days with data in the window, and days with a push among them
+  const g = Math.min(gradeOf(active, 0.75, 0.5), days.length ? gradeOf(withData.length / days.length, 0.95, 0.5) : 2);
+  const why = gaps
+    ? `${active >= 1 ? "a push on every day with data" : active >= 0.5 ? "pushes on at least half the days with data" : "pushes on fewer than half the days with data"}, with gaps in the data shaded on the timeline`
+    : active >= 0.75 ? "pushes on most days of the 4 weeks" : active >= 0.5 ? "pushes on at least half the days" : "pushes on fewer than half the days";
+  const label = `Coverage: ${GRADE[g]} (${why})${g < 2 ? "; read as directional" : ""}.`;
+  return { grade: GRADE[g], gaps, preview_until: null, tile, label };
+}
+
+// Run 6 item 18 (RUN6_WEB): the archive stores title and body joined with ". ", so "Play a game!" + body reads
+// "Play a game!. Time to...". No "." after terminal punctuation (same rule as utils/explore cleanJoin).
+export function tidyPunct(s) {
+  return String(s || "")
+    .replace(/([!?…:](?:\s*[\p{Extended_Pictographic}\u{FE0F}\u{200D}])*)\.(?=\s|$)/gu, "$1")
+    .replace(/([^.])\.\.(?=\s|$)/g, "$1.");
+}
+
+// Run 6 item 19: the tone heading counts the tones listed ("The leading tone", "The two leading tones", ...).
+export function toneHeading(n) {
+  const w = ["", "", "two", "three", "four", "five"][n] || String(n);
+  return n <= 1 ? "The leading tone in the brand's pushes, to the nearest 5 points." : `The ${w} leading tones in the brand's pushes, to the nearest 5 points.`;
+}
+
+// Run 6 item 20: the busiest single hour can sit in a smaller day-part (18:00 busiest, evening smallest bar). Say so.
+export function busiestHourNote(hour, dayparts) {
+  const part = daypartOf(hour);
+  const rows = [...(dayparts || [])].filter((d) => d && Number.isFinite(Number(d.share))).sort((x, y) => y.share - x.share);
+  if (!part || !rows.length || rows[0].label === part) return "";
+  const hh = `${String(hour).padStart(2, "0")}:00`;
+  return `${hh} is the single busiest hour; across whole parts of the day, most emails land in the ${rows[0].label.replace(/ \(.*\)$/, "").toLowerCase()}.`;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

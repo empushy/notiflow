@@ -23,9 +23,9 @@ const sources = () => {
   return out;
 };
 
-test("REDESIGN is default off (Kieran flips it)", () => {
-  assert.equal(flags.REDESIGN, false);
-  assert.ok(!flags.DEFAULT_ON.includes("REDESIGN"));
+test("REDESIGN is default on since 2026-12-31 (Kieran: Push redesign)", () => {
+  assert.equal(flags.REDESIGN, true);
+  assert.ok(flags.DEFAULT_ON.includes("REDESIGN"));
 });
 
 test("status words: steady within ±10, busier to +25, louder above, quieter below −10, new first", () => {

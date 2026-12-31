@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import AppShell from "../components/layout/AppShell";
 import { PageHead } from "../components/ui/PageHead";
 import { btn } from "../components/ui/tokens";
-import { API_URL, ARCHIVE_VIEW } from "../flags.js";
+import { API_URL, ARCHIVE_VIEW, RUN6_WEB } from "../flags.js";
 import { CONTACT_EMAIL } from "../constants.js";
 import { BULK_MAX, agencyMailto, checkBulk, parseNames, tableCsv, tableRow } from "../utils/bulkCoverage.js";
 import { coverageHref } from "../utils/searchMiss";
@@ -41,7 +41,7 @@ function GetCell({ t }) {
     <span>
       {t.get}
       {t.similar?.length ? <span className="block text-xs text-slate-600">{t.similar.join(", ")}</span> : null}{" "}
-      <Link to={coverageHref(t.query)} className={btn.link}>
+      <Link to={RUN6_WEB && t.cohort ? t.cohort : coverageHref(t.query)} className={btn.link}>
         See similar brands
       </Link>{" "}
       <Link to={`/coverage?q=${encodeURIComponent(t.query)}#request`} className="text-xs text-slate-600 underline">
