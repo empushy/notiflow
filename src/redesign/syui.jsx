@@ -47,7 +47,7 @@ export function SignedOutIntro() {
   return (
     <section aria-label="About NotiFlow" className="border-b border-pink-100 bg-pink-50">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-        <p className="min-w-0 flex-1 text-[15px] text-slate-900">
+        <p className="min-w-0 basis-full text-[15px] text-slate-900 sm:basis-auto sm:flex-1">
           <b>NotiFlow shows the push notifications and emails brands send</b>: when they send, what they offer and the words they use, so you can see what your rivals do.
         </p>
         <div className="flex flex-none items-center gap-2">
