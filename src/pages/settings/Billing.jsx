@@ -5,7 +5,8 @@ import AppShell from "../../components/layout/AppShell";
 import SettingsSidebar from "../../partials/settings/SettingsSidebar";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn, card, type } from "../../components/ui/tokens";
-import { TRACKER, TRACKER_BILLING, WATCHLIST } from "../../flags.js";
+import { CHECKOUT, TRACKER, TRACKER_BILLING, WATCHLIST } from "../../flags.js";
+import CheckoutButton from "../../components/ui/CheckoutButton";
 import { CONTACT_EMAIL, CONTACT_MAILTO, TRACKER_BUY_URL } from "../../constants.js";
 import { fetchTrackerMe } from "../../utils/tracker";
 import { api as watchlistApi } from "../../utils/watchlist";
@@ -103,6 +104,13 @@ function PlanCard({ view, onPortal, portalState }) {
           <Link to="/pricing" className={btn.primary}>
             See plans
           </Link>
+        ) : CHECKOUT ? (
+          <>
+            <CheckoutButton planKey="watchlist" className={btn.primary} />
+            <Link to="/pricing" className={btn.secondary}>
+              See all plans
+            </Link>
+          </>
         ) : (
           <a href={TRACKER_BUY_URL} className={btn.primary}>
             Get Watchlist

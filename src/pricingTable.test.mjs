@@ -30,7 +30,10 @@ test("Pricing has no card or checkout promise", () => {
     assert.doesNotMatch(src, /pay by card/i, `${p} says "Pay by card"`);
     assert.doesNotMatch(src, /added at checkout/i, `${p} promises nothing is added at checkout`);
   }
-  assert.doesNotMatch(code(read("./pages/Pricing.jsx")), /checkout/i);
+  // 2026-12-30 (CHECKOUT): the button may now be a real Payment Link, but the page copy still says nothing about
+  // "checkout"; only the code names (CheckoutButton, checkoutAction, data-checkout, utils/checkout.js) may.
+  const codeNames = /CheckoutButton|checkoutAction|data-checkout|utils\/checkout\.js/g;
+  assert.doesNotMatch(code(read("./pages/Pricing.jsx")).replace(codeNames, ""), /checkout/i);
   assert.match(read("./pages/Pricing.jsx"), /Email us to start; we send a payment link\./);
 });
 

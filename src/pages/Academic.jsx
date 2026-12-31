@@ -6,7 +6,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import PublicShell from "../components/layout/PublicShell";
 import AcademicForm, { NEEDS } from "../components/AcademicForm";
 import { btn, eyebrow, ruleList, type } from "../components/ui/tokens";
-import { RUN4_WEB } from "../flags.js";
+import CheckoutButton from "../components/ui/CheckoutButton";
+import { CHECKOUT, RUN4_WEB } from "../flags.js";
+import { ACADEMIC_CHECKOUT, CHECKOUT_PLANS } from "../utils/checkout.js";
 import { ACADEMIC_PLANS, ACADEMIC_TERMS_PATH, TEACHING_CONTENTS, TEACHING_FREE_LINE, TEACHING_INTRO } from "../utils/pricingPlans.js";
 import GuideLink from "../components/ui/GuideLink";
 
@@ -69,6 +71,13 @@ export default function Academic() {
                 <span className="text-sm font-medium text-slate-600"> {p.per}</span>
               </p>
               <p className="mt-1 text-sm text-slate-600 max-sm:text-base">{p.line}</p>
+              {CHECKOUT && ACADEMIC_CHECKOUT[p.name] ? (
+                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm max-sm:text-base">
+                  {ACADEMIC_CHECKOUT[p.name].map((k, _i, keys) => (
+                    <CheckoutButton key={k} planKey={k} className={btn.link} suffix={keys.length > 1 ? `: ${CHECKOUT_PLANS[k].price}` : ""} />
+                  ))}
+                </p>
+              ) : null}
             </li>
           ))}
         </ul>

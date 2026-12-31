@@ -1,15 +1,16 @@
 // Redesign screen 8: website /pricing (artboard WebPricing) when REDESIGN is on. Prices exactly as live and as in
 // marketing/social/queue/KIERAN-PAYMENT-LINKS-2026-12-30.md. Feature lines come from the live pricing copy
 // (utils/pricingPlans.js: every line follows what the app and API gate today); "Coming soon" rows are dropped.
-// Buttons: VITE_CHECKOUT_URL_<PLAN> through checkoutStub.js (stub of unmerged aac1d8a): a Stripe link -> "Buy ...",
-// plus "Or request an invoice"; empty -> "Request an invoice" (a pre-filled email the buyer sends).
+// Buttons: VITE_CHECKOUT_URL_<PLAN> through utils/checkout.js (aac1d8a, merged): a Stripe link -> "Buy ...", plus "Or
+// request an invoice"; empty -> "Request an invoice" (a pre-filled email the buyer sends). The redesign always shows a
+// button: with VITE_FEATURE_CHECKOUT=0 it is the invoice email, never nothing.
 import React, { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import WebShell, { RivalLookup } from "../WebShell.jsx";
 import { btn } from "../../components/ui/tokens";
 import { ACADEMIC_PLANS, AGENCY_NOTES, API_PRICE_BANDS, PLAN_ROWS, REPORT_LINE } from "../../utils/pricingPlans.js";
-import { checkoutAction } from "../checkoutStub.js";
+import { checkoutAction as action } from "../../utils/checkout.js";
 import { CONTACT_EMAIL } from "../../constants.js";
 
 const live = (v) => v && v !== "Coming soon";
@@ -46,6 +47,9 @@ const SEGMENTS = {
     ],
   },
 };
+
+// Always a button here: the Payment Link when set, else the invoice email (also with the CHECKOUT flag off).
+const checkoutAction = (key) => action(key) || action(key, { enabled: true });
 
 function Buy({ plan, dark }) {
   if (plan.cta)
