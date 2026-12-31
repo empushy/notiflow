@@ -16,7 +16,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
-import { hourBand, hourText, latestIndex, liftText, mainTone, pct, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
+import { hourBand, hourText, latestIndex, liftText, mainTone, pct, publicBrandsView, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
 import { btn } from "../../components/ui/tokens";
 
 function Rate({ label, value, note, delta, spark }) {
@@ -58,11 +58,13 @@ function OffersAndTriggers({ data, label }) {
 }
 
 // Signed out: up to 8 brands of the industry, A to Z, with bands (how often, when, offers). Never ranked by volume.
+// No brands from the API (flag off, none yet): the sign-in box instead. Never both (the box repeated the grid).
 function PublicBrands({ k, label }) {
   const r = useGet(k ? "/web/redesign/industry/" + k + "/brands" : "", { skip: !k });
   const list = r.data?.brands || [];
-  if (r.loading) return <Skeleton h={160} />;
-  if (!list.length) return null;
+  const view = publicBrandsView({ loading: r.loading, count: list.length });
+  if (view === "loading") return <Skeleton h={160} />;
+  if (view === "locked") return <Locked title={`Brands in ${label.toLowerCase()}`} text="Sign in free to see this industry's leading tones and its brands A to Z, each with its week, busiest hour, offers and tone." />;
   return (
     <section aria-labelledby="pub-brands" className="mb-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
@@ -284,10 +286,7 @@ export default function Industries() {
           {isLoading ? <Skeleton h={200} /> : isAuthenticated ? (
             <SignedIn k={k} families={meta.data?.families || []} />
           ) : (
-            <>
             <PublicBrands k={k} label={label} />
-            <Locked title={`Brands in ${label.toLowerCase()}`} text="Sign in free to see this industry's leading tones and its brands A to Z, each with its week, busiest hour, offers and tone." />
-            </>
           )}
         </div>
       </div>

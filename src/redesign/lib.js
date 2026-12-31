@@ -141,14 +141,29 @@ export function weeklyFromDays(days) {
   return out.map((w) => ({ week: w.week, index: Math.round(w.sum / w.n) }));
 }
 
+const OFFER_KIND = { bogo: "Buy one, get one", flat: "Money off", percentage: "Discount" };
+function offerWords(t) {
+  const w = String(t || "").replace(/\s+/g, " ").trim();
+  if (!w) return "";
+  return w.length > 40 ? w.slice(0, 39).trimEnd() + "\u2026" : w.charAt(0).toUpperCase() + w.slice(1);
+}
+
+// Signed-out industry page: the brands A to Z grid when the API has brands, else the sign-in box. Never both.
+export function publicBrandsView({ loading, count }) {
+  if (loading) return "loading";
+  return count > 0 ? "grid" : "locked";
+}
+
 // Push tagger labels (POST /web/tools/tag, the deployed model) -> the card's Offer and Trigger rows. Inferred.
 export function tagRows(labels) {
   if (!labels || typeof labels !== "object") return null;
+  // offer_type is the string "none" when the model finds no offer, so it never counts as an offer on its own.
+  // With an offer but no % named: the offer's own words (offer_text, from the model's discount span) or its kind.
   let offer = "None";
   if (labels.headline_pct) offer = `${labels.up_to ? "Up to " : ""}${labels.headline_pct}% off`;
   else if (labels.free_shipping) offer = "Free delivery";
   else if (labels.promo_code) offer = "Code";
-  else if (labels.discount || labels.offer_type) offer = "Offer";
+  else if (labels.discount) offer = offerWords(labels.offer_text) || OFFER_KIND[labels.offer_type] || "Discount";
   const TRIG = [["urgency", "Urgency"], ["curiosity", "Curiosity"], ["social_proof", "Social proof"], ["reward", "Reward"], ["personalised", "Personal"]];
   const trig = TRIG.filter(([k]) => labels[k]).map(([, l]) => l);
   if (Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");

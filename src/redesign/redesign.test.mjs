@@ -70,6 +70,27 @@ test("tagger labels become Offer / Trigger rows", () => {
   assert.equal(L.tagRows(null), null);
 });
 
+test("offer row: no offer is None, never 'Offer' twice; offer words when no % named", () => {
+  // the model returns offer_type "none" (a truthy string) for pushes without an offer
+  assert.equal(L.tagRows({ discount: false, offer_type: "none", seasonal: [] }).offer, "None");
+  assert.equal(L.tagRows({ discount: true, offer_type: "flat", offer_text: "\u20ac10 off" }).offer, "\u20ac10 off");
+  assert.equal(L.tagRows({ discount: true, offer_type: "bogo", offer_text: "" }).offer, "Buy one, get one");
+  assert.equal(L.tagRows({ discount: true, offer_type: "flat" }).offer, "Money off");
+  assert.equal(L.tagRows({ discount: true, offer_type: "percentage", offer_text: "half price" }).offer, "Half price");
+  assert.equal(L.tagRows({ discount: true }).offer, "Discount");
+  const long = L.tagRows({ discount: true, offer_text: "a".repeat(60) }).offer;
+  assert.ok(long.length <= 40 && long.endsWith("\u2026"));
+  for (const lab of [{ discount: false, offer_type: "none" }, { discount: true, offer_type: "flat" }, { discount: true, offer_text: "Sale" }]) {
+    assert.notEqual(L.tagRows(lab).offer, "Offer");
+  }
+});
+
+test("signed-out industry brands: grid or sign-in box, never both", () => {
+  assert.equal(L.publicBrandsView({ loading: true, count: 0 }), "loading");
+  assert.equal(L.publicBrandsView({ loading: false, count: 8 }), "grid");
+  assert.equal(L.publicBrandsView({ loading: false, count: 0 }), "locked");
+});
+
 test("weekly means from a daily index", () => {
   const days = [
     { date: "2026-12-07", index: 100 }, { date: "2026-12-08", index: 300 },

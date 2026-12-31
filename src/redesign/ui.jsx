@@ -392,7 +392,9 @@ export function useTags(pushes, max = 6) {
           });
           if (!r.ok) continue;
           const j = await r.json();
-          if (live && j?.labels) setTags((t) => ({ ...t, [p.id]: j.labels }));
+          // The offer's own words: the first discount span the model marked (exact push text, not a summary).
+          const words = (j?.spans || []).find((s) => s?.label === "discount")?.text || "";
+          if (live && j?.labels) setTags((t) => ({ ...t, [p.id]: { ...j.labels, offer_text: words } }));
         } catch {
           /* no tags */
         }
