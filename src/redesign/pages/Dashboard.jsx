@@ -64,6 +64,15 @@ function BrandSummary({ names }) {
   );
 }
 
+// Summary card with no finding (STRONGYES_WEB, run 7 MOM-3): the same weeks last year in plain lines, the
+// figures the tiles below show; a line is left out when last year's figure is not sure enough.
+function yoyLines(K) {
+  if (!K?.window || !K?.year_ago) return [];
+  return [["offer", "Pushes with an offer"], ["emoji", "Pushes with an emoji"], ["overnight", "Sent overnight"]]
+    .map(([k, label]) => ({ label, value: pct(K.window[k]), delta: yearAgoText(K.window[k], K.year_ago, k, { quiet: true }) }))
+    .filter((l) => l.delta && l.value !== "\u2013");
+}
+
 function Insights({ overview, market, label, followed = [], K = null }) {
   if (overview.loading) return <div className="grid gap-4 lg:grid-cols-2"><Skeleton h={220} /><Skeleton h={220} /></div>;
   if (RUN7_WEB && overview.error) return <LoadError r={overview} />;
@@ -106,6 +115,12 @@ function Insights({ overview, market, label, followed = [], K = null }) {
           <ul className="mt-3 space-y-3">
             {finds.slice(0, 2).map((f) => (
               <li key={f.text} className="rounded-xl bg-slate-50 p-3 text-[15px] text-slate-800">{f.text}</li>
+            ))}
+          </ul>
+        ) : STRONGYES_WEB && yoyLines(K).length ? (
+          <ul className="mt-3 space-y-2">
+            {yoyLines(K).map((l) => (
+              <li key={l.label} className="rounded-xl bg-slate-50 p-3 text-[15px] text-slate-800"><span className="font-semibold text-slate-950">{l.label}:</span> {l.value}, {l.delta}</li>
             ))}
           </ul>
         ) : (
