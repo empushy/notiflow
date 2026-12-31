@@ -105,7 +105,7 @@ function Insights({ overview, market, label, followed = [], K = null }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-[15px] text-slate-700">No change against the same weeks last year passed our checks for {label.toLowerCase()} this period.</p>
+          <p className="mt-3 text-[15px] text-slate-700">{RUN7_WEB && all.length ? `The figures below set ${label.toLowerCase()}\u2019s last 8 weeks against the same weeks last year.` : `No change against the same weeks last year passed our checks for ${label.toLowerCase()} this period.`}</p>
         )}
         <Link to="/trends" className={`${btn.cta} mt-auto`}>See what{"\u2019"}s trending {"\u2192"}</Link>
       </Card>
