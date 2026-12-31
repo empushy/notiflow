@@ -106,3 +106,22 @@ export function signalList(det) {
     .map((label) => ({ label, name: SIGNAL_NAMES[label], texts: [...new Set(det.spans.filter((x) => x.label === label).map((x) => x.text))] }))
     .filter((x) => x.texts.length);
 }
+
+// Tagger labels from the API (flag VITE_FEATURE_TAGGER_API_LABELS, off by default; pushTagger.js). The API's `labels`
+// replace the labels rebuilt here from span text, so the free tools read one decision, made on the API: the push
+// tagger plus, where the API lists them (PUSH_TRIGGERS_V4), the trained trigger heads v4 (PREREG-TRIG-4). A trigger
+// the API decided with a v4 head (labels.trigger_models) keeps its highlighted spans only when the head said yes.
+export const API_LABEL_KEYS = ["personalised", "discount", "promo_code", "seasonal", "offer_type", "headline_pct", "pct_named",
+  "up_to", "code", "personal_reasons", "personal_hint", "urgency", "cta", "free_shipping", "curiosity", "social_proof", "reward"];
+export function withApiLabels(result, apiLabels) {
+  if (!result || !apiLabels || typeof apiLabels !== "object") return result;
+  const labels = { ...result.labels };
+  for (const k of API_LABEL_KEYS) if (k in apiLabels) labels[k] = apiLabels[k];
+  const models = apiLabels.trigger_models && typeof apiLabels.trigger_models === "object" ? apiLabels.trigger_models : {};
+  const off = new Set(Object.keys(models).filter((k) => {
+    const v = labels[k];
+    return Array.isArray(v) ? v.length === 0 : !v;
+  }));
+  const spans = (result.spans || []).filter((s) => !off.has(s.label));
+  return { ...result, labels: { ...labels, trigger_models: { ...models } }, spans };
+}

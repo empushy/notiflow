@@ -124,3 +124,20 @@ test("hidden labels (curiosity) are dropped: no span, no label, no wording line"
   assert.equal(r.labels.reward, true);
   assert.deepEqual(signalList(r).map((x) => x.label), ["reward"]);
 });
+
+// ---- API labels (VITE_FEATURE_TAGGER_API_LABELS; trigger heads v4) ----------------------------------------
+import { withApiLabels } from "./lmCore.js";
+test("withApiLabels: API labels win; a v4 trigger the head said no to loses its spans", () => {
+  const res = { labels: { personalised: true, seasonal: [], curiosity: false, discount: true },
+    spans: [{ field: "body", start: 0, end: 2, label: "personalised", text: "Hi" }, { field: "body", start: 3, end: 6, label: "discount", text: "10%" }] };
+  const out = withApiLabels(res, { personalised: false, seasonal: ["Seasonal moment"], curiosity: true, trigger_models: { personalised: "m", seasonal: "m" } });
+  assert.equal(out.labels.personalised, false);
+  assert.deepEqual(out.labels.seasonal, ["Seasonal moment"]);
+  assert.equal(out.labels.curiosity, true);
+  assert.equal(out.labels.discount, true);
+  assert.deepEqual(out.spans.map((s) => s.label), ["discount"]);
+});
+test("withApiLabels: no API labels = unchanged", () => {
+  const res = { labels: { personalised: true }, spans: [] };
+  assert.equal(withApiLabels(res, null), res);
+});
