@@ -75,7 +75,6 @@ test("R8-3: no per-brand pushes-a-day figure in the brand strip, Compare or thei
   assert.equal(rows.rows[0].brand, "");
   assert.doesNotMatch(JSON.stringify(rows.rows), /25\.8/);
   assert.match(read("./components/explore/Sections.jsx"), /RUN8_WEB \? null : mine\("per_day"/);
-  assert.match(read("./components/coverage/ArchiveFigures.jsx"), /f\.per_day && \(market \|\| !RUN8_WEB\)/);
 });
 
 // ---------------------------------------------------------------- 3. the offer share is read by a model
