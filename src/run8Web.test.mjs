@@ -43,7 +43,11 @@ test("R8-2: sampleLabelViews hides tone and label views; the kill switch keeps t
 });
 
 test("R8-2: the sample names only the validated triggers, with the Inferred chip", () => {
-  assert.deepEqual(SAMPLE_VALIDATED_TRIGGERS.map((t) => t.toLowerCase().replace(" ", "_")), VALIDATED_TRIGGERS);
+  // every sample trigger is validated (seasonal is validated only on industry pages, via the v4 head; the Watchlist
+  // rival view does not read it, so the sample does not name it)
+  const sample = SAMPLE_VALIDATED_TRIGGERS.map((t) => t.toLowerCase().replace(" ", "_"));
+  assert.deepEqual(sample, ["urgency", "social_proof", "reward"]);
+  assert.ok(sample.every((k) => VALIDATED_TRIGGERS.includes(k)));
   const page = read("./pages/sample/SampleBrand.jsx");
   assert.match(page, /sampleLabelViews\(b\)/);
   assert.match(page, /<InferredChip \/>/);

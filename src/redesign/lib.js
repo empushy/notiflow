@@ -194,6 +194,12 @@ export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward", "seasona
 export function validatedTriggers(rows) {
   return (rows || []).filter((r) => r && VALIDATED_TRIGGERS.includes(r.key));
 }
+// Seasonal is a floor: the v4 head is right about 8-9 in 10 times it calls a push seasonal (population estimate) but
+// finds only some of them, so its share reads as "at least".
+export const SEASONAL_FLOOR_NOTE = "Seasonal is a floor: the model is right about 8-9 in 10 times it calls a push seasonal but misses some, so read it as at least that share.";
+export function triggerNotes(rows) {
+  return (rows || []).some((r) => r?.key === "seasonal") ? SEASONAL_FLOOR_NOTE : "";
+}
 
 // Summary findings beside the KPI tiles: when the tiles are the mean of the weeks (run 7), the build's pooled
 // offer / emoji sentences would show a second figure for the same measure, so they give way to the tiles; tone
@@ -222,7 +228,10 @@ export function tagRows(labels, { validated = false } = {}) {
   else if (labels.discount) offer = offerWords(labels.offer_text) || OFFER_KIND[labels.offer_type] || "Discount";
   const TRIG = [["urgency", "Urgency"], ["curiosity", "Curiosity"], ["social_proof", "Social proof"], ["reward", "Reward"], ["personalised", "Personal"]];
   const trig = TRIG.filter(([k]) => labels[k] && (!validated || VALIDATED_TRIGGERS.includes(k))).map(([, l]) => l);
-  if ((!validated || VALIDATED_TRIGGERS.includes("seasonal")) && Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");
+  // With `validated`, Seasonal only when the API says the v4 head read it (labels.trigger_models.seasonal; env
+  // PUSH_TRIGGERS_V4=seasonal on Render): the v3 regex-guarded seasonal label never shows as validated.
+  const seasonalOk = !validated || (VALIDATED_TRIGGERS.includes("seasonal") && Boolean(labels.trigger_models?.seasonal));
+  if (seasonalOk && Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");
   return { offer, trigger: trig.length ? trig.slice(0, 2).join(", ") : "None" };
 }
 
