@@ -12,7 +12,8 @@ import { useAuth0 } from "@auth0/auth0-react";
 import usePageMeta from "../../components/layout/usePageMeta";
 import { useGet } from "../ui.jsx";
 import { useClients, useTier } from "../syui.jsx";
-import { TZ_LABEL, isThinBrand, whenLocal } from "../strongyes.js";
+import { TZ_LABEL, isThinBrand, slugLabel, whenLocal } from "../strongyes.js";
+import { GAPS_WEB } from "../../flags.js";
 import { dayName, hourBand, pct, shortDate, signed, sureWord, tidyJoin } from "../lib.js";
 import { btn } from "../../components/ui/tokens";
 
@@ -29,7 +30,7 @@ function Stat({ label, value, industry }) {
 function BriefBrand({ slug }) {
   const cov = useGet(`/web/coverage/brand?slug=${encodeURIComponent(slug)}`);
   const b = cov.data?.brand;
-  const name = b?.name || slug.replace(/-/g, " ");
+  const name = b?.name || (GAPS_WEB ? slugLabel(slug) : slug.replace(/-/g, " "));
   const fig = useGet(`/web/explore/brand?brand=${encodeURIComponent(slug)}`, { auth: true });
   const prof = useGet(`/web/brand-profile?brand=${encodeURIComponent(slug)}`, { auth: true });
   const pace = useGet(b ? `/web/explore/pace?brand=${encodeURIComponent(name)}` : "", { auth: true, skip: !b });

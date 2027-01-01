@@ -17,8 +17,8 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, LoadError, Locked, PushCard, Skeleton, Spark, cardCls, useGet, useTags } from "../ui.jsx";
 import { BeforeAfter, CurveCompare, LevelHeatmap, OffersCalendar, PeerStat } from "../brandViz.jsx";
-import { canonicalSlug, dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord } from "../lib.js";
-import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { canonicalSlug, dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord, YOY_ROUGH_NOTE } from "../lib.js";
+import { GAPS_WEB, RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
 import { InfoTip } from "../syui.jsx";
 import NotTracked from "../NotTracked.jsx";
 import { isThinBrand } from "../strongyes.js";
@@ -298,7 +298,8 @@ function SignedInPanels({ slug, name, families, industryLabel, tab = "", setTab 
             {P.offers.now != null ? (
               <p className="mt-3 text-sm text-slate-700">
                 Last 8 weeks: <b className="text-slate-950">{pct(P.offers.now)}</b> of pushes named a price, % off or code
-                {P.offers.year_ago != null ? <>, against <b className="text-slate-950">{pct(P.offers.year_ago)}</b> in the same weeks a year ago ({ptsDelta(P.offers.now, P.offers.year_ago)})</> : null}.
+                {P.offers.year_ago != null ? <>, against <b className="text-slate-950">{pct(P.offers.year_ago)}</b> in the same weeks a year ago ({ptsDelta(P.offers.now, P.offers.year_ago)}{GAPS_WEB && P.offers.year_ago_basis?.like_for_like === false ? ", a rough guide" : ""})</> : null}.
+                {P.offers.year_ago != null && GAPS_WEB && P.offers.year_ago_basis?.like_for_like === false ? <span className="mt-1 block text-[13px] text-slate-600">{YOY_ROUGH_NOTE}</span> : null}
               </p>
             ) : null}
           </>

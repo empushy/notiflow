@@ -225,3 +225,12 @@ export function isAgency(me) {
   if (!me || me.access !== true) return false;
   return me.plan === "agency" || Number(me.max_clients) > 1;
 }
+
+// Run 7 gaps (GAPS_WEB): client sets store brand keys ("boots", "the-irish-times"); people read brand names. The API's
+// name wins (useBrandName); until it answers, a key reads as words with capitals, never as a lowercase slug.
+export function slugLabel(s) {
+  const t = String(s || "").trim();
+  if (!t) return "";
+  if (/[A-Z\s]/.test(t)) return t;   // already a name
+  return t.split(/[-_]+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
