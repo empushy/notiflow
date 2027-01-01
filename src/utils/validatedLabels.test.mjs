@@ -1,0 +1,39 @@
+// node --test src/utils/validatedLabels.test.mjs (outward data contract, web side)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import * as V from "./validatedLabels.js";
+import * as flags from "../flags.js";
+
+test("the contract is on by default and holds tone", () => {
+  assert.equal(flags.DATA_CONTRACT, true);
+  assert.equal(flags.TONE_HELD, true);
+  assert.ok(flags.DEFAULT_ON.includes("DATA_CONTRACT"));
+});
+
+test("validated triggers only (seasonal v4 included); personalised, curiosity and cta hidden", () => {
+  assert.deepEqual(V.VALIDATED_TRIGGERS, ["urgency", "social_proof", "reward", "seasonal"]);
+  for (const l of ["urgency", "social_proof", "reward", "seasonal", "discount", "promo_code", "offer"]) assert.ok(V.toolLabelShown(l), l);
+  for (const l of ["personalised", "curiosity", "cta"]) assert.equal(V.toolLabelShown(l), false, l);
+  assert.ok(V.toolLabelShown("personalised", false));
+  assert.equal(V.seasonalShown(), true);
+  assert.equal(V.personalisedShown(), false);
+  assert.ok(V.personalisedShown(false));
+  const lab = V.toolLabels({ personalised: true, personal_reasons: ["x"], discount: true, urgency: true, cta: true, seasonal: ["Xmas"] });
+  assert.deepEqual(Object.keys(lab).sort(), ["discount", "seasonal", "urgency"]);
+  assert.deepEqual(V.validTriggerRows([{ key: "seasonal" }, { key: "reward" }, { key: "personalised" }]).map((r) => r.key), ["seasonal", "reward"]);
+  assert.deepEqual(V.similarAlso(["discount", "personalised", "seasonal", "urgency", "call to action", "curiosity"]), ["discount", "urgency"]);
+  assert.equal(V.similarAlso(["personalised"], false).length, 1);
+});
+
+test("rankings: no tone:* definition", () => {
+  const defs = [{ key: "offer" }, { key: "tone:urgency" }, { key: "tone:curiosity" }];
+  assert.deepEqual(V.rankingDefs(defs).map((d) => d.key), ["offer"]);
+  assert.equal(V.rankingDefs(defs, false).length, 3);
+});
+
+test("no collection wording on the Industries page while the contract is on", () => {
+  const src = readFileSync(new URL("../redesign/pages/Industries.jsx", import.meta.url), "utf8");
+  assert.match(src, /DATA_CONTRACT \? \(\s*<span>Dashed line: the usual week\. Gaps in the line are weeks with no recent data for this period/);
+});

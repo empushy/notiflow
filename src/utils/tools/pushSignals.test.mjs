@@ -76,11 +76,16 @@ test("Reported case: greeting, welcome back, 50% sale, Christmas", () => {
 test("Grade your push reads the reported cases like the decoder", () => {
   const b = "Hi Aoife, welcome back. Enjoy a 50% sale in store today.";
   const det = (t, x) => rulesDetector.detect(t, x); // a fixed stand-in for the model's Result
-  const r = grade(B, "Merry Christmas", b, "", det("Merry Christmas", b));
+  const r = grade(B, "Merry Christmas", b, "", det("Merry Christmas", b), { contract: false });
   const heads = r.rows.map((x) => x.head).join(" | ");
   assert.match(heads, /Names a % discount \(50%\)/);
   assert.match(heads, /Personalised, like/);
   assert.match(heads, /seasonal moment \(Christmas\)/);
+  // outward data contract (default on): no Personalised row; the seasonal moment stays (seasonal v4 is validated)
+  const on = grade(B, "Merry Christmas", b, "", det("Merry Christmas", b)).rows.map((x) => x.head).join(" | ");
+  assert.doesNotMatch(on, /Personalised/);
+  assert.match(on, /seasonal moment \(Christmas\)/);
+  assert.match(on, /Names a % discount \(50%\)/);
   assert.doesNotMatch(r.tip, /Name the offer/);
   const r2 = grade(B, "Merry Christmas", b + " Use 'xmas'", "", det("Merry Christmas", b + " Use 'xmas'"));
   assert.match(r2.rows.map((x) => x.head).join(" | "), /a promo code \(xmas\)/);

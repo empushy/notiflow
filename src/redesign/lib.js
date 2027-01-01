@@ -1,6 +1,8 @@
 // Redesign helpers (REQUEST-2026-12-30-redesign-minimal-cards, dashboard direction). Pure, so `node --test` can import
 // them. Data rules: shares, indices and hours only; never a count, a total or how many brands we follow (decision 47).
 // Words: "industry" (not market/sector), "vs usual" (not index), "How sure we are" (not coverage).
+import { DATA_CONTRACT } from "../flags.js";
+import { VALIDATED_TRIGGERS } from "../utils/validatedLabels.js";
 
 const MINUS = "\u2212";
 
@@ -185,12 +187,20 @@ export function industryState(key, list, all, loading) {
 }
 
 // Triggers of the push tagger that passed a check against hand-labelled pushes (tagger v3 held-out 300 and the
-// 10 Dec top-up: urgency, social proof, reward). Curiosity and seasonal did not pass, and personalised failed its
-// check (P .71, R .47) and is shaped by rule filters, so with `validated` none of those is shown (run 7 bug 5;
-// coordinator 31 Dec, ML-only rule).
-export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward"];
+// 10 Dec top-up: urgency, social proof, reward). Seasonal: the trained trigger head v4 passed PREREG-TRIG-4 on a fresh
+// sender x week held-out (1 Jan 2027: P .91 [.81,.96], R .49, 117 gold, kappa .99); the API serves it only while its
+// v4 head is on (PUSH_TRIGGERS_V4, on by default) and its head file says PASS. Curiosity (v4: no calls) and
+// personalised (v4: P .67) still fail, so with `validated` those are not shown (run 7 bug 5; coordinator 31 Dec).
+// The list itself lives in utils/validatedLabels.js (outward data contract, one list for every page).
+export { VALIDATED_TRIGGERS };
 export function validatedTriggers(rows) {
   return (rows || []).filter((r) => r && VALIDATED_TRIGGERS.includes(r.key));
+}
+// Seasonal (v4 head): right about 8 in 10 times it calls a push seasonal (population P .82; retail in sale season
+// about 8 in 10, REPLY-2027-01-01-seasonal-v4) and it misses some. Not a floor: generic sale pushes can overstate retail.
+export const SEASONAL_NOTE = "Seasonal: the model is right about 8 in 10 times it calls a push seasonal, and it misses some.";
+export function triggerNotes(rows) {
+  return (rows || []).some((r) => r?.key === "seasonal") ? SEASONAL_NOTE : "";
 }
 
 // Summary findings beside the KPI tiles: when the tiles are the mean of the weeks (run 7), the build's pooled
@@ -209,8 +219,9 @@ export function sureFromWeeks(weeks) {
 }
 
 // Push tagger labels (POST /web/tools/tag, the deployed model) -> the card's Offer and Trigger rows. Inferred.
-export function tagRows(labels, { validated = false } = {}) {
+export function tagRows(labels, { validated = false, contract = DATA_CONTRACT } = {}) {
   if (!labels || typeof labels !== "object") return null;
+  validated = validated || contract;          // outward data contract: validated triggers only, whatever the caller
   // offer_type is the string "none" when the model finds no offer, so it never counts as an offer on its own.
   // With an offer but no % named: the offer's own words (offer_text, from the model's discount span) or its kind.
   let offer = "None";
@@ -220,7 +231,10 @@ export function tagRows(labels, { validated = false } = {}) {
   else if (labels.discount) offer = offerWords(labels.offer_text) || OFFER_KIND[labels.offer_type] || "Discount";
   const TRIG = [["urgency", "Urgency"], ["curiosity", "Curiosity"], ["social_proof", "Social proof"], ["reward", "Reward"], ["personalised", "Personal"]];
   const trig = TRIG.filter(([k]) => labels[k] && (!validated || VALIDATED_TRIGGERS.includes(k))).map(([, l]) => l);
-  if (!validated && Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");
+  // With `validated`, Seasonal only when the API says the v4 head read it (labels.trigger_models.seasonal; env
+  // PUSH_TRIGGERS_V4=seasonal on Render): the v3 regex-guarded seasonal label never shows as validated.
+  const seasonalOk = !validated || (VALIDATED_TRIGGERS.includes("seasonal") && Boolean(labels.trigger_models?.seasonal));
+  if (seasonalOk && Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");
   return { offer, trigger: trig.length ? trig.slice(0, 2).join(", ") : "None" };
 }
 

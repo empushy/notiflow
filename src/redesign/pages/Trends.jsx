@@ -13,9 +13,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { Card, Chip, Label, LoadError, Locked, Skeleton, Spark, useGet } from "../ui.jsx";
 import { filterOptions, growthText, noveltyReady, shortDate } from "../lib.js";
-import { MENTIONS, MENTIONS_V3, RUN7_WEB, WEBPUSH_CHANNEL } from "../../flags.js";
+import { MENTIONS, MENTIONS_R4, MENTIONS_V3, RUN7_WEB, WEBPUSH_CHANNEL } from "../../flags.js";
 import InferredChip from "../../components/explore/InferredChip.jsx";
-import { entityHref, inferredGroups } from "../../utils/trending.js";
+import { entityHref, inferredGroups, mentionsView } from "../../utils/trending.js";
 import { btn } from "../../components/ui/tokens";
 import { CHANNEL_NAME } from "../webpush.js";
 
@@ -70,7 +70,7 @@ function TrendCard({ t, sectors, year }) {
 function MentionsBlock({ q }) {
   const on = MENTIONS && MENTIONS_V3;
   const r = useGet(on ? `/web/explore/mentions${q ? `?${q}` : ""}` : "", { skip: !on });
-  const groups = on && r.data ? inferredGroups(r.data, 6) : [];
+  const groups = on && r.data ? inferredGroups(mentionsView(r.data, true, MENTIONS_R4), 6) : [];
   if (!groups.length) return null;
   return (
     <Card className="mb-5" title="Named in notifications" labelledBy="named-h" action={<InferredChip />}>
@@ -78,6 +78,7 @@ function MentionsBlock({ q }) {
         {groups.map((g) => (
           <div key={g.key}>
             <h3 className="text-[12px] font-bold uppercase tracking-wider text-slate-600">{g.label}</h3>
+            {MENTIONS_R4 && g.care ? <p className="mt-1 text-[12px] text-amber-900" data-care>{g.care}</p> : null}
             <ul className="mt-2 flex flex-wrap gap-2">
               {g.rows.map((e) => (
                 <li key={e.entity_id}>

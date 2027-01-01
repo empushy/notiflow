@@ -21,7 +21,7 @@ import useTrendLive from "../../components/explore/useTrendLive";
 import { countryLabel } from "../../utils/countries";
 import { marketName } from "../../utils/marketList";
 import { btn } from "../../components/ui/tokens";
-import { API_URL, MENTIONS_V3, RUN5_WEB, RUN6_WEB, TRENDING_WEEKS } from "../../flags.js";
+import { API_URL, MENTIONS_R4, MENTIONS_V3, RUN5_WEB, RUN6_WEB, TRENDING_WEEKS } from "../../flags.js";
 import { MARKET_KEY } from "../../utils/marketWeek";
 import { STORE_KEY as CHECK_MARKET_KEY } from "../../utils/tools/checkMarket";
 import { cleanJoin, errorKind, fetchExplore, retryText } from "../../utils/explore";
@@ -640,8 +640,9 @@ function TypeGroup({ g: raw }) {
     <section className={`${box} space-y-3`}>
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-base font-semibold text-slate-900">{g.label}</h2>
-        {g.inferred ? <InferredChip /> : null}
+        {g.inferred ? <InferredChip model={MENTIONS_R4 ? g.model : null} /> : null}
       </div>
+      {MENTIONS_R4 && g.inferred && g.care ? <p className="text-sm text-amber-900" data-care>{g.care}</p> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Most named</h3>
@@ -694,7 +695,7 @@ function SectorTabs({ tabs, current, onPick }) {
 export function MentionsPage() {
   const { f, signedOut, onChange, onLocked, sheet } = useListFilters("/explore/mentions");
   const state = useTrend("mentions", listParams(f));
-  const data = mentionsView(state.data, MENTIONS_V3);
+  const data = mentionsView(state.data, MENTIONS_V3, MENTIONS_R4);
   // run 5 item 7: sector tabs over this answer's rows (only when no sector filter is applied at the API)
   const tabs = RUN5_WEB && data && f.sector === "all" ? mentionSectorTabs(data.types, state.canon) : [];
   const [picked, setPicked] = useState(null);
@@ -753,9 +754,10 @@ export function MentionsEntityPage() {
               {MENTIONS_V3 && e.fine_types?.length ? (
                 <span className="inline-flex flex-wrap items-center gap-1.5" data-fine-types>
                   {e.fine_types.map((t) => <span key={t.key} className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-semibold text-slate-800">{t.label}</span>)}
-                  <InferredChip />
+                  <InferredChip model={MENTIONS_R4 ? e.inferred_model : null} />
                 </span>
               ) : null}
+              {MENTIONS_R4 && e.fine_types?.find((t) => t.care) ? <span className="text-amber-900" data-care>{e.fine_types.find((t) => t.care).care}</span> : null}
               {e.share_pct != null ? <span>{pctText(e.share_pct)} of messages</span> : null}
               {e.aliases_merged?.length ? <span>· also as {listJoin(e.aliases_merged)}</span> : null}
             </div>
