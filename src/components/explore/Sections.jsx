@@ -298,13 +298,16 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
             <section className="space-y-3" aria-labelledby="ex-markets">
               <SectionHead title="Market by market" note={cardScope("overview", "markets", ctx)} id="ex-markets" />
               <CsvExport table={overviewMarkets(d)} scope={cardScope("overview", "markets", ctx)} />
-              <div className={box}>
-                <MarketMap
-                  markets={d.markets}
-                  picked={filters.market}
-                  hrefFor={(k) => `/explore/when${writeFilters({ ...filters, market: k }, meta)}`}
-                />
-              </div>
+              {/* MarketMap draws nothing under 2 plotted markets (web push is one): no empty box then */}
+              {(d.markets || []).filter((m) => Number.isFinite(m.offer) && Number.isFinite(m.emoji)).length >= 2 && (
+                <div className={box}>
+                  <MarketMap
+                    markets={d.markets}
+                    picked={filters.market}
+                    hrefFor={(k) => `/explore/when${writeFilters({ ...filters, market: k }, meta)}`}
+                  />
+                </div>
+              )}
               <p className="text-sm text-slate-600">Each line: pushes per app, full weeks, against the market&apos;s usual week (dashed).</p>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {markets.map((m) => {
