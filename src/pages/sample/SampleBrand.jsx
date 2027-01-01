@@ -12,8 +12,8 @@ import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { btn } from "../../components/ui/tokens";
 import { LoadingState } from "../../components/ui/States";
 import DATA from "../../data/samples/meta.json";
-import { API_URL, EMAIL_LIVE, RUN4_WEB, RUN6_WEB, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../../flags.js";
-import { busiestHourNote, emailPeakPhrase, emailTzText, sampleCoverage, toneHeading } from "../../utils/sampleBrand.js";
+import { API_URL, EMAIL_LIVE, RUN4_WEB, RUN6_WEB, RUN8_WEB, SAMPLE_PAGES_V2, SAMPLES_RUN3 } from "../../flags.js";
+import { SAMPLE_VALIDATED_TRIGGERS, busiestHourNote, emailPeakPhrase, emailTzText, sampleCoverage, sampleLabelViews, toneHeading } from "../../utils/sampleBrand.js";
 import {
   SAMPLE_BRIEF_PATH,
   SAMPLE_MARKETS,
@@ -33,6 +33,7 @@ import {
 } from "../../utils/sampleBrand";
 import SampleBrief from "./SampleBrief";
 import GuideLink from "../../components/ui/GuideLink";
+import InferredChip from "../../components/explore/InferredChip";
 
 // One chunk per market file (no bundle file lists more than a few brands: check_panel_size).
 const MARKET_FILES = import.meta.glob(["../../data/samples/*.json", "!../../data/samples/meta.json"]);
@@ -279,8 +280,8 @@ function SampleView({ market, data }) {
   if (!hit) return <Navigate to={`/sample/${SAMPLE_MARKETS[0].key}`} replace />;
   const { market: m, brand: b } = hit;
   const pushes = (b.pushes || []).map((p) => ({ ...p, text: quotable(p.text) })).filter((p) => p.text);
-  const tabs = cleanTabs(b.tabs || []);
-  const tone = SAMPLE_PAGES_V2 ? b.tone || [] : [];
+  // run 8 R8-2: no tone and no unvalidated label views on the sample (utils/sampleBrand sampleLabelViews)
+  const { tabs, tone } = sampleLabelViews(b);
   const win = windowText(DATA.to);
   // run 3 item 17: a busiest day only when one stands out (recomputed at render, so old snapshots are fixed too)
   const busy = SAMPLES_RUN3 ? busiestDay(b.days) : b.busiest_day;
@@ -345,6 +346,28 @@ function SampleView({ market, data }) {
               </div>
             ))}
           </div>
+        </Section>
+      ) : null}
+
+      {RUN8_WEB ? (
+        <Section title="Triggers" sub="Read by NotiFlow's validated trigger models; week by week for each rival in Watchlist.">
+          <ul className="flex flex-wrap items-center gap-2" data-validated-triggers>
+            {SAMPLE_VALIDATED_TRIGGERS.map((t) => (
+              <li key={t} className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-800">
+                {t}
+              </li>
+            ))}
+            <li>
+              <InferredChip />
+            </li>
+          </ul>
+          <p className="mt-3 text-sm text-slate-600 max-sm:text-base">
+            The share of each rival's pushes with each trigger, against the market, comes with{" "}
+            <Link to="/pricing" className={btn.link}>
+              Watchlist
+            </Link>
+            .
+          </p>
         </Section>
       ) : null}
 

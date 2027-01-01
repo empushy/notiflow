@@ -10,7 +10,7 @@ import usePageMeta from "../components/layout/usePageMeta";
 import { btn } from "../components/ui/tokens";
 import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../flags.js";
 import { useGet } from "./ui.jsx";
-import { ClientSwitcher, SignedOutIntro } from "./syui.jsx";
+import { ClientSwitcher, SignedOutIntro, VerifyEmailLine } from "./syui.jsx";
 
 export const NAV = [
   { to: "/dashboard", label: "Dashboard" },
@@ -306,6 +306,7 @@ export function AppChrome({ industry: industryProp, children }) {
           <div className="ml-auto flex-none"><Account /></div>
         </header>
         <SignedOutIntro />
+        <VerifyEmailLine />
         {!RUN7_WEB ? (
           <nav className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 lg:hidden" aria-label="Main (mobile)">
             {NAV.slice(0, 5).map((n) => (

@@ -18,7 +18,8 @@ import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, LoadError, Locked, PushCard, Skeleton, Spark, cardCls, useGet, useTags } from "../ui.jsx";
 import { BeforeAfter, CurveCompare, LevelHeatmap, OffersCalendar, PeerStat } from "../brandViz.jsx";
 import { canonicalSlug, dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord, YOY_ROUGH_NOTE } from "../lib.js";
-import { GAPS_WEB, RUN7_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { GAPS_WEB, RUN7_WEB, RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { figuresEmpty, isThinBrandR8, sureShown } from "../run8.js";
 import { BEING_ASSIGNED } from "../webpush.js";
 import { InfoTip } from "../syui.jsx";
 import NotTracked from "../NotTracked.jsx";
@@ -227,7 +228,7 @@ function SignedInPanels({ slug, name, families, industryLabel, tab = "", setTab 
   const t = P.timing || {};
   const offers = P.offers?.weeks || [];
   const pair = pairQ.data?.pair;
-  if (STRONGYES_WEB && isThinBrand(fig.data?.figures, prof.data)) return <ThinBrand name={name} slug={slug} ind={ind} M={M} />;
+  if (STRONGYES_WEB && (RUN8_WEB ? isThinBrandR8(fig.data?.figures, prof.data) : isThinBrand(fig.data?.figures, prof.data))) return <ThinBrand name={name} slug={slug} ind={ind} M={M} />;
   // with tabs: show only the chosen view (STRONGYES_WEB); without: everything, as before
   const show = (id) => !tab || tab === id;
   const body = (
@@ -340,7 +341,12 @@ export default function BrandProfile() {
   const webOnly = WEBPUSH_CHANNEL && (b?.channels || []).length > 0 && (b?.channels || []).every((c) => c.channel === "web_push");
   // web push is a channel: a site's industry is its assigned one, else "being assigned" (never "Web push")
   const indLabel = WEBPUSH_CHANNEL && b?.market?.key === "web" ? BEING_ASSIGNED : b?.market?.label || (webOnly ? BEING_ASSIGNED : "");
-  const sure = sureWord(b?.history);
+  // run 8 (R8-7): no "How sure" word on a page with no figures (signed in: the same brand and profile calls the panels make)
+  const r8In = RUN8_WEB && isAuthenticated;
+  const figH = useGet(r8In ? `/web/explore/brand?brand=${encodeURIComponent(slug)}` : "", { auth: true, skip: !r8In });
+  const profH = useGet(r8In ? `/web/brand-profile?brand=${encodeURIComponent(slug)}` : "", { auth: true, skip: !r8In });
+  const thinH = r8In && Boolean(figH.loading || profH.loading || (figH.data && (figuresEmpty(figH.data.figures) || isThinBrandR8(figH.data.figures, profH.data))));
+  const sure = RUN8_WEB ? sureShown(sureWord(b?.history), { thin: thinH }) : sureWord(b?.history);
   const chans = (b?.channels || []).map((c) => (c.channel === "mobile_push" ? (WEBPUSH_CHANNEL ? "App push" : "Mobile") : c.channel === "web_push" ? (WEBPUSH_CHANNEL ? "Web push" : "Web") : c.label)).join(" · ");
   const ico = icon.data?.brands?.[0]?.icon;
   const live = when.data?.live;

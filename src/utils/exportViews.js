@@ -3,7 +3,8 @@
 // cells formatted exactly as the view prints them. Per-brand tables (a brand strip, compare, rankings, a Watchlist
 // brand page, the email brand view) set perBrand: they are never exported signed out. Columns that put one brand
 // next to an aggregate set perApp: dropped signed out.
-import { BRAND_METRICS, WEEKDAYS, hh, pct, rankValue } from "./explore.js";
+import { BRAND_METRICS, VOLUME_KEYS, WEEKDAYS, hh, pct, rankValue } from "./explore.js";
+import { RUN8_WEB } from "../flags.js";
 import { HEAT_WORDS } from "./vizInsights.js";
 import { indexVsUsual, signedPct } from "./pace.js";
 
@@ -81,7 +82,7 @@ export function whenWeekday(L, { tick = null, tickLabel = "" } = {}) {
 export function whenTiles(L, { Y = null, BF = null, brandName = "" } = {}) {
   const rate = (v) => (v == null ? "" : Number(v).toFixed(2));
   const rows = [
-    { measure: "Pushes per app per day", value: rate(L?.cadence), year_ago: Y ? rate(Y.cadence) : "", brand: BF ? shown(BF.per_day == null ? "" : Number(BF.per_day).toFixed(2)) : "" },
+    { measure: "Pushes per app per day", value: rate(L?.cadence), year_ago: Y ? rate(Y.cadence) : "", brand: BF && !(RUN8_WEB && VOLUME_KEYS.includes("per_day")) ? shown(BF.per_day == null ? "" : Number(BF.per_day).toFixed(2)) : "" },
     { measure: "Typical length (characters)", value: shown(L?.chars), year_ago: Y ? shown(Y.chars) : "", brand: BF ? shown(BF.chars) : "" },
     { measure: "Late-night share (23:00 to 06:59)", value: shown(pct(L?.quiet_share)), year_ago: Y ? shown(pct(Y.quiet_share)) : "", brand: BF ? shown(pct(BF.quiet_share)) : "" },
   ];

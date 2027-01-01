@@ -11,7 +11,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { pickPushes, sampleCoverage, cleanTabs, toneTeaser, busiestDay, EMAIL_SECTOR } from "../src/utils/sampleBrand.js";
+import { pickPushes, sampleCoverage, cleanTabs, toneTeaser, busiestDay, EMAIL_SECTOR, sampleLabelViews } from "../src/utils/sampleBrand.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API = (process.env.VITE_NOTIFLOW_API_URL || "https://api.notiflow.empushy.com").replace(/\/+$/, "");
@@ -180,8 +180,8 @@ async function brand(name, slug, to, display, opts = {}) {
     busiest_note,
     every_day: active === 1,
     days,
-    tabs,
-    tone: emotion ? toneTeaser(emotion.items) : [],
+    // run 8 R8-2: no unvalidated label views or tone in the snapshot (sampleLabelViews; RUN8_WEB=0 keeps them)
+    ...sampleLabelViews({ tabs, tone: emotion ? toneTeaser(emotion.items) : [] }, { v2: true }),
     email: await brandEmail(slug, display || name),
     since_label: since,
     pushes: pickPushes(records, { to, weeks: 4, perWeek: 2 }),

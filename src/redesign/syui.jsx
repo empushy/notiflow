@@ -3,7 +3,8 @@ import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, AGENCY_UI, GAPS_WEB, STRONGYES_WEB } from "../flags.js";
+import { API_URL, AGENCY_UI, GAPS_WEB, RUN8_WEB, STRONGYES_WEB } from "../flags.js";
+import { resendText, verifyState } from "./run8.js";
 import { btn } from "../components/ui/tokens";
 import { COUNTRIES, TIPS, countryApplied, countryLine, isAgency, normCountry, normalizeClients, slugLabel } from "./strongyes.js";
 import { useGet } from "./ui.jsx";
@@ -147,7 +148,10 @@ export function useTier() {
       const token = await tokenOf(getAccessTokenSilently);
       try {
         const r = await fetch(`${API_URL}/web/watchlist/me`, { headers: { Authorization: `Bearer ${token}` } });
-        const j = r.ok ? await r.json() : { access: false };
+        // run 8 (R8-1): a 403 body says why (email_not_verified), so the app can ask the user to verify
+        let j = { access: false };
+        if (r.ok) j = await r.json();
+        else if (RUN8_WEB && r.status === 403) j = { access: false, ...(await r.json().catch(() => ({}))) };
         meMemo = j;
         if (live) setState({ me: j });
       } catch {
@@ -159,6 +163,57 @@ export function useTier() {
     };
   }, [isAuthenticated, isLoading, getAccessTokenSilently]);
   return { ...state, agency: AGENCY_UI && isAgency(state.me) };
+}
+
+// Run 8 (R8-1): a plan that waits on the Auth0 email check says so on every signed-in app page, with a resend action
+// when the API can send the email (resend_verification), and a "check again" that asks Auth0 for a fresh token.
+export function VerifyEmailLine() {
+  const { isAuthenticated, getAccessTokenSilently } = useAuth0();
+  const { me } = useTier();
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const v = RUN8_WEB && isAuthenticated ? verifyState(me) : null;
+  if (!v) return null;
+  const resend = async () => {
+    setBusy(true);
+    try {
+      const token = await getAccessTokenSilently();
+      const r = await fetch(`${API_URL}/web/watchlist/resend-verification`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      setMsg(resendText(r.status, await r.json().catch(() => ({}))));
+    } catch {
+      setMsg(resendText(0));
+    }
+    setBusy(false);
+  };
+  const again = async () => {
+    try {
+      await getAccessTokenSilently({ cacheMode: "off" });
+    } catch {
+      /* a fresh token is a nicety; the reload still asks the API again */
+    }
+    meMemo = null;
+    window.location.reload();
+  };
+  return (
+    <div role="status" data-verify-email className="border-b border-amber-200 bg-amber-50 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="min-w-0 flex-1 text-sm text-amber-950 max-sm:text-base">
+          <b>{v.text}</b> <span className="text-amber-900">{v.detail}</span>
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {v.canResend ? (
+            <button type="button" onClick={resend} disabled={busy} className={btn.secondary}>
+              {busy ? "Sending…" : "Resend the email"}
+            </button>
+          ) : (
+            <a href="mailto:hello@empushy.com?subject=Verify%20my%20NotiFlow%20email" className={btn.secondary}>Email us to verify</a>
+          )}
+          <button type="button" onClick={again} className={btn.link}>I{"’"}ve verified: check again</button>
+        </div>
+        {msg ? <p className="w-full text-[13px] text-amber-900">{msg}</p> : null}
+      </div>
+    </div>
+  );
 }
 
 const CLIENTS_KEY = "nf.agency.clients";

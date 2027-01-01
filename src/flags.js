@@ -280,6 +280,10 @@ export const WEBPUSH_CHANNEL = STRONGYES_WEB && onByDefault(() => import.meta.en
 export const GAPS_WEB = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_GAPS_WEB);
 // Data licence v1.2 (run 7 gaps, Dr Byrne): rankings line that matches the Rankings page, plus in-app white-label
 // briefs. Its own switch so the legal text can be held alone: VITE_FEATURE_LICENCE_V12=0 keeps v1.1.
+// Persona run 8 fixes (REPLY-2027-01-01-persona-run8): /sample pages show no tone or unvalidated trigger/context labels,
+// no per-brand pushes-a-day figures or volume ranking, offer copy says it is read by a model, a verify-your-email line
+// when a plan waits on email verification, and no "How sure" without figures on Your brands. Default ON; "0" = run 7 gaps.
+export const RUN8_WEB = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_RUN8_WEB);
 export const LICENCE_V12 = GAPS_WEB && on(() => import.meta.env.VITE_FEATURE_LICENCE_V12);   // held OFF until Kieran OKs the v1.2 text ("1" = on)
 
 // Copy check lives under /tracker, so it needs both.
@@ -334,6 +338,7 @@ export const DEFAULT_ON = [
   "AGENCY_UI",
   "WEBPUSH_CHANNEL",
   "GAPS_WEB",
+  "RUN8_WEB",
 ];
 
 export const FLAGS = {
@@ -407,4 +412,5 @@ export const FLAGS = {
   WEBPUSH_CHANNEL,
   GAPS_WEB,
   LICENCE_V12,
+  RUN8_WEB,
 };
