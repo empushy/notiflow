@@ -81,9 +81,10 @@ test("Grade your push reads the reported cases like the decoder", () => {
   assert.match(heads, /Names a % discount \(50%\)/);
   assert.match(heads, /Personalised, like/);
   assert.match(heads, /seasonal moment \(Christmas\)/);
-  // outward data contract (default on): no Personalised row, no seasonal moment (neither is validated)
+  // outward data contract (default on): no Personalised row; the seasonal moment stays (seasonal v4 is validated)
   const on = grade(B, "Merry Christmas", b, "", det("Merry Christmas", b)).rows.map((x) => x.head).join(" | ");
-  assert.doesNotMatch(on, /Personalised|seasonal moment/);
+  assert.doesNotMatch(on, /Personalised/);
+  assert.match(on, /seasonal moment \(Christmas\)/);
   assert.match(on, /Names a % discount \(50%\)/);
   assert.doesNotMatch(r.tip, /Name the offer/);
   const r2 = grade(B, "Merry Christmas", b + " Use 'xmas'", "", det("Merry Christmas", b + " Use 'xmas'"));

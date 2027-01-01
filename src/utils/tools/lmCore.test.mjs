@@ -33,11 +33,11 @@ test("toResult: API field spans -> the detector Result (model spans only)", () =
   assert.equal(r.spans[0].field, "title");
 });
 
-test("toResult with the data contract (default): validated triggers only, no personalised or seasonal", () => {
+test("toResult with the data contract (default): validated triggers only (seasonal v4 kept), no personalised", () => {
   const r = toResult(T, B, API_SPANS);
-  assert.deepEqual(r.spans.map((s) => s.label).sort(), ["discount", "promo_code", "urgency"]);
+  assert.deepEqual(r.spans.map((s) => s.label).sort(), ["discount", "promo_code", "seasonal", "urgency"]);
   assert.equal(r.labels.personalised, false);
-  assert.deepEqual(r.labels.seasonal, []);
+  assert.deepEqual(r.labels.seasonal, ["Christmas"]);
   assert.ok(r.labels.urgency && r.labels.discount);
 });
 

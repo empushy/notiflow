@@ -12,17 +12,19 @@ test("the contract is on by default and holds tone", () => {
   assert.ok(flags.DEFAULT_ON.includes("DATA_CONTRACT"));
 });
 
-test("validated triggers only; personalised, curiosity, cta and seasonal hidden", () => {
-  assert.deepEqual(V.VALIDATED_TRIGGERS, ["urgency", "social_proof", "reward"]);
-  for (const l of ["urgency", "social_proof", "reward", "discount", "promo_code", "offer"]) assert.ok(V.toolLabelShown(l), l);
-  for (const l of ["personalised", "curiosity", "cta", "seasonal"]) assert.equal(V.toolLabelShown(l), false, l);
+test("validated triggers only (seasonal v4 included); personalised, curiosity and cta hidden", () => {
+  assert.deepEqual(V.VALIDATED_TRIGGERS, ["urgency", "social_proof", "reward", "seasonal"]);
+  for (const l of ["urgency", "social_proof", "reward", "seasonal", "discount", "promo_code", "offer"]) assert.ok(V.toolLabelShown(l), l);
+  for (const l of ["personalised", "curiosity", "cta"]) assert.equal(V.toolLabelShown(l), false, l);
   assert.ok(V.toolLabelShown("personalised", false));
-  assert.equal(V.seasonalShown(), false);
+  assert.equal(V.seasonalShown(), true);
   assert.equal(V.personalisedShown(), false);
   assert.ok(V.personalisedShown(false));
   const lab = V.toolLabels({ personalised: true, personal_reasons: ["x"], discount: true, urgency: true, cta: true, seasonal: ["Xmas"] });
-  assert.deepEqual(Object.keys(lab).sort(), ["discount", "urgency"]);
-  assert.deepEqual(V.validTriggerRows([{ key: "seasonal" }, { key: "reward" }, { key: "personalised" }]).map((r) => r.key), ["reward"]);
+  assert.deepEqual(Object.keys(lab).sort(), ["discount", "seasonal", "urgency"]);
+  assert.deepEqual(V.validTriggerRows([{ key: "seasonal" }, { key: "reward" }, { key: "personalised" }]).map((r) => r.key), ["seasonal", "reward"]);
+  assert.deepEqual(V.similarAlso(["discount", "personalised", "seasonal", "urgency", "call to action", "curiosity"]), ["discount", "urgency"]);
+  assert.equal(V.similarAlso(["personalised"], false).length, 1);
 });
 
 test("rankings: no tone:* definition", () => {
