@@ -59,7 +59,7 @@ test("pricing: no subject-line promise, the period on EUR 1,200, no 'Full rankin
   assert.match(read("pages/Pricing.jsx"), /"Department \(\u20ac1,200 a year\)"/);
 });
 
-test("licence v1.2: the rankings line matches the Rankings page; in-app white-label briefs", () => {
+test("licence v1.2 (when switched on): the rankings line matches the Rankings page; in-app white-label briefs", { skip: !LICENCE_V12 }, () => {
   const all = JSON.stringify(DATA_LICENCE_TERMS);
   assert.match(all, /present a NotiFlow ranking as a measure of a brand's total sending, audience or results \(rankings cover the pushes NotiFlow tracks/);
   assert.match(all, /whether we produce them or you make them in the app, may omit the credit/);
