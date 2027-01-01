@@ -154,6 +154,11 @@ export const MENTIONS = onByDefault(() => import.meta.env.VITE_FEATURE_MENTIONS)
 // existing types with the Inferred chip, on Explore > Mentions, entity pages and the Trends page. Default ON ("0" =
 // off: the t3 groups are dropped and the pages read as before). Nothing shows until the API serves a v3 build.
 export const MENTIONS_V3 = MENTIONS && onByDefault(() => import.meta.env.VITE_FEATURE_MENTIONS_V3);
+// Mentions round 4 (Kieran 2027-01-01 "Improve the models so we can go live with them"): the model mn-type-6 types
+// (Countries, Cities, Regions, Apps & platforms, Media outlets, Consumer brands) next to Holiday and Clothing & apparel
+// (mn-type-5); the Inferred chip names each group's model, and Consumer brands carries the API's care line. Default ON
+// ("0" = off: the mn-type-6 groups are dropped, the pages read as the round 3 deploy).
+export const MENTIONS_R4 = MENTIONS_V3 && onByDefault(() => import.meta.env.VITE_FEATURE_MENTIONS_R4);
 // Pricing table's Custom/agency column (audit 2026-12-29): held until Kieran approves those prices. Off unless "1".
 // 2026-12-29: Kieran approved the Agency / Custom / report prices, so default ON ("0" = off).
 export const PRICING_CUSTOM_PLANS = onByDefault(() => import.meta.env.VITE_FEATURE_PRICING_CUSTOM_PLANS);
@@ -307,6 +312,7 @@ export const DEFAULT_ON = [
   "TRENDING",
   "MENTIONS",
   "MENTIONS_V3",
+  "MENTIONS_R4",
   "BRAND_PREVIEW",
   "SIGNED_OUT_PREVIEWS",
   "ARCHIVE_VIEW",
@@ -383,6 +389,7 @@ export const FLAGS = {
   TRENDING,
   MENTIONS,
   MENTIONS_V3,
+  MENTIONS_R4,
   GUIDE,
   API_PRICES,
   EMAIL_ADDING,

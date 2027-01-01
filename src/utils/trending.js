@@ -387,11 +387,19 @@ export const entityHref = (id) => `/explore/mentions/${encodeURIComponent(id)}`;
 export const isV3Key = (k) => typeof k === "string" && k.startsWith("t3:");
 export const INFERRED_TIP = "Read by NotiFlow's mentions type model, checked on brands held out of its training. See Methodology.";
 export const INFERRED_HREF = "/methodology#model-labels";
+// Round 4: the chip's tooltip names the model that labelled the group (mn-type-5 or mn-type-6).
+export const inferredTip = (model) =>
+  typeof model === "string" && /^mn-type-\d+$/.test(model)
+    ? `Read by NotiFlow's mentions type model (${model}), checked on brands held out of its training. See Methodology.`
+    : INFERRED_TIP;
+// Round 4 types (model mn-type-6); MENTIONS_R4 off drops them so the pages read as the round 3 deploy.
+export const R4_KEYS = ["t3:country", "t3:city", "t3:region", "t3:app_platform", "t3:media_outlet", "t3:consumer_brand"];
 // The answer as the page shows it: with MENTIONS_V3 off the t3 groups and labels are dropped (the page as before).
-export function mentionsView(data, v3On = true) {
-  if (!data || v3On) return data;
-  const types = (data.types || []).filter((g) => !isV3Key(g?.key));
-  const type_labels = Object.fromEntries(Object.entries(data.type_labels || {}).filter(([k]) => !isV3Key(k)));
+export function mentionsView(data, v3On = true, r4On = true) {
+  if (!data || (v3On && r4On)) return data;
+  const drop = (k) => isV3Key(k) && (!v3On || R4_KEYS.includes(k));
+  const types = (data.types || []).filter((g) => !drop(g?.key));
+  const type_labels = Object.fromEntries(Object.entries(data.type_labels || {}).filter(([k]) => !drop(k)));
   return { ...data, types, type_labels };
 }
 // The inferred groups for a compact block (Trends): each group's names once, Most named first, then Rising.
@@ -405,7 +413,7 @@ export function inferredGroups(data, limit = 5) {
         seen.add(e.entity_id);
         return true;
       });
-      return { key: g.key, label: g.label, model: g.model || null, rows: rows.slice(0, limit) };
+      return { key: g.key, label: g.label, model: g.model || null, care: g.care || null, rows: rows.slice(0, limit) };
     })
     .filter((g) => g.rows.length);
 }

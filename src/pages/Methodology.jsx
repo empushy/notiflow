@@ -12,7 +12,7 @@ import CoverageChip, { ReadinessChip } from "../components/ui/CoverageChip";
 import { btn } from "../components/ui/tokens";
 import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
-import { GUIDE, MARKET_PICKERS, MENTIONS_V3, PII_STORAGE_LIVE } from "../flags.js";
+import { GUIDE, MARKET_PICKERS, MENTIONS_R4, MENTIONS_V3, PII_STORAGE_LIVE } from "../flags.js";
 import { marketName } from "../utils/marketList.js";
 import { ACADEMIC_FORM, ACADEMIC_PRICES, DATA_LICENCE, EMAIL_LIVE, RUN4_WEB } from "../flags.js";
 import { HISTORY_CSV_PATH, HISTORY_CSV_URL } from "../utils/pricingPlans.js";
@@ -396,8 +396,11 @@ export default function Methodology() {
             <List
               items={[
                 ["Marked Inferred.", "A label with the Inferred chip is a trained model's reading of the message text, not something the brand states."],
-                ["Mention types.", "Holiday and Clothing & apparel on Explore > Mentions and Trends come from the mentions type model, version mn-type-5: a small classifier on the message text, with no brand name as an input."],
+                MENTIONS_R4
+                  ? ["Mention types.", "The types on Explore > Mentions and Trends come from the mentions type model, a small classifier on the message text with no brand name as an input. Each type uses the version that passed its check: Holiday and Clothing & apparel use mn-type-5; Countries, Cities, Regions, Apps & platforms, Media outlets and Consumer brands use mn-type-6. The Inferred chip names the version."]
+                  : ["Mention types.", "Holiday and Clothing & apparel on Explore > Mentions and Trends come from the mentions type model, version mn-type-5: a small classifier on the message text, with no brand name as an input."],
                 ["Checked before it shows.", "Each type was scored once on hand-labelled messages from brands held out of training. A type is shown only when at least 85% of the names it labels are right on those brands; every other type stays hidden."],
+                ...(MENTIONS_R4 ? [["Read with care.", "Consumer brands passed that check by a small margin, so its page says so. A consumer brand here is a brand named inside other brands' notifications, not the brand's own page."]] : []),
               ]}
             />
           </Section>
