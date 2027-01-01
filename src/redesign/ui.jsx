@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, RUN7_WEB, STRONGYES_WEB } from "../flags.js";
+import { API_URL, RUN7_WEB, STRONGYES_WEB, WEBPUSH_CHANNEL } from "../flags.js";
+import { BEING_ASSIGNED, siteOf } from "./webpush.js";
 import { TIPS, TZ_LABEL, monthMarks, whenLocal } from "./strongyes.js";
 import { errorText, getJSON } from "./fetcher.js";
 import { btn } from "../components/ui/tokens";
@@ -145,8 +146,11 @@ export function BrandMark({ src, name, size = 32 }) {
 export function PushCard({ n, tags, save }) {
   const t = tags ? tagRows(tags, { validated: RUN7_WEB }) : null;
   if (n?.channel === "email") return <SubjectCard n={n} save={save} />;
+  if (WEBPUSH_CHANNEL && n?.channel === "web") return <BrowserCard n={n} t={t} save={save} />;
   return (
     <article className={`${cardCls} !p-4 flex flex-col gap-3`}>
+      {WEBPUSH_CHANNEL ? <p className="-mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-slate-600"><PhoneIcon />App push {"\u00b7"} lock screen</p> : null}
+      <div className={WEBPUSH_CHANNEL ? "rounded-2xl bg-slate-800 p-2" : "contents"}>
       <div className="rounded-xl bg-slate-100 p-3">
         <div className="flex items-start gap-2.5">
           <BrandMark src={n.icon} name={n.brand} size={28} />
@@ -159,14 +163,60 @@ export function PushCard({ n, tags, save }) {
           </div>
         </div>
       </div>
-      {t ? (
+      </div>
+      <TagRows t={t} />
+      {save ? <div className="mt-auto">{save}</div> : null}
+    </article>
+  );
+}
+
+function TagRows({ t }) {
+  return t ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">
           <dt className="text-slate-500">Trigger</dt><dd className="font-medium text-slate-800">{t.trigger}</dd>
           <dt className="text-slate-500">Offer</dt><dd className="font-medium text-slate-800">{t.offer}</dd>
           <dt className="sr-only">Source</dt>
           <dd className="col-span-2 flex flex-wrap items-center gap-2"><Label kind="Inferred" />{RUN7_WEB ? <span className="text-[11px] text-slate-500">NotiFlow push model</span> : null}</dd>
         </dl>
-      ) : null}
+  ) : null;
+}
+
+function PhoneIcon() {
+  return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg>;
+}
+
+// A web push as a browser shows it (WEBPUSH_CHANNEL): a window bar with the site's address and the notification
+// toast in its corner. App push keeps the lock-screen frame. Desktop or phone, it is all "Web push".
+export function BrowserCard({ n, t, save }) {
+  const site = siteOf(n);
+  return (
+    <article className={`${cardCls} !p-4 flex flex-col gap-3`}>
+      <p className="-mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-slate-600">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M2 9h20" /></svg>
+        Web push {"\u00b7"} browser
+      </p>
+      <div className="overflow-hidden rounded-xl border border-slate-300 bg-slate-50">
+        <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-200/70 px-2.5 py-1.5" aria-hidden="true">
+          <span className="flex gap-1"><i className="h-2 w-2 rounded-full bg-slate-400" /><i className="h-2 w-2 rounded-full bg-slate-400" /><i className="h-2 w-2 rounded-full bg-slate-400" /></span>
+          <span className="min-w-0 flex-1 truncate rounded-md bg-white px-2 py-0.5 text-[11px] text-slate-600">{site}</span>
+        </div>
+        <div className="p-2.5">
+          <div className="ml-auto max-w-[95%] rounded-lg border border-slate-200 bg-white p-2.5 shadow-[0_4px_14px_rgba(15,23,42,0.12)]">
+            <div className="flex items-start gap-2">
+              <BrandMark src={n.icon} name={site} size={24} />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-baseline justify-between gap-2 text-[13px]">
+                  <b className="truncate font-semibold text-slate-900">{site}</b>
+                  {STRONGYES_WEB ? <time dateTime={n.sent_at || n.posted} title={TZ_LABEL} className="flex-none tabular-nums text-slate-600">{whenLocal(n.sent_at || n.posted)}</time> : <span className="flex-none tabular-nums text-slate-500">{timeOf(n.posted)}</span>}
+                </p>
+                <p className="mt-0.5 line-clamp-3 text-sm text-slate-800">{tidyJoin(n.text)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {n.industry_status === "being_assigned" ? <p className="text-[12px] text-slate-600">{BEING_ASSIGNED}</p> : null}
+      <TagRows t={t} />
       {save ? <div className="mt-auto">{save}</div> : null}
     </article>
   );

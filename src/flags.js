@@ -261,6 +261,10 @@ export const STRONGYES_WEB = RUN7_WEB && onByDefault(() => import.meta.env.VITE_
 // Agency tools (Priya): client brand sets with a switcher, and an in-app white-label brief to print or save as PDF.
 // Default ON; shown only to callers the API reports as Agency (GET /web/watchlist/me plan: "agency"). "0" hides them.
 export const AGENCY_UI = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_AGENCY_UI);
+// Web push as a channel, never an industry (REQUEST-2026-12-31-webpush-and-email-countries part 1, Kieran GO 22:58):
+// App push / Web push / Email on the home preview, Dashboard, Notifications (browser frame for web push), Brands,
+// Industries and Trends; "Web push: being added" where a block is too thin. Default ON; "0" = the strong-yes pages.
+export const WEBPUSH_CHANNEL = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_WEBPUSH_CHANNEL);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -310,6 +314,7 @@ export const DEFAULT_ON = [
   "CHECKOUT",
   "STRONGYES_WEB",
   "AGENCY_UI",
+  "WEBPUSH_CHANNEL",
 ];
 
 export const FLAGS = {
@@ -378,4 +383,5 @@ export const FLAGS = {
   CHECKOUT,
   STRONGYES_WEB,
   AGENCY_UI,
+  WEBPUSH_CHANNEL,
 };

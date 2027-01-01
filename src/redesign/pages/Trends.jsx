@@ -11,8 +11,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { Card, Chip, Label, LoadError, Locked, Skeleton, Spark, useGet } from "../ui.jsx";
 import { filterOptions, growthText, noveltyReady, shortDate } from "../lib.js";
-import { RUN7_WEB } from "../../flags.js";
+import { RUN7_WEB, WEBPUSH_CHANNEL } from "../../flags.js";
 import { btn } from "../../components/ui/tokens";
+import { CHANNEL_NAME } from "../webpush.js";
 
 const SEGMENTS = [
   { key: "all", label: "All", test: () => true },
@@ -56,6 +57,7 @@ function TrendCard({ t, sectors, year }) {
       )}
       <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
         {tags.map((x) => <span key={x} className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-700">{x}</span>)}
+        {WEBPUSH_CHANNEL ? ["mobile", "web", "email"].filter((c) => (t.channels || []).includes(c)).map((c) => <span key={c} className="rounded-full border border-slate-300 px-2 py-0.5 text-[12px] font-medium text-slate-700">{CHANNEL_NAME[c]}</span>) : null}
       </div>
     </Link>
   );
@@ -117,14 +119,14 @@ export default function Trends() {
               <Select label="Industry" value={f.sector} onChange={(v) => set("sector", v)} options={opts.sector} />
               <Select label="Country" value={f.market} onChange={(v) => set("market", v)} options={opts.market} />
               <Select label="Period" value={f.window} onChange={(v) => set("window", v)} options={opts.window} />
-              <Select label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={opts.channel} />
+              <Select label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={WEBPUSH_CHANNEL ? opts.channel.map((o) => ({ ...o, label: CHANNEL_NAME[o.key] || o.label })) : opts.channel} />
             </>
           ) : (
             <>
               <Select label="Industry" value={f.sector} onChange={(v) => set("sector", v)} options={[{ key: "all", label: "All industries" }, ...sectors]} />
               <Select label="Country" value={f.market} onChange={(v) => set("market", v)} options={[{ key: "all", label: "All countries" }, ...(filters.markets || [])]} />
               <Select label="Period" value={f.window} onChange={(v) => set("window", v)} options={(filters.windows || [{ key: "week" }]).map((w) => ({ key: w.key, label: w.key === "week" ? "Last week" : "Last 14 days" }))} />
-              <Select label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={(filters.channels || ["all"]).map((c) => ({ key: c, label: { all: "All channels", mobile: "Mobile push", web: "Web push", email: "Email" }[c] || c }))} />
+              <Select label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={(filters.channels || ["all"]).map((c) => ({ key: c, label: (WEBPUSH_CHANNEL ? CHANNEL_NAME : { all: "All channels", mobile: "Mobile push", web: "Web push", email: "Email" })[c] || c }))} />
             </>
           )}
         </div>

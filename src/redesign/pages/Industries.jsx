@@ -10,6 +10,7 @@
 //   share by week this year vs last (one axis, last year dashed), leading triggers (push model, Inferred).
 // - /web/redesign/industry/<key>/brands (gap 14): signed out, 8 brands A to Z with bands (decision 47).
 // - /web/redesign/moments: the seasonal moments this industry moves on (gap 16).
+// - By channel (WEBPUSH_CHANNEL): App push / Web push side by side (/web/webpush/industry/<key>) and the email status.
 import React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -17,10 +18,11 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
 import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, sureFromWeeks, validatedTriggers, vsUsual, weekSeries, yearAgoText } from "../lib.js";
-import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { RUN7_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
 import { CountryNote, CountrySelect, InfoTip, useCountry } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
 import { btn } from "../../components/ui/tokens";
+import { ChannelSplit } from "../WebPush.jsx";
 
 function Rate({ label, value, note, delta, spark, tip }) {
   return (
@@ -263,6 +265,7 @@ export default function Industries() {
   const country = useCountry();
   const cc = country.cc;
   const meta = useGet("/web/explore/meta");
+  const markets = useGet(WEBPUSH_CHANNEL ? "/web/explore/markets" : "", { skip: !WEBPUSH_CHANNEL });
   const all = useGet("/web/explore/overview");
   const ov = useGet(k ? withCountry(`/web/explore/overview?sector=${k}`, cc) : "", { skip: !k });
   const when = useGet(k ? withCountry(`/web/explore/when?sector=${k}`, cc) : "", { skip: !k });
@@ -334,6 +337,8 @@ export default function Industries() {
               </>
             )}
           </section>
+
+          {WEBPUSH_CHANNEL ? <ChannelSplit k={k} label={label} emailStatus={(markets.data?.markets || []).find((x) => x.key === k)?.email?.status || ""} /> : null}
 
           <Card className="mb-4" title={STRONGYES_WEB ? <span className="inline-flex items-center gap-1">Sending, last 52 weeks, against the usual week<InfoTip tip="usual" label="What the usual week means" /></span> : "Sending, last 52 weeks"} action={<Label kind="Observed" />}>
             {ov.loading ? <Skeleton h={160} /> : <YearLine rows={weeks} />}

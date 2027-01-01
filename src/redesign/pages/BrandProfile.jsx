@@ -18,7 +18,8 @@ import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, LoadError, Locked, PushCard, Skeleton, Spark, cardCls, useGet, useTags } from "../ui.jsx";
 import { BeforeAfter, CurveCompare, LevelHeatmap, OffersCalendar, PeerStat } from "../brandViz.jsx";
 import { canonicalSlug, dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord } from "../lib.js";
-import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { RUN7_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { BEING_ASSIGNED } from "../webpush.js";
 import { InfoTip } from "../syui.jsx";
 import NotTracked from "../NotTracked.jsx";
 import { isThinBrand } from "../strongyes.js";
@@ -335,9 +336,11 @@ export default function BrandProfile() {
   const signedOut = !isLoading && !isAuthenticated;
   const when = useGet(mk && signedOut ? `/web/explore/when?sector=${mk}` : "", { skip: !mk || !signedOut });
   const name = b?.name || slug;
-  const indLabel = b?.market?.label || "";
+  const webOnly = WEBPUSH_CHANNEL && (b?.channels || []).length > 0 && (b?.channels || []).every((c) => c.channel === "web_push");
+  // web push is a channel: a site's industry is its assigned one, else "being assigned" (never "Web push")
+  const indLabel = WEBPUSH_CHANNEL && b?.market?.key === "web" ? BEING_ASSIGNED : b?.market?.label || (webOnly ? BEING_ASSIGNED : "");
   const sure = sureWord(b?.history);
-  const chans = (b?.channels || []).map((c) => (c.channel === "mobile_push" ? "Mobile" : c.channel === "web_push" ? "Web" : c.label)).join(" · ");
+  const chans = (b?.channels || []).map((c) => (c.channel === "mobile_push" ? (WEBPUSH_CHANNEL ? "App push" : "Mobile") : c.channel === "web_push" ? (WEBPUSH_CHANNEL ? "Web push" : "Web") : c.label)).join(" · ");
   const ico = icon.data?.brands?.[0]?.icon;
   const live = when.data?.live;
   // Run 7 (bug 6): an alias (/brands/rte, /brands/thejournal) opens the tracked brand's own page; the API names it.

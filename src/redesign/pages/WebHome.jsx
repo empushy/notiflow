@@ -6,6 +6,8 @@
 //   (/web/explore/when, all industries, last 8 weeks; night hours in gold) and only the approved 2026-review figures:
 //   1 in 6 (23:00 to 07:00), 1.9x, 1.2x, 4.6/day (queue post "2026 in four numbers", Kieran re-approved 8 Dec).
 // - Three feature columns and the "Is your rival tracked?" band.
+// - Web push as a channel (WEBPUSH_CHANNEL): the preview labels its app pushes "App push" and adds the newest web
+//   push in a browser frame (/web/webpush/latest, shopping first, else any industry); none yet = "Web push: being added".
 import React from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -15,6 +17,8 @@ import { BrandMark, Label, Spark, useGet } from "../ui.jsx";
 import { growthText, hourCurve, latestIndex, signed, timeOf, vsUsual } from "../lib.js";
 import { btn } from "../../components/ui/tokens";
 import { cleanPushes } from "../../utils/starred";
+import { WEBPUSH_CHANNEL } from "../../flags.js";
+import { siteOf } from "../webpush.js";
 
 const REVIEW = [
   { v: "1.9\u00d7", t: "more pushes used \ud83d\udc40 than a year before" },
@@ -46,6 +50,35 @@ function Clock({ curve }) {
   );
 }
 
+// The newest web push for the preview: shopping & beauty first, any industry when shopping has none this week.
+function useWebPreview() {
+  const shop = useGet(WEBPUSH_CHANNEL ? "/web/webpush/latest?limit=1&industry=retail" : "", { skip: !WEBPUSH_CHANNEL });
+  const shopRows = shop.data?.industry === "retail" ? cleanPushes(shop.data.results || []) : [];
+  const needAll = WEBPUSH_CHANNEL && !!shop.data && !shopRows.length;
+  const any = useGet(needAll ? "/web/webpush/latest?limit=1&industry=all" : "", { skip: !needAll });
+  const anyRows = any.data?.industry === "all" ? cleanPushes(any.data.results || []) : [];
+  return { row: shopRows[0] || anyRows[0] || null, loading: shop.loading || any.loading };
+}
+
+function WebRow({ n }) {
+  const site = siteOf(n);
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-300 bg-slate-50">
+      <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-200/70 px-2.5 py-1" aria-hidden="true">
+        <span className="flex gap-1"><i className="h-1.5 w-1.5 rounded-full bg-slate-400" /><i className="h-1.5 w-1.5 rounded-full bg-slate-400" /><i className="h-1.5 w-1.5 rounded-full bg-slate-400" /></span>
+        <span className="min-w-0 flex-1 truncate rounded bg-white px-2 text-[11px] text-slate-600">{site}</span>
+      </div>
+      <div className="flex items-start gap-2.5 p-3">
+        <BrandMark src={n.icon} name={site} size={26} />
+        <div className="min-w-0 flex-1">
+          <p className="flex justify-between gap-2 text-[13px]"><b className="truncate text-slate-900">{site}</b><span className="tabular-nums text-slate-500">{timeOf(n.sent_at || n.posted)}</span></p>
+          <p className="line-clamp-2 text-sm text-slate-800">{n.text}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Preview() {
   const ov = useGet("/web/explore/overview?sector=retail");
   const tr = useGet("/web/explore/trending?tab=trending");
@@ -55,6 +88,7 @@ function Preview() {
   const ch = last ? vsUsual(last.index) : null;
   const t = (tr.data?.items || [])[0];
   const notes = rec.data?.market === "retail" ? cleanPushes(rec.data.notifications || []) : [];
+  const webp = useWebPreview();
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_24px_80px_-30px_rgba(15,23,42,0.25)] sm:p-5">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -73,8 +107,9 @@ function Preview() {
           </div>
         </div>
       </div>
-      <ul className="mt-3 space-y-2">
-        {notes.map((n) => (
+      {WEBPUSH_CHANNEL ? <p className="mt-3 text-[12px] font-semibold text-slate-600">App push {"\u00b7"} lock screen</p> : null}
+      <ul className={WEBPUSH_CHANNEL ? "mt-1.5 space-y-2" : "mt-3 space-y-2"}>
+        {(WEBPUSH_CHANNEL ? notes.slice(0, 2) : notes).map((n) => (
           <li key={n.id} className="flex items-start gap-2.5 rounded-xl bg-slate-100 p-3">
             <BrandMark src={n.icon} name={n.brand} size={26} />
             <div className="min-w-0 flex-1">
@@ -84,6 +119,14 @@ function Preview() {
           </li>
         ))}
       </ul>
+      {WEBPUSH_CHANNEL ? (
+        <>
+          <p className="mt-3 text-[12px] font-semibold text-slate-600">Web push {"\u00b7"} browser</p>
+          <div className="mt-1.5">
+            {webp.row ? <WebRow n={webp.row} /> : webp.loading ? <div className="h-[86px] rounded-xl bg-slate-100" aria-hidden="true" /> : <p className="rounded-xl border border-dashed border-slate-300 px-3 py-2 text-sm text-slate-700">Web push: being added.</p>}
+          </div>
+        </>
+      ) : null}
       <p className="mt-3 text-[12px] text-slate-500">Live preview from today{"\u2019"}s data.</p>
     </div>
   );
@@ -106,7 +149,7 @@ export default function WebHome() {
         <div>
           <p className="text-[13px] font-bold uppercase tracking-wider text-pink-800">Push and email intelligence</p>
           <h1 className="mt-3 text-[2.4rem] font-extrabold leading-[1.1] tracking-tight text-slate-950 sm:text-6xl">See every push your competitors send.</h1>
-          <p className="mt-5 max-w-xl text-lg text-slate-700">Timing, offers, tone and trends from real app and email messages across your industry. Watch your rivals and get what changed every Monday.</p>
+          <p className="mt-5 max-w-xl text-lg text-slate-700">Timing, offers, tone and trends from real {WEBPUSH_CHANNEL ? "app push, web push" : "app"} and email messages across your industry. Watch your rivals and get what changed every Monday.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/auth?next=%2Fdashboard" className={btn.primary}>Start free</Link>
             <Link to="/brands" className={btn.secondary}>Look up a brand</Link>
