@@ -119,7 +119,7 @@ export const GUIDE_SECTIONS = [
         id: "explore-tone",
         title: "Tone",
         to: "/explore/tone",
-        plan: "Free account (every tone and its weekly trend with Watchlist)",
+        plan: "Free account",
         what: "The tone families pushes use (excitement, urgency, curiosity, calm, concern) and how the mix shifts.",
         how: "Open Tone and pick a market. Compare the shares with your own copy.",
         value: "Shows whether urgency is the market norm or a way to stand out, before you brief a campaign.",

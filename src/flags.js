@@ -266,7 +266,7 @@ export const AGENCY_UI = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE
 export const GAPS_WEB = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_GAPS_WEB);
 // Data licence v1.2 (run 7 gaps, Dr Byrne): rankings line that matches the Rankings page, plus in-app white-label
 // briefs. Its own switch so the legal text can be held alone: VITE_FEATURE_LICENCE_V12=0 keeps v1.1.
-export const LICENCE_V12 = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_LICENCE_V12);
+export const LICENCE_V12 = GAPS_WEB && on(() => import.meta.env.VITE_FEATURE_LICENCE_V12);   // held OFF until Kieran OKs the v1.2 text ("1" = on)
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -317,7 +317,6 @@ export const DEFAULT_ON = [
   "STRONGYES_WEB",
   "AGENCY_UI",
   "GAPS_WEB",
-  "LICENCE_V12",
 ];
 
 export const FLAGS = {

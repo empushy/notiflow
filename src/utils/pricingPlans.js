@@ -57,7 +57,7 @@ export const PLAN_ROWS = [
     "When brands push, the top 3 of each ranking (with a top-3 CSV), the main tones, compare 2 brands, search pushes",
     // Run 7 gaps (GAPS_WEB): "Full rankings" read as rankings by sending volume, which the licence forbids.
     GAPS_WEB
-      ? "Rankings of the brands we track to the top 10, with the full CSV; every tone and its weekly trend; compare up to 6 brands"
+      ? "Rankings of the brands we track to the top 10, with the full CSV; compare up to 6 brands"
       : "Full rankings with the full CSV, every tone and its weekly trend, compare up to 6 brands",
     "As Watchlist",
   ],
