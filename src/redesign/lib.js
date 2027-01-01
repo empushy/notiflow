@@ -185,10 +185,12 @@ export function industryState(key, list, all, loading) {
 }
 
 // Triggers of the push tagger that passed a check against hand-labelled pushes (tagger v3 held-out 300 and the
-// 10 Dec top-up: urgency, social proof, reward). Curiosity and seasonal did not pass, and personalised failed its
-// check (P .71, R .47) and is shaped by rule filters, so with `validated` none of those is shown (run 7 bug 5;
-// coordinator 31 Dec, ML-only rule).
-export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward"];
+// 10 Dec top-up: urgency, social proof, reward). Seasonal: the trained trigger head v4 passed PREREG-TRIG-4 on a fresh
+// sender x week held-out (1 Jan 2027: P .91 [.81,.96], R .49, 117 gold, kappa .99); it is read from the head only when
+// the API and the industry build run with PUSH_TRIGGERS_V4=seasonal (ship this list together with that env).
+// Curiosity (v4: no calls) and personalised (v4: P .67) still fail, so with `validated` those are not shown
+// (run 7 bug 5; coordinator 31 Dec, ML-only rule).
+export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward", "seasonal"];
 export function validatedTriggers(rows) {
   return (rows || []).filter((r) => r && VALIDATED_TRIGGERS.includes(r.key));
 }
@@ -220,7 +222,7 @@ export function tagRows(labels, { validated = false } = {}) {
   else if (labels.discount) offer = offerWords(labels.offer_text) || OFFER_KIND[labels.offer_type] || "Discount";
   const TRIG = [["urgency", "Urgency"], ["curiosity", "Curiosity"], ["social_proof", "Social proof"], ["reward", "Reward"], ["personalised", "Personal"]];
   const trig = TRIG.filter(([k]) => labels[k] && (!validated || VALIDATED_TRIGGERS.includes(k))).map(([, l]) => l);
-  if (!validated && Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");
+  if ((!validated || VALIDATED_TRIGGERS.includes("seasonal")) && Array.isArray(labels.seasonal) && labels.seasonal.length) trig.push("Seasonal");
   return { offer, trigger: trig.length ? trig.slice(0, 2).join(", ") : "None" };
 }
 
