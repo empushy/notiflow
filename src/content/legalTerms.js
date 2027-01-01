@@ -2,11 +2,15 @@
 // marketing/social/queue/LEGAL-FINAL-2026-12-29-terms-of-use-and-data-licence.md (Part A at /terms/use, Part B at
 // /terms/data). Behind DATA_LICENCE (default ON since that approval). Change this text only with a new approved
 // version: bump TERMS_VERSION and date it.
+// v1.2 (31 Dec 2026, LICENCE_V12, run 7 gaps): the rankings line matches the Rankings page, and Agency briefs made in
+// the app may omit the credit like the ones we produce. Needs Kieran's OK before push (else VITE_FEATURE_LICENCE_V12=0).
+import { LICENCE_V12 } from "../flags.js";
+
 // Body shapes: a string (with **bold** runs), or a list of items; an item is a string or [bold lead, text].
 
 export const TERMS_VERSION = "Version 1.0, 29 December 2026";
 // The data licence has its own version (v1.1 approved by Kieran 30 Dec 2026, LEGAL-FINAL-2026-12-30-data-licence-v1.1.md).
-export const DATA_LICENCE_VERSION = "Version 1.1, 30 December 2026";
+export const DATA_LICENCE_VERSION = LICENCE_V12 ? "Version 1.2, 31 December 2026" : "Version 1.1, 30 December 2026";
 
 export const TERMS_OF_USE = {
   path: "/terms/use",
@@ -43,12 +47,14 @@ export const DATA_LICENCE_TERMS = {
   path: "/terms/data",
   title: "NotiFlow data licence",
   version: DATA_LICENCE_VERSION,
-  changes: "Changes in 1.1 (30 December 2026): section 3, white-label briefs we produce for Agency plans; section 9, public deposit of aggregated research cuts with a DOI.",
+  changes: LICENCE_V12
+    ? "Changes in 1.2 (31 December 2026): section 3, Agency white-label briefs made in the app; section 4, what a NotiFlow ranking may be presented as. Changes in 1.1 (30 December 2026): section 3, white-label briefs we produce for Agency plans; section 9, public deposit of aggregated research cuts with a DOI."
+    : "Changes in 1.1 (30 December 2026): section 3, white-label briefs we produce for Agency plans; section 9, public deposit of aggregated research cuts with a DOI.",
   intro: "This licence covers any NotiFlow data we deliver outside the website: CSV and PDF exports, Custom data deliveries, API responses and research data cuts (\"the Data\"). It applies unless a signed order form says otherwise. The terms of use also apply.",
   sections: [
     ["What the Data is.", "The Data can be market-level (a market or cohort as a whole) or brand-level (one tracked brand's send hours, days, offers, tone, themes, subject-line traits and trends). Brand-level Data shows shares, profiles and indices, not message counts, and it never includes data about any person."],
     ["Licence.", "We give your organisation a non-exclusive, non-transferable licence to use the Data for its internal business purposes, and in work for its own clients, for as long as your plan or order runs."],
-    ["Client work and agencies.", "You may put figures and charts from the Data, including brand-level figures, in reports, briefs and presentations for your clients, credited \"Source: NotiFlow\". Agency white-label briefs we produce may omit the credit. Agency plans may also give each named client its own login. You may not hand any client the Data itself (files, raw rows, API access or keys)."],
+    ["Client work and agencies.", "You may put figures and charts from the Data, including brand-level figures, in reports, briefs and presentations for your clients, credited \"Source: NotiFlow\". " + (LICENCE_V12 ? "Agency white-label briefs, whether we produce them or you make them in the app, may omit the credit." : "Agency white-label briefs we produce may omit the credit.") + " Agency plans may also give each named client its own login. You may not hand any client the Data itself (files, raw rows, API access or keys)."],
     [
       "Not allowed.",
       [
@@ -56,7 +62,9 @@ export const DATA_LICENCE_TERMS = {
         "use the Data to train, fine-tune, evaluate or feed (for example by retrieval) a model, dataset or product offered to others, or a competing product;",
         "combine the Data with other data to identify any person;",
         "publish message texts from the Data in bulk (short quotes inside your own commentary are fine);",
-        "present brand-level figures as a ranking of brands by how much they send;",
+        LICENCE_V12
+          ? "present a NotiFlow ranking as a measure of a brand's total sending, audience or results (rankings cover the pushes NotiFlow tracks; credit \"Source: NotiFlow\");"
+          : "present brand-level figures as a ranking of brands by how much they send;",
         "remove or change coverage labels in a way that makes a figure misleading.",
       ],
     ],

@@ -17,15 +17,17 @@ test("flags: licence and academic prices on", () => {
 
 test("final text: 14 + 10 sections, terms 1.0 29 December 2026, data licence 1.1 30 December 2026", () => {
   assert.equal(TERMS_VERSION, "Version 1.0, 29 December 2026");
-  assert.equal(DATA_LICENCE_VERSION, "Version 1.1, 30 December 2026");
+  assert.equal(DATA_LICENCE_VERSION, "Version 1.2, 31 December 2026"); // LICENCE_V12 default on
   assert.equal(DATA_LICENCE_TERMS.version, DATA_LICENCE_VERSION);
   assert.equal(TERMS_OF_USE.version, undefined);
-  assert.match(DATA_LICENCE_TERMS.sections[2][1], /credited "Source: NotiFlow"\. Agency white-label briefs we produce may omit the credit\. Agency plans/);
+  assert.match(DATA_LICENCE_TERMS.sections[2][1], /credited "Source: NotiFlow"\. Agency white-label briefs, whether we produce them or you make them in the app, may omit the credit\. Agency plans/);
+  assert.match(JSON.stringify(DATA_LICENCE_TERMS.sections[3][1]), /present a NotiFlow ranking as a measure of a brand's total sending, audience or results/);
+  assert.doesNotMatch(JSON.stringify(DATA_LICENCE_TERMS), /ranking of brands by how much they send/);
   const s9 = JSON.stringify(DATA_LICENCE_TERMS.sections[8][1]);
   assert.match(s9, /deposited in a public repository with a DOI, such as Zenodo/);
   assert.match(s9, /and the data cut's DOI if it has one/);
   assert.doesNotMatch(s9, /not shared beyond/);
-  assert.match(DATA_LICENCE_TERMS.changes, /^Changes in 1\.1 \(30 December 2026\): section 3/);
+  assert.match(DATA_LICENCE_TERMS.changes, /^Changes in 1\.2 \(31 December 2026\): section 3.*Changes in 1\.1 \(30 December 2026\): section 3/);
   assert.equal(TERMS_OF_USE.sections.length, 14);
   assert.equal(DATA_LICENCE_TERMS.sections.length, 10);
   assert.equal(TERMS_OF_USE.sections[6][0], "What you may not do.");

@@ -21,7 +21,7 @@ import { useStarred } from "../watch/useStarred";
 import { LoadingState } from "../ui/States";
 import { CSV_TIERS } from "../../utils/pricingPlans.js";
 import { brandMarketLine, possessive } from "../../utils/marketView.js";
-import { MARKET_FALLBACK, TONE_HELD } from "../../flags.js";
+import { GAPS_WEB, MARKET_FALLBACK, TONE_HELD } from "../../flags.js";
 
 // One neutral line for a brand with no figure in the window: no threshold, no withheld wording.
 export const QUIET_BRAND = "Pick a brand with more activity in this window.";
@@ -315,8 +315,10 @@ function RankRow({ r, place, def, brands, meta, filters, mine }) {
       {place}
       <BrandIcon src={b.icon} name={b.name} size="h-7 w-7" />
       <Link to={`/explore${writeFilters({ ...filters, brand: r.key, market: filters.market }, meta)}`}
-        className="min-w-0 flex-1 truncate py-3 text-base font-semibold text-slate-900 hover:text-pink-700 hover:underline sm:py-0 sm:text-sm">
-        {b.name || r.key}
+        className={GAPS_WEB
+          ? "flex min-h-[44px] min-w-0 flex-1 items-center text-base font-semibold text-slate-900 hover:text-pink-700 hover:underline sm:text-sm"
+          : "min-w-0 flex-1 truncate py-3 text-base font-semibold text-slate-900 hover:text-pink-700 hover:underline sm:py-0 sm:text-sm"}>
+        {GAPS_WEB ? <span className="truncate">{b.name || r.key}</span> : b.name || r.key}
       </Link>
       <span className="text-sm font-semibold tabular-nums text-slate-900">{rankValue(def.unit, r)}</span>
     </li>

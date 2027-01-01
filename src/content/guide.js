@@ -13,7 +13,7 @@
 // week or a date are live output read from api.notiflow.empushy.com on 30 Dec 2026 (shares only, no message text);
 // re-check them against the live API when this file changes.
 
-import { MENTIONS, RUN6_WEB, TRENDING, TRENDING_WEEKS } from "../flags.js";
+import { GAPS_WEB, MENTIONS, RUN6_WEB, TRENDING, TRENDING_WEEKS } from "../flags.js";
 
 import { API_KEY_PATH } from "../utils/pricingPlans.js";
 const METHODOLOGY = { to: "/methodology", label: "Methodology" };
@@ -434,7 +434,7 @@ export const GUIDE_SECTIONS = [
         id: "csv-export",
         title: "Download CSV",
         to: null,
-        plan: "Free account: what you can see. Watchlist: full rankings and brand views",
+        plan: GAPS_WEB ? "Free account: what you can see. Watchlist: rankings to the top 10 and brand views" : "Free account: what you can see. Watchlist: full rankings and brand views",
         what: "The table behind a chart as a CSV, cells exactly as shown, with a column guide.",
         how: "Use Download CSV under a chart.",
         value: "Drop the numbers into your own deck or model.",
@@ -669,7 +669,7 @@ export const GUIDE_SECTIONS = [
         how: "1. Quote figures and charts in your own work and your clients' work, credited \"Source: NotiFlow\". 2. Keep exports, CSVs and API answers inside your organisation: give clients figures and charts, not the files or keys. 3. For research, cite the methodology version. 4. Read the full terms of use and data licence for the detail.",
         value: "For agencies, procurement and legal: a quick answer to \"can we put this in a client deck?\" Yes, with the credit.",
         example: "An agency puts a rival's offer share in a client's quarterly review with \"Source: NotiFlow\", and keeps the CSV in-house.",
-        limits: "Not allowed: reselling or sharing the data as a dataset; using it to train or feed a model or product offered to others; bulk downloading or getting around sign-in or plan limits; publishing message texts in bulk; presenting brand figures as a ranking of how much brands send; trying to identify any person. This summary is not the licence: the full text applies.",
+        limits: "Not allowed: reselling or sharing the data as a dataset; using it to train or feed a model or product offered to others; bulk downloading or getting around sign-in or plan limits; publishing message texts in bulk; " + (GAPS_WEB ? "presenting a NotiFlow ranking as a measure of a brand's total sending, audience or results;" : "presenting brand figures as a ranking of how much brands send;") + " trying to identify any person. This summary is not the licence: the full text applies.",
         more: { to: "/terms/use", label: "Terms of use" },
       },
     ],
