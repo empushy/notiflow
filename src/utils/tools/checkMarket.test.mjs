@@ -109,10 +109,13 @@ test("a thin market compares with all markets and says so; All markets reads 'ev
   assert.match(r.rows.find((x) => x.key === "emoji").head, /pushes from apps in every market/);
 });
 
-test("the personalised row has no market share (another definition) but stays", () => {
-  const r = grade(marketBench(S, "retail", RE, "").B, "Welcome back", "Your basket is waiting", "");
+test("the personalised row has no market share (another definition) but stays with the data contract off", () => {
+  const r = grade(marketBench(S, "retail", RE, "").B, "Welcome back", "Your basket is waiting", "", undefined, { contract: false });
   const p = r.rows.find((x) => x.key === "pers");
   assert.ok(p && !("fill" in p));
+  // outward data contract (default on): personalised failed validation, so no row
+  const on = grade(marketBench(S, "retail", RE, "").B, "Welcome back", "Your basket is waiting", "");
+  assert.equal(on.rows.find((x) => x.key === "pers"), undefined);
 });
 
 test("the Grade page's retail file keeps its wording", () => {

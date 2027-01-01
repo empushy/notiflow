@@ -401,6 +401,7 @@ export default function Methodology() {
                   : ["Mention types.", "Holiday and Clothing & apparel on Explore > Mentions and Trends come from the mentions type model, version mn-type-5: a small classifier on the message text, with no brand name as an input."],
                 ["Checked before it shows.", "Each type was scored once on hand-labelled messages from brands held out of training. A type is shown only when at least 85% of the names it labels are right on those brands; every other type stays hidden."],
                 ...(MENTIONS_R4 ? [["Read with care.", "Consumer brands passed that check by a small margin, so its page says so. A consumer brand here is a brand named inside other brands' notifications, not the brand's own page."]] : []),
+                ["Seasonal trigger.", "Seasonal on industry pages is read by a small trained classifier on the push text. It is right about 8 in 10 times it calls a push seasonal, and it misses some seasonal pushes."],
               ]}
             />
           </Section>

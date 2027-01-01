@@ -12,6 +12,7 @@ import { selfTest } from "../../utils/tools/decoderCore";
 import HighlightedPush from "../../components/tools/SpanHighlight";
 import TaggerStatus, { TaggerPerf, useTagger } from "../../components/tools/TaggerStatus";
 import { signalList } from "../../utils/tools/lmCore";
+import { personalisedShown, seasonalShown } from "../../utils/validatedLabels";
 import SimilarPushes from "../../components/tools/SimilarPushes";
 
 // Display names for the model's class labels when the file has no `display`. Unknown labels are tidied.
@@ -143,10 +144,10 @@ function Decoder() {
   return (
     <ToolShell
       title="Push Decoder: what offer is this push?"
-      description="Paste a push notification and a small model trained on retail pushes reads its offer type, discount and seasonal event. Free, no sign-up, nothing you paste is stored."
+      description={`Paste a push notification and a small model trained on retail pushes reads its offer type${seasonalShown() ? ", discount and seasonal event" : " and discount"}. Free, no sign-up, nothing you paste is stored.`}
       path="/tools/decoder"
     >
-      <ToolHero lead="Paste a push to see its offer type, discount and any seasonal event.">
+      <ToolHero lead={seasonalShown() ? "Paste a push to see its offer type, discount and any seasonal event." : "Paste a push to see its offer type and discount."}>
         Push <span className="nf-grad">Decoder</span>
       </ToolHero>
       <Banner text={banner} />
@@ -200,7 +201,7 @@ function Decoder() {
             {out.det.labels.headline_pct != null && (
               <Says k="Headline discount" v={`${out.det.labels.up_to ? "Up to " : ""}${out.det.labels.headline_pct}%`} />
             )}
-            <Says k="Seasonal event mentioned" v={out.ev.length ? out.ev.join(", ") : "None"} />
+            {seasonalShown() && <Says k="Seasonal event mentioned" v={out.ev.length ? out.ev.join(", ") : "None"} />}
             {signalList(out.det).length > 0 && (
               <div>
                 <div className="text-[13px] font-bold uppercase tracking-wider text-slate-600">Wording signals</div>
@@ -221,7 +222,7 @@ function Decoder() {
               ...(out.f
                 ? [
                     ["Emoji", out.f.emoji ? "Yes" : "No"],
-                    ["Personalised", out.f.personalised ? `Yes: ${out.f.personalReasons.join(", ")}` : "No"],
+                    ...(personalisedShown() ? [["Personalised", out.f.personalised ? `Yes: ${out.f.personalReasons.join(", ")}` : "No"]] : []),
                     ["Promo code", out.f.promoCode ? (out.f.code ? `Yes: ${out.f.code}` : "Yes") : "No"],
                   ]
                 : []),

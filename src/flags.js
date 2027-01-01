@@ -144,6 +144,9 @@ export const SAMPLE_BRAND_PAGE = onByDefault(() => import.meta.env.VITE_FEATURE_
 // Cookie consent banner (audit R7/R8, 2026-12-29; Kieran decides). Off unless "1": analytics load exactly as today.
 // "1": GA4 is stripped from index.html at build time and loads only after Accept (src/analytics/consent.js).
 export const COOKIE_CONSENT = on(() => import.meta.env.VITE_FEATURE_COOKIE_CONSENT);
+// Free tools read the API tagger's own labels (incl. trigger heads v4, PREREG-TRIG-4) instead of rebuilding them from
+// span text in lmCore.js (2026-12-31, ML-only rule). Off unless "1": the tools behave exactly as before.
+export const TAGGER_API_LABELS = on(() => import.meta.env.VITE_FEATURE_TAGGER_API_LABELS);
 // Trending (novelty first) and Mentions (REQUEST-2026-12-30): Explore > Trending / Mentions and the Watchlist cards.
 // On by default since 2026-12-30 (Kieran 00:45 "Switch them both on"; "0" = off). The tabs and pages still show only
 // once the API serves a build (useTrendLive probes it): before that they are hidden and the routes go to /explore.
@@ -261,9 +264,14 @@ export const RUN7_WEB = REDESIGN && onByDefault(() => import.meta.env.VITE_FEATU
 // Tone chips and mixes in the redesign: off until a validated tone model is switched on (tone-1 passed only two
 // classes, not deployed). "1" shows them again. Only read while RUN7_WEB is on.
 export const TONE_MODEL = on(() => import.meta.env.VITE_FEATURE_TONE_MODEL);
+// Outward data contract (REPLY-2027-01-01-data-contract-fix; API twin DATA_CONTRACT_ENABLED): the pages keep only
+// validated labels (urgency, social proof, reward; no tone, context or personalised), the Decoder and Grade drop their
+// Personalised row, and no copy says how data is captured. Default ON; "0" = the run 8 pages.
+export const DATA_CONTRACT = onByDefault(() => import.meta.env.VITE_FEATURE_DATA_CONTRACT);
 // Tone held back (run 7 bug 5): the tone mixes and chips come from LLM free-text labels mapped by word lists, not a
-// validated model, so they stay hidden while RUN7_WEB is on and TONE_MODEL is not.
-export const TONE_HELD = RUN7_WEB && !TONE_MODEL;
+// validated model, so they stay hidden while RUN7_WEB is on and TONE_MODEL is not, and always under the data contract
+// (TONE_MODEL names no validated tone).
+export const TONE_HELD = (RUN7_WEB && !TONE_MODEL) || DATA_CONTRACT;
 // Persona run 7 "strong yes" (Kieran 31 Dec: move the no's and maybe's to strong yes's): plain-words explainer and
 // Start free on signed-out app pages, (i) tips, one website header, the push country filter, honest thin-brand and
 // not-tracked pages, a11y. Default ON ("0" = the run 7 behaviour). Only read while RUN7_WEB is on.
@@ -339,6 +347,7 @@ export const DEFAULT_ON = [
   "WEBPUSH_CHANNEL",
   "GAPS_WEB",
   "RUN8_WEB",
+  "DATA_CONTRACT",
 ];
 
 export const FLAGS = {
@@ -413,4 +422,5 @@ export const FLAGS = {
   GAPS_WEB,
   LICENCE_V12,
   RUN8_WEB,
+  DATA_CONTRACT,
 };
