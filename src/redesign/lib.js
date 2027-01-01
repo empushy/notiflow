@@ -194,11 +194,11 @@ export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward", "seasona
 export function validatedTriggers(rows) {
   return (rows || []).filter((r) => r && VALIDATED_TRIGGERS.includes(r.key));
 }
-// Seasonal is a floor: the v4 head is right about 8-9 in 10 times it calls a push seasonal (population estimate) but
-// finds only some of them, so its share reads as "at least".
-export const SEASONAL_FLOOR_NOTE = "Seasonal is a floor: the model is right about 8-9 in 10 times it calls a push seasonal but misses some, so read it as at least that share.";
+// Seasonal (v4 head): right about 8 in 10 times it calls a push seasonal (population P .82; retail in sale season
+// about 8 in 10, REPLY-2027-01-01-seasonal-v4) and it misses some. Not a floor: generic sale pushes can overstate retail.
+export const SEASONAL_NOTE = "Seasonal: the model is right about 8 in 10 times it calls a push seasonal, and it misses some.";
 export function triggerNotes(rows) {
-  return (rows || []).some((r) => r?.key === "seasonal") ? SEASONAL_FLOOR_NOTE : "";
+  return (rows || []).some((r) => r?.key === "seasonal") ? SEASONAL_NOTE : "";
 }
 
 // Summary findings beside the KPI tiles: when the tiles are the mean of the weeks (run 7), the build's pooled

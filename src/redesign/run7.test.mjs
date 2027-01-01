@@ -113,7 +113,8 @@ test("triggers: only those that passed the hand-label check, with validated on",
   assert.equal(L.tagRows({ curiosity: true, seasonal: ["x"], ...v4 }, { validated: true }).trigger, "Seasonal");
   assert.equal(L.tagRows({ curiosity: true, seasonal: ["x"] }, { validated: true }).trigger, "None");
   assert.equal(L.tagRows({ curiosity: true, personalised: true, ...v4 }, { validated: true }).trigger, "None");
-  assert.match(L.triggerNotes([{ key: "seasonal" }, { key: "urgency" }]), /about 8-9 in 10.*at least/);
+  assert.match(L.triggerNotes([{ key: "seasonal" }, { key: "urgency" }]), /right about 8 in 10/);
+  assert.doesNotMatch(L.triggerNotes([{ key: "seasonal" }]), /at least|floor/);
   assert.equal(L.triggerNotes([{ key: "urgency" }]), "");
 });
 
