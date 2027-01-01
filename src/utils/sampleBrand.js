@@ -4,7 +4,7 @@
 // The same helpers run in the build script and again at render, so a quote is filtered and masked twice.
 // Tested with `node --test src/utils/sampleBrand.test.mjs`.
 
-import { RUN5_WEB, RUN6_WEB, SAMPLE_PAGES_V2 } from "../flags.js";
+import { RUN5_WEB, RUN6_WEB, RUN8_WEB, SAMPLE_PAGES_V2 } from "../flags.js";
 
 // Persona re-run 2026-12-29 (SAMPLE_PAGES_V2): news, games, fitness, beauty and experiences samples join retail and
 // short drama; each page also carries the email next to the pushes, a tone teaser and a link to the sample brief.
@@ -320,6 +320,16 @@ export function cleanTabs(tabs, { top = 3 } = {}) {
   return merged
     .map((t) => ({ ...t, items: t.items.filter((i) => home.get(labelKey(i.label)) === t.key).slice(0, top) }))
     .filter((t) => t.items.length);
+}
+
+// Persona run 8 R8-2 (RUN8_WEB): the snapshot's label views (types, context, triggers) and tone come from the old
+// label set, which no validated model stands behind; tone has no live model and Promotion, Time-based or Seasonal
+// failed or never had validation. The sample shows none of them; the validated triggers (urgency, social proof,
+// reward) are named as a Watchlist feature instead. run8 = false keeps the run 7 views.
+export const SAMPLE_VALIDATED_TRIGGERS = ["Urgency", "Social proof", "Reward"];
+export function sampleLabelViews(b, { run8 = RUN8_WEB, v2 = SAMPLE_PAGES_V2 } = {}) {
+  if (run8) return { tabs: [], tone: [] };
+  return { tabs: cleanTabs(b?.tabs || []), tone: v2 ? b?.tone || [] : [] };
 }
 
 // Tone teaser (Mei, persona D): the three leading tones, each share to the nearest 5 points ("35%"), like the

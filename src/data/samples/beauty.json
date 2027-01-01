@@ -123,67 +123,8 @@
           "index": 84
         }
       ],
-      "tabs": [
-        {
-          "key": "types",
-          "label": "Campaign types",
-          "at_least": true,
-          "items": [
-            {
-              "label": "Discount",
-              "share": 0.55
-            }
-          ]
-        },
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Deadline",
-              "share": 0.12
-            },
-            {
-              "label": "Shopping",
-              "share": 0.08
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Promotion",
-              "share": 0.56
-            },
-            {
-              "label": "Limited Timeframe",
-              "share": 0.24
-            },
-            {
-              "label": "Time-based",
-              "share": 0.12
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Urgency",
-          "points": 50
-        },
-        {
-          "label": "Reward-based",
-          "points": 35
-        },
-        {
-          "label": "Curiosity",
-          "points": 5
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "September 2023",
       "pushes": [
         {

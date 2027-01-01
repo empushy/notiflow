@@ -3,7 +3,7 @@
 import React from "react";
 
 import { Meter } from "../explore/parts";
-import { RUN4_WEB } from "../../flags.js";
+import { RUN4_WEB, RUN8_WEB } from "../../flags.js";
 import { archiveLightLines } from "../../utils/coverage.js";
 
 const pct = (v) => (Number.isFinite(v) ? `${Math.round(v * 100)}%` : "\u2013");
@@ -33,7 +33,8 @@ export function ArchiveFigures({ f, title = "", market = false }) {
             <p className="text-sm text-slate-600">of days had a push{who}</p>
           </div>
         ) : null}
-        {f.per_day ? (
+        {/* run 8 R8-3: a brand's own pushes-a-day is a volume; the market's average app keeps it */}
+        {f.per_day && (market || !RUN8_WEB) ? (
           <div>
             <p className="text-xl font-bold text-slate-950">{f.per_day}</p>
             <p className="text-sm text-slate-600">on a day it pushed{who}</p>

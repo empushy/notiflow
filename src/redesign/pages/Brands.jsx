@@ -14,7 +14,8 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Skeleton, Spark, useGet } from "../ui.jsx";
 import { hourText, mainTone, pct, statusWord, sureWord } from "../lib.js";
-import { STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { brandRowBlank, sureShown } from "../run8.js";
 import { CHANNELS, CHANNEL_NAME, brandChannels, inChannel, industryText } from "../webpush.js";
 import { CountryNote, CountrySelect, InfoTip, useCountry } from "../syui.jsx";
 import NotTracked from "../NotTracked.jsx";
@@ -41,7 +42,9 @@ function Row({ b, hit, industries, families, signedIn }) {
   const F = fig.data?.figures || {};
   const ind = WEBPUSH_CHANNEL ? industryText(b, industries, hit) : industries.find((m) => m.key === b.market)?.label || hit?.market?.label || "";
   const chans = WEBPUSH_CHANNEL ? brandChannels(b, hit).map((c) => CHANNEL_NAME[c]).join(" \u00b7 ") : "";
-  const sure = sureWord(hit?.history);
+  // run 8 (R8-7): signed in, a row with no figures gets no confidence word
+  const blank = RUN8_WEB && signedIn && !pace.loading && !fig.loading && brandRowBlank({ figures: F, change, busy: Number.isFinite(F.peak_hour) });
+  const sure = RUN8_WEB ? sureShown(sureWord(hit?.history), { thin: blank }) : sureWord(hit?.history);
   return (
     <tr className="border-t border-slate-100 align-middle">
       <th scope="row" className="py-3 pr-3 text-left font-medium">

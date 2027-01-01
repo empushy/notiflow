@@ -11,7 +11,7 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 
 import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
-import { API_URL, MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, RUN6_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { API_URL, MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, RUN6_WEB, RUN8_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import useCanonMarkets from "./useCanonMarkets";
 import { MarketTeaser, TrendTeaser } from "./MarketTeaser";
 import { listedMarketsView, missingMarketTiles, withoutWebMarket } from "../../utils/marketList.js";
@@ -489,7 +489,7 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
                 <CsvExport table={whenTiles(L, { Y, BF, brandName })} scope={cardScope("when", "tiles", ctx)} />
                 <div className="grid grid-cols-2 gap-3">
                   <Tile label="Pushes per app per day" value={rate(L.cadence)}
-                    foot={<Foot base={Y?.cadence != null ? `median app · a year ago ${rate(Y.cadence)}` : "median app"} extra={mine("per_day", rate)} />} />
+                    foot={<Foot base={Y?.cadence != null ? `median app · a year ago ${rate(Y.cadence)}` : "median app"} extra={RUN8_WEB ? null : mine("per_day", rate)} />} />
                   <Tile label="Typical length" value={L.chars == null ? "–" : `${L.chars} chars`}
                     foot={<Foot base={Y?.chars != null ? `a year ago ${Y.chars}` : "median app"} extra={mine("chars", (v) => `${v} chars`)} />} />
                   <Tile

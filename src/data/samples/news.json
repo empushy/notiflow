@@ -126,71 +126,8 @@
           "index": 111
         }
       ],
-      "tabs": [
-        {
-          "key": "types",
-          "label": "Campaign types",
-          "at_least": true,
-          "items": [
-            {
-              "label": "News / editorial",
-              "share": 0.7
-            }
-          ]
-        },
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Person",
-              "share": 0.24
-            },
-            {
-              "label": "Event",
-              "share": 0.18
-            },
-            {
-              "label": "Crime",
-              "share": 0.09
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Breaking News",
-              "share": 0.63
-            },
-            {
-              "label": "News",
-              "share": 0.19
-            },
-            {
-              "label": "Event Reminder",
-              "share": 0.04
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Alert",
-          "points": 15
-        },
-        {
-          "label": "Awareness",
-          "points": 5
-        },
-        {
-          "label": "Informative",
-          "points": 5
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "January 2021",
       "pushes": [
         {
@@ -349,71 +286,8 @@
           "index": 98
         }
       ],
-      "tabs": [
-        {
-          "key": "types",
-          "label": "Campaign types",
-          "at_least": true,
-          "items": [
-            {
-              "label": "News / editorial",
-              "share": 0.7
-            }
-          ]
-        },
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Person",
-              "share": 0.18
-            },
-            {
-              "label": "Event",
-              "share": 0.1
-            },
-            {
-              "label": "Legal",
-              "share": 0.07
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Breaking News",
-              "share": 0.4
-            },
-            {
-              "label": "News",
-              "share": 0.36
-            },
-            {
-              "label": "Informative",
-              "share": 0.02
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Alert",
-          "points": 10
-        },
-        {
-          "label": "Curiosity",
-          "points": 5
-        },
-        {
-          "label": "Awareness",
-          "points": 5
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "May 2021",
       "pushes": [
         {

@@ -23,7 +23,8 @@ import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useIndustryData, useTags } from "../ui.jsx";
 import { BeforeAfter } from "../brandViz.jsx";
 import { dayName, daysUntil, findingsBeside, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
-import { GAPS_WEB, RUN7_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { GAPS_WEB, RUN7_WEB, RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { QUIET_ROW_LINE, brandRowBlank } from "../run8.js";
 import { CountryNote, CountrySelect, InfoTip, useBrandName, useClients, useCountry, useTier } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
 import { useStarred } from "../../components/watch/useStarred";
@@ -151,6 +152,23 @@ function BrandRow({ name, families }) {
   const busy = prof.data?.timing?.busiest;
   const label = useBrandName(name);
   const shown = GAPS_WEB ? fig.data?.brand?.name || prof.data?.brand?.name || label : name;
+  // run 8 (R8-6): a quiet brand (no figures in the last 8 weeks) gets one plain line, never "– – – –"
+  const quiet = RUN8_WEB && !pace.loading && !fig.loading && !prof.loading && brandRowBlank({ figures: F, change, busy });
+  if (quiet)
+    return (
+      <tr className="border-t border-slate-100" data-quiet-brand>
+        <th scope="row" className="py-2.5 pr-3 text-left font-medium">
+          <Link to={`/brands/${key}`} className="inline-flex items-center gap-2 hover:text-pink-700">
+            <BrandMark src={fig.data?.brand?.icon} name={shown} size={28} />
+            <span className="truncate">{shown}</span>
+          </Link>
+        </th>
+        <td colSpan={TONE_HELD ? 5 : 6} className="py-2.5 text-[13px] text-slate-700">
+          {QUIET_ROW_LINE}{" "}
+          <Link to={`/brands/${key}`} className={btn.link}>See its latest pushes</Link>
+        </td>
+      </tr>
+    );
   return (
     <tr className="border-t border-slate-100">
       <th scope="row" className="py-2.5 pr-3 text-left font-medium">
