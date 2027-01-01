@@ -11,7 +11,7 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 
 import { ErrorState, LoadingState } from "../ui/States";
 import { btn } from "../ui/tokens";
-import { API_URL, MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, RUN6_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { API_URL, MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, RUN6_WEB, RUN8_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import useCanonMarkets from "./useCanonMarkets";
 import { MarketTeaser, TrendTeaser } from "./MarketTeaser";
 import { listedMarketsView, missingMarketTiles, withoutWebMarket } from "../../utils/marketList.js";
@@ -298,13 +298,16 @@ export function ExploreOverviewSection({ meta, filters, brand, brandName = "" })
             <section className="space-y-3" aria-labelledby="ex-markets">
               <SectionHead title="Market by market" note={cardScope("overview", "markets", ctx)} id="ex-markets" />
               <CsvExport table={overviewMarkets(d)} scope={cardScope("overview", "markets", ctx)} />
-              <div className={box}>
-                <MarketMap
-                  markets={d.markets}
-                  picked={filters.market}
-                  hrefFor={(k) => `/explore/when${writeFilters({ ...filters, market: k }, meta)}`}
-                />
-              </div>
+              {/* MarketMap draws nothing under 2 plotted markets (web push is one): no empty box then */}
+              {(d.markets || []).filter((m) => Number.isFinite(m.offer) && Number.isFinite(m.emoji)).length >= 2 && (
+                <div className={box}>
+                  <MarketMap
+                    markets={d.markets}
+                    picked={filters.market}
+                    hrefFor={(k) => `/explore/when${writeFilters({ ...filters, market: k }, meta)}`}
+                  />
+                </div>
+              )}
               <p className="text-sm text-slate-600">Each line: pushes per app, full weeks, against the market&apos;s usual week (dashed).</p>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {markets.map((m) => {
@@ -486,7 +489,7 @@ export function ExploreWhenSection({ meta, filters, brand, brandName = "" }) {
                 <CsvExport table={whenTiles(L, { Y, BF, brandName })} scope={cardScope("when", "tiles", ctx)} />
                 <div className="grid grid-cols-2 gap-3">
                   <Tile label="Pushes per app per day" value={rate(L.cadence)}
-                    foot={<Foot base={Y?.cadence != null ? `median app · a year ago ${rate(Y.cadence)}` : "median app"} extra={mine("per_day", rate)} />} />
+                    foot={<Foot base={Y?.cadence != null ? `median app · a year ago ${rate(Y.cadence)}` : "median app"} extra={RUN8_WEB ? null : mine("per_day", rate)} />} />
                   <Tile label="Typical length" value={L.chars == null ? "–" : `${L.chars} chars`}
                     foot={<Foot base={Y?.chars != null ? `a year ago ${Y.chars}` : "median app"} extra={mine("chars", (v) => `${v} chars`)} />} />
                   <Tile

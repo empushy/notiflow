@@ -123,60 +123,8 @@
           "index": 135
         }
       ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Entertainment",
-              "share": 0.36
-            },
-            {
-              "label": "Drama",
-              "share": 0.12
-            },
-            {
-              "label": "Content Update",
-              "share": 0.12
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Promotion",
-              "share": 0.09
-            },
-            {
-              "label": "Reward-based",
-              "share": 0.07
-            },
-            {
-              "label": "Engagement",
-              "share": 0.05
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Curiosity",
-          "points": 25
-        },
-        {
-          "label": "Intrigue",
-          "points": 15
-        },
-        {
-          "label": "Reward-based",
-          "points": 10
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "December 2026",
       "pushes": [
         {
@@ -339,60 +287,8 @@
           "index": 183
         }
       ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Content Update",
-              "share": 0.45
-            },
-            {
-              "label": "Entertainment",
-              "share": 0.25
-            },
-            {
-              "label": "Personal Reminder",
-              "share": 0.15
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Action-based",
-              "share": 0.23
-            },
-            {
-              "label": "Reminder",
-              "share": 0.15
-            },
-            {
-              "label": "Engagement",
-              "share": 0.12
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Call to Action",
-          "points": 30
-        },
-        {
-          "label": "Reward-based",
-          "points": 15
-        },
-        {
-          "label": "Curiosity",
-          "points": 15
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "January 2025",
       "pushes": [
         {

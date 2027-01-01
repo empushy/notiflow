@@ -217,60 +217,8 @@
           "index": 61
         }
       ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Event",
-              "share": 0.41
-            },
-            {
-              "label": "Time",
-              "share": 0.12
-            },
-            {
-              "label": "Holiday",
-              "share": 0.06
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Event Reminder",
-              "share": 0.39
-            },
-            {
-              "label": "Time-based",
-              "share": 0.12
-            },
-            {
-              "label": "Location",
-              "share": 0.08
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Invitation",
-          "points": 30
-        },
-        {
-          "label": "Excitement",
-          "points": 15
-        },
-        {
-          "label": "Curiosity",
-          "points": 15
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "February 2025",
       "pushes": [
         {
@@ -430,56 +378,8 @@
           "index": 333
         }
       ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Time",
-              "share": 0.33
-            },
-            {
-              "label": "Event",
-              "share": 0.22
-            },
-            {
-              "label": "Activity",
-              "share": 0.11
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Time-based",
-              "share": 0.33
-            },
-            {
-              "label": "Limited Timeframe",
-              "share": 0.11
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Urgency",
-          "points": 55
-        },
-        {
-          "label": "Invitation",
-          "points": 20
-        },
-        {
-          "label": "Encouragement",
-          "points": 10
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "February 2025",
       "pushes": [
         {

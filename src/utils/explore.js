@@ -3,7 +3,7 @@
 import { getCache } from "./getCache.js";
 import { countryLabel } from "./countries.js";
 import { PUSH_CHANNELS, WEB_MARKET, channelLabel, marketFor } from "./channels.js";
-import { MARKET_PICKERS } from "../flags.js";
+import { MARKET_PICKERS, RUN8_WEB, WEBPUSH_CHANNEL } from "../flags.js";
 import { WEB_MARKET_KEY, marketEntry, marketName, resolveMarketKey, sameMarket } from "./marketList.js";
 
 // Labels for every look-back the builder may publish; the bar lists only the windows meta has.
@@ -214,7 +214,8 @@ export function toPicker(brands, meta) {
 }
 
 // Metrics shared by the brand strip and Compare: [key, label, format, kind]. kind "share" draws a meter.
-export const BRAND_METRICS = [
+// Persona run 8 R8-3 (RUN8_WEB): no per-brand pushes-a-day figure (a volume); ALL_BRAND_METRICS keeps the run 7 list.
+export const ALL_BRAND_METRICS = [
   ["per_day", "Pushes per day", (v) => (v == null ? "–" : v.toFixed(1)), "rate"],
   ["emoji", "Pushes with an emoji", (v) => pct(v), "share"],
   ["offer", "Name a price, % off or code", (v) => pct(v), "share"],
@@ -225,6 +226,21 @@ export const BRAND_METRICS = [
   ["quiet_share", "Late-night share (23:00 to 06:59)", (v) => pct(v), "share"],
   ["chars", "Typical length", (v) => (v == null ? "–" : `${v} chars`), "rate"],
 ];
+export const VOLUME_KEYS = ["per_day"];
+export function brandMetrics(run8 = RUN8_WEB) {
+  return run8 ? ALL_BRAND_METRICS.filter(([k]) => !VOLUME_KEYS.includes(k)) : ALL_BRAND_METRICS;
+}
+export const BRAND_METRICS = brandMetrics();
+
+// Run 8 R8-3/R8-4: rankings never rank brands by how much they send (licence v1.1), and an offer note from an older
+// build that says "matching the wording" names the model instead. The API drops these too; the page checks again.
+export const OFFER_MODEL_NOTE = "share of pushes NotiFlow's offer model reads as naming a price, % off or code (model label)";
+export function outwardRankingDefs(defs, run8 = RUN8_WEB) {
+  if (!run8) return defs || [];
+  return (defs || [])
+    .filter((d) => d && !VOLUME_KEYS.includes(d.unit) && !VOLUME_KEYS.includes(d.key))
+    .map((d) => (/matching the wording/i.test(String(d.note || "")) ? { ...d, note: OFFER_MODEL_NOTE, source: "model" } : d));
+}
 
 // The agreed ranking caps (decision 47): free and signed-out top 3, Watchlist top 10 (thin markets 5 or 3, set by the
 // API's shown_top). The API already caps; the page caps again so a server slip can never show a longer ranking.
@@ -393,15 +409,21 @@ export function isDefaultFilters(f, meta) {
   return !!f && f.market === d.market && f.window === d.window && f.compare === d.compare && !f.brand;
 }
 
+// Web push as a channel (2026-12-31, VITE_FEATURE_WEBPUSH_CHANNEL, "0" = off): the Web push channel is open signed
+// out at the default window, like All push (the API serves /web/explore/*?channel=web publicly). Off, it needs an
+// account as before.
+export const webLocked = (f, webChannel = WEBPUSH_CHANNEL) => f?.channel === "web" && !webChannel;
+
 // Signed out: only all markets, the default window and no brand (web push is a market, so the Web push channel needs
 // an account too, as before). needsAccount says a URL asks for more.
 export function needsAccount(f, meta) {
   const d = defaultFilters(meta);
-  return !!f && (f.market !== "all" || f.window !== d.window || !!f.brand || f.channel === "web");
+  const webOpen = f?.channel === "web" && !webLocked(f) && f.market === WEB_MARKET;
+  return !!f && ((f.market !== "all" && !webOpen) || f.window !== d.window || !!f.brand || webLocked(f));
 }
 export function openFilters(f, meta) {
   const d = defaultFilters(meta);
-  return { ...f, channel: f?.channel === "web" ? "all" : f?.channel || "all", market: "all", window: d.window, brand: "" };
+  return { ...f, channel: webLocked(f) ? "all" : f?.channel || "all", market: "all", window: d.window, brand: "" };
 }
 
 // R9 (audit 2026-12-29): signed out, a sector link (/explore/when?sector=retail) keeps its sector. Only the window,
@@ -411,10 +433,10 @@ export function openFilters(f, meta) {
 export function signedOutView(asked, meta) {
   if (!asked) return { filters: asked, locked: false };
   const d = defaultFilters(meta);
-  const locked = asked.window !== d.window || !!asked.brand || asked.channel === "web";
+  const locked = asked.window !== d.window || !!asked.brand || webLocked(asked);
   if (!locked) return { filters: asked, locked: false };
   const open = openFilters(asked, meta);
-  return { filters: { ...open, market: asked.channel === "web" ? "all" : asked.market }, locked: true };
+  return { filters: { ...open, market: webLocked(asked) ? "all" : asked.market }, locked: true };
 }
 
 // What a sector link (asked = askedSector(search)) may show before any figures load:

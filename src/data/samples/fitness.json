@@ -125,60 +125,8 @@
           "index": 103
         }
       ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Activity",
-              "share": 0.28
-            },
-            {
-              "label": "Personal Reminder",
-              "share": 0.21
-            },
-            {
-              "label": "Time",
-              "share": 0.07
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Reminder",
-              "share": 0.41
-            },
-            {
-              "label": "Reward-based",
-              "share": 0.21
-            },
-            {
-              "label": "Engagement",
-              "share": 0.17
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Encouragement",
-          "points": 30
-        },
-        {
-          "label": "Reward-based",
-          "points": 20
-        },
-        {
-          "label": "Reminder",
-          "points": 15
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "January 2025",
       "pushes": [
         {
@@ -330,36 +278,8 @@
           "index": 103
         }
       ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Activity",
-              "share": 0.72
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Daily Summary",
-              "share": 0.28
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Motivation",
-          "points": 70
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "January 2025",
       "pushes": [
         {
@@ -495,52 +415,8 @@
           "index": 0
         }
       ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Event",
-              "share": 0.29
-            },
-            {
-              "label": "Health",
-              "share": 0.29
-            },
-            {
-              "label": "Activity",
-              "share": 0.14
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Reminder",
-              "share": 0.29
-            },
-            {
-              "label": "Informative",
-              "share": 0.14
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Encouragement",
-          "points": 55
-        },
-        {
-          "label": "Motivation",
-          "points": 45
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "May 2022",
       "pushes": [
         {

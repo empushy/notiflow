@@ -9,6 +9,9 @@
 //   stands and says so in one line). Without that route the page falls back to /web/notification-text.
 // - Boards (gap 10): "+ Save" on each card and "Your boards" in the rail, stored per signed-in user
 //   (/web/redesign/boards). Hidden when the API's boards flag is off.
+// - Web push as a channel (WEBPUSH_CHANNEL): App push / Web push / Email chips with or without a search; web push
+//   cards wear a browser frame (app push: lock screen). Latest web push: /web/webpush/latest?industry=. A thin
+//   industry says "Web push: being added"; a web push search can widen to every industry.
 // Not built: a per-push tone label (the tagger returns offer and trigger only; the other engineer's scope).
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -18,7 +21,8 @@ import Shell, { useIndustry } from "../Shell.jsx";
 import { Card, Label, LoadError, Locked, PushCard, Skeleton, useGet, useTags } from "../ui.jsx";
 import { tagRows } from "../lib.js";
 import { cleanPushes } from "../../utils/starred";
-import { API_URL, RUN7_WEB, STRONGYES_WEB } from "../../flags.js";
+import { API_URL, GAPS_WEB, RUN7_WEB, STRONGYES_WEB, WEBPUSH_CHANNEL } from "../../flags.js";
+import { BEING_ADDED, mergeLatest } from "../webpush.js";
 import { CountryNote, CountrySelect, useCountry } from "../syui.jsx";
 import { TZ_LABEL, hourLocal, withCountry } from "../strongyes.js";
 import { btn } from "../../components/ui/tokens";
@@ -123,6 +127,8 @@ function useBoards() {
     save: (id, n) => call(`/${id}/items`, "POST", { item: { id: n.id, brand: n.brand, text: n.text || n.subject, posted: n.posted, channel: n.channel || "mobile", icon: n.icon } }),
     remove: (id, itemId) => call(`/${id}/items/${encodeURIComponent(itemId)}`, "DELETE"),
     drop: (id) => call(`/${id}`, "DELETE"),
+    // run 7 gaps: PATCH /web/redesign/boards/<id> {name} (api strong-yes contract 4, live since 3d8d485)
+    rename: (id, name) => call(`/${id}`, "PATCH", { name }),
   };
 }
 
@@ -192,8 +198,53 @@ function BoardsRail({ boards, active, onOpen }) {
   );
 }
 
-// Run 7 bug 35: boards had no remove, rename or delete. Delete is here (DELETE /web/redesign/boards/<id>); rename
-// waits for PATCH /web/redesign/boards/<id> {name} (contract) and is offered only when the API answers it.
+// Run 7 bug 35: boards had no remove, rename or delete. Delete is DELETE /web/redesign/boards/<id>; rename (GAPS_WEB)
+// is PATCH /web/redesign/boards/<id> {name}. A 404/405 from an older API hides rename and says so once.
+export const BOARD_NAME_MAX = 60;
+export function boardNameOk(name, current) {
+  const t = String(name || "").replace(/\s+/g, " ").trim();
+  return t.length > 0 && t.length <= BOARD_NAME_MAX && t !== current ? t : "";
+}
+
+function BoardRename({ boards, b }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(b.name);
+  const [err, setErr] = useState("");
+  const [gone, setGone] = useState(false);
+  if (gone) return null;
+  const submit = async (e) => {
+    e.preventDefault();
+    const t = boardNameOk(name, b.name);
+    if (!t) { setEditing(false); setName(b.name); return; }
+    try {
+      await boards.rename(b.id, t);
+      setEditing(false);
+      setErr("");
+    } catch (x) {
+      if (x?.status === 404 || x?.status === 405) { setGone(true); return; }
+      setErr("Couldn\u2019t rename this board. Please try again.");
+    }
+  };
+  if (!editing)
+    return (
+      <button type="button" onClick={() => { setName(b.name); setEditing(true); }} className="min-h-[44px] font-semibold text-slate-800 underline-offset-2 hover:underline">
+        Rename this board
+      </button>
+    );
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <label className="min-w-[10rem] flex-1">
+        <span className="sr-only">Board name</span>
+        <input value={name} maxLength={BOARD_NAME_MAX} autoFocus onChange={(e) => setName(e.target.value)}
+          className="min-h-[44px] w-full rounded-lg border-slate-300 text-base focus:border-pink-700 focus:ring-pink-700" />
+      </label>
+      <button type="submit" className="min-h-[44px] rounded-lg bg-slate-900 px-3 font-semibold text-white">Save</button>
+      <button type="button" onClick={() => { setEditing(false); setName(b.name); setErr(""); }} className="min-h-[44px] rounded-lg px-3 font-semibold text-slate-700">Cancel</button>
+      {err ? <p role="alert" className="w-full text-red-800">{err}</p> : null}
+    </form>
+  );
+}
+
 function BoardTools({ boards, id, onGone }) {
   const [ask, setAsk] = useState(false);
   const [err, setErr] = useState("");
@@ -216,7 +267,10 @@ function BoardTools({ boards, id, onGone }) {
           <button type="button" onClick={() => setAsk(false)} className="min-h-[44px] rounded-lg px-3 font-semibold text-slate-700">Keep</button>
         </div>
       ) : (
-        <button type="button" onClick={() => setAsk(true)} className="min-h-[44px] font-semibold text-red-800 underline-offset-2 hover:underline">Delete this board</button>
+        <div className="flex flex-wrap items-center gap-x-4">
+          {GAPS_WEB ? <BoardRename key={b.id} boards={boards} b={b} /> : null}
+          <button type="button" onClick={() => setAsk(true)} className="min-h-[44px] font-semibold text-red-800 underline-offset-2 hover:underline">Delete this board</button>
+        </div>
       )}
       {err ? <p role="alert" className="mt-1 text-red-800">{err}</p> : null}
     </div>
@@ -260,11 +314,19 @@ export default function Notifications() {
   const country = useCountry();
   const cc = country.cc;
   const latest = useGet(!q ? withCountry(`/web/recent-notifications?limit=10&market=${industry.key}`, cc) : "", { skip: !!q || !industry.key });
-  const search = useSearch(q, type, industry.key, cc);
+  const wantWeb = WEBPUSH_CHANNEL && !q && !!industry.key && (type === "" || type === "web push");
+  const webLatest = useGet(wantWeb ? withCountry(`/web/webpush/latest?limit=12&industry=${industry.key}`, cc) : "", { skip: !wantWeb });
+  const [allInd, setAllInd] = useState(false);
+  React.useEffect(() => setAllInd(false), [q, type, industry.key]);
+  const search = useSearch(q, type, allInd ? "all" : industry.key, cc);
   const boards = useBoards();
   const [board, setBoard] = useState("");
   const openBoard = boards.boards.find((b) => b.id === board);
-  const base = openBoard ? openBoard.items : q ? search.rows || [] : latest.data?.market === industry.key ? cleanPushes(latest.data.notifications || []) : [];
+  const appLatest = latest.data?.market === industry.key ? cleanPushes(latest.data.notifications || []) : [];
+  const webRows = webLatest.data?.industry === industry.key ? cleanPushes(webLatest.data.results || []) : [];
+  const latestRows = !WEBPUSH_CHANNEL ? appLatest : type === "web push" ? webRows : type === "mobile push" ? appLatest : type === "email" ? [] : mergeLatest(appLatest, webRows);
+  const webThin = WEBPUSH_CHANNEL && !q && !openBoard && wantWeb && webLatest.data && !webRows.length;
+  const base = openBoard ? openBoard.items : q ? search.rows || [] : latestRows;
   const tags = useTags(base.filter((n) => n.channel !== "email"), 12);
   const shown = useMemo(
     () =>
@@ -280,7 +342,7 @@ export default function Notifications() {
       }),
     [base, time, offer, tags],
   );
-  const active = [openBoard && `Board: ${openBoard.name}`, q && search.scoped && industry.label, type && ({ "web push": "Web push", "mobile push": "Mobile push", email: "Email" }[type]), offer && (offer === "yes" ? "With an offer" : "No offer"), time && TIMES.find((t) => t.key === time)?.label].filter(Boolean);
+  const active = [openBoard && `Board: ${openBoard.name}`, q && search.scoped && (allInd ? "All industries" : industry.label), type && ({ "web push": "Web push", "mobile push": WEBPUSH_CHANNEL ? "App push" : "Mobile push", email: "Email" }[type]), offer && (offer === "yes" ? "With an offer" : "No offer"), time && TIMES.find((t) => t.key === time)?.label].filter(Boolean);
   const clear = () => {
     setType("");
     setOffer("");
@@ -293,7 +355,7 @@ export default function Notifications() {
     else next.delete("q");
     setParams(next);
   };
-  const loading = q ? search.loading : latest.loading;
+  const loading = q ? search.loading : WEBPUSH_CHANNEL && type === "web push" ? webLatest.loading : latest.loading;
 
   return (
     <Shell
@@ -315,11 +377,11 @@ export default function Notifications() {
               </div>
             </fieldset>
           ) : null}
-          {q ? (
+          {q || WEBPUSH_CHANNEL ? (
             <fieldset>
               <legend className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-500">Channel</legend>
               <div className="flex flex-wrap gap-1.5">
-                <Toggle on={type === "mobile push"} onClick={() => setType(type === "mobile push" ? "" : "mobile push")}>Mobile push</Toggle>
+                <Toggle on={type === "mobile push"} onClick={() => setType(type === "mobile push" ? "" : "mobile push")}>{WEBPUSH_CHANNEL ? "App push" : "Mobile push"}</Toggle>
                 <Toggle on={type === "web push"} onClick={() => setType(type === "web push" ? "" : "web push")}>Web push</Toggle>
                 <Toggle on={type === "email"} onClick={() => setType(type === "email" ? "" : "email")}>Email</Toggle>
               </div>
@@ -359,6 +421,12 @@ export default function Notifications() {
           {q && search.email?.held && (type === "email" || !type) ? (
             <p className="mb-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700">{search.email.line}</p>
           ) : null}
+          {WEBPUSH_CHANNEL && !q && type === "email" ? (
+            <p className="mb-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700">Email is shown as figures (timing, offers, words), never message by message. <Link to={`/explore/email?sector=${industry.key}`} className={btn.link}>Open Promotions</Link></p>
+          ) : null}
+          {webThin ? (
+            <p className="mb-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700">{BEING_ADDED} for {industry.label ? industry.label.toLowerCase() : "this industry"}. Web push sites join an industry once our model has placed them.</p>
+          ) : null}
           {q && !isAuthenticated ? (
             <Locked title="Search every notification" text="Sign in free to search the words and emoji brands used in the last 90 days." />
           ) : RUN7_WEB && !openBoard && (q ? search.error : latest.error) ? (
@@ -376,6 +444,9 @@ export default function Notifications() {
             <Card>
               <p className="text-slate-800">{q ? `Nothing matches \u201c${q}\u201d with these filters.` : "Nothing new matches these filters right now."}</p>
               <button type="button" onClick={clear} className={`${btn.cta} mt-1`}>Clear filters</button>
+              {WEBPUSH_CHANNEL && q && type === "web push" && !allInd ? (
+                <p className="mt-2 text-sm text-slate-600">{BEING_ADDED} for some industries. <button type="button" onClick={() => setAllInd(true)} className={btn.link}>Search web push in every industry</button></p>
+              ) : null}
               {q ? <p className="mt-2 text-sm text-slate-600">Looking for a brand? <Link to={`/brands?q=${encodeURIComponent(q)}`} className={btn.link}>Find it in Brands</Link></p> : null}
             </Card>
           )}

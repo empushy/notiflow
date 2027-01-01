@@ -12,20 +12,26 @@
 // - Signed in with followed brands (api BRAND_PROFILE_ENABLED): each row's busiest time from /web/brand-profile, a
 //   "Your brands in one line" card (deterministic summary, Inferred) with a before/after pair (/web/brand-profile/pair),
 //   and "Latest from your brands" (/web/brand-profile/pushes: any tracked brand, not only the first three stars).
+// - Channel picker (WEBPUSH_CHANNEL): App push (default) / Web push / Email (opens Promotions). Web push shows the
+//   industry's web push shares (/web/webpush/industry/<key>) and newest web pushes in browser frames
+//   (/web/webpush/latest); blocks without web push figures yet say "Web push: being added".
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useIndustryData, useTags } from "../ui.jsx";
 import { BeforeAfter } from "../brandViz.jsx";
-import { dayName, daysUntil, findingsBeside, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
-import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
-import { CountryNote, CountrySelect, InfoTip, useClients, useCountry, useTier } from "../syui.jsx";
+import { dayName, daysUntil, findingsBeside, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
+import { GAPS_WEB, RUN7_WEB, RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { QUIET_ROW_LINE, brandRowBlank } from "../run8.js";
+import { CountryNote, CountrySelect, InfoTip, useBrandName, useClients, useCountry, useTier } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
 import { useStarred } from "../../components/watch/useStarred";
 import { brandSlug } from "../../nav.js";
 import { btn } from "../../components/ui/tokens";
+import { BeingAdded, ChannelPicker, WebFigures, WebLatest } from "../WebPush.jsx";
+import { channelOf } from "../webpush.js";
 
 function Kpi({ label, value, delta, deltaTone = "text-slate-600", spark, note, tip }) {
   return (
@@ -49,15 +55,16 @@ const toneOf = (n) => (n > 0 ? (STRONGYES_WEB ? "text-green-800" : "text-green-7
 // "Your brands in one line": the first followed brand with a summary, its sentence and a before/after pair.
 function BrandSummary({ names }) {
   const key = brandSlug(names[0] || "");
+  const shown = useBrandName(names[0] || "");     // run 7 gaps: a client's key reads as the brand's name
   const prof = useGet(key ? `/web/brand-profile?brand=${encodeURIComponent(key)}` : "", { auth: true, skip: !key });
   const pairQ = useGet(prof.data?.has_pairs ? `/web/brand-profile/pair?brand=${encodeURIComponent(key)}` : "", { auth: true, skip: !prof.data?.has_pairs });
   const s = prof.data?.summary;
   if (prof.loading) return <Skeleton h={120} />;
-  if (!s) return <p className="mt-3 text-[15px] text-slate-700">A one-line summary of {names[0]} appears once it has sent enough in the last 8 weeks. <Link to={`/brands/${key}`} className={btn.link}>Open {names[0]}</Link></p>;
+  if (!s) return <p className="mt-3 text-[15px] text-slate-700">A one-line summary of {GAPS_WEB ? shown : names[0]} appears once it has sent enough in the last 8 weeks. <Link to={`/brands/${key}`} className={btn.link}>Open {GAPS_WEB ? shown : names[0]}</Link></p>;
   return (
     <div className="mt-3">
       <p className="text-[15px] font-semibold text-slate-950">
-        <Link to={`/brands/${key}`} className="hover:text-pink-700">{prof.data.brand?.name || names[0]}</Link>: {s.text}
+        <Link to={`/brands/${key}`} className="hover:text-pink-700">{prof.data.brand?.name || (GAPS_WEB ? shown : names[0])}</Link>: {s.text}
       </p>
       {pairQ.data?.pair ? <div className="mt-3"><BeforeAfter pair={pairQ.data.pair} /></div> : null}
     </div>
@@ -69,7 +76,7 @@ function BrandSummary({ names }) {
 function yoyLines(K) {
   if (!K?.window || !K?.year_ago) return [];
   return [["offer", "Pushes with an offer"], ["emoji", "Pushes with an emoji"], ["overnight", "Sent overnight"]]
-    .map(([k, label]) => ({ label, value: pct(K.window[k]), delta: yearAgoText(K.window[k], K.year_ago, k, { quiet: true }) }))
+    .map(([k, label]) => ({ label, value: pct(K.window[k]), delta: yearAgoText(K.window[k], K.year_ago, k, { quiet: true, basis: GAPS_WEB }) }))
     .filter((l) => l.delta && l.value !== "\u2013");
 }
 
@@ -143,12 +150,31 @@ function BrandRow({ name, families }) {
   const prof = useGet(`/web/brand-profile?brand=${encodeURIComponent(key)}`, { auth: true });
   const F = fig.data?.figures || {};
   const busy = prof.data?.timing?.busiest;
+  const label = useBrandName(name);
+  const shown = GAPS_WEB ? fig.data?.brand?.name || prof.data?.brand?.name || label : name;
+  // run 8 (R8-6): a quiet brand (no figures in the last 8 weeks) gets one plain line, never "– – – –"
+  const quiet = RUN8_WEB && !pace.loading && !fig.loading && !prof.loading && brandRowBlank({ figures: F, change, busy });
+  if (quiet)
+    return (
+      <tr className="border-t border-slate-100" data-quiet-brand>
+        <th scope="row" className="py-2.5 pr-3 text-left font-medium">
+          <Link to={`/brands/${key}`} className="inline-flex items-center gap-2 hover:text-pink-700">
+            <BrandMark src={fig.data?.brand?.icon} name={shown} size={28} />
+            <span className="truncate">{shown}</span>
+          </Link>
+        </th>
+        <td colSpan={TONE_HELD ? 5 : 6} className="py-2.5 text-[13px] text-slate-700">
+          {QUIET_ROW_LINE}{" "}
+          <Link to={`/brands/${key}`} className={btn.link}>See its latest pushes</Link>
+        </td>
+      </tr>
+    );
   return (
     <tr className="border-t border-slate-100">
       <th scope="row" className="py-2.5 pr-3 text-left font-medium">
         <Link to={`/brands/${key}`} className="inline-flex items-center gap-2 hover:text-pink-700">
-          <BrandMark src={fig.data?.brand?.icon} name={name} size={28} />
-          <span className="truncate">{name}</span>
+          <BrandMark src={fig.data?.brand?.icon} name={shown} size={28} />
+          <span className="truncate">{shown}</span>
         </Link>
       </th>
       <td className="py-2.5 pr-3"><Spark values={weeks.map((w) => (Number.isFinite(w.pct) ? 100 + w.pct : null))} w={90} h={24} area={false} /></td>
@@ -312,13 +338,22 @@ export default function Dashboard() {
   const ind = useIndustryData(k);
   // one window for the tiles and the summary finding beside them (live bug 31 Dec: 34% tile next to a 38% finding)
   const K = sameWindowKpis(ind.data?.kpis, market, dataTo);
+  const [params, setParams] = useSearchParams();
+  const channel = WEBPUSH_CHANNEL ? channelOf(params.get("channel")) : "mobile";
+  const web = channel === "web";
+  const setChannel = (c) => {
+    const next = new URLSearchParams(params);
+    if (c === "mobile") next.delete("channel");
+    else next.set("channel", c);
+    setParams(next, { replace: true });
+  };
 
   return (
     <Shell
       title="Dashboard"
-      subtitle={STRONGYES_WEB ? `${label} · mobile push · last 8 weeks${dataTo ? ` to ${shortDate(dataTo)}` : ""} · ${TZ_LABEL}` : `${label} · last 8 weeks${dataTo ? ` · data to ${shortDate(dataTo)}` : ""}`}
+      subtitle={STRONGYES_WEB ? `${label} · ${WEBPUSH_CHANNEL ? (web ? "web push" : "app push") : "mobile push"} · last 8 weeks${dataTo ? ` to ${shortDate(dataTo)}` : ""} · ${TZ_LABEL}` : `${label} · last 8 weeks${dataTo ? ` · data to ${shortDate(dataTo)}` : ""}`}
       industry={industry}
-      filters={STRONGYES_WEB ? <CountrySelect country={country} /> : <><FilterPill>Last 8 weeks</FilterPill><FilterPill>Mobile push</FilterPill></>}
+      filters={STRONGYES_WEB ? <>{WEBPUSH_CHANNEL ? <ChannelPicker value={channel} onChange={setChannel} industryKey={k} /> : null}<CountrySelect country={country} /></> : <><FilterPill>Last 8 weeks</FilterPill><FilterPill>Mobile push</FilterPill></>}
       actions={
         STRONGYES_WEB && !isLoading && !isAuthenticated ? (
           <>
@@ -335,28 +370,29 @@ export default function Dashboard() {
           <h2 id="ins" className="text-lg font-semibold text-slate-900">Insights for you</h2>
           <Link to="/insights" className={btn.link}>All insights</Link>
         </div>
-        <Insights overview={overview} market={market} label={label} followed={followed} K={K} />
+        {web ? <BeingAdded what={`for ${label.toLowerCase()}: weekly web push sending against the usual week appears once enough sites in it have history. The shares below are live where the industry has enough sites.`} /> : <Insights overview={overview} market={market} label={label} followed={followed} K={K} />}
       </section>
 
       <section aria-label="Key figures" className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {overview.loading || when.loading || ind.loading ? (
+        {web ? <WebFigures k={k} label={label} Tile={Kpi} /> : overview.loading || when.loading || ind.loading ? (
           [0, 1, 2, 3].map((i) => <Skeleton key={i} h={130} />)
         ) : (
           <>
             <Kpi tip="usual" label="Sending vs usual" value={ch == null ? "\u2013" : signed(ch)} delta={last ? `week of ${shortDate(last.week)}` : ""} deltaTone={toneOf(ch)} spark={weeks.map((w) => w.index)} note="8 weeks, against the usual week" />
-            <Kpi label="Pushes with an offer" value={pct(K?.window?.offer ?? market?.offer)} delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer", { quiet: STRONGYES_WEB }) : overview.data?.tiles?.offer?.year_ago != null ? ptsDelta(overview.data.tiles.offer.value, overview.data.tiles.offer.year_ago) : ""} spark={K ? weekSeries(K.weeks, "offer") : null} note={STRONGYES_WEB ? "Average brand, 8 weeks" : "Price, % off or code, average brand, 8 weeks"} tip={STRONGYES_WEB ? "pts" : undefined} />
-            <Kpi label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight", { quiet: STRONGYES_WEB }) : ya?.quiet_share != null ? ptsDelta(live?.quiet_share, ya.quiet_share) : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} note={STRONGYES_WEB ? "23:00 to 06:59 UK & Irish time, 8 weeks" : "23:00 to 06:59, 8 weeks"} tip={STRONGYES_WEB ? "overnight" : undefined} />
-            <Kpi label="Pushes with an emoji" value={pct(K?.window?.emoji ?? market?.emoji)} delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji", { quiet: STRONGYES_WEB }) : overview.data?.tiles?.emoji?.year_ago != null ? ptsDelta(overview.data.tiles.emoji.value, overview.data.tiles.emoji.year_ago) : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} note="Average brand, 8 weeks" />
+            <Kpi label="Pushes with an offer" value={pct(K?.window?.offer ?? market?.offer)} delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : overview.data?.tiles?.offer?.year_ago != null ? ptsDelta(overview.data.tiles.offer.value, overview.data.tiles.offer.year_ago) : ""} spark={K ? weekSeries(K.weeks, "offer") : null} note={STRONGYES_WEB ? "Average brand, 8 weeks" : "Price, % off or code, average brand, 8 weeks"} tip={STRONGYES_WEB ? "pts" : undefined} />
+            <Kpi label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : ya?.quiet_share != null ? ptsDelta(live?.quiet_share, ya.quiet_share) : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} note={STRONGYES_WEB ? "23:00 to 06:59 UK & Irish time, 8 weeks" : "23:00 to 06:59, 8 weeks"} tip={STRONGYES_WEB ? "overnight" : undefined} />
+            <Kpi label="Pushes with an emoji" value={pct(K?.window?.emoji ?? market?.emoji)} delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : overview.data?.tiles?.emoji?.year_ago != null ? ptsDelta(overview.data.tiles.emoji.value, overview.data.tiles.emoji.year_ago) : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} note="Average brand, 8 weeks" />
           </>
         )}
       </section>
+      {yoyNote(K?.year_ago, GAPS_WEB) ? <p className="-mt-4 mb-6 text-[13px] text-slate-600">{yoyNote(K.year_ago, GAPS_WEB)}</p> : null}
 
       <div className="mb-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card title={client ? `${client.name}: brands` : "Your brands"} labelledBy="yb" action={client ? <Link to="/clients" className={btn.link}>Edit clients</Link> : <Link to="/brands" className={btn.link}>Find brands</Link>}>
           <YourBrands families={meta.data?.families || []} clientBrands={client ? client.brands : null} />
         </Card>
         <Card title={`When ${label.toLowerCase()} sends`} labelledBy="when" action={<Label kind="Observed" />}>
-          {RUN7_WEB && when.error ? <LoadError r={when} /> : when.loading ? <Skeleton h={170} /> : live?.heat ? (
+          {web ? <BeingAdded what={`for ${label.toLowerCase()}: web push timing by hour and weekday.`} /> : RUN7_WEB && when.error ? <LoadError r={when} /> : when.loading ? <Skeleton h={170} /> : live?.heat ? (
             <>
               <Heatmap heat={live.heat} label={`${label}: share of pushes by hour and weekday`} />
               {live.busiest ? (
@@ -393,10 +429,10 @@ export default function Dashboard() {
 
       <section aria-labelledby="latest">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 id="latest" className="text-lg font-semibold text-slate-900">Latest in {label.toLowerCase()}</h2>
+          <h2 id="latest" className="text-lg font-semibold text-slate-900">Latest in {label.toLowerCase()}{web ? " · web push" : ""}</h2>
           <Link to="/notifications" className={btn.link}>Open in Notifications</Link>
         </div>
-        <Latest industry={industry} cc={cc} />
+        {web ? <WebLatest k={k} label={label} cc={cc} /> : <Latest industry={industry} cc={cc} />}
         <p className="mt-4 text-[12px] text-slate-500">NotiFlow shows what brands send: timing, wording and offers. Figures are shares and changes, never counts.</p>
       </section>
     </Shell>

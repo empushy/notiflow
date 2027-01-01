@@ -152,6 +152,11 @@ export const TAGGER_API_LABELS = on(() => import.meta.env.VITE_FEATURE_TAGGER_AP
 // once the API serves a build (useTrendLive probes it): before that they are hidden and the routes go to /explore.
 export const TRENDING = onByDefault(() => import.meta.env.VITE_FEATURE_TRENDING);
 export const MENTIONS = onByDefault(() => import.meta.env.VITE_FEATURE_MENTIONS);
+// Mentions v3 fine types (CONTRACT-2026-12-30-mentions-v3; Kieran 2026-12-31 "for anything not deployed, deploy it"):
+// the types the API serves as validated (Holiday, Clothing & apparel; groups keyed t3:<type>) show next to the
+// existing types with the Inferred chip, on Explore > Mentions, entity pages and the Trends page. Default ON ("0" =
+// off: the t3 groups are dropped and the pages read as before). Nothing shows until the API serves a v3 build.
+export const MENTIONS_V3 = MENTIONS && onByDefault(() => import.meta.env.VITE_FEATURE_MENTIONS_V3);
 // Pricing table's Custom/agency column (audit 2026-12-29): held until Kieran approves those prices. Off unless "1".
 // 2026-12-29: Kieran approved the Agency / Custom / report prices, so default ON ("0" = off).
 export const PRICING_CUSTOM_PLANS = onByDefault(() => import.meta.env.VITE_FEATURE_PRICING_CUSTOM_PLANS);
@@ -264,6 +269,20 @@ export const STRONGYES_WEB = RUN7_WEB && onByDefault(() => import.meta.env.VITE_
 // Agency tools (Priya): client brand sets with a switcher, and an in-app white-label brief to print or save as PDF.
 // Default ON; shown only to callers the API reports as Agency (GET /web/watchlist/me plan: "agency"). "0" hides them.
 export const AGENCY_UI = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_AGENCY_UI);
+// Web push as a channel, never an industry (REQUEST-2026-12-31-webpush-and-email-countries part 1, Kieran GO 22:58):
+// App push / Web push / Email on the home preview, Dashboard, Notifications (browser frame for web push), Brands,
+// Industries and Trends; "Web push: being added" where a block is too thin. Default ON; "0" = the strong-yes pages.
+export const WEBPUSH_CHANNEL = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_WEBPUSH_CHANNEL);
+// Run 7 gaps (Kieran 31 Dec: "fix the gaps and issues mentioned"): data card rows, /samples index, 44 px targets,
+// pricing copy, brand names on agency chips, board rename, year-ago basis. Default ON; "0" = the strong-yes behaviour.
+export const GAPS_WEB = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_GAPS_WEB);
+// Data licence v1.2 (run 7 gaps, Dr Byrne): rankings line that matches the Rankings page, plus in-app white-label
+// briefs. Its own switch so the legal text can be held alone: VITE_FEATURE_LICENCE_V12=0 keeps v1.1.
+// Persona run 8 fixes (REPLY-2027-01-01-persona-run8): /sample pages show no tone or unvalidated trigger/context labels,
+// no per-brand pushes-a-day figures or volume ranking, offer copy says it is read by a model, a verify-your-email line
+// when a plan waits on email verification, and no "How sure" without figures on Your brands. Default ON; "0" = run 7 gaps.
+export const RUN8_WEB = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_RUN8_WEB);
+export const LICENCE_V12 = GAPS_WEB && on(() => import.meta.env.VITE_FEATURE_LICENCE_V12);   // held OFF until Kieran OKs the v1.2 text ("1" = on)
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -294,6 +313,7 @@ export const DEFAULT_ON = [
   "SAMPLES_RUN3",
   "TRENDING",
   "MENTIONS",
+  "MENTIONS_V3",
   "BRAND_PREVIEW",
   "SIGNED_OUT_PREVIEWS",
   "ARCHIVE_VIEW",
@@ -313,6 +333,9 @@ export const DEFAULT_ON = [
   "CHECKOUT",
   "STRONGYES_WEB",
   "AGENCY_UI",
+  "WEBPUSH_CHANNEL",
+  "GAPS_WEB",
+  "RUN8_WEB",
 ];
 
 export const FLAGS = {
@@ -367,6 +390,7 @@ export const FLAGS = {
   BRAND_API,
   TRENDING,
   MENTIONS,
+  MENTIONS_V3,
   GUIDE,
   API_PRICES,
   EMAIL_ADDING,
@@ -381,4 +405,8 @@ export const FLAGS = {
   CHECKOUT,
   STRONGYES_WEB,
   AGENCY_UI,
+  WEBPUSH_CHANNEL,
+  GAPS_WEB,
+  LICENCE_V12,
+  RUN8_WEB,
 };

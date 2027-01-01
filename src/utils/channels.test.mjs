@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { CHANNELS, CHANNEL_WHY, channelHref, channelMarkets, channelNote, marketFor, readChannel } from "./channels.js";
-import { _resetExploreCache, filterSummary, needsAccount, openFilters, readFilters, searchExploreBrands, topExploreBrands, writeFilters } from "./explore.js";
+import { _resetExploreCache, filterSummary, needsAccount, openFilters, readFilters, searchExploreBrands, topExploreBrands, webLocked, writeFilters } from "./explore.js";
 import { BANNED_WORDS, fetchEmailBrands } from "./emailDash.js";
 
 const MK = [{ key: "retail", label: "Shopping & beauty" }, { key: "news", label: "News & weather" }, { key: "web", label: "Web push (browser)" }];
@@ -39,12 +39,18 @@ test("filters read and write the channel in the URL", () => {
   assert.match(filterSummary("when", { channel: "web", market: "web", window: "8w", compare: true }, META), /^Showing: Web push · last 8 weeks/);
 });
 
-test("signed-out gating is unchanged: web push needs an account, mobile push and all push are open", () => {
+test("signed-out gating: all, mobile and (web push as a channel, 2026-12-31) web push are open", () => {
   const base = { market: "all", window: "8w", compare: true, brand: "" };
   assert.equal(needsAccount({ ...base, channel: "all" }, META), false);
   assert.equal(needsAccount({ ...base, channel: "mobile" }, META), false);
-  assert.equal(needsAccount({ ...base, channel: "web", market: "web" }, META), true);
-  assert.equal(openFilters({ ...base, channel: "web", market: "web" }, META).channel, "all");
+  assert.equal(needsAccount({ ...base, channel: "web", market: "web" }, META), false);
+  assert.equal(openFilters({ ...base, channel: "web", market: "web" }, META).channel, "web");
+  // a look-back or a brand still needs an account on web push
+  assert.equal(needsAccount({ ...base, channel: "web", market: "web", window: "4w" }, META), true);
+  // kill switch (VITE_FEATURE_WEBPUSH_CHANNEL=0): web push needs an account, as before
+  assert.equal(webLocked({ channel: "web" }, false), true);
+  assert.equal(webLocked({ channel: "web" }, true), false);
+  assert.equal(webLocked({ channel: "mobile" }, false), false);
 });
 
 test("the switch keeps the filters that still apply", () => {

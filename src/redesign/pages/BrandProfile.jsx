@@ -17,8 +17,10 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, LoadError, Locked, PushCard, Skeleton, Spark, cardCls, useGet, useTags } from "../ui.jsx";
 import { BeforeAfter, CurveCompare, LevelHeatmap, OffersCalendar, PeerStat } from "../brandViz.jsx";
-import { canonicalSlug, dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord } from "../lib.js";
-import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { canonicalSlug, dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord, YOY_ROUGH_NOTE } from "../lib.js";
+import { GAPS_WEB, RUN7_WEB, RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { figuresEmpty, isThinBrandR8, sureShown } from "../run8.js";
+import { BEING_ASSIGNED } from "../webpush.js";
 import { InfoTip } from "../syui.jsx";
 import NotTracked from "../NotTracked.jsx";
 import { isThinBrand } from "../strongyes.js";
@@ -226,7 +228,7 @@ function SignedInPanels({ slug, name, families, industryLabel, tab = "", setTab 
   const t = P.timing || {};
   const offers = P.offers?.weeks || [];
   const pair = pairQ.data?.pair;
-  if (STRONGYES_WEB && isThinBrand(fig.data?.figures, prof.data)) return <ThinBrand name={name} slug={slug} ind={ind} M={M} />;
+  if (STRONGYES_WEB && (RUN8_WEB ? isThinBrandR8(fig.data?.figures, prof.data) : isThinBrand(fig.data?.figures, prof.data))) return <ThinBrand name={name} slug={slug} ind={ind} M={M} />;
   // with tabs: show only the chosen view (STRONGYES_WEB); without: everything, as before
   const show = (id) => !tab || tab === id;
   const body = (
@@ -298,7 +300,8 @@ function SignedInPanels({ slug, name, families, industryLabel, tab = "", setTab 
             {P.offers.now != null ? (
               <p className="mt-3 text-sm text-slate-700">
                 Last 8 weeks: <b className="text-slate-950">{pct(P.offers.now)}</b> of pushes named a price, % off or code
-                {P.offers.year_ago != null ? <>, against <b className="text-slate-950">{pct(P.offers.year_ago)}</b> in the same weeks a year ago ({ptsDelta(P.offers.now, P.offers.year_ago)})</> : null}.
+                {P.offers.year_ago != null ? <>, against <b className="text-slate-950">{pct(P.offers.year_ago)}</b> in the same weeks a year ago ({ptsDelta(P.offers.now, P.offers.year_ago)}{GAPS_WEB && P.offers.year_ago_basis?.like_for_like === false ? ", a rough guide" : ""})</> : null}.
+                {P.offers.year_ago != null && GAPS_WEB && P.offers.year_ago_basis?.like_for_like === false ? <span className="mt-1 block text-[13px] text-slate-600">{YOY_ROUGH_NOTE}</span> : null}
               </p>
             ) : null}
           </>
@@ -335,9 +338,16 @@ export default function BrandProfile() {
   const signedOut = !isLoading && !isAuthenticated;
   const when = useGet(mk && signedOut ? `/web/explore/when?sector=${mk}` : "", { skip: !mk || !signedOut });
   const name = b?.name || slug;
-  const indLabel = b?.market?.label || "";
-  const sure = sureWord(b?.history);
-  const chans = (b?.channels || []).map((c) => (c.channel === "mobile_push" ? "Mobile" : c.channel === "web_push" ? "Web" : c.label)).join(" · ");
+  const webOnly = WEBPUSH_CHANNEL && (b?.channels || []).length > 0 && (b?.channels || []).every((c) => c.channel === "web_push");
+  // web push is a channel: a site's industry is its assigned one, else "being assigned" (never "Web push")
+  const indLabel = WEBPUSH_CHANNEL && b?.market?.key === "web" ? BEING_ASSIGNED : b?.market?.label || (webOnly ? BEING_ASSIGNED : "");
+  // run 8 (R8-7): no "How sure" word on a page with no figures (signed in: the same brand and profile calls the panels make)
+  const r8In = RUN8_WEB && isAuthenticated;
+  const figH = useGet(r8In ? `/web/explore/brand?brand=${encodeURIComponent(slug)}` : "", { auth: true, skip: !r8In });
+  const profH = useGet(r8In ? `/web/brand-profile?brand=${encodeURIComponent(slug)}` : "", { auth: true, skip: !r8In });
+  const thinH = r8In && Boolean(figH.loading || profH.loading || (figH.data && (figuresEmpty(figH.data.figures) || isThinBrandR8(figH.data.figures, profH.data))));
+  const sure = RUN8_WEB ? sureShown(sureWord(b?.history), { thin: thinH }) : sureWord(b?.history);
+  const chans = (b?.channels || []).map((c) => (c.channel === "mobile_push" ? (WEBPUSH_CHANNEL ? "App push" : "Mobile") : c.channel === "web_push" ? (WEBPUSH_CHANNEL ? "Web push" : "Web") : c.label)).join(" · ");
   const ico = icon.data?.brands?.[0]?.icon;
   const live = when.data?.live;
   // Run 7 (bug 6): an alias (/brands/rte, /brands/thejournal) opens the tracked brand's own page; the API names it.

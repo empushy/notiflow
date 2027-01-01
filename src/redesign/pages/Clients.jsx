@@ -7,7 +7,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell from "../Shell.jsx";
 import { BrandMark, Card, Locked, Skeleton, useGet } from "../ui.jsx";
-import { useClients, useTier } from "../syui.jsx";
+import { useBrandName, useClients, useTier } from "../syui.jsx";
 import { MAX_CLIENTS, MAX_CLIENT_BRANDS, addBrandTo, addClient, removeClient, updateClient } from "../strongyes.js";
 import { WHITE_LABEL_PDF as SAMPLE_BRIEF_PDF } from "../../utils/pricingPlans.js";
 import { btn } from "../../components/ui/tokens";
@@ -39,6 +39,19 @@ function BrandAdder({ onAdd, disabled }) {
   );
 }
 
+// One client brand: its name (run 7 gaps: not the lowercase key), a link to its page and a 44 px remove button.
+function BrandChip({ slug, onRemove }) {
+  const name = useBrandName(slug);
+  return (
+    <li className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-slate-200 bg-white pl-3 text-sm font-semibold text-slate-800">
+      <Link to={`/brands/${slug}`} className="inline-flex min-h-[44px] items-center hover:text-pink-800">{name}</Link>
+      <button type="button" aria-label={`Remove ${name}`} onClick={onRemove} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:text-red-800">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </li>
+  );
+}
+
 function ClientCard({ set, state, save }) {
   const [name, setName] = useState(set.name);
   const [ask, setAsk] = useState(false);
@@ -54,12 +67,7 @@ function ClientCard({ set, state, save }) {
       <p className="mt-4 text-sm font-semibold text-slate-900">Brands <span className="font-normal text-slate-600">(up to {MAX_CLIENT_BRANDS})</span></p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {set.brands.map((b) => (
-          <li key={b} className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-slate-200 bg-white pl-3 text-sm font-semibold text-slate-800">
-            <Link to={`/brands/${b}`} className="hover:text-pink-800">{b.replace(/-/g, " ")}</Link>
-            <button type="button" aria-label={`Remove ${b.replace(/-/g, " ")}`} onClick={() => save(updateClient(state, set.id, { brands: set.brands.filter((x) => x !== b) }))} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:text-red-800">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-            </button>
-          </li>
+          <BrandChip key={b} slug={b} onRemove={() => save(updateClient(state, set.id, { brands: set.brands.filter((x) => x !== b) }))} />
         ))}
         {!set.brands.length ? <li className="text-sm text-slate-600">No brands yet.</li> : null}
       </ul>

@@ -47,9 +47,12 @@ test("signed out, a sector link keeps its sector (no all-market fallback)", () =
   assert.equal(w.filters.market, "retail");
   const b = signedOutView(readFilters("?sector=news&brand=bbc", META), META);
   assert.deepEqual([b.locked, b.filters.market, b.filters.brand], [true, "news", ""]);
-  // web push needs an account: back to all push, no web market under it
+  // web push is a channel open signed out (2026-12-31): no sheet, the web channel stays
   const web = signedOutView(readFilters("?channel=web", META), META);
-  assert.deepEqual([web.locked, web.filters.channel, web.filters.market], [true, "all", "all"]);
+  assert.deepEqual([web.locked, web.filters.channel], [false, "web"]);
+  // web push with a look-back still opens the sheet and keeps the channel
+  const web4 = signedOutView(readFilters("?channel=web&window=2w", META), META);
+  assert.deepEqual([web4.locked, web4.filters.channel, web4.filters.window], [true, "web", "8w"]);
   // the open view stays open
   assert.deepEqual(signedOutView(readFilters("", META), META), { filters: readFilters("", META), locked: false });
 });

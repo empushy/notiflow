@@ -4,6 +4,9 @@
 // ranked by volume. Each row: its industry, tracked since and how sure we are (one /web/coverage/search per query,
 // never per row: that route allows 60 look-ups an hour per address); signed in, also the 8-week sending line and vs usual (/web/explore/pace), busiest hour, offer share and main tone
 // (/web/explore/brand). No match: similar brands we do track (/web/cohort/similar) and a request link.
+// Web push as a channel (WEBPUSH_CHANNEL): a channel filter (App push / Web push / Email; email-only brands come from
+// the coverage search), each row names its channels, and a web push site's industry is its assigned one or
+// "Industry: being assigned", never "Web push".
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -11,7 +14,9 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Skeleton, Spark, useGet } from "../ui.jsx";
 import { hourText, mainTone, pct, statusWord, sureWord } from "../lib.js";
-import { STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { brandRowBlank, sureShown } from "../run8.js";
+import { CHANNELS, CHANNEL_NAME, brandChannels, inChannel, industryText } from "../webpush.js";
 import { CountryNote, CountrySelect, InfoTip, useCountry } from "../syui.jsx";
 import NotTracked from "../NotTracked.jsx";
 import { withCountry } from "../strongyes.js";
@@ -35,14 +40,17 @@ function Row({ b, hit, industries, families, signedIn }) {
   const weeks = (pace.data?.weeks || []).slice(-8);
   const change = Number.isFinite(pace.data?.pace?.pct) ? pace.data.pace.pct : null;
   const F = fig.data?.figures || {};
-  const ind = industries.find((m) => m.key === b.market)?.label || hit?.market?.label || "";
-  const sure = sureWord(hit?.history);
+  const ind = WEBPUSH_CHANNEL ? industryText(b, industries, hit) : industries.find((m) => m.key === b.market)?.label || hit?.market?.label || "";
+  const chans = WEBPUSH_CHANNEL ? brandChannels(b, hit).map((c) => CHANNEL_NAME[c]).join(" \u00b7 ") : "";
+  // run 8 (R8-7): signed in, a row with no figures gets no confidence word
+  const blank = RUN8_WEB && signedIn && !pace.loading && !fig.loading && brandRowBlank({ figures: F, change, busy: Number.isFinite(F.peak_hour) });
+  const sure = RUN8_WEB ? sureShown(sureWord(hit?.history), { thin: blank }) : sureWord(hit?.history);
   return (
     <tr className="border-t border-slate-100 align-middle">
       <th scope="row" className="py-3 pr-3 text-left font-medium">
         <Link to={`/brands/${key}`} className="inline-flex items-center gap-2.5 hover:text-pink-700">
           <BrandMark src={b.icon} name={b.name} size={30} />
-          <span>{b.name}</span>
+          <span>{b.name}{chans ? <span className="block text-[12px] font-normal text-slate-600">{chans}</span> : null}</span>
         </Link>
       </th>
       <td className="py-3 pr-3 text-slate-700">{ind || "\u2013"}</td>
@@ -96,6 +104,7 @@ export default function Brands() {
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(params.get("q") || "");
   const [chip, setChip] = useState(params.get("in") || "all");
+  const [chan, setChan] = useState(params.get("channel") || "all");
   const country = useCountry();
   const dq = useDebounced(q.trim());
   const hits = useGet(dq.length >= 2 ? withCountry(`/web/explore/brands?q=${encodeURIComponent(dq)}`, country.cc) : "", { auth: true, skip: dq.length < 2 });
@@ -107,16 +116,25 @@ export default function Brands() {
     else next.delete("q");
     if (chip !== "all") next.set("in", chip);
     else next.delete("in");
+    if (WEBPUSH_CHANNEL && chan !== "all") next.set("channel", chan);
+    else next.delete("channel");
     if (country.cc) next.set("country", country.cc);
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dq, chip]);
+  }, [dq, chip, chan]);
 
   const followed = useMemo(() => (isAuthenticated ? (starred.brands || []).map((n) => ({ name: n, key: brandSlug(n) })) : []), [isAuthenticated, starred.brands]);
   const rows = useMemo(() => {
-    const list = dq.length >= 2 ? hits.data?.brands || [] : followed;
+    let list = dq.length >= 2 ? hits.data?.brands || [] : followed;
+    if (WEBPUSH_CHANNEL && chan === "email" && dq.length >= 2) {
+      // email senders are on the coverage search (the push typeahead lists push brands only)
+      list = (cov.data?.brands || []).filter((x) => (x.channels || []).some((c) => c.channel === "email"))
+        .map((x) => ({ key: x.key || x.slug, name: x.name, market: x.market?.key || null, channel: "email" }));
+    } else if (WEBPUSH_CHANNEL && chan !== "all") {
+      list = list.filter((b) => inChannel(b, chan, covBy[b.key || brandSlug(b.name)]));
+    }
     return list.filter((b) => chip === "all" || !b.market || b.market === chip).slice().sort((a, b) => a.name.localeCompare(b.name));
-  }, [dq, hits.data, followed, chip]);
+  }, [dq, hits.data, followed, chip, chan, cov.data, covBy]);
   const families = meta.data?.families || [];
 
   return (
@@ -136,6 +154,16 @@ export default function Brands() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter brands, e.g. Zara" className="w-full border-0 bg-transparent p-0 text-base focus:ring-0" autoComplete="off" />
           </label>
         </div>
+        {WEBPUSH_CHANNEL ? (
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Channel">
+            {[{ key: "all", label: CHANNEL_NAME.all }, ...CHANNELS].map((c) => (
+              <button key={c.key} type="button" aria-pressed={chan === c.key} onClick={() => setChan(c.key)}
+                className={`min-h-[44px] rounded-full border px-3 text-sm font-semibold ${chan === c.key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Industry">
           {[{ key: "all", label: "All industries" }, ...industry.list].map((m) => (
             <button

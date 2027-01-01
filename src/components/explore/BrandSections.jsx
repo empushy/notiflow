@@ -10,7 +10,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import BrandCombobox from "../ui/BrandCombobox";
 import { btn } from "../ui/tokens";
 import { API_URL, CSV_EXPORT } from "../../flags.js";
-import { BRAND_METRICS, WINDOW_LABEL, cardScope, compareKeys, downloadRankingsCsv, marketLabel, pct, rankPlace, rankValue, shownRankRows, writeFilters } from "../../utils/explore";
+import { BRAND_METRICS, WINDOW_LABEL, outwardRankingDefs, cardScope, compareKeys, downloadRankingsCsv, marketLabel, pct, rankPlace, rankValue, shownRankRows, writeFilters } from "../../utils/explore";
 import { Caveat, Loadable, SectionHead, channelParam, useExplore } from "./Sections";
 import { Meter, box } from "./parts";
 import ToneMix from "../viz/ToneMix";
@@ -21,7 +21,8 @@ import { useStarred } from "../watch/useStarred";
 import { LoadingState } from "../ui/States";
 import { CSV_TIERS } from "../../utils/pricingPlans.js";
 import { brandMarketLine, possessive } from "../../utils/marketView.js";
-import { MARKET_FALLBACK, TONE_HELD } from "../../flags.js";
+import { GAPS_WEB, MARKET_FALLBACK, RUN8_WEB, TONE_HELD } from "../../flags.js";
+import InferredChip from "./InferredChip";
 
 // One neutral line for a brand with no figure in the window: no threshold, no withheld wording.
 export const QUIET_BRAND = "Pick a brand with more activity in this window.";
@@ -203,8 +204,14 @@ export function ExploreCompareSection({ meta, filters, brands = [], searchBrands
       )}
       <Caveat>
         Each brand is one app, or one site for web push.
-        "Name a price, % off or code" is found by matching the wording. Brands segment and personalise sends, so treat
-        this as directional.
+        {RUN8_WEB ? (
+          <>
+            "Name a price, % off or code" is read by NotiFlow's offer model <InferredChip />.{" "}
+          </>
+        ) : (
+          <>"Name a price, % off or code" is found by matching the wording.{" "}</>
+        )}
+        Brands segment and personalise sends, so treat this as directional.
       </Caveat>
     </div>
   );
@@ -315,8 +322,10 @@ function RankRow({ r, place, def, brands, meta, filters, mine }) {
       {place}
       <BrandIcon src={b.icon} name={b.name} size="h-7 w-7" />
       <Link to={`/explore${writeFilters({ ...filters, brand: r.key, market: filters.market }, meta)}`}
-        className="min-w-0 flex-1 truncate py-3 text-base font-semibold text-slate-900 hover:text-pink-700 hover:underline sm:py-0 sm:text-sm">
-        {b.name || r.key}
+        className={GAPS_WEB
+          ? "flex min-h-[44px] min-w-0 flex-1 items-center text-base font-semibold text-slate-900 hover:text-pink-700 hover:underline sm:text-sm"
+          : "min-w-0 flex-1 truncate py-3 text-base font-semibold text-slate-900 hover:text-pink-700 hover:underline sm:py-0 sm:text-sm"}>
+        {GAPS_WEB ? <span className="truncate">{b.name || r.key}</span> : b.name || r.key}
       </Link>
       <span className="text-sm font-semibold tabular-nums text-slate-900">{rankValue(def.unit, r)}</span>
     </li>
@@ -369,7 +378,7 @@ export function ExploreRankingsSection({ meta, filters }) {
   return (
     <Loadable state={state}>
       {(d) => {
-        const defs = d.definitions || [];
+        const defs = outwardRankingDefs(d.definitions);
         const shown = defs.filter((x) => d.tables?.[x.key]?.rows?.length);
         const general = shown.filter((x) => !x.tone);
         const tone = shown.filter((x) => x.tone);

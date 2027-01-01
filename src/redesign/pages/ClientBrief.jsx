@@ -12,7 +12,9 @@ import { useAuth0 } from "@auth0/auth0-react";
 import usePageMeta from "../../components/layout/usePageMeta";
 import { useGet } from "../ui.jsx";
 import { useClients, useTier } from "../syui.jsx";
-import { TZ_LABEL, isThinBrand, whenLocal } from "../strongyes.js";
+import { TZ_LABEL, isThinBrand, slugLabel, whenLocal } from "../strongyes.js";
+import { GAPS_WEB, RUN8_WEB } from "../../flags.js";
+import { figuresEmpty, isThinBrandR8, sureShown } from "../run8.js";
 import { dayName, hourBand, pct, shortDate, signed, sureWord, tidyJoin } from "../lib.js";
 import { btn } from "../../components/ui/tokens";
 
@@ -29,7 +31,7 @@ function Stat({ label, value, industry }) {
 function BriefBrand({ slug }) {
   const cov = useGet(`/web/coverage/brand?slug=${encodeURIComponent(slug)}`);
   const b = cov.data?.brand;
-  const name = b?.name || slug.replace(/-/g, " ");
+  const name = b?.name || (GAPS_WEB ? slugLabel(slug) : slug.replace(/-/g, " "));
   const fig = useGet(`/web/explore/brand?brand=${encodeURIComponent(slug)}`, { auth: true });
   const prof = useGet(`/web/brand-profile?brand=${encodeURIComponent(slug)}`, { auth: true });
   const pace = useGet(b ? `/web/explore/pace?brand=${encodeURIComponent(name)}` : "", { auth: true, skip: !b });
@@ -38,10 +40,10 @@ function BriefBrand({ slug }) {
   const F = fig.data?.figures || {};
   const M = fig.data?.market?.figures || {};
   const P = prof.data || {};
-  const thin = isThinBrand(F, P);
+  const thin = RUN8_WEB ? isThinBrandR8(F, P) : isThinBrand(F, P);
   const change = Number.isFinite(pace.data?.pace?.pct) ? pace.data.pace.pct : null;
   const busy = P.timing?.busiest;
-  const sure = sureWord(b?.history);
+  const sure = RUN8_WEB ? sureShown(sureWord(b?.history), { thin: thin || figuresEmpty(F) }) : sureWord(b?.history);
   const rows = (pushes.data?.notifications || []).slice(0, 3);
   return (
     <section className="break-inside-avoid border-t border-slate-200 pt-5" aria-label={name}>

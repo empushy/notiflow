@@ -6,7 +6,7 @@ import { Banner, Section, AboutData, Msg, ToolFooter, ToolHero, ToolShell, btnPr
 import { count, directional, loadData, publicNote, useToolData } from "../../utils/tools/toolsCore";
 import { addDays, ics, iso, occurrences, onNow } from "../../utils/tools/calendarCore";
 import SectorSwitch from "../../components/tools/SectorSwitch";
-import { MARKET_PICKERS } from "../../flags.js";
+import { GAPS_WEB, MARKET_PICKERS } from "../../flags.js";
 
 // Sector switch (audit 2026-12-29, C5): this calendar is retail; other markets' moments are Watch > Coming up's
 // sector view (it has no news calendar, so news is left out of this switch).
@@ -139,13 +139,27 @@ function RetailCalendar() {
             const ev = r.ev, d0 = r.occ[0], lead = roundLead(ev), id = `ev-${i}`;
             return (
               <li key={keyOf(r)} className="flex gap-3 items-start py-3.5 border-b border-slate-200 last:border-b-0">
-                <input
-                  type="checkbox"
-                  id={id}
-                  checked={!off.has(keyOf(r))}
-                  onChange={() => toggle(keyOf(r))}
-                  className="flex-none w-[22px] h-[22px] mt-1 rounded text-pink-700 border-slate-500 focus:ring-0"
-                />
+                {GAPS_WEB ? (
+                  // Run 7 gaps: a 24 px box inside a 44 px tap area (the label around it).
+                  <label htmlFor={id} className="flex-none -my-2.5 -ml-2.5 flex h-11 w-11 cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      id={id}
+                      checked={!off.has(keyOf(r))}
+                      onChange={() => toggle(keyOf(r))}
+                      className="h-6 w-6 rounded text-pink-700 border-slate-500 focus:ring-0 cursor-pointer"
+                      style={{ margin: 0 }}
+                    />
+                  </label>
+                ) : (
+                  <input
+                    type="checkbox"
+                    id={id}
+                    checked={!off.has(keyOf(r))}
+                    onChange={() => toggle(keyOf(r))}
+                    className="flex-none w-[22px] h-[22px] mt-1 rounded text-pink-700 border-slate-500 focus:ring-0"
+                  />
+                )}
                 <div>
                   <label htmlFor={id} className="font-extrabold text-lg text-slate-950 cursor-pointer">
                     {ev.name}
@@ -164,7 +178,7 @@ function RetailCalendar() {
             );
           })}
         </ul>
-        <label className="flex gap-2.5 items-center mt-3.5 text-[15px] text-slate-800">
+        <label className={`flex gap-2.5 items-center mt-3.5 text-[15px] text-slate-800 ${GAPS_WEB ? "min-h-[44px] cursor-pointer" : ""}`}>
           <input type="checkbox" checked={withLead} onChange={(e) => setWithLead(e.target.checked)}
             className="w-5 h-5 rounded text-pink-700 border-slate-500 focus:ring-0" />
           Also add a reminder on the day apps typically start pushing

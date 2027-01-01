@@ -123,60 +123,8 @@
           "index": 0
         }
       ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Time",
-              "share": 0.26
-            },
-            {
-              "label": "Activity",
-              "share": 0.21
-            },
-            {
-              "label": "Event",
-              "share": 0.05
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Time-based",
-              "share": 0.68
-            },
-            {
-              "label": "Limited Timeframe",
-              "share": 0.21
-            },
-            {
-              "label": "Promotion",
-              "share": 0.05
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Urgency",
-          "points": 55
-        },
-        {
-          "label": "FOMO",
-          "points": 35
-        },
-        {
-          "label": "Reward-based",
-          "points": 10
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "January 2025",
       "pushes": [
         {
@@ -312,52 +260,8 @@
           "index": 103
         }
       ],
-      "tabs": [
-        {
-          "key": "context",
-          "label": "Context",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Activity",
-              "share": 0.59
-            },
-            {
-              "label": "Time",
-              "share": 0.14
-            }
-          ]
-        },
-        {
-          "key": "triggers",
-          "label": "Behavioral triggers",
-          "at_least": false,
-          "items": [
-            {
-              "label": "Engagement",
-              "share": 0.72
-            },
-            {
-              "label": "Time-based",
-              "share": 0.14
-            }
-          ]
-        }
-      ],
-      "tone": [
-        {
-          "label": "Call to Action",
-          "points": 45
-        },
-        {
-          "label": "Excitement",
-          "points": 30
-        },
-        {
-          "label": "Challenge",
-          "points": 15
-        }
-      ],
+      "tabs": [],
+      "tone": [],
       "since_label": "March 2025",
       "pushes": [
         {
