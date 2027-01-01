@@ -13,7 +13,7 @@
 // week or a date are live output read from api.notiflow.empushy.com on 30 Dec 2026 (shares only, no message text);
 // re-check them against the live API when this file changes.
 
-import { MENTIONS, RUN6_WEB, TRENDING, TRENDING_WEEKS } from "../flags.js";
+import { GAPS_WEB, MENTIONS, RUN6_WEB, TRENDING, TRENDING_WEEKS } from "../flags.js";
 
 import { API_KEY_PATH } from "../utils/pricingPlans.js";
 const METHODOLOGY = { to: "/methodology", label: "Methodology" };
@@ -119,7 +119,7 @@ export const GUIDE_SECTIONS = [
         id: "explore-tone",
         title: "Tone",
         to: "/explore/tone",
-        plan: "Free account (every tone and its weekly trend with Watchlist)",
+        plan: "Free account",
         what: "The tone families pushes use (excitement, urgency, curiosity, calm, concern) and how the mix shifts.",
         how: "Open Tone and pick a market. Compare the shares with your own copy.",
         value: "Shows whether urgency is the market norm or a way to stand out, before you brief a campaign.",
@@ -272,7 +272,7 @@ export const GUIDE_SECTIONS = [
         how: "1. Open Explore > Email. 2. Pick France, Spain, Italy or Belgium in the country filter, or pick a language. 3. Read the offers and subject-line cards. 4. Sign in free to open send times, the first week and email tools for that country.",
         value: "For teams running email in several European markets: the local norm before you translate one campaign for all of them.",
         example: "Eight weeks to 30 Dec 2026: about a quarter of Belgian emails that state a % off go to 50% or more, against a fifth in Spain, where about two thirds stay under 20%. In France half of subject lines run 31 to 50 characters.",
-        limits: "Shares of a typical brand's emails in that country, not totals. Email history is shorter than push. Country and language are separate filters: a French-language email can come from a Belgian brand.",
+        limits: "Shares of a typical brand's emails in that country, not totals. Email history is shorter than push. Country and language are separate filters: a French-language email can come from a Belgian brand. Ireland, the United Kingdom and the United States are being added; until then they have no email figures of their own.",
         more: { to: "/methodology#markets", label: "Methodology: markets" },
       },
       {
@@ -434,7 +434,7 @@ export const GUIDE_SECTIONS = [
         id: "csv-export",
         title: "Download CSV",
         to: null,
-        plan: "Free account: what you can see. Watchlist: full rankings and brand views",
+        plan: GAPS_WEB ? "Free account: what you can see. Watchlist: rankings to the top 10 and brand views" : "Free account: what you can see. Watchlist: full rankings and brand views",
         what: "The table behind a chart as a CSV, cells exactly as shown, with a column guide.",
         how: "Use Download CSV under a chart.",
         value: "Drop the numbers into your own deck or model.",
@@ -669,7 +669,7 @@ export const GUIDE_SECTIONS = [
         how: "1. Quote figures and charts in your own work and your clients' work, credited \"Source: NotiFlow\". 2. Keep exports, CSVs and API answers inside your organisation: give clients figures and charts, not the files or keys. 3. For research, cite the methodology version. 4. Read the full terms of use and data licence for the detail.",
         value: "For agencies, procurement and legal: a quick answer to \"can we put this in a client deck?\" Yes, with the credit.",
         example: "An agency puts a rival's offer share in a client's quarterly review with \"Source: NotiFlow\", and keeps the CSV in-house.",
-        limits: "Not allowed: reselling or sharing the data as a dataset; using it to train or feed a model or product offered to others; bulk downloading or getting around sign-in or plan limits; publishing message texts in bulk; presenting brand figures as a ranking of how much brands send; trying to identify any person. This summary is not the licence: the full text applies.",
+        limits: "Not allowed: reselling or sharing the data as a dataset; using it to train or feed a model or product offered to others; bulk downloading or getting around sign-in or plan limits; publishing message texts in bulk; " + (GAPS_WEB ? "presenting a NotiFlow ranking as a measure of a brand's total sending, audience or results;" : "presenting brand figures as a ranking of how much brands send;") + " trying to identify any person. This summary is not the licence: the full text applies.",
         more: { to: "/terms/use", label: "Terms of use" },
       },
     ],

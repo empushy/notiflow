@@ -344,11 +344,22 @@ export function weekSeries(weeks, key, lastYear = false) {
 }
 
 // The same-weeks-last-year line for a KPI tile: a points change when we are sure enough, else the confidence words.
-export function yearAgoText(now, yearAgo, key, { quiet = false } = {}) {
+// basis (GAPS_WEB, api YOY_LIKE_FOR_LIKE): when the API says last year came from another collector era
+// (like_for_like: false) its "sure" is lowered on purpose; the build's own data_sure decides whether to show the change,
+// which is then marked a rough guide, never a like-for-like change.
+export function yearAgoText(now, yearAgo, key, { quiet = false, basis = false } = {}) {
   if (!yearAgo) return "";
+  const rough = basis && yearAgo.like_for_like === false;
+  const sure = rough ? yearAgo.data_sure || yearAgo.sure : yearAgo.sure;
   // quiet (STRONGYES_WEB, run 7 bug 24): no withheld-style line; the delta is simply left out
-  if (yearAgo.sure === "low" || !Number.isFinite(yearAgo[key])) return quiet ? "" : "Last year: too little data (how sure we are: low)";
-  return ptsDelta(now, yearAgo[key]) + (yearAgo.sure === "medium" ? " (how sure: medium)" : "");
+  if (sure === "low" || !Number.isFinite(yearAgo[key])) return quiet ? "" : "Last year: too little data (how sure we are: low)";
+  return ptsDelta(now, yearAgo[key]) + (rough ? " (rough guide)" : sure === "medium" ? " (how sure: medium)" : "");
+}
+
+// One line under year-ago figures that compare different collector eras (api like_for_like: false); "" otherwise.
+export const YOY_ROUGH_NOTE = "Last year's figures come from our earlier data source, so treat changes against last year as a rough guide, not a like-for-like comparison.";
+export function yoyNote(yearAgo, basis = true) {
+  return basis && yearAgo && yearAgo.like_for_like === false ? YOY_ROUGH_NOTE : "";
 }
 
 // A moment's sending against the usual day: 1.74 -> "1.7×", 0.84 -> "−16%", 1.0 -> "As usual".

@@ -51,3 +51,16 @@ export function countryLabel(code, fallback = "") {
   const k = ALIASES[raw.toUpperCase()] || raw.toUpperCase();
   return COUNTRY_LABELS[k] || fallback || raw;
 }
+
+// Email countries (31 Dec, Kieran: "why only France, Italy and Spain?"). Same lists as the API (market_keys
+// PUBLIC_EMAIL_COUNTRIES / EMAIL_ADDING_COUNTRIES; /web/explore/markets also serves the line as email_countries_line).
+// Live = public email figures. Being added = collected, not public until the cell rule passes: no date is promised and
+// no page may show or imply their email figures before then.
+export const EMAIL_LIVE_COUNTRIES = ["FR", "ES", "IT", "BE"];
+export const EMAIL_ADDING_COUNTRIES = ["IE", "GB", "US"];
+const withThe = (c) => (c === "GB" || c === "US" ? "the " : "") + countryLabel(c);
+const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+export function emailCountriesLine(apiLine) {
+  if (typeof apiLine === "string" && apiLine.trim()) return apiLine.trim();
+  return `Email figures cover ${andList(EMAIL_LIVE_COUNTRIES.map(withThe))}. ${andList(EMAIL_ADDING_COUNTRIES.map(withThe))} are being added.`;
+}

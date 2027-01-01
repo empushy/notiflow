@@ -32,6 +32,7 @@ import {
   WEEKLY_BRIEF,
   SAMPLE_BRAND_PAGE,
   DATA_LICENCE,
+  GAPS_WEB,
   ACADEMIC_PRICES,
   BRAND_PREVIEW,
   ARCHIVE_VIEW,
@@ -112,6 +113,8 @@ export const ROUTES = [
   { path: "/demo", flag: DEMO, muted: true, Page: page(() => import("./pages/demo/Demo")) },
   // Public sample brand page per key market (audit 2026-12-29, C1): a fixed, dated snapshot; gates and CTAs link here.
   { path: "/sample/:market", flag: SAMPLE_BRAND_PAGE, muted: true, Page: page(() => import("./pages/sample/SampleBrand")) },
+  // Run 7 gaps: /samples lists the sample files in public/samples/ (it was a 404).
+  { path: "/samples", flag: GAPS_WEB, muted: true, Page: page(() => import("./pages/sample/SampleFiles")) },
 
   // Brand tracker (on since 2026-12-19, Kieran; VITE_FEATURE_TRACKER=0 turns it off). Paying users; the page handles
   // sign-in itself: signed-out visitors see a gate that keeps their place. The digest preview stays off (its own flag).

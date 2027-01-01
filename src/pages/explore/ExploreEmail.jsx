@@ -27,7 +27,7 @@ import { API_URL, EMAIL_LIVE, EMAIL_PUBLIC_CHART, RUN5_WEB, RUN6_WEB, SIGNED_OUT
 import SrHeatTable from "../../components/ui/SrHeatTable";
 import { DEFAULT_SEGMENT, LANGUAGE_NAMES, SECTOR_NAMES, SEGMENT_NAMES, emailCanonSectors, emailSectorValue, languageName, notAppliedLine, sectorName } from "../../utils/channelFilters.js";
 import { loadCanonMarkets } from "../../utils/trending.js";
-import { countryLabel } from "../../utils/countries.js";
+import { countryLabel, emailCountriesLine } from "../../utils/countries.js";
 import { emailSectorOptions } from "../../utils/marketList.js";
 import { SAMPLE, fetchLabelsAccess, labelRows, sampleAllowed } from "../../utils/emailLabels.js";
 import { HEAT_RAMP } from "../../utils/explore";
@@ -853,7 +853,7 @@ export default function ExploreEmail() {
           )}
           <p className="border-t border-slate-200 pt-3 text-sm max-sm:text-base text-slate-600">
             {FOOT} {[marketName(filters.market), sectorName(filters.sector), languageName(filters.language)].join(", ")}
-            {filters.brand ? `, ${filters.brand}` : ""}, {EMAIL_WINDOWS[filters.window].toLowerCase()}.
+            {filters.brand ? `, ${filters.brand}` : ""}, {EMAIL_WINDOWS[filters.window].toLowerCase()}. {emailCountriesLine()}
           </p>
         </>
       )}

@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from "react";
 
 import { btn } from "../ui/tokens";
-import { API_URL } from "../../flags.js";
+import { API_URL, GAPS_WEB } from "../../flags.js";
 import { CONSENT_TEXT, MARKETS, askToAdd, requestErrorText } from "../../utils/coverage.js";
 
 const input =
@@ -43,7 +43,7 @@ export default function AskToAdd({ initial, page = "coverage", title = "Ask us t
   if (state.status === "done") {
     return (
       <p role="status" className="rounded-2xl border border-slate-200 bg-white p-5 text-base text-slate-900">
-        {state.msg} Requests decide which brands we add next.{multi ? " We review requests every week; once collection starts, the brand\u2019s page fills in here" + (email.trim() && consent ? " and we email you." : ".") : ""}
+        {state.msg} Requests decide which brands we add next.{multi ? (GAPS_WEB ? " We read every request" : " We review requests every week") + "; once collection starts, the brand\u2019s page fills in here" + (email.trim() && consent ? " and we email you." : ".") : ""}
       </p>
     );
   }
@@ -113,7 +113,7 @@ export default function AskToAdd({ initial, page = "coverage", title = "Ask us t
           {state.status === "sending" ? "Sending…" : button}
         </button>
         {state.status === "error" && <span role="alert" className="text-sm text-red-800">{state.msg}</span>}
-        {multi && state.status !== "error" ? <span className="text-sm text-slate-600">We review requests every week.</span> : null}
+        {multi && state.status !== "error" ? <span className="text-sm text-slate-600">{GAPS_WEB ? "We read every request." : "We review requests every week."}</span> : null}
       </div>
     </form>
   );

@@ -21,7 +21,7 @@ import Shell, { useIndustry } from "../Shell.jsx";
 import { Card, Label, LoadError, Locked, PushCard, Skeleton, useGet, useTags } from "../ui.jsx";
 import { tagRows } from "../lib.js";
 import { cleanPushes } from "../../utils/starred";
-import { API_URL, RUN7_WEB, STRONGYES_WEB, WEBPUSH_CHANNEL } from "../../flags.js";
+import { API_URL, GAPS_WEB, RUN7_WEB, STRONGYES_WEB, WEBPUSH_CHANNEL } from "../../flags.js";
 import { BEING_ADDED, mergeLatest } from "../webpush.js";
 import { CountryNote, CountrySelect, useCountry } from "../syui.jsx";
 import { TZ_LABEL, hourLocal, withCountry } from "../strongyes.js";
@@ -127,6 +127,8 @@ function useBoards() {
     save: (id, n) => call(`/${id}/items`, "POST", { item: { id: n.id, brand: n.brand, text: n.text || n.subject, posted: n.posted, channel: n.channel || "mobile", icon: n.icon } }),
     remove: (id, itemId) => call(`/${id}/items/${encodeURIComponent(itemId)}`, "DELETE"),
     drop: (id) => call(`/${id}`, "DELETE"),
+    // run 7 gaps: PATCH /web/redesign/boards/<id> {name} (api strong-yes contract 4, live since 3d8d485)
+    rename: (id, name) => call(`/${id}`, "PATCH", { name }),
   };
 }
 
@@ -196,8 +198,53 @@ function BoardsRail({ boards, active, onOpen }) {
   );
 }
 
-// Run 7 bug 35: boards had no remove, rename or delete. Delete is here (DELETE /web/redesign/boards/<id>); rename
-// waits for PATCH /web/redesign/boards/<id> {name} (contract) and is offered only when the API answers it.
+// Run 7 bug 35: boards had no remove, rename or delete. Delete is DELETE /web/redesign/boards/<id>; rename (GAPS_WEB)
+// is PATCH /web/redesign/boards/<id> {name}. A 404/405 from an older API hides rename and says so once.
+export const BOARD_NAME_MAX = 60;
+export function boardNameOk(name, current) {
+  const t = String(name || "").replace(/\s+/g, " ").trim();
+  return t.length > 0 && t.length <= BOARD_NAME_MAX && t !== current ? t : "";
+}
+
+function BoardRename({ boards, b }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(b.name);
+  const [err, setErr] = useState("");
+  const [gone, setGone] = useState(false);
+  if (gone) return null;
+  const submit = async (e) => {
+    e.preventDefault();
+    const t = boardNameOk(name, b.name);
+    if (!t) { setEditing(false); setName(b.name); return; }
+    try {
+      await boards.rename(b.id, t);
+      setEditing(false);
+      setErr("");
+    } catch (x) {
+      if (x?.status === 404 || x?.status === 405) { setGone(true); return; }
+      setErr("Couldn\u2019t rename this board. Please try again.");
+    }
+  };
+  if (!editing)
+    return (
+      <button type="button" onClick={() => { setName(b.name); setEditing(true); }} className="min-h-[44px] font-semibold text-slate-800 underline-offset-2 hover:underline">
+        Rename this board
+      </button>
+    );
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <label className="min-w-[10rem] flex-1">
+        <span className="sr-only">Board name</span>
+        <input value={name} maxLength={BOARD_NAME_MAX} autoFocus onChange={(e) => setName(e.target.value)}
+          className="min-h-[44px] w-full rounded-lg border-slate-300 text-base focus:border-pink-700 focus:ring-pink-700" />
+      </label>
+      <button type="submit" className="min-h-[44px] rounded-lg bg-slate-900 px-3 font-semibold text-white">Save</button>
+      <button type="button" onClick={() => { setEditing(false); setName(b.name); setErr(""); }} className="min-h-[44px] rounded-lg px-3 font-semibold text-slate-700">Cancel</button>
+      {err ? <p role="alert" className="w-full text-red-800">{err}</p> : null}
+    </form>
+  );
+}
+
 function BoardTools({ boards, id, onGone }) {
   const [ask, setAsk] = useState(false);
   const [err, setErr] = useState("");
@@ -220,7 +267,10 @@ function BoardTools({ boards, id, onGone }) {
           <button type="button" onClick={() => setAsk(false)} className="min-h-[44px] rounded-lg px-3 font-semibold text-slate-700">Keep</button>
         </div>
       ) : (
-        <button type="button" onClick={() => setAsk(true)} className="min-h-[44px] font-semibold text-red-800 underline-offset-2 hover:underline">Delete this board</button>
+        <div className="flex flex-wrap items-center gap-x-4">
+          {GAPS_WEB ? <BoardRename key={b.id} boards={boards} b={b} /> : null}
+          <button type="button" onClick={() => setAsk(true)} className="min-h-[44px] font-semibold text-red-800 underline-offset-2 hover:underline">Delete this board</button>
+        </div>
       )}
       {err ? <p role="alert" className="mt-1 text-red-800">{err}</p> : null}
     </div>

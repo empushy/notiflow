@@ -265,6 +265,12 @@ export const AGENCY_UI = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE
 // App push / Web push / Email on the home preview, Dashboard, Notifications (browser frame for web push), Brands,
 // Industries and Trends; "Web push: being added" where a block is too thin. Default ON; "0" = the strong-yes pages.
 export const WEBPUSH_CHANNEL = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_WEBPUSH_CHANNEL);
+// Run 7 gaps (Kieran 31 Dec: "fix the gaps and issues mentioned"): data card rows, /samples index, 44 px targets,
+// pricing copy, brand names on agency chips, board rename, year-ago basis. Default ON; "0" = the strong-yes behaviour.
+export const GAPS_WEB = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_GAPS_WEB);
+// Data licence v1.2 (run 7 gaps, Dr Byrne): rankings line that matches the Rankings page, plus in-app white-label
+// briefs. Its own switch so the legal text can be held alone: VITE_FEATURE_LICENCE_V12=0 keeps v1.1.
+export const LICENCE_V12 = GAPS_WEB && on(() => import.meta.env.VITE_FEATURE_LICENCE_V12);   // held OFF until Kieran OKs the v1.2 text ("1" = on)
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -315,6 +321,7 @@ export const DEFAULT_ON = [
   "STRONGYES_WEB",
   "AGENCY_UI",
   "WEBPUSH_CHANNEL",
+  "GAPS_WEB",
 ];
 
 export const FLAGS = {
@@ -384,4 +391,6 @@ export const FLAGS = {
   STRONGYES_WEB,
   AGENCY_UI,
   WEBPUSH_CHANNEL,
+  GAPS_WEB,
+  LICENCE_V12,
 };

@@ -3,9 +3,10 @@ import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, AGENCY_UI, STRONGYES_WEB } from "../flags.js";
+import { API_URL, AGENCY_UI, GAPS_WEB, STRONGYES_WEB } from "../flags.js";
 import { btn } from "../components/ui/tokens";
-import { COUNTRIES, TIPS, countryApplied, countryLine, isAgency, normCountry, normalizeClients } from "./strongyes.js";
+import { COUNTRIES, TIPS, countryApplied, countryLine, isAgency, normCountry, normalizeClients, slugLabel } from "./strongyes.js";
+import { useGet } from "./ui.jsx";
 import { shortDate } from "./lib.js";
 
 // (i) next to a jargon word: a 24 px button that shows one plain sentence on hover, focus or tap; Escape closes it.
@@ -260,4 +261,14 @@ export function useFocusOnChange(dep) {
     ref.current?.focus();
   }, [dep]);
   return ref;
+}
+
+
+// A brand key's display name from GET /web/explore/brands?key= (public, cached and shared by the fetcher); until it
+// answers, or when GAPS_WEB is off, the key as words (slugLabel) or as before.
+export function useBrandName(key) {
+  const looksLikeKey = GAPS_WEB && !!key && !/[A-Z\s]/.test(key);
+  const r = useGet(looksLikeKey ? `/web/explore/brands?key=${encodeURIComponent(key)}` : "", { skip: !looksLikeKey });
+  if (!GAPS_WEB) return String(key || "").replace(/-/g, " ");
+  return r.data?.brands?.[0]?.name || slugLabel(key);
 }
