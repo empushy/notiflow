@@ -3,6 +3,7 @@
 // field (title/body, UTF-16 offsets), the shape of detectors.js. Here those spans become the detector Result the pages
 // show (labels read only from the model's spans, as the API does), and the extra wording signals are listed. No rule
 // labels are added: where the model found nothing, nothing is shown.
+import { toolLabelShown } from "../validatedLabels.js";
 
 // ---- Spans -> detector Result (detectors.js) ------------------------------------------------------------
 function headlinePct(spans) {
@@ -49,12 +50,14 @@ function modelCodeToken(codes) {
 // precision 0.25 / recall 0.09 on the out-of-training top-up; bar P >= 0.80, R >= 0.60). Empty the set to show it again.
 export const HIDDEN_LABELS = new Set(["curiosity"]);
 
-export function toResult(title, body, modelSpans) {
+export function toResult(title, body, modelSpans, contract) {
   const t = String(title || "").trim(), b = String(body || "").trim();
   const src = { title: t, body: b };
   const out = [];
   for (const s of modelSpans || []) {
     if (s && HIDDEN_LABELS.has(s.label)) continue;
+    // outward data contract: only validated triggers (urgency, social proof, reward), no personalised spans
+    if (s && !(contract === undefined ? toolLabelShown(s.label) : toolLabelShown(s.label, contract))) continue;
     const f = src[s && s.field];
     // only spans that still point at the text on screen
     if (f == null || !(s.start >= 0 && s.end > s.start && s.end <= f.length) || f.slice(s.start, s.end) !== s.text) continue;
@@ -105,4 +108,23 @@ export function signalList(det) {
   return Object.keys(SIGNAL_NAMES)
     .map((label) => ({ label, name: SIGNAL_NAMES[label], texts: [...new Set(det.spans.filter((x) => x.label === label).map((x) => x.text))] }))
     .filter((x) => x.texts.length);
+}
+
+// Tagger labels from the API (flag VITE_FEATURE_TAGGER_API_LABELS, off by default; pushTagger.js). The API's `labels`
+// replace the labels rebuilt here from span text, so the free tools read one decision, made on the API: the push
+// tagger plus, where the API lists them (PUSH_TRIGGERS_V4), the trained trigger heads v4 (PREREG-TRIG-4). A trigger
+// the API decided with a v4 head (labels.trigger_models) keeps its highlighted spans only when the head said yes.
+export const API_LABEL_KEYS = ["personalised", "discount", "promo_code", "seasonal", "offer_type", "headline_pct", "pct_named",
+  "up_to", "code", "personal_reasons", "personal_hint", "urgency", "cta", "free_shipping", "curiosity", "social_proof", "reward"];
+export function withApiLabels(result, apiLabels) {
+  if (!result || !apiLabels || typeof apiLabels !== "object") return result;
+  const labels = { ...result.labels };
+  for (const k of API_LABEL_KEYS) if (k in apiLabels) labels[k] = apiLabels[k];
+  const models = apiLabels.trigger_models && typeof apiLabels.trigger_models === "object" ? apiLabels.trigger_models : {};
+  const off = new Set(Object.keys(models).filter((k) => {
+    const v = labels[k];
+    return Array.isArray(v) ? v.length === 0 : !v;
+  }));
+  const spans = (result.spans || []).filter((s) => !off.has(s.label));
+  return { ...result, labels: { ...labels, trigger_models: { ...models } }, spans };
 }

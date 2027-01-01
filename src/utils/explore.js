@@ -4,6 +4,7 @@ import { getCache } from "./getCache.js";
 import { countryLabel } from "./countries.js";
 import { PUSH_CHANNELS, WEB_MARKET, channelLabel, marketFor } from "./channels.js";
 import { MARKET_PICKERS, RUN8_WEB, WEBPUSH_CHANNEL } from "../flags.js";
+import { rankingDefs } from "./validatedLabels.js";
 import { WEB_MARKET_KEY, marketEntry, marketName, resolveMarketKey, sameMarket } from "./marketList.js";
 
 // Labels for every look-back the builder may publish; the bar lists only the windows meta has.
@@ -236,8 +237,8 @@ export const BRAND_METRICS = brandMetrics();
 // build that says "matching the wording" names the model instead. The API drops these too; the page checks again.
 export const OFFER_MODEL_NOTE = "share of pushes NotiFlow's offer model reads as naming a price, % off or code (model label)";
 export function outwardRankingDefs(defs, run8 = RUN8_WEB) {
-  if (!run8) return defs || [];
-  return (defs || [])
+  if (!run8) return rankingDefs(defs);
+  return rankingDefs(defs)
     .filter((d) => d && !VOLUME_KEYS.includes(d.unit) && !VOLUME_KEYS.includes(d.key))
     .map((d) => (/matching the wording/i.test(String(d.note || "")) ? { ...d, note: OFFER_MODEL_NOTE, source: "model" } : d));
 }

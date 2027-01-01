@@ -9,6 +9,7 @@
 // (`market_applied`: false when it holds no pushes from that market); a clean empty answer for a market is then
 // {rows: []}, so the page can offer all markets instead of hiding the panel.
 import { API_URL } from "../../flags.js";
+import { similarAlso } from "../validatedLabels.js";
 
 export const SIMILAR_TIMEOUT_MS = 2000;
 export const SIGNED_IN_TIMEOUT_MS = 4000;
@@ -45,7 +46,7 @@ export function cleanResults(d) {
       title: typeof r.title === "string" ? r.title : "",
       text: r.text,
       when: monthYear(r),
-      also: Array.isArray(r.also) ? r.also.filter((x) => typeof x === "string").slice(0, 4) : [],
+      also: Array.isArray(r.also) ? similarAlso(r.also.filter((x) => typeof x === "string")).slice(0, 4) : [],
     }));
 }
 

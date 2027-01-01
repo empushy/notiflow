@@ -55,9 +55,9 @@ test("the model is named in Methodology and the guide; pages mark v3 groups Infe
   const guide = readFileSync(new URL("../content/guide.js", import.meta.url), "utf8");
   assert.match(guide, /mentions type model \(mn-type-5\)/);
   const page = readFileSync(new URL("../pages/explore/ExploreTrending.jsx", import.meta.url), "utf8");
-  assert.match(page, /g\.inferred \? <InferredChip \/> : null/);
-  assert.match(page, /mentionsView\(state\.data, MENTIONS_V3\)/);
+  assert.match(page, /g\.inferred \? <InferredChip model=\{MENTIONS_R4 \? g\.model : null\} \/> : null/);
+  assert.match(page, /mentionsView\(state\.data, MENTIONS_V3, MENTIONS_R4\)/);
   const trends = readFileSync(new URL("../redesign/pages/Trends.jsx", import.meta.url), "utf8");
-  assert.match(trends, /inferredGroups\(r\.data, 6\)/);
+  assert.match(trends, /inferredGroups\(mentionsView\(r\.data, true, MENTIONS_R4\), 6\)/);
   assert.doesNotMatch(trends, /\bcount\b/i);
 });

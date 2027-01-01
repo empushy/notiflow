@@ -6,6 +6,7 @@
 // The choice lives in the URL (?market=) and in localStorage (STORE_KEY); a stored or linked choice beats the guess.
 // Without the baselines (API off or down) the page falls back to the bundled retail benchmark, labelled as such.
 import { API_URL } from "../../flags.js";
+import { personalisedShown } from "../validatedLabels.js";
 
 export const ALL = "all";
 export const ALL_LABEL = "All markets";
@@ -41,7 +42,7 @@ function cleanBaseline(b) {
   if (!b || !b.chars || !Array.isArray(b.chars.percentiles) || b.chars.percentiles.length !== 101) return null;
   if (!b.chars.percentiles.every(num)) return null;
   const share = {};
-  ["emoji", "offer", "pct", "up_to", "code", "question", "personalised"].forEach((k) => {
+  ["emoji", "offer", "pct", "up_to", "code", "question", ...(personalisedShown() ? ["personalised"] : [])].forEach((k) => {
     share[k] = b.share && num(b.share[k]) ? b.share[k] : null;
   });
   const emoji = {};

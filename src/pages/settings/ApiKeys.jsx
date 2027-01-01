@@ -6,6 +6,8 @@ import AppShell, { APP_COLUMN } from "../../components/layout/AppShell";
 import { PageHead } from "../../components/ui/PageHead";
 import SettingsSidebar from "../../partials/settings/SettingsSidebar";
 import { CONTACT_EMAIL } from "../../constants.js";
+import { RUN8_WEB } from "../../flags.js";
+import { keyPlanLines } from "../../redesign/apiKeyTrial.js";
 
 function ApiKeys() {
   const [apiKey, setApiKey] = useState("");
@@ -15,6 +17,7 @@ function ApiKeys() {
   const [showKey, setShowKey] = useState(false);
   const [lastRotated, setLastRotated] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [keyPlan, setKeyPlan] = useState(null);
   const { getAccessTokenSilently } = useAuth0();
   const [activeExample, setActiveExample] = useState("curl");
 
@@ -50,6 +53,7 @@ function ApiKeys() {
         const json = await res.json();
         setApiKey(json.api_key || "");
         setLastRotated(json.last_rotated_at || json.created_at || null);
+        setKeyPlan(RUN8_WEB ? keyPlanLines(json.key) : null);
       } catch (err) {
         console.error("Failed to load API key", err);
         setError("Unable to load API key");
@@ -163,6 +167,17 @@ function ApiKeys() {
                     </span>
                   </div>
 
+                  {keyPlan && (
+                    <div className="mt-4 text-sm text-slate-700 bg-white/72 border border-white/70 rounded-xl p-4" data-testid="key-plan">
+                      <p className="font-semibold text-slate-900">{keyPlan.title}</p>
+                      <ul className="mt-1 space-y-1">
+                        {keyPlan.lines.map((l) => (
+                          <li key={l}>{l}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   <div className="mt-4 text-sm text-slate-700 bg-white/64 border border-dashed border-white/70 rounded-xl p-4 space-y-3">
                     <div className="flex items-center justify-between flex-wrap gap-3">
                       <p className="font-semibold text-slate-900">Example usage</p>
@@ -212,7 +227,7 @@ function ApiKeys() {
                         docs.notiflow.empushy.com
                       </a>
                       . Your key is rate-limited. Routes tagged "Paid plan" in the docs answer a free key with 402 and an{" "}
-                      <code>upgrade_url</code>; for paid access, email{" "}
+                      <code>upgrade_url</code>; for a paid key or more calls, email{" "}
                       <a href={`mailto:${CONTACT_EMAIL}`} className="text-pink-700 underline">
                         {CONTACT_EMAIL}
                       </a>
