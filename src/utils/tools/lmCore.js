@@ -3,6 +3,7 @@
 // field (title/body, UTF-16 offsets), the shape of detectors.js. Here those spans become the detector Result the pages
 // show (labels read only from the model's spans, as the API does), and the extra wording signals are listed. No rule
 // labels are added: where the model found nothing, nothing is shown.
+import { toolLabelShown } from "../validatedLabels.js";
 
 // ---- Spans -> detector Result (detectors.js) ------------------------------------------------------------
 function headlinePct(spans) {
@@ -49,12 +50,14 @@ function modelCodeToken(codes) {
 // precision 0.25 / recall 0.09 on the out-of-training top-up; bar P >= 0.80, R >= 0.60). Empty the set to show it again.
 export const HIDDEN_LABELS = new Set(["curiosity"]);
 
-export function toResult(title, body, modelSpans) {
+export function toResult(title, body, modelSpans, contract) {
   const t = String(title || "").trim(), b = String(body || "").trim();
   const src = { title: t, body: b };
   const out = [];
   for (const s of modelSpans || []) {
     if (s && HIDDEN_LABELS.has(s.label)) continue;
+    // outward data contract: only validated triggers (urgency, social proof, reward), no personalised spans
+    if (s && !(contract === undefined ? toolLabelShown(s.label) : toolLabelShown(s.label, contract))) continue;
     const f = src[s && s.field];
     // only spans that still point at the text on screen
     if (f == null || !(s.start >= 0 && s.end > s.start && s.end <= f.length) || f.slice(s.start, s.end) !== s.text) continue;

@@ -1,6 +1,8 @@
 // Redesign helpers (REQUEST-2026-12-30-redesign-minimal-cards, dashboard direction). Pure, so `node --test` can import
 // them. Data rules: shares, indices and hours only; never a count, a total or how many brands we follow (decision 47).
 // Words: "industry" (not market/sector), "vs usual" (not index), "How sure we are" (not coverage).
+import { DATA_CONTRACT } from "../flags.js";
+import { VALIDATED_TRIGGERS } from "../utils/validatedLabels.js";
 
 const MINUS = "\u2212";
 
@@ -188,7 +190,8 @@ export function industryState(key, list, all, loading) {
 // 10 Dec top-up: urgency, social proof, reward). Curiosity and seasonal did not pass, and personalised failed its
 // check (P .71, R .47) and is shaped by rule filters, so with `validated` none of those is shown (run 7 bug 5;
 // coordinator 31 Dec, ML-only rule).
-export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward"];
+// The list itself lives in utils/validatedLabels.js (outward data contract, one list for every page).
+export { VALIDATED_TRIGGERS };
 export function validatedTriggers(rows) {
   return (rows || []).filter((r) => r && VALIDATED_TRIGGERS.includes(r.key));
 }
@@ -209,8 +212,9 @@ export function sureFromWeeks(weeks) {
 }
 
 // Push tagger labels (POST /web/tools/tag, the deployed model) -> the card's Offer and Trigger rows. Inferred.
-export function tagRows(labels, { validated = false } = {}) {
+export function tagRows(labels, { validated = false, contract = DATA_CONTRACT } = {}) {
   if (!labels || typeof labels !== "object") return null;
+  validated = validated || contract;          // outward data contract: validated triggers only, whatever the caller
   // offer_type is the string "none" when the model finds no offer, so it never counts as an offer on its own.
   // With an offer but no % named: the offer's own words (offer_text, from the model's discount span) or its kind.
   let offer = "None";

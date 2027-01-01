@@ -18,7 +18,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
 import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, sureFromWeeks, validatedTriggers, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
-import { GAPS_WEB, RUN7_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { DATA_CONTRACT, GAPS_WEB, RUN7_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
 import { CountryNote, CountrySelect, InfoTip, useCountry } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
 import { btn } from "../../components/ui/tokens";
@@ -157,7 +157,11 @@ function YearLine({ rows }) {
       </div>
       {STRONGYES_WEB ? (
         <figcaption className="mt-2 flex items-start gap-1 text-[13px] text-slate-700">
-          <span>Dashed line: the usual week. Gaps in the line are weeks we leave out: our collection paused from April to October 2026, and a few weeks can{"\u2019"}t be compared fairly. We leave a gap rather than guess.</span>
+          {DATA_CONTRACT ? (
+            <span>Dashed line: the usual week. Gaps in the line are weeks with no recent data for this period, or weeks that can{"\u2019"}t be compared fairly. We leave a gap rather than guess.</span>
+          ) : (
+            <span>Dashed line: the usual week. Gaps in the line are weeks we leave out: our collection paused from April to October 2026, and a few weeks can{"\u2019"}t be compared fairly. We leave a gap rather than guess.</span>
+          )}
           <InfoTip tip="gaps" label="Why the line has gaps" />
         </figcaption>
       ) : <figcaption className="mt-2 text-[12px] text-slate-500">Dashed line: the usual week. Breaks are weeks with no figures.</figcaption>}

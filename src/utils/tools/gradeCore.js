@@ -5,6 +5,7 @@
 // the busiest hour stands out. The Grade page passes the retail file, so its wording stays "retail pushes".
 import { bench, hh, pct } from "./toolsCore.js";
 import { OFFER_NAMES } from "./pushSignals.js";
+import { personalisedShown, seasonalShown } from "../validatedLabels.js";
 
 const { le, pctile, features } = bench;
 
@@ -19,7 +20,8 @@ function shareRow(key, has, share, yesText, noText, sub, what = "retail pushes")
 }
 
 // det: the push tagger's Result (pushTagger.js); the pages grade only once the model has answered.
-export function grade(B, title, body, time, det) {
+export function grade(B, title, body, time, det, { contract } = {}) {
+  const on = contract === undefined ? undefined : !!contract;      // undefined: the DATA_CONTRACT flag
   const f = features(B, title, body, det);
   const rows = [];
   const what = B.what || "retail pushes";
@@ -57,13 +59,15 @@ export function grade(B, title, body, time, det) {
     : f.personalHint
       ? `It speaks to the reader ("you", "your") but nothing in it is specific to them. ${PERS_DEF}`
       : PERS_DEF;
-  if (B.share.personalised != null) rows.push(row("pers", f.personalised, B.share.personalised, "Personalised", "Not personalised", persSub));
+  // outward data contract: personalised failed validation (v4 P .667), so no Personalised row
+  if (!personalisedShown(on)) { /* row left out */ }
+  else if (B.share.personalised != null) rows.push(row("pers", f.personalised, B.share.personalised, "Personalised", "Not personalised", persSub));
   else rows.push({ key: "pers", head: f.personalised ? "Personalised." : "Not personalised.", sub: persSub });
   if (B.share.question != null) rows.push(row("question", f.question, B.share.question, "Asks a question", "No question"));
 
   const extra = [];
   if (f.promoCode) extra.push(f.code ? `a promo code (${f.code})` : "a promo code");
-  if (f.events && f.events.length) extra.push(`a seasonal moment (${f.events.join(", ")})`);
+  if (f.events && f.events.length && seasonalShown(on)) extra.push(`a seasonal moment (${f.events.join(", ")})`);
   if (extra.length) rows.push({ key: "extra", head: `Also in this push: ${extra.join(" and ")}.` });
 
   if (time && B.hours) {

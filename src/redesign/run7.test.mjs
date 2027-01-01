@@ -106,7 +106,8 @@ test("triggers: only those that passed the hand-label check, with validated on",
   assert.deepEqual(L.validatedTriggers(rows).map((r) => r.key), ["urgency", "reward", "social_proof"]);
   const lab = { urgency: true, curiosity: true, seasonal: ["xmas"], headline_pct: 20 };
   assert.equal(L.tagRows(lab, { validated: true }).trigger, "Urgency");
-  assert.equal(L.tagRows(lab).trigger, "Urgency, Curiosity");
+  assert.equal(L.tagRows(lab, { contract: false }).trigger, "Urgency, Curiosity");   // data contract kill switch
+  assert.equal(L.tagRows(lab).trigger, "Urgency");                                  // contract on: validated always
   assert.equal(L.tagRows({ curiosity: true, seasonal: ["x"] }, { validated: true }).trigger, "None");
 });
 

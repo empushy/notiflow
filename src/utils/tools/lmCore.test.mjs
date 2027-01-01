@@ -21,7 +21,7 @@ const API_SPANS = [
 ];
 
 test("toResult: API field spans -> the detector Result (model spans only)", () => {
-  const r = toResult(T, B, API_SPANS);
+  const r = toResult(T, B, API_SPANS, false);          // data contract off: every model span
   assert.ok(r.labels.personalised && r.labels.discount && r.labels.promo_code && r.labels.urgency);
   assert.equal(r.labels.code, "xmas");
   assert.equal(r.labels.headline_pct, 50);
@@ -31,6 +31,14 @@ test("toResult: API field spans -> the detector Result (model spans only)", () =
   assert.equal(r.spans.length, API_SPANS.length);
   assert.ok(r.spans.every((s) => !s.rule));
   assert.equal(r.spans[0].field, "title");
+});
+
+test("toResult with the data contract (default): validated triggers only, no personalised or seasonal", () => {
+  const r = toResult(T, B, API_SPANS);
+  assert.deepEqual(r.spans.map((s) => s.label).sort(), ["discount", "promo_code", "urgency"]);
+  assert.equal(r.labels.personalised, false);
+  assert.deepEqual(r.labels.seasonal, []);
+  assert.ok(r.labels.urgency && r.labels.discount);
 });
 
 test("toResult ignores spans that don't point at the text on screen", () => {
