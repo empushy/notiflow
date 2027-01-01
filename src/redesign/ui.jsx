@@ -6,6 +6,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import { API_URL, RUN7_WEB, STRONGYES_WEB, WEBPUSH_CHANNEL } from "../flags.js";
 import { BEING_ASSIGNED, siteOf } from "./webpush.js";
+import { TONE_ACCURACY, pushTone } from "../utils/validatedLabels.js";
 import { TIPS, TZ_LABEL, monthMarks, whenLocal } from "./strongyes.js";
 import { errorText, getJSON } from "./fetcher.js";
 import { btn } from "../components/ui/tokens";
@@ -164,10 +165,22 @@ export function PushCard({ n, tags, save }) {
         </div>
       </div>
       </div>
+      <ToneLine n={n} />
       <TagRows t={t} />
       {save ? <div className="mt-auto">{save}</div> : null}
     </article>
   );
+}
+
+// Tone per push (tone-3): only a validated tone the API sent; the Inferred chip links the reading to Methodology.
+function ToneLine({ n }) {
+  const tone = pushTone(n);
+  return tone ? (
+    <p className="flex flex-wrap items-center gap-2 text-[13px]" data-tone={tone.key}>
+      <span className="text-slate-500">Tone</span><b className="font-medium text-slate-800">{tone.label}</b>
+      <Label kind="Inferred" /><span className="text-[11px] text-slate-500">NotiFlow tone model, {TONE_ACCURACY}</span>
+    </p>
+  ) : null;
 }
 
 function TagRows({ t }) {
@@ -216,6 +229,7 @@ export function BrowserCard({ n, t, save }) {
         </div>
       </div>
       {n.industry_status === "being_assigned" ? <p className="text-[12px] text-slate-600">{BEING_ASSIGNED}</p> : null}
+      <ToneLine n={n} />
       <TagRows t={t} />
       {save ? <div className="mt-auto">{save}</div> : null}
     </article>

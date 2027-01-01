@@ -4,9 +4,22 @@
 //   triggers: urgency, social proof, reward (tagger v3 held-out + 10 Dec top-up) and seasonal (trigger head v4,
 //             PREREG-TRIG-4; the API serves it only while the v4 head is on and its head file says PASS, and tagRows
 //             needs labels.trigger_models.seasonal); personalised and curiosity failed.
-//   tone:     none (tone is held: flags.js TONE_HELD). context: none.
+//   tone:     per push only, the tone-3 tones urgent, curious (shown as Teaser) and informative (flags.js TONE3;
+//             PREREG-TONE-3 held-out passes). The tone mixes / families stay held (flags.js TONE_HELD). context: none.
 // The API strips the rest already; this is the belt to its braces for cached or older answers.
-import { DATA_CONTRACT } from "../flags.js";
+import { DATA_CONTRACT, TONE3 } from "../flags.js";
+
+// Tone per push (tone-3, 2027-01-01): the tones the API may send and how a card names them. "Teaser" for curious keeps
+// it apart from the curiosity trigger, which failed its check.
+export const VALIDATED_TONES = ["urgent", "curious", "informative"];
+export const TONE_LABEL = { urgent: "Urgent", curious: "Teaser", informative: "Informative" };
+export const TONE_ACCURACY = "right about 9 in 10 times";
+
+// A push row's tone as a card shows it ({key, label}), or null: only a validated tone, only while TONE3 is on.
+export function pushTone(n, on = TONE3) {
+  const k = n && typeof n.tone === "string" ? n.tone.toLowerCase() : "";
+  return on && VALIDATED_TONES.includes(k) ? { key: k, label: TONE_LABEL[k] } : null;
+}
 
 export const VALIDATED_TRIGGERS = ["urgency", "social_proof", "reward", "seasonal"];
 // tagger labels that are triggers or personalisation (the offer labels - discount, promo code, offer type - stay)

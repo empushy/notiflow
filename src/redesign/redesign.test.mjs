@@ -139,14 +139,18 @@ test("brand page: offers calendar cells, month ticks, curves and dates", () => {
   assert.equal(L.statText({ unit: "share", value: 0.34 }), "34%");
 });
 
-test("brand page reads the brand-profile API and shows no per-push tone", () => {
+test("brand page reads the brand-profile API; per-push tone only through the validated tone-3 helper", () => {
   const bp = read("pages/BrandProfile.jsx");
   assert.ok(bp.includes("/web/brand-profile?brand="));
   assert.ok(bp.includes("/web/brand-profile/pushes?brand="));
   assert.ok(bp.includes("/web/brand-profile/pair?brand="));
   assert.ok(!/fetchBrandPushes|notifications\/starred/.test(bp), "recent pushes come for any brand, not only starred");
   const viz = read("brandViz.jsx");
-  assert.ok(!/\bTone\b<\/dt>/.test(viz + read("ui.jsx")), "no tone row on push cards (no deployed tone model)");
+  assert.ok(!/\bTone\b<\/dt>/.test(viz + read("ui.jsx")), "no LLM tone row on push cards");
+  const ui = read("ui.jsx");
+  assert.match(ui, /const tone = pushTone\(n\);/);          // tone-3 line: validated tones only, TONE3 flag
+  assert.match(ui, /<ToneLine n=\{n\} \/>/);
+  assert.match(ui, /data-tone=\{tone\.key\}>[\s\S]*?<Label kind="Inferred" \/>/);
   assert.ok(viz.includes('kind="Inferred"'));
 });
 

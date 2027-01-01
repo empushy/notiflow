@@ -12,7 +12,7 @@ import CoverageChip, { ReadinessChip } from "../components/ui/CoverageChip";
 import { btn } from "../components/ui/tokens";
 import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
-import { GUIDE, MARKET_PICKERS, MENTIONS_R4, MENTIONS_V3, PII_STORAGE_LIVE } from "../flags.js";
+import { GUIDE, MARKET_PICKERS, MENTIONS_R4, MENTIONS_V3, PII_STORAGE_LIVE, TONE3 } from "../flags.js";
 import { marketName } from "../utils/marketList.js";
 import { ACADEMIC_FORM, ACADEMIC_PRICES, DATA_LICENCE, EMAIL_LIVE, RUN4_WEB } from "../flags.js";
 import { HISTORY_CSV_PATH, HISTORY_CSV_URL } from "../utils/pricingPlans.js";
@@ -402,6 +402,11 @@ export default function Methodology() {
                 ["Checked before it shows.", "Each type was scored once on hand-labelled messages from brands held out of training. A type is shown only when at least 85% of the names it labels are right on those brands; every other type stays hidden."],
                 ...(MENTIONS_R4 ? [["Read with care.", "Consumer brands passed that check by a small margin, so its page says so. A consumer brand here is a brand named inside other brands' notifications, not the brand's own page."]] : []),
                 ["Seasonal trigger.", "Seasonal on industry pages is read by a small trained classifier on the push text. It is right about 8 in 10 times it calls a push seasonal, and it misses some seasonal pushes."],
+                ...(TONE3 ? [
+                  ["Tone of a push.", "A brand's recent notifications can carry one tone: Urgent, Teaser (it teases something to make you curious) or Informative. A small trained classifier reads it from the push text, the kind of app and the time sent, with no brand name as an input. It was checked once on messages from brands held out of training. Most pushes get no tone; other tones did not pass the check and are not shown."],
+                  ["How often it is right.", "Teaser is right about 9 in 10 times it names a push, and so is Informative. Teaser is named rarely, so many teasing pushes carry no tone."],
+                  ["Urgent, read with care.", "Urgent is right about 9 in 10 times. Many of its calls are news alerts that open with \u201cBreaking News\u201d; on pushes without that opening it is right a little under 9 in 10 times."],
+                ] : []),
               ]}
             />
           </Section>

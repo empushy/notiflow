@@ -272,6 +272,10 @@ export const DATA_CONTRACT = onByDefault(() => import.meta.env.VITE_FEATURE_DATA
 // validated model, so they stay hidden while RUN7_WEB is on and TONE_MODEL is not, and always under the data contract
 // (TONE_MODEL names no validated tone).
 export const TONE_HELD = (RUN7_WEB && !TONE_MODEL) || DATA_CONTRACT;
+// Tone per push (Kieran 2027-01-01, tone-3 live): the brand-profile pushes API sends "tone" (urgent, curious or
+// informative, a trained model's reading that passed its held-out check) on push cards; they show it with the Inferred
+// chip and Methodology gives each tone's accuracy. The tone mixes above stay held (TONE_HELD). Default ON; "0" = off.
+export const TONE3 = onByDefault(() => import.meta.env.VITE_FEATURE_TONE3);
 // Persona run 7 "strong yes" (Kieran 31 Dec: move the no's and maybe's to strong yes's): plain-words explainer and
 // Start free on signed-out app pages, (i) tips, one website header, the push country filter, honest thin-brand and
 // not-tracked pages, a11y. Default ON ("0" = the run 7 behaviour). Only read while RUN7_WEB is on.
@@ -348,6 +352,7 @@ export const DEFAULT_ON = [
   "GAPS_WEB",
   "RUN8_WEB",
   "DATA_CONTRACT",
+  "TONE3",
 ];
 
 export const FLAGS = {
@@ -423,4 +428,5 @@ export const FLAGS = {
   LICENCE_V12,
   RUN8_WEB,
   DATA_CONTRACT,
+  TONE3,
 };

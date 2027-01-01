@@ -37,3 +37,22 @@ test("no collection wording on the Industries page while the contract is on", ()
   const src = readFileSync(new URL("../redesign/pages/Industries.jsx", import.meta.url), "utf8");
   assert.match(src, /DATA_CONTRACT \? \(\s*<span>Dashed line: the usual week\. Gaps in the line are weeks with no recent data for this period/);
 });
+
+test("tone-3 per push: urgent, curious (Teaser), informative only, behind TONE3 (default on)", () => {
+  assert.equal(flags.TONE3, true);
+  assert.ok(flags.DEFAULT_ON.includes("TONE3"));
+  assert.deepEqual(V.VALIDATED_TONES, ["urgent", "curious", "informative"]);
+  assert.deepEqual(V.pushTone({ tone: "urgent" }), { key: "urgent", label: "Urgent" });
+  assert.deepEqual(V.pushTone({ tone: "curious" }), { key: "curious", label: "Teaser" });
+  assert.deepEqual(V.pushTone({ tone: "Informative" }), { key: "informative", label: "Informative" });
+  for (const t of ["warm", "playful", "exclusive", "urgency", "curiosity", "", null, 3]) assert.equal(V.pushTone({ tone: t }), null, String(t));
+  assert.equal(V.pushTone({}), null);
+  assert.equal(V.pushTone(null), null);
+  assert.equal(V.pushTone({ tone: "urgent" }, false), null);             // VITE_FEATURE_TONE3=0
+  assert.equal(V.TONE_ACCURACY, "right about 9 in 10 times");
+  const meth = readFileSync(new URL("../pages/Methodology.jsx", import.meta.url), "utf8");
+  assert.match(meth, /Teaser is right about 9 in 10 times/);
+  assert.match(meth, /Urgent is right about 9 in 10 times\. Many of its calls are news alerts/);
+  assert.match(meth, /right a little under 9 in 10 times/);
+  assert.match(readFileSync(new URL("../../vite.config.js", import.meta.url), "utf8"), /'VITE_FEATURE_TONE3'/);
+});
