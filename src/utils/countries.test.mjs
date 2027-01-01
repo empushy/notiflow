@@ -23,3 +23,11 @@ test("one map: channel filters and Explore countries read it", () => {
   assert.equal(countryName("HU"), "Hungary");
   assert.deepEqual(pushCountries({ countries: [{ key: "RO", label: "RO" }, "VN"] }), [{ key: "RO", label: "Romania" }, { key: "VN", label: "Vietnam" }]);
 });
+
+test("email countries line: live four, IE/UK/US being added, no date", async () => {
+  const { emailCountriesLine, EMAIL_LIVE_COUNTRIES, EMAIL_ADDING_COUNTRIES } = await import("./countries.js");
+  assert.equal(emailCountriesLine(), "Email figures cover France, Spain, Italy and Belgium. Ireland, the United Kingdom and the United States are being added.");
+  assert.doesNotMatch(emailCountriesLine(), /\d/);
+  assert.deepEqual(EMAIL_LIVE_COUNTRIES.filter((c) => EMAIL_ADDING_COUNTRIES.includes(c)), []);
+  assert.equal(emailCountriesLine(" From the API. "), "From the API.");
+});
