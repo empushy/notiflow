@@ -17,7 +17,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
-import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, sureFromWeeks, validatedTriggers, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
+import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, sureFromWeeks, triggerNotes, validatedTriggers, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
 import { DATA_CONTRACT, GAPS_WEB, RUN7_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
 import { CountryNote, CountrySelect, InfoTip, useCountry } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
@@ -56,7 +56,7 @@ function OffersAndTriggers({ data, label }) {
             <HBars rows={(RUN7_WEB ? validatedTriggers(tr.triggers) : tr.triggers).slice(0, 6)} label={label + ": share of pushes with each trigger"} />
             <p className="mt-3 text-[12px] text-slate-500">
               {RUN7_WEB
-                ? `Read from the words of each push by NotiFlow\u2019s push model, a trained classifier checked against hand-labelled pushes. Each brand counts once. Last 8 weeks.${STRONGYES_WEB ? " A push can carry more than one trigger, or none, so the bars don\u2019t add up to 100%." : ""}`
+                ? `Read from the words of each push by NotiFlow\u2019s push model, a trained classifier checked against hand-labelled pushes. Each brand counts once. Last 8 weeks.${STRONGYES_WEB ? " A push can carry more than one trigger, or none, so the bars don\u2019t add up to 100%." : ""}${triggerNotes(validatedTriggers(tr.triggers)) ? " " + triggerNotes(validatedTriggers(tr.triggers)) : ""}`
                 : `${tr.line} Last 8 weeks.`}
             </p>
           </>

@@ -103,12 +103,20 @@ test("brand aliases: the coverage answer's key opens the tracked brand, without 
 
 test("triggers: only those that passed the hand-label check, with validated on", () => {
   const rows = [{ key: "seasonal" }, { key: "urgency" }, { key: "curiosity" }, { key: "reward" }, { key: "social_proof" }, { key: "personalised" }];
-  assert.deepEqual(L.validatedTriggers(rows).map((r) => r.key), ["urgency", "reward", "social_proof"]);
+  assert.deepEqual(L.validatedTriggers(rows).map((r) => r.key), ["seasonal", "urgency", "reward", "social_proof"]);
   const lab = { urgency: true, curiosity: true, seasonal: ["xmas"], headline_pct: 20 };
+  // validated Seasonal needs the API's word that the v4 head read it (PUSH_TRIGGERS_V4=seasonal); v3 seasonal never shows
   assert.equal(L.tagRows(lab, { validated: true }).trigger, "Urgency");
+  const v4 = { trigger_models: { seasonal: "trig-v4-seasonal-1" } };
+  assert.equal(L.tagRows({ ...lab, ...v4 }, { validated: true }).trigger, "Urgency, Seasonal");
   assert.equal(L.tagRows(lab, { contract: false }).trigger, "Urgency, Curiosity");   // data contract kill switch
   assert.equal(L.tagRows(lab).trigger, "Urgency");                                  // contract on: validated always
+  assert.equal(L.tagRows({ curiosity: true, seasonal: ["x"], ...v4 }, { validated: true }).trigger, "Seasonal");
   assert.equal(L.tagRows({ curiosity: true, seasonal: ["x"] }, { validated: true }).trigger, "None");
+  assert.equal(L.tagRows({ curiosity: true, personalised: true, ...v4 }, { validated: true }).trigger, "None");
+  assert.match(L.triggerNotes([{ key: "seasonal" }, { key: "urgency" }]), /right about 8 in 10/);
+  assert.doesNotMatch(L.triggerNotes([{ key: "seasonal" }]), /at least|floor/);
+  assert.equal(L.triggerNotes([{ key: "urgency" }]), "");
 });
 
 test("KPI tiles: a mean-of-weeks window is used as served; the pooled findings give way beside it", () => {

@@ -144,6 +144,9 @@ export const SAMPLE_BRAND_PAGE = onByDefault(() => import.meta.env.VITE_FEATURE_
 // Cookie consent banner (audit R7/R8, 2026-12-29; Kieran decides). Off unless "1": analytics load exactly as today.
 // "1": GA4 is stripped from index.html at build time and loads only after Accept (src/analytics/consent.js).
 export const COOKIE_CONSENT = on(() => import.meta.env.VITE_FEATURE_COOKIE_CONSENT);
+// Free tools read the API tagger's own labels (incl. trigger heads v4, PREREG-TRIG-4) instead of rebuilding them from
+// span text in lmCore.js (2026-12-31, ML-only rule). Off unless "1": the tools behave exactly as before.
+export const TAGGER_API_LABELS = on(() => import.meta.env.VITE_FEATURE_TAGGER_API_LABELS);
 // Trending (novelty first) and Mentions (REQUEST-2026-12-30): Explore > Trending / Mentions and the Watchlist cards.
 // On by default since 2026-12-30 (Kieran 00:45 "Switch them both on"; "0" = off). The tabs and pages still show only
 // once the API serves a build (useTrendLive probes it): before that they are hidden and the routes go to /explore.
