@@ -9,7 +9,7 @@
 //                  "paid"); weekly brief (/watch/brief). Sale notices are not live: "Coming soon" only (R4).
 //   Custom         more than five brands, the data itself, paid API access: by email, no published price.
 // CSV (audit 2026-12-29 row 20): free downloads a top-3 CSV of what it sees; Watchlist the full CSV (CSV_TIERS).
-import { API_PRICES, BRAND_API, RUN5_WEB, RUN6_WEB } from "../flags.js";
+import { API_PRICES, BRAND_API, RUN5_WEB, RUN6_WEB, GAPS_WEB } from "../flags.js";
 
 export const CSV_TIERS = "Free: top-3 CSV. Watchlist: full CSV.";
 // Pure data (node --test reads it; src/pricingTable.test.mjs). Pricing.jsx renders these strings, so the same
@@ -55,12 +55,18 @@ export const PLAN_ROWS = [
   [
     "Explore markets",
     "When brands push, the top 3 of each ranking (with a top-3 CSV), the main tones, compare 2 brands, search pushes",
-    "Full rankings with the full CSV, every tone and its weekly trend, compare up to 6 brands",
+    // Run 7 gaps (GAPS_WEB): "Full rankings" read as rankings by sending volume, which the licence forbids.
+    GAPS_WEB
+      ? "Rankings of the brands we track to the top 10, with the full CSV; compare up to 6 brands"
+      : "Full rankings with the full CSV, every tone and its weekly trend, compare up to 6 brands",
     "As Watchlist",
   ],
   [
     "Email",
-    "Included: market send times, offers and subject lines",
+    // Run 7 gaps (decision 50: email copy is never shown): patterns only, never the subject lines themselves.
+    GAPS_WEB
+      ? "Included: market send times, offers and subject-line patterns (length, emoji, questions)"
+      : "Included: market send times, offers and subject lines",
     "Included, plus your brands' emails against their market",
     "Included",
   ],
@@ -189,7 +195,7 @@ export const ACADEMIC_PLANS = [
   { name: "Research data cut", price: "€250", per: "per paper", line: API_PRICES
       ? "A frozen cut of the figures for one paper, with its own DOI. Aggregated cuts can be made public with your paper, under embargo until it is out."
       : "A frozen cut of the figures for one paper, kept for replication." },
-  { name: "Teaching", price: "€390", per: "per module-year", line: "Or €1,200 per department." },
+  { name: "Teaching", price: "€390", per: "per module-year", line: GAPS_WEB ? "Or €1,200 per department a year." : "Or €1,200 per department." },
 ];
 export const ACADEMIC_TERMS_PATH = "/terms/data#section-9";
 export const API_DOCS_PATH = "/partner/benchmark-api";

@@ -10,7 +10,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import WebShell, { RivalLookup } from "../WebShell.jsx";
 import { btn } from "../../components/ui/tokens";
 import { ACADEMIC_PLANS, AGENCY_NOTES, API_PRICE_BANDS, PLAN_ROWS, REPORT_LINE, WHITE_LABEL_PDF } from "../../utils/pricingPlans.js";
-import { AGENCY_UI, STRONGYES_WEB } from "../../flags.js";
+import { AGENCY_UI, GAPS_WEB, STRONGYES_WEB } from "../../flags.js";
 import { checkoutAction as action } from "../../utils/checkout.js";
 import { CONTACT_EMAIL } from "../../constants.js";
 
@@ -76,7 +76,7 @@ function Buy({ plan, dark }) {
     <div className="flex flex-col items-start gap-1">
       <a href={a.href} data-checkout={a.kind} data-plan={plan.key} className={dark ? btn.primary : btn.secondary} {...(a.kind === "buy" ? { target: "_blank", rel: "noopener" } : {})}>{a.label}</a>
       {a.kind === "buy" ? <a href={a.invoiceHref} className={`text-sm ${dark ? "text-pink-200" : "text-pink-700"} underline-offset-4 hover:underline`}>Or request an invoice</a> : null}
-      {b ? <a href={b.href} data-checkout={b.kind} data-plan={plan.extra} className={`text-sm ${dark ? "text-pink-200" : "text-pink-700"} underline-offset-4 hover:underline`}>Department (€1,200): {b.label.toLowerCase()}</a> : null}
+      {b ? <a href={b.href} data-checkout={b.kind} data-plan={plan.extra} className={`text-sm ${dark ? "text-pink-200" : "text-pink-700"} underline-offset-4 hover:underline`}>{GAPS_WEB ? "Department (€1,200 a year)" : "Department (€1,200)"}: {b.label.toLowerCase()}</a> : null}
     </div>
   );
 }

@@ -17,7 +17,7 @@ market   the market's name, as in the app (one list everywhere: Shopping & beaut
          News & weather, Books & comics, Games, Lifestyle & health, Travel & experiences, Finance, Sport, ...)
 metric   market rows:
          weekly_index         each week against the market's usual week (100 = usual)
-         offer_share          share of pushes naming a price, % off or code
+         offer_share          share of pushes carrying an offer
          emoji_share          share of pushes with an emoji
          hour_share           share of pushes sent in that hour (Irish time)
          daypart_share        share of emails landing in that part of the day
@@ -48,9 +48,10 @@ Example: RTÉ News, daily_index for 2026-12-17 = 222: it sent a little over twic
 
 What it is
 Each market's weekly push index from October 2020 to now, in three eras, each with its own baseline. This file
-holds every market; the API serves one market per file at
-https://api.notiflow.empushy.com/web/explore/history.csv?market=all (downloads as
-notiflow-market-history-<market>.csv). Same columns, same eras, same statuses.
+holds every market, one block of rows per market. The API serves one market per file:
+https://api.notiflow.empushy.com/web/explore/history.csv?market=retail (downloads as
+notiflow-market-history-<market>.csv). market=all is one combined All-markets series, not every market.
+Same columns, same eras, same statuses.
 
 Columns
 week_start    the Monday the week starts
@@ -76,12 +77,15 @@ https://notiflow.empushy.com/methodology
 
 Long history (API)
 One market per file, the same columns as notiflow-market-history.csv:
-https://api.notiflow.empushy.com/web/explore/history.csv?market=all
-Use a market key instead of "all" for one market (for example retail, news, games, lifestyle).
+https://api.notiflow.empushy.com/web/explore/history.csv?market=retail
+Use another market key for another market (for example news, games, lifestyle); market=all is the combined
+All-markets series.
 
 Licence
 This file is NotiFlow Data. Use is covered by the NotiFlow data licence:
 https://notiflow.empushy.com/terms/data
 Credit "Source: NotiFlow". Research use: cite the methodology page version you used.
+
+The file list: https://notiflow.empushy.com/samples
 
 Questions: hello@empushy.com

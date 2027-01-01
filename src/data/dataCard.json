@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-20",
+ "as_of": "2026-12-31",
  "coverage": {
   "markets": [
    "Ireland",
@@ -772,17 +772,17 @@
  "archive_spans": {
   "mobile push": {
    "from": "2020-10",
-   "to": "2026-12-20",
+   "to": "2026-12-30",
    "gaps": true
   },
   "web push": {
    "from": "2025-01",
-   "to": "2026-12-20",
+   "to": "2026-12-30",
    "gaps": true
   },
   "email": {
    "from": "2026-12",
-   "to": "2026-12-20",
+   "to": "2026-12-30",
    "gaps": false
   }
  },
@@ -851,11 +851,6 @@
    "plain": "Right about 98 times in 100; finds about 7 in 10."
   },
   {
-   "label": "Seasonal (campaign type)",
-   "channel": "mobile and web push",
-   "plain": "Right about 82 times in 100; finds about 82 in 100."
-  },
-  {
    "label": "Limited time (campaign type)",
    "channel": "mobile and web push",
    "plain": "Right about 83 times in 100 when shown; finds about 83 in 100."
@@ -874,6 +869,21 @@
    "label": "Deadline or urgency wording",
    "channel": "mobile and web push",
    "plain": "Right about 95 times in 100; finds about 6 in 10, so shares are floors."
+  },
+  {
+   "label": "Urgency trigger",
+   "channel": "mobile and web push",
+   "plain": "Right about 92 times in 100; finds about 94 in 100."
+  },
+  {
+   "label": "Social proof trigger",
+   "channel": "mobile and web push",
+   "plain": "Right about 85 times in 100; finds about 71 in 100."
+  },
+  {
+   "label": "Reward trigger",
+   "channel": "mobile and web push",
+   "plain": "Right about 94 times in 100; finds about 70 in 100, so shares are floors."
   },
   {
    "label": "Language",

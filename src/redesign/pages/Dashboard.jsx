@@ -19,9 +19,9 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useIndustryData, useTags } from "../ui.jsx";
 import { BeforeAfter } from "../brandViz.jsx";
-import { dayName, daysUntil, findingsBeside, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText } from "../lib.js";
-import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
-import { CountryNote, CountrySelect, InfoTip, useClients, useCountry, useTier } from "../syui.jsx";
+import { dayName, daysUntil, findingsBeside, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
+import { GAPS_WEB, RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { CountryNote, CountrySelect, InfoTip, useBrandName, useClients, useCountry, useTier } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
 import { useStarred } from "../../components/watch/useStarred";
 import { brandSlug } from "../../nav.js";
@@ -49,15 +49,16 @@ const toneOf = (n) => (n > 0 ? (STRONGYES_WEB ? "text-green-800" : "text-green-7
 // "Your brands in one line": the first followed brand with a summary, its sentence and a before/after pair.
 function BrandSummary({ names }) {
   const key = brandSlug(names[0] || "");
+  const shown = useBrandName(names[0] || "");     // run 7 gaps: a client's key reads as the brand's name
   const prof = useGet(key ? `/web/brand-profile?brand=${encodeURIComponent(key)}` : "", { auth: true, skip: !key });
   const pairQ = useGet(prof.data?.has_pairs ? `/web/brand-profile/pair?brand=${encodeURIComponent(key)}` : "", { auth: true, skip: !prof.data?.has_pairs });
   const s = prof.data?.summary;
   if (prof.loading) return <Skeleton h={120} />;
-  if (!s) return <p className="mt-3 text-[15px] text-slate-700">A one-line summary of {names[0]} appears once it has sent enough in the last 8 weeks. <Link to={`/brands/${key}`} className={btn.link}>Open {names[0]}</Link></p>;
+  if (!s) return <p className="mt-3 text-[15px] text-slate-700">A one-line summary of {GAPS_WEB ? shown : names[0]} appears once it has sent enough in the last 8 weeks. <Link to={`/brands/${key}`} className={btn.link}>Open {GAPS_WEB ? shown : names[0]}</Link></p>;
   return (
     <div className="mt-3">
       <p className="text-[15px] font-semibold text-slate-950">
-        <Link to={`/brands/${key}`} className="hover:text-pink-700">{prof.data.brand?.name || names[0]}</Link>: {s.text}
+        <Link to={`/brands/${key}`} className="hover:text-pink-700">{prof.data.brand?.name || (GAPS_WEB ? shown : names[0])}</Link>: {s.text}
       </p>
       {pairQ.data?.pair ? <div className="mt-3"><BeforeAfter pair={pairQ.data.pair} /></div> : null}
     </div>
@@ -69,7 +70,7 @@ function BrandSummary({ names }) {
 function yoyLines(K) {
   if (!K?.window || !K?.year_ago) return [];
   return [["offer", "Pushes with an offer"], ["emoji", "Pushes with an emoji"], ["overnight", "Sent overnight"]]
-    .map(([k, label]) => ({ label, value: pct(K.window[k]), delta: yearAgoText(K.window[k], K.year_ago, k, { quiet: true }) }))
+    .map(([k, label]) => ({ label, value: pct(K.window[k]), delta: yearAgoText(K.window[k], K.year_ago, k, { quiet: true, basis: GAPS_WEB }) }))
     .filter((l) => l.delta && l.value !== "\u2013");
 }
 
@@ -143,12 +144,14 @@ function BrandRow({ name, families }) {
   const prof = useGet(`/web/brand-profile?brand=${encodeURIComponent(key)}`, { auth: true });
   const F = fig.data?.figures || {};
   const busy = prof.data?.timing?.busiest;
+  const label = useBrandName(name);
+  const shown = GAPS_WEB ? fig.data?.brand?.name || prof.data?.brand?.name || label : name;
   return (
     <tr className="border-t border-slate-100">
       <th scope="row" className="py-2.5 pr-3 text-left font-medium">
         <Link to={`/brands/${key}`} className="inline-flex items-center gap-2 hover:text-pink-700">
-          <BrandMark src={fig.data?.brand?.icon} name={name} size={28} />
-          <span className="truncate">{name}</span>
+          <BrandMark src={fig.data?.brand?.icon} name={shown} size={28} />
+          <span className="truncate">{shown}</span>
         </Link>
       </th>
       <td className="py-2.5 pr-3"><Spark values={weeks.map((w) => (Number.isFinite(w.pct) ? 100 + w.pct : null))} w={90} h={24} area={false} /></td>
@@ -344,12 +347,13 @@ export default function Dashboard() {
         ) : (
           <>
             <Kpi tip="usual" label="Sending vs usual" value={ch == null ? "\u2013" : signed(ch)} delta={last ? `week of ${shortDate(last.week)}` : ""} deltaTone={toneOf(ch)} spark={weeks.map((w) => w.index)} note="8 weeks, against the usual week" />
-            <Kpi label="Pushes with an offer" value={pct(K?.window?.offer ?? market?.offer)} delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer", { quiet: STRONGYES_WEB }) : overview.data?.tiles?.offer?.year_ago != null ? ptsDelta(overview.data.tiles.offer.value, overview.data.tiles.offer.year_ago) : ""} spark={K ? weekSeries(K.weeks, "offer") : null} note={STRONGYES_WEB ? "Average brand, 8 weeks" : "Price, % off or code, average brand, 8 weeks"} tip={STRONGYES_WEB ? "pts" : undefined} />
-            <Kpi label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight", { quiet: STRONGYES_WEB }) : ya?.quiet_share != null ? ptsDelta(live?.quiet_share, ya.quiet_share) : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} note={STRONGYES_WEB ? "23:00 to 06:59 UK & Irish time, 8 weeks" : "23:00 to 06:59, 8 weeks"} tip={STRONGYES_WEB ? "overnight" : undefined} />
-            <Kpi label="Pushes with an emoji" value={pct(K?.window?.emoji ?? market?.emoji)} delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji", { quiet: STRONGYES_WEB }) : overview.data?.tiles?.emoji?.year_ago != null ? ptsDelta(overview.data.tiles.emoji.value, overview.data.tiles.emoji.year_ago) : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} note="Average brand, 8 weeks" />
+            <Kpi label="Pushes with an offer" value={pct(K?.window?.offer ?? market?.offer)} delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : overview.data?.tiles?.offer?.year_ago != null ? ptsDelta(overview.data.tiles.offer.value, overview.data.tiles.offer.year_ago) : ""} spark={K ? weekSeries(K.weeks, "offer") : null} note={STRONGYES_WEB ? "Average brand, 8 weeks" : "Price, % off or code, average brand, 8 weeks"} tip={STRONGYES_WEB ? "pts" : undefined} />
+            <Kpi label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : ya?.quiet_share != null ? ptsDelta(live?.quiet_share, ya.quiet_share) : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} note={STRONGYES_WEB ? "23:00 to 06:59 UK & Irish time, 8 weeks" : "23:00 to 06:59, 8 weeks"} tip={STRONGYES_WEB ? "overnight" : undefined} />
+            <Kpi label="Pushes with an emoji" value={pct(K?.window?.emoji ?? market?.emoji)} delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : overview.data?.tiles?.emoji?.year_ago != null ? ptsDelta(overview.data.tiles.emoji.value, overview.data.tiles.emoji.year_ago) : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} note="Average brand, 8 weeks" />
           </>
         )}
       </section>
+      {yoyNote(K?.year_ago, GAPS_WEB) ? <p className="-mt-4 mb-6 text-[13px] text-slate-600">{yoyNote(K.year_ago, GAPS_WEB)}</p> : null}
 
       <div className="mb-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card title={client ? `${client.name}: brands` : "Your brands"} labelledBy="yb" action={client ? <Link to="/clients" className={btn.link}>Edit clients</Link> : <Link to="/brands" className={btn.link}>Find brands</Link>}>

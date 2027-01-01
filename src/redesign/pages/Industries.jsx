@@ -16,8 +16,8 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
-import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, sureFromWeeks, validatedTriggers, vsUsual, weekSeries, yearAgoText } from "../lib.js";
-import { RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
+import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, sureFromWeeks, validatedTriggers, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
+import { GAPS_WEB, RUN7_WEB, STRONGYES_WEB, TONE_HELD } from "../../flags.js";
 import { CountryNote, CountrySelect, InfoTip, useCountry } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
 import { btn } from "../../components/ui/tokens";
@@ -326,14 +326,15 @@ export default function Industries() {
           <section aria-label="Summary rates" className="mb-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
             {ov.loading || when.loading ? [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} h={96} />) : (
               <>
-                <Rate tip={STRONGYES_WEB ? "pts" : undefined} label="With an offer" value={pct(K?.window?.offer ?? m?.offer ?? tiles.offer?.value)} note={STRONGYES_WEB ? "average brand" : "price, % off or code"} delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer", { quiet: STRONGYES_WEB }) : ""} spark={K ? weekSeries(K.weeks, "offer") : null} />
-                <Rate label="With an emoji" value={pct(K?.window?.emoji ?? m?.emoji ?? tiles.emoji?.value)} note="average brand" delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji", { quiet: STRONGYES_WEB }) : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} />
-                <Rate label="Ask a question" value={pct(K?.window?.question ?? tiles.question?.value)} note="average brand" delta={K ? yearAgoText(K.window.question, K.year_ago, "question", { quiet: STRONGYES_WEB }) : ""} spark={K ? weekSeries(K.weeks, "question") : null} />
-                <Rate label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} note={STRONGYES_WEB ? "23:00 to 06:59 UK & Irish time" : "23:00 to 06:59"} tip={STRONGYES_WEB ? "overnight" : undefined} delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight", { quiet: STRONGYES_WEB }) : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} />
+                <Rate tip={STRONGYES_WEB ? "pts" : undefined} label="With an offer" value={pct(K?.window?.offer ?? m?.offer ?? tiles.offer?.value)} note={STRONGYES_WEB ? "average brand" : "price, % off or code"} delta={K ? yearAgoText(K.window.offer, K.year_ago, "offer", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : ""} spark={K ? weekSeries(K.weeks, "offer") : null} />
+                <Rate label="With an emoji" value={pct(K?.window?.emoji ?? m?.emoji ?? tiles.emoji?.value)} note="average brand" delta={K ? yearAgoText(K.window.emoji, K.year_ago, "emoji", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : ""} spark={K ? weekSeries(K.weeks, "emoji") : null} />
+                <Rate label="Ask a question" value={pct(K?.window?.question ?? tiles.question?.value)} note="average brand" delta={K ? yearAgoText(K.window.question, K.year_ago, "question", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : ""} spark={K ? weekSeries(K.weeks, "question") : null} />
+                <Rate label="Sent overnight" value={pct(K?.window?.overnight ?? live?.quiet_share)} note={STRONGYES_WEB ? "23:00 to 06:59 UK & Irish time" : "23:00 to 06:59"} tip={STRONGYES_WEB ? "overnight" : undefined} delta={K ? yearAgoText(K.window.overnight, K.year_ago, "overnight", { quiet: STRONGYES_WEB, basis: GAPS_WEB }) : ""} spark={K ? weekSeries(K.weeks, "overnight") : null} />
                 <Rate label="Busiest hour" value={live?.busiest ? hourText(live.busiest.hour) : "\u2013"} note={live?.busiest ? hourBand(live.busiest.hour) : ""} />
               </>
             )}
           </section>
+          {yoyNote(K?.year_ago, GAPS_WEB) ? <p className="-mt-2 mb-4 text-[13px] text-slate-600">{yoyNote(K.year_ago, GAPS_WEB)}</p> : null}
 
           <Card className="mb-4" title={STRONGYES_WEB ? <span className="inline-flex items-center gap-1">Sending, last 52 weeks, against the usual week<InfoTip tip="usual" label="What the usual week means" /></span> : "Sending, last 52 weeks"} action={<Label kind="Observed" />}>
             {ov.loading ? <Skeleton h={160} /> : <YearLine rows={weeks} />}
