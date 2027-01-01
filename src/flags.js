@@ -149,6 +149,11 @@ export const COOKIE_CONSENT = on(() => import.meta.env.VITE_FEATURE_COOKIE_CONSE
 // once the API serves a build (useTrendLive probes it): before that they are hidden and the routes go to /explore.
 export const TRENDING = onByDefault(() => import.meta.env.VITE_FEATURE_TRENDING);
 export const MENTIONS = onByDefault(() => import.meta.env.VITE_FEATURE_MENTIONS);
+// Mentions v3 fine types (CONTRACT-2026-12-30-mentions-v3; Kieran 2026-12-31 "for anything not deployed, deploy it"):
+// the types the API serves as validated (Holiday, Clothing & apparel; groups keyed t3:<type>) show next to the
+// existing types with the Inferred chip, on Explore > Mentions, entity pages and the Trends page. Default ON ("0" =
+// off: the t3 groups are dropped and the pages read as before). Nothing shows until the API serves a v3 build.
+export const MENTIONS_V3 = MENTIONS && onByDefault(() => import.meta.env.VITE_FEATURE_MENTIONS_V3);
 // Pricing table's Custom/agency column (audit 2026-12-29): held until Kieran approves those prices. Off unless "1".
 // 2026-12-29: Kieran approved the Agency / Custom / report prices, so default ON ("0" = off).
 export const PRICING_CUSTOM_PLANS = onByDefault(() => import.meta.env.VITE_FEATURE_PRICING_CUSTOM_PLANS);
@@ -301,6 +306,7 @@ export const DEFAULT_ON = [
   "SAMPLES_RUN3",
   "TRENDING",
   "MENTIONS",
+  "MENTIONS_V3",
   "BRAND_PREVIEW",
   "SIGNED_OUT_PREVIEWS",
   "ARCHIVE_VIEW",
@@ -376,6 +382,7 @@ export const FLAGS = {
   BRAND_API,
   TRENDING,
   MENTIONS,
+  MENTIONS_V3,
   GUIDE,
   API_PRICES,
   EMAIL_ADDING,
