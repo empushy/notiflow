@@ -261,6 +261,12 @@ export const STRONGYES_WEB = RUN7_WEB && onByDefault(() => import.meta.env.VITE_
 // Agency tools (Priya): client brand sets with a switcher, and an in-app white-label brief to print or save as PDF.
 // Default ON; shown only to callers the API reports as Agency (GET /web/watchlist/me plan: "agency"). "0" hides them.
 export const AGENCY_UI = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_AGENCY_UI);
+// Run 7 gaps (Kieran 31 Dec: "fix the gaps and issues mentioned"): data card rows, /samples index, 44 px targets,
+// pricing copy, brand names on agency chips, board rename, year-ago basis. Default ON; "0" = the strong-yes behaviour.
+export const GAPS_WEB = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_GAPS_WEB);
+// Data licence v1.2 (run 7 gaps, Dr Byrne): rankings line that matches the Rankings page, plus in-app white-label
+// briefs. Its own switch so the legal text can be held alone: VITE_FEATURE_LICENCE_V12=0 keeps v1.1.
+export const LICENCE_V12 = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_LICENCE_V12);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -310,6 +316,8 @@ export const DEFAULT_ON = [
   "CHECKOUT",
   "STRONGYES_WEB",
   "AGENCY_UI",
+  "GAPS_WEB",
+  "LICENCE_V12",
 ];
 
 export const FLAGS = {
@@ -378,4 +386,6 @@ export const FLAGS = {
   CHECKOUT,
   STRONGYES_WEB,
   AGENCY_UI,
+  GAPS_WEB,
+  LICENCE_V12,
 };
