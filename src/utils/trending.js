@@ -382,6 +382,34 @@ export function listJoin(names) {
 export const termHref = (id) => `/explore/trending/${encodeURIComponent(id)}`;
 export const entityHref = (id) => `/explore/mentions/${encodeURIComponent(id)}`;
 
+// Mentions v3 (CONTRACT-2026-12-30-mentions-v3): validated fine types come as groups keyed t3:<type> with
+// inferred: true and the model named; their names are a model's reading, so the pages mark them Inferred.
+export const isV3Key = (k) => typeof k === "string" && k.startsWith("t3:");
+export const INFERRED_TIP = "Read by NotiFlow's mentions type model, checked on brands held out of its training. See Methodology.";
+export const INFERRED_HREF = "/methodology#model-labels";
+// The answer as the page shows it: with MENTIONS_V3 off the t3 groups and labels are dropped (the page as before).
+export function mentionsView(data, v3On = true) {
+  if (!data || v3On) return data;
+  const types = (data.types || []).filter((g) => !isV3Key(g?.key));
+  const type_labels = Object.fromEntries(Object.entries(data.type_labels || {}).filter(([k]) => !isV3Key(k)));
+  return { ...data, types, type_labels };
+}
+// The inferred groups for a compact block (Trends): each group's names once, Most named first, then Rising.
+export function inferredGroups(data, limit = 5) {
+  return (data?.types || [])
+    .filter((g) => g?.inferred && isV3Key(g.key))
+    .map((g) => {
+      const seen = new Set();
+      const rows = [...(g.top || []), ...(g.rising || [])].filter((e) => {
+        if (!e?.entity_id || !e?.label || seen.has(e.entity_id)) return false;
+        seen.add(e.entity_id);
+        return true;
+      });
+      return { key: g.key, label: g.label, model: g.model || null, rows: rows.slice(0, limit) };
+    })
+    .filter((g) => g.rows.length);
+}
+
 // Brand level (Watchlist): GET /web/watchlist/<kind>?brand=. null when the feature is off or there is no doc (404).
 export async function watchTrend(apiUrl, kind, brand, { token, fetchImpl } = {}) {
   const url = `${apiUrl}/web/watchlist/${kind}?brand=${encodeURIComponent(brand)}`;

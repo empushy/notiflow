@@ -5,13 +5,17 @@
 // is the New segment.
 // 12 months per card (/web/redesign/trends/series, one call for the cards shown): a term whose history supports it
 // gets its last 52 weeks; any other keeps its 8-week line, labelled as such.
+// Mentions v3 (MENTIONS_V3): a "Named in notifications" block with the validated fine types the API serves
+// (/web/explore/mentions groups t3:<type>, e.g. Holiday, Clothing & apparel), Inferred; hidden when there are none.
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import Shell, { useIndustry } from "../Shell.jsx";
 import { Card, Chip, Label, LoadError, Locked, Skeleton, Spark, useGet } from "../ui.jsx";
 import { filterOptions, growthText, noveltyReady, shortDate } from "../lib.js";
-import { RUN7_WEB } from "../../flags.js";
+import { MENTIONS, MENTIONS_V3, RUN7_WEB } from "../../flags.js";
+import InferredChip from "../../components/explore/InferredChip.jsx";
+import { entityHref, inferredGroups } from "../../utils/trending.js";
 import { btn } from "../../components/ui/tokens";
 
 const SEGMENTS = [
@@ -58,6 +62,37 @@ function TrendCard({ t, sectors, year }) {
         {tags.map((x) => <span key={x} className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-700">{x}</span>)}
       </div>
     </Link>
+  );
+}
+
+function MentionsBlock({ q }) {
+  const on = MENTIONS && MENTIONS_V3;
+  const r = useGet(on ? `/web/explore/mentions${q ? `?${q}` : ""}` : "", { skip: !on });
+  const groups = on && r.data ? inferredGroups(r.data, 6) : [];
+  if (!groups.length) return null;
+  return (
+    <Card className="mb-5" title="Named in notifications" labelledBy="named-h" action={<InferredChip />}>
+      <div data-mentions-v3 className="grid gap-4 sm:grid-cols-2">
+        {groups.map((g) => (
+          <div key={g.key}>
+            <h3 className="text-[12px] font-bold uppercase tracking-wider text-slate-600">{g.label}</h3>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {g.rows.map((e) => (
+                <li key={e.entity_id}>
+                  <Link to={entityHref(e.entity_id)} className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-slate-200 px-3 text-sm font-semibold text-slate-800 hover:border-pink-300 hover:text-pink-800">
+                    {e.label}
+                    {e.status_label && e.status !== "steady" ? <span className="text-[12px] font-medium text-slate-500">{e.status_label}</span> : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[12px] text-slate-500">
+        Names brands use most this week, by type. <Link to="/explore/mentions" className="font-semibold text-pink-800 hover:underline">Every mention</Link>
+      </p>
+    </Card>
   );
 }
 
@@ -168,6 +203,7 @@ export default function Trends() {
       ) : (
         <Card><p className="text-slate-700">{tr.data?.empty_line || "Nothing is spreading across enough brands in this view yet."}</p></Card>
       )}
+      {locked ? null : <div className="mt-5"><MentionsBlock q={q} /></div>}
       <p className="mt-4 text-[12px] text-slate-500">Growth is a term{"\u2019"}s share of notifications against its usual share. Shares only, never counts.</p>
     </Shell>
   );

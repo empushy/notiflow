@@ -13,7 +13,7 @@
 // week or a date are live output read from api.notiflow.empushy.com on 30 Dec 2026 (shares only, no message text);
 // re-check them against the live API when this file changes.
 
-import { MENTIONS, RUN6_WEB, TRENDING, TRENDING_WEEKS } from "../flags.js";
+import { MENTIONS, MENTIONS_V3, RUN6_WEB, TRENDING, TRENDING_WEEKS } from "../flags.js";
 
 import { API_KEY_PATH } from "../utils/pricingPlans.js";
 const METHODOLOGY = { to: "/methodology", label: "Methodology" };
@@ -54,7 +54,7 @@ export const TREND_GUIDE_ITEMS = [
     how: "1. Open Explore > Mentions. 2. Pick a type (People, Places, Brands, Events in weeks that have them, or Every type), a sector tab, a country, a channel and a look-back. 3. Read Most named (named most in the period) and Rising (growing fastest against its own recent weeks). 4. Open a name to see who names it by sector, country and channel, its peak, what it is named with and example messages.",
     value: "For content and campaign planners: which moments and names your market is using now, so you can time your own message or steer clear of a crowded one.",
     example: "Events, week of 21 Dec 2026: \"boxing day\" is Rising at under 1% of messages, named mostly by retail and news brands, and \"winter sale\" is Rising across retail and travel. The post-Christmas sale is the next moment brands are planning for.",
-    limits: "People are public figures only (linked to a public reference entry); nobody else is ever listed. Share of messages means the share of all messages in your view that name it, so a small share can still be a big moment. More types, such as products, teams, films and series, are being added as each passes its accuracy check. A mention says a name is used, not whether it helps.",
+    limits: `People are public figures only (linked to a public reference entry); nobody else is ever listed. Share of messages means the share of all messages in your view that name it, so a small share can still be a big moment.${MENTIONS_V3 ? " Holiday and Clothing & apparel are marked Inferred: the mentions type model (mn-type-5) reads them from the message text, and each passed its accuracy check on brands held out of training." : ""} More types, such as products, teams, films and series, are being added as each passes its accuracy check. A mention says a name is used, not whether it helps.`,
     more: METHODOLOGY,
   },
   {

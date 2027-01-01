@@ -12,7 +12,7 @@ import CoverageChip, { ReadinessChip } from "../components/ui/CoverageChip";
 import { btn } from "../components/ui/tokens";
 import { CONTACT_EMAIL, TRACKER_BUY_URL } from "../constants.js";
 
-import { GUIDE, MARKET_PICKERS, PII_STORAGE_LIVE } from "../flags.js";
+import { GUIDE, MARKET_PICKERS, MENTIONS_V3, PII_STORAGE_LIVE } from "../flags.js";
 import { marketName } from "../utils/marketList.js";
 import { ACADEMIC_FORM, ACADEMIC_PRICES, DATA_LICENCE, EMAIL_LIVE, RUN4_WEB } from "../flags.js";
 import { HISTORY_CSV_PATH, HISTORY_CSV_URL } from "../utils/pricingPlans.js";
@@ -389,6 +389,20 @@ export default function Methodology() {
           Volume and breadth thresholds are internal. Below partial is thin. Language and region shares can cap a label at partial but never make a market thin on their own.
         </Caveat>
       </Section>
+
+      {MENTIONS_V3 ? (
+        <div id="model-labels">
+          <Section title="Labels read by models (Inferred)">
+            <List
+              items={[
+                ["Marked Inferred.", "A label with the Inferred chip is a trained model's reading of the message text, not something the brand states."],
+                ["Mention types.", "Holiday and Clothing & apparel on Explore > Mentions and Trends come from the mentions type model, version mn-type-5: a small classifier on the message text, with no brand name as an input."],
+                ["Checked before it shows.", "Each type was scored once on hand-labelled messages from brands held out of training. A type is shown only when at least 85% of the names it labels are right on those brands; every other type stays hidden."],
+              ]}
+            />
+          </Section>
+        </div>
+      ) : null}
 
       <Section title="Statistics">
         <List
