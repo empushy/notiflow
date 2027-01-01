@@ -8,6 +8,10 @@ import { Link, useLocation } from "react-router-dom";
 
 import { LockIcon, SignUpSheet } from "./SignUpGate";
 import { CHANNELS, channelHref } from "../../utils/channels.js";
+import { WEBPUSH_CHANNEL } from "../../flags.js";
+
+// Web push as a channel (WEBPUSH_CHANNEL, 2026-12-31): open signed out like All push, and the app channel is "App push".
+const shown = (c) => (WEBPUSH_CHANNEL && c.key === "mobile" ? "App push" : c.label);
 
 const seg = (on) =>
   `inline-flex min-h-[44px] sm:min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-base sm:text-sm font-semibold transition ${
@@ -25,19 +29,19 @@ export default function ChannelSwitch({ current = "all", signedOut = false, chan
           {channels.map((c) => {
             const on = c.key === current;
             const to = channelHref(c.key, search, pathname);
-            if (signedOut && c.key === "web")
+            if (signedOut && c.key === "web" && !WEBPUSH_CHANNEL)
               return (
                 <li key={c.key}>
-                  <button type="button" className={seg(on)} onClick={() => setSheet(to)} aria-label={`${c.label} (free account)`}>
+                  <button type="button" className={seg(on)} onClick={() => setSheet(to)} aria-label={`${shown(c)} (free account)`}>
                     <LockIcon className="h-3.5 w-3.5" />
-                    {c.label}
+                    {shown(c)}
                   </button>
                 </li>
               );
             return (
               <li key={c.key}>
                 <Link to={to} className={seg(on)} aria-current={on ? "page" : undefined} data-channel={c.key}>
-                  {c.label}
+                  {shown(c)}
                 </Link>
               </li>
             );
