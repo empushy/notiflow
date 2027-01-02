@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { DataNote, Loading, Panel, PushPageShell } from "../../components/push/PushParts";
 import { DEV_PREVIEW, useTrackerData } from "../../utils/tracker";
 import { buildDigest } from "../../utils/trackerDigest";
+import { RUN9_BRIEF } from "../../flags.js";
 import { TrackerGate, useTrackerAccess } from "./Tracker";
 
 function TrackerDigest() {
@@ -37,10 +38,18 @@ function TrackerDigest() {
           / Weekly email
         </p>
         <h1 className="font-extrabold text-3xl sm:text-4xl text-slate-950">Weekly email preview</h1>
-        <p className="text-slate-700">
-          This is the email your brands would produce for the latest week. Preview only: the weekly email isn't being sent
-          yet.
-        </p>
+        {RUN9_BRIEF ? (
+          <p className="text-slate-700">
+            This is the email your brands would produce for the latest week. Preview only: this email is not sent. Your
+            weekly brief is on Watch every Monday.{" "}
+            <Link to="/watch/brief" className="font-semibold text-pink-700 hover:underline">Read your brief&nbsp;→</Link>
+          </p>
+        ) : (
+          <p className="text-slate-700">
+            This is the email your brands would produce for the latest week. Preview only: the weekly email isn't being sent
+            yet.
+          </p>
+        )}
       </header>
       {!digest ? (
         <Panel title="Nothing to preview yet">

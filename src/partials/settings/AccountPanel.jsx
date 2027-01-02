@@ -17,7 +17,7 @@ function StarredList() {
   const list = s.brands || [];
   if (s.loading) return <div className="text-sm text-slate-600">Loading…</div>;
   if (s.error === "load") return <StarsLoadError onRetry={s.reload} />;
-  const count = starCountText(list, s.limit);
+  const count = starCountText(list, s.limit, s.tier);
   if (!list.length)
     return (
       <p className="text-sm text-slate-600">

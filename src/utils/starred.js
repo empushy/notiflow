@@ -26,6 +26,8 @@ export async function fetchStarredInfo(getToken, fetchImpl = globalThis.fetch, {
         brands: Array.isArray(json.brands) ? json.brands : [],
         limit: Number.isFinite(json.limit) ? json.limit : json.limit === null ? null : PLAN_LIMITS.freeStars,
         tier: json.tier || "free",
+        // Persona run 9 (one brand list): brands kept over the Watchlist limit, named but not watched.
+        ...(Array.isArray(json.extra) ? { extra: json.extra.filter((x) => typeof x === "string") } : {}),
       };
     } catch (e) {
       if (attempt >= retries) throw e;
@@ -34,10 +36,12 @@ export async function fetchStarredInfo(getToken, fetchImpl = globalThis.fetch, {
   }
 }
 
-// "2 of 3 free stars" for a free account (shown before the cap is hit); null when there is no limit (Watchlist).
-export function starCountText(list, limit) {
+// "2 of 3 free stars" for a free account (shown before the cap is hit); null when there is no limit. Persona run 9
+// (R9-9): with the one brand list the API gives a Watchlist customer limit 5 and tier "paid": "2 of 5 Watchlist brands".
+export function starCountText(list, limit, tier = "free") {
   if (limit == null) return null;
-  return `${Math.min((list || []).length, limit)} of ${limit} free stars`;
+  const n = Math.min((list || []).length, limit);
+  return tier === "paid" ? `${n} of ${limit} Watchlist brands` : `${n} of ${limit} free stars`;
 }
 
 export async function fetchStarred(getToken) {

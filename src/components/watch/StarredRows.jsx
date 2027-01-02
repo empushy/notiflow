@@ -151,7 +151,7 @@ export default function StarredRows({ pages = [], suffix = "", empty = <StarStep
   if (loadFailed && !pages.length) return <StarsLoadError onRetry={s.reload} />;
   const rows = watchRows(s.brands, pages, s.limit, brandSlug);
   if (!rows.length) return empty;
-  const count = pages.length ? null : starCountText(s.brands, s.limit);
+  const count = pages.length ? null : starCountText(s.brands, s.limit, s.tier);
   const locked = rows.filter((r) => r.locked);
   return (
     <section aria-labelledby="rivals-h" className="space-y-3">
@@ -175,7 +175,7 @@ export default function StarredRows({ pages = [], suffix = "", empty = <StarStep
       )}
       {loadFailed && <StarsLoadError onRetry={s.reload} />}
       {s.error === "save" && <p className="text-sm max-sm:text-base text-red-800">Could not save your starred brands. Please try again.</p>}
-      {upgrade && <UpgradeSheet limit={s.limit ?? PLAN_LIMITS.freeStars} onClose={() => setUpgrade(false)} />}
+      {upgrade && <UpgradeSheet limit={s.limit ?? PLAN_LIMITS.freeStars} tier={s.tier} onClose={() => setUpgrade(false)} />}
     </section>
   );
 }

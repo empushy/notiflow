@@ -68,5 +68,11 @@ export function useStarred() {
     [isAuthenticated, save, load],
   );
 
-  return { ...state, signedIn: isAuthenticated, toggle, save, reload: load };
+  // Persona run 9 (one brand list): the Watch picker and the tracker edit the same list, so re-read it after they save.
+  const refresh = useCallback(() => {
+    store.promise = null;
+    return load();
+  }, [load]);
+
+  return { ...state, signedIn: isAuthenticated, toggle, save, reload: load, refresh };
 }

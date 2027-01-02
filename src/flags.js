@@ -306,6 +306,11 @@ export const LICENCE_V12 = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FE
 // 8 weeks shows its last-26-weeks figures (api BRAND_LONG_WINDOW_ENABLED: basis + how sure low), a truly thin one the
 // thin-brand line with its latest push (never "too few"), and one "How sure" word per brand from the API. Default ON; "0" = run 8.
 export const R9_RIVALS = RUN8_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_R9_RIVALS);
+// Persona run 9 R9-3 / R9-4 / R9-9 (Kieran 2 Jan 2027 "Fix all!"): one brand list for Watchlist (stars = Watch rivals =
+// tracker picks, limit PLAN_LIMITS.watchlistBrands, the brands over it kept and named), the weekly brief says when the
+// first one arrives (and shows the API's provisional first brief), and nothing promises alerts that are not sent (Watch
+// alert settings hidden, /alerts lands on the brief, no "Alerts: coming soon"). Default ON; "0" = run 8 behaviour.
+export const RUN9_BRIEF = RUN8_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_RUN9_BRIEF);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -365,6 +370,7 @@ export const DEFAULT_ON = [
   "TONE3",
   "RUN9_WEB",
   "R9_RIVALS",
+  "RUN9_BRIEF",
 ];
 
 export const FLAGS = {
@@ -443,4 +449,5 @@ export const FLAGS = {
   TONE3,
   RUN9_WEB,
   R9_RIVALS,
+  RUN9_BRIEF,
 };

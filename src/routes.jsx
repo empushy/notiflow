@@ -42,6 +42,7 @@ import {
   RUN5_WEB,
   REDESIGN,
   AGENCY_UI,
+  RUN9_BRIEF,
 } from "./flags.js";
 
 const page = (load, pick) => lazy(pick ? () => load().then((m) => ({ default: m[pick] })) : load);
@@ -174,6 +175,9 @@ export const REDIRECTS = [
   { from: "/signin", to: "/auth" },
   { from: "/signup", to: "/auth" },
   { from: "/account", to: "/settings/account" }, // audit 2026-12-29 row 25: /account was a 404
+  // Persona run 9 R9-4: alerts are not sent (the alert models failed their checks), so /alerts (a 404, linked from the
+  // Stripe product text) lands on the weekly brief, which is what the plan delivers.
+  ...(RUN9_BRIEF && !PUSH_ALERTS ? [{ from: "/alerts", to: "/watch/brief" }] : []),
   // Run 5 item 9: the licence's short URLs (both spellings) land on the data licence.
   ...(RUN5_WEB ? ["/licence", "/license"].map((from) => ({ from, to: DATA_LICENCE ? "/terms/data" : "/terms" })) : []),
   ...(SAMPLE_BRAND_PAGE ? [{ from: "/sample", to: "/sample/retail" }] : []),
