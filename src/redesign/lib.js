@@ -393,6 +393,14 @@ export function freshFirst(items, today = new Date(), on = RUN9_WEB) {
   return [...list.filter((t) => !isStaleTerm(t, today)), ...list.filter((t) => isStaleTerm(t, today))];
 }
 
+// Persona run 9 (R9-20): an industry where every validated trigger rounds to 0% (news) keeps its bars and gets one
+// plain caption, so "Urgency 0%" does not read as a fault. No counts, no mention of apps.
+export const TRIGGERS_ZERO_LINE = "Few pushes here use these marketing triggers.";
+export function triggersAllZero(rows) {
+  const r = (rows || []).filter((x) => x && Number.isFinite(Number(x.share)));
+  return r.length > 0 && r.every((x) => Math.round(Number(x.share) * 100) === 0);
+}
+
 // Persona run 9 (R9-18): a finding that sets a figure against last year carries the same caveat as the dashboard.
 export function yearAgoCaveat(text, on = RUN9_WEB) {
   const t = String(text || "");

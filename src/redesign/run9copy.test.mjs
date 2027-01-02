@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import * as flags from "../flags.js";
 import { GUIDE_ITEMS } from "../content/guide.js";
-import { freshFirst, isStaleTerm, webInIndustry, yearAgoCaveat } from "./lib.js";
+import { TRIGGERS_ZERO_LINE, freshFirst, isStaleTerm, triggersAllZero, webInIndustry, yearAgoCaveat } from "./lib.js";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const read = (p) => fs.readFileSync(path.join(DIR, p), "utf8");
@@ -107,8 +107,12 @@ test("R9-19: current terms lead; a passed peak or Fading goes last, nothing drop
   assert.match(read("./pages/Dashboard.jsx"), /const win = RUN9_WEB \? "&window=day" : ""/);
 });
 
-test("R9-20: triggers outside shopping & beauty say where they apply instead of 0% bars", () => {
+test("R9-20: triggers keep their bars in every industry; all-0% gets one plain caption", () => {
   const src = read("./pages/Industries.jsx");
-  assert.match(src, /RUN9_WEB && data\?\.key && data\.key !== TRIGGER_SCOPE/);
-  assert.match(src, /const TRIGGER_SCOPE = "retail"/);
+  assert.doesNotMatch(src, /TRIGGER_SCOPE|are read for shopping/);
+  assert.match(src, /triggersAllZero\(/);
+  assert.equal(triggersAllZero([{ key: "urgency", share: 0 }, { key: "reward", share: 0.004 }]), true);
+  assert.equal(triggersAllZero([{ key: "urgency", share: 0.02 }, { key: "reward", share: 0 }]), false);
+  assert.equal(triggersAllZero([]), false);
+  assert.doesNotMatch(TRIGGERS_ZERO_LINE, /\d|apps?\b/i);
 });
