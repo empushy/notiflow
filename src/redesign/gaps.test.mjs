@@ -17,7 +17,7 @@ const card = JSON.parse(read("../data/dataCard.json"));
 
 test("flags default on", () => {
   assert.equal(GAPS_WEB, true);
-  assert.equal(LICENCE_V12, false);   // held until Kieran OKs the licence text
+  assert.equal(LICENCE_V12, true);   // Kieran OK 2 Jan 2027 ("Do 2")
 });
 
 test("data card: dated 31 Dec, spans to 30 Dec, validated trigger rows only", () => {

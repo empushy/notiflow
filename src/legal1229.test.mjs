@@ -17,7 +17,8 @@ test("flags: licence and academic prices on", () => {
 
 test("final text: 14 + 10 sections, terms 1.0 29 December 2026, data licence 1.1 30 December 2026", () => {
   assert.equal(TERMS_VERSION, "Version 1.0, 29 December 2026");
-  assert.equal(DATA_LICENCE_VERSION, "Version 1.1, 30 December 2026"); // LICENCE_V12 held off until Kieran OKs v1.2
+  assert.equal(LICENCE_V12, true); // Kieran OK 2 Jan 2027
+  assert.equal(DATA_LICENCE_VERSION, "Version 1.2, 31 December 2026");
   assert.equal(DATA_LICENCE_TERMS.version, DATA_LICENCE_VERSION);
   assert.equal(TERMS_OF_USE.version, undefined);
   if (LICENCE_V12) {

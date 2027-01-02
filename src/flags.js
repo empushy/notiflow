@@ -297,7 +297,7 @@ export const GAPS_WEB = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_
 // no per-brand pushes-a-day figures or volume ranking, offer copy says it is read by a model, a verify-your-email line
 // when a plan waits on email verification, and no "How sure" without figures on Your brands. Default ON; "0" = run 7 gaps.
 export const RUN8_WEB = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_RUN8_WEB);
-export const LICENCE_V12 = GAPS_WEB && on(() => import.meta.env.VITE_FEATURE_LICENCE_V12);   // held OFF until Kieran OKs the v1.2 text ("1" = on)
+export const LICENCE_V12 = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_LICENCE_V12);   // Kieran OK 2 Jan 2027 ("Do 2": Agency B + licence v1.2). Default ON; "0" = v1.1
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -324,6 +324,7 @@ export const DEFAULT_ON = [
   "COVERAGE_SEARCH",
   "COHORT",
   "DATA_LICENCE",
+  "LICENCE_V12",
   "ACADEMIC_PRICES",
   "SAMPLES_RUN3",
   "TRENDING",
