@@ -22,8 +22,8 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useIndustryData, useTags } from "../ui.jsx";
 import { BeforeAfter } from "../brandViz.jsx";
-import { dayName, daysUntil, findingsBeside, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
-import { GAPS_WEB, RUN7_WEB, RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { dayName, daysUntil, findingsBeside, freshFirst, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
+import { GAPS_WEB, RUN7_WEB, RUN8_WEB, RUN9_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
 import { QUIET_ROW_LINE, brandRowBlank } from "../run8.js";
 import { CountryNote, CountrySelect, InfoTip, useBrandName, useClients, useCountry, useTier } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
@@ -235,14 +235,19 @@ function Trending({ industry, cc = "" }) {
   // Rising and seasonal terms (tab=trending). The novelty list joins only once its detector is validated (noveltyReady).
   // STRONGYES_WEB: the country filter goes to trending's own country parameter (`market`).
   const mk = cc ? `&market=${cc}` : "";
-  const tr = useGet(`/web/explore/trending?tab=trending${mk}`);
+  // Persona run 9 (R9-19): the last 14 days (to the data date), not the last full week, so a passed moment never leads.
+  const win = RUN9_WEB ? "&window=day" : "";
+  const tr = useGet(`/web/explore/trending?tab=trending${win}${mk}`);
   const sectors = tr.data?.filters?.sectors?.map((s) => s.key) || [];
   const inIndustry = sectors.includes(industry.key);
-  const tr2 = useGet(`/web/explore/trending?tab=trending&sector=${industry.key}${mk}`, { skip: !inIndustry });
+  const tr2 = useGet(`/web/explore/trending?tab=trending&sector=${industry.key}${win}${mk}`, { skip: !inIndustry });
+  // an industry with no last-14-days slice yet keeps its last full week
+  const needWeek = !!win && inIndustry && !!tr2.data && !(tr2.data.items || []).length;
+  const tr2w = useGet(`/web/explore/trending?tab=trending&sector=${industry.key}${mk}`, { skip: !needWeek });
   const nov = useGet(`/web/explore/trending?tab=new${inIndustry ? `&sector=${industry.key}` : ""}${mk}`);
-  const d = inIndustry ? tr2.data : tr.data;
-  const items = [...(noveltyReady(nov.data) ? nov.data.items : []), ...(d?.items || [])].slice(0, 4);
-  if (tr.loading || (inIndustry && tr2.loading)) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={150} />)}</div>;
+  const d = inIndustry ? (needWeek ? tr2w.data : tr2.data) : tr.data;
+  const items = freshFirst([...(noveltyReady(nov.data) ? nov.data.items : []), ...(d?.items || [])]).slice(0, 4);
+  if (tr.loading || (inIndustry && tr2.loading) || (needWeek && tr2w.loading)) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={150} />)}</div>;
   if (!items.length) return <p className="text-sm text-slate-600">{d?.empty_line || "Nothing new has spread across enough brands yet."}</p>;
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

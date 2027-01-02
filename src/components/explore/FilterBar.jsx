@@ -18,7 +18,7 @@ import BrandCombobox from "../ui/BrandCombobox";
 import { LockIcon } from "./SignUpGate";
 import { TAB_FILTERS, WINDOW_LABEL, defaultFilters, filterSummary, isDefaultFilters, lockedOption, marketLabel, pushCountries } from "../../utils/explore";
 import { CHANNEL_WHY, channelMarkets } from "../../utils/channels.js";
-import { MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, RUN6_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
+import { MARKET_PICKERS, MARKET_TEASERS, RUN5_WEB, RUN6_WEB, RUN9_WEB, SIGNED_OUT_PREVIEWS } from "../../flags.js";
 import useCanonMarkets from "./useCanonMarkets";
 import { Link } from "react-router-dom";
 import { COMING_SOON, pickerMarkets, withCanonSoon, withoutWebMarket } from "../../utils/marketList.js";
@@ -146,7 +146,8 @@ function ChoiceMenu({ label, value, options, onPick, onLocked, on = false }) {
   );
 }
 
-// A filter this tab cannot use: visible, greyed, and says why (hover, focus or tap).
+// A filter this tab cannot use: visible, greyed, and says why (hover, focus or tap). Persona run 9 (R9-12, RUN9_WEB):
+// such filters are left out of the bar instead ("Brand (not used here)" read as broken).
 function Off({ label, text, why }) {
   const [tip, setTip] = useState(false);
   const id = useId();
@@ -214,9 +215,9 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
   return (
     <div className="sticky top-16 z-20 -mx-4 border-y border-slate-200 bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 sm:shadow-sm">
       <div role="group" aria-label="Filters" className="flex flex-wrap items-center gap-2">
-        <Label first>Market</Label>
+        {RUN9_WEB && applies.market !== true ? null : <Label first>Market</Label>}
         {applies.market !== true ? (
-          <Off label="Market" text="Each brand's market" why={applies.market} />
+          RUN9_WEB ? null : <Off label="Market" text="Each brand's market" why={applies.market} />
         ) : channel === "web" ? (
           <Off label="Market" text="All sites" why={CHANNEL_WHY.webMarket} />
         ) : (
@@ -255,9 +256,9 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
             </Link>
           </>
         )}
-        <Label>Brand</Label>
+        {RUN9_WEB && applies.brand !== true ? null : <Label>Brand</Label>}
         {applies.brand !== true ? (
-          <Off label="Brand" text="Any brand" why={applies.brand} />
+          RUN9_WEB ? null : <Off label="Brand" text="Any brand" why={applies.brand} />
         ) : brandLocked ? (
           <button type="button" onClick={() => onLocked?.({ brand: "pick" })} className={chip(false)} aria-label="Brand (sign up free to unlock)">
             <LockIcon />
@@ -312,9 +313,9 @@ export default function FilterBar({ meta, filters, onChange, brands = [], search
             set({ window: v, market: ok ? filters.market : "all" });
           }}
         />
-        <Label>Compare</Label>
+        {RUN9_WEB && applies.compare !== true ? null : <Label>Compare</Label>}
         {applies.compare !== true ? (
-          <Off label="Compare" text={<><span className="sm:hidden">vs last year</span><span className="hidden sm:inline">Same weeks last year</span></>} why={applies.compare} />
+          RUN9_WEB ? null : <Off label="Compare" text={<><span className="sm:hidden">vs last year</span><span className="hidden sm:inline">Same weeks last year</span></>} why={applies.compare} />
         ) : (
           <button
             type="button"

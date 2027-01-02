@@ -358,7 +358,7 @@ function SampleView({ market, data }) {
               </li>
             ))}
             <li>
-              <InferredChip />
+              <InferredChip kind="push" />
             </li>
           </ul>
           <p className="mt-3 text-sm text-slate-600 max-sm:text-base">

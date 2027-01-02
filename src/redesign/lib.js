@@ -1,10 +1,17 @@
 // Redesign helpers (REQUEST-2026-12-30-redesign-minimal-cards, dashboard direction). Pure, so `node --test` can import
 // them. Data rules: shares, indices and hours only; never a count, a total or how many brands we follow (decision 47).
 // Words: "industry" (not market/sector), "vs usual" (not index), "How sure we are" (not coverage).
-import { DATA_CONTRACT } from "../flags.js";
+import { DATA_CONTRACT, RUN9_WEB } from "../flags.js";
 import { VALIDATED_TRIGGERS } from "../utils/validatedLabels.js";
 
 const MINUS = "\u2212";
+
+// Persona run 9 (R9-6): a web push row shown under an industry must carry that industry (the API's `industry` on each
+// row). A site still being assigned, or placed elsewhere, never leads another industry's feed. k "all" keeps every row.
+export function webInIndustry(rows, k, on = RUN9_WEB) {
+  if (!on || !k || k === "all") return rows || [];
+  return (rows || []).filter((n) => n && n.industry === k);
+}
 
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // The live heatmap ramp (one theme, 21:28): pink-50 .. pink-700.
@@ -371,6 +378,27 @@ export function yearAgoText(now, yearAgo, key, { quiet = false, basis = false } 
 }
 
 // One line under year-ago figures that compare different collector eras (api like_for_like: false); "" otherwise.
+// Persona run 9 (R9-19): a term whose moment has passed ("merry christmas" on 2 Jan: peak a week back, or Fading) no
+// longer leads the home hero or the dashboard; current terms go first, in the API's order. Nothing is dropped.
+export const STALE_PEAK_DAYS = 5;
+export function isStaleTerm(t, today = new Date()) {
+  if (!t) return false;
+  if (t.status === "fading") return true;
+  const p = /^\d{4}-\d{2}-\d{2}$/.test(String(t.peak || "")) ? Date.parse(`${t.peak}T00:00:00Z`) : NaN;
+  return Number.isFinite(p) && (today.getTime() - p) / 86400000 > STALE_PEAK_DAYS;
+}
+export function freshFirst(items, today = new Date(), on = RUN9_WEB) {
+  const list = items || [];
+  if (!on) return list;
+  return [...list.filter((t) => !isStaleTerm(t, today)), ...list.filter((t) => isStaleTerm(t, today))];
+}
+
+// Persona run 9 (R9-18): a finding that sets a figure against last year carries the same caveat as the dashboard.
+export function yearAgoCaveat(text, on = RUN9_WEB) {
+  const t = String(text || "");
+  if (!on || !/last year|a year ago/i.test(t) || /rough guide/i.test(t)) return t;
+  return `${t.replace(/\s+$/, "")} (rough guide: last year's figures come from our earlier data source)`;
+}
 export const YOY_ROUGH_NOTE = "Last year's figures come from our earlier data source, so treat changes against last year as a rough guide, not a like-for-like comparison.";
 export function yoyNote(yearAgo, basis = true) {
   return basis && yearAgo && yearAgo.like_for_like === false ? YOY_ROUGH_NOTE : "";

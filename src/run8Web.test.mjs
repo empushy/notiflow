@@ -50,7 +50,7 @@ test("R8-2: the sample names only the validated triggers, with the Inferred chip
   assert.ok(sample.every((k) => VALIDATED_TRIGGERS.includes(k)));
   const page = read("./pages/sample/SampleBrand.jsx");
   assert.match(page, /sampleLabelViews\(b\)/);
-  assert.match(page, /<InferredChip \/>/);
+  assert.match(page, /<InferredChip (?:kind="push" )?\/>/);
   assert.match(read("./components/explore/InferredChip.jsx"), /INFERRED_HREF/);
   assert.equal(INFERRED_HREF, "/methodology#model-labels");
   assert.match(read("../scripts/build_sample_brands.mjs"), /sampleLabelViews\(/);
@@ -88,7 +88,7 @@ test("R8-4: offer copy says the model reads it (Inferred chip), never 'matching 
   assert.equal(out[0].source, "model");
   assert.doesNotMatch(JSON.stringify(out), /matching the wording/);
   const src = read("./components/explore/BrandSections.jsx");
-  assert.match(src, /RUN8_WEB \? \(\s*<>\s*"Name a price, % off or code" is read by NotiFlow's offer model <InferredChip \/>/);
+  assert.match(src, /RUN8_WEB \? \(\s*<>\s*"Name a price, % off or code" is read by NotiFlow's offer model <InferredChip (?:kind="offer" )?\/>/);
 });
 
 // ---------------------------------------------------------------- 4. verify your email

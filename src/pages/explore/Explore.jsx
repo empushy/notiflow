@@ -26,7 +26,7 @@ import { BrandStrip, ExploreCompareSection, ExploreRankingsSection } from "../..
 import { ExploreOverviewSection, ExploreToneSection, ExploreWhenSection, useExplore } from "../../components/explore/Sections";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
-import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS, SEARCH_COVERAGE, TONE_HELD } from "../../flags.js";
+import { API_URL, CAMPAIGN_INSIGHTS, EMAIL_INSIGHTS, MARKET_PICKERS, RUN9_WEB, SEARCH_COVERAGE, TONE_HELD } from "../../flags.js";
 import useTrendLive from "../../components/explore/useTrendLive";
 import { EXPLORE_TABS, MAIN_NAV, exploreTabs, withKeptFilters } from "../../nav.js";
 import {
@@ -98,7 +98,7 @@ export function ExploreTabs() {
 const HEADINGS = {
   "/explore/when": ["When your market pushes", "Busiest hours and days, against the same weeks last year."],
   "/explore/tone": ["How pushes sound", "The tone families pushes use, and how they shift."],
-  "/explore/rankings": ["Top brands in each market", "Who leads on offers, emoji, timing and tone."],
+  "/explore/rankings": ["Top brands in each market", "Who leads on offers, emoji and timing."],
   "/explore/compare": ["Compare brands side by side", "Their rhythm and wording, next to each other and their market."],
   "/explore/search": ["Search pushes, word for word", "Find any push by a word or phrase."],
   "/explore/trending": ["New in brand messages", "Concepts brands have never used before, then the terms on the rise."],
@@ -133,6 +133,16 @@ export function ExploreShell({ path, title, heading, purpose = null, children, n
   );
 }
 
+// The industry last picked in the sidebar (redesign Shell, localStorage nf.industry), else Shopping & beauty.
+function savedIndustry() {
+  try {
+    const k = (localStorage.getItem("nf.industry") || "").toLowerCase();
+    return /^[a-z][a-z_-]{0,30}$/.test(k) ? k : "retail";
+  } catch {
+    return "retail";
+  }
+}
+
 // Meta (which markets pass in which window) + filters from the URL; the bar writes back to the URL.
 function useExploreFilters() {
   const { isAuthenticated, getAccessTokenSilently } = useAuth0();
@@ -149,7 +159,12 @@ function useExploreFilters() {
       live = false;
     };
   }, [attempt]);
-  const filters = meta ? readFilters(search, meta) : null;
+  // Persona run 9 (R9-15): signed in, Rankings opens on the industry picked in the sidebar (news sites led "Deepest %
+  // off" under All markets); ?sector=all still shows every market (RUN9_WEB).
+  const rankDefault = RUN9_WEB && isAuthenticated && pathname === "/explore/rankings";
+  const askedMarket = /[?&](sector|market)=/.test(search || "");
+  const search2 = rankDefault && !askedMarket ? `${search ? `${search}&` : "?"}sector=${savedIndustry()}` : search;
+  const filters = meta ? readFilters(search2, meta) : null;
   // Brands named in the URL (the brand filter and Compare's ?brands=), resolved one key at a time: the page never
   // loads the brand list (decision 47). Pickers search the server as you type.
   const [brands, setBrands] = useState([]);
@@ -186,6 +201,7 @@ function useExploreFilters() {
   const topBrands = async (market = filters?.market || "all") => topExploreBrands(API_URL, meta, { channel, market }, { token: await token() });
   const setFilters = (f, to = pathname) => {
     let q = writeFilters(f, meta);
+    if (rankDefault && to === pathname && (f.market || "all") === "all" && f.channel !== "web") q = `${q ? `${q}&` : "?"}sector=all`;
     // Compare keeps its own ?brands= list when the window changes
     const keep = to === pathname ? new URLSearchParams(search).get("brands") : null;
     if (keep) q = `${q ? `${q}&` : "?"}brands=${encodeURIComponent(keep)}`;

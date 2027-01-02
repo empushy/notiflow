@@ -9,7 +9,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 import { Card, Label, PushCard, Skeleton, useGet, useTags } from "./ui.jsx";
-import { pct } from "./lib.js";
+import { pct, webInIndustry } from "./lib.js";
 import { withCountry } from "./strongyes.js";
 import { BEING_ADDED, CHANNELS, splitRows } from "./webpush.js";
 import { cleanPushes } from "../utils/starred";
@@ -104,7 +104,7 @@ export function WebFigures({ k, label, Tile }) {
 
 export function WebLatest({ k, label = "", cc = "", limit = 4 }) {
   const r = useGet(k ? withCountry(`/web/webpush/latest?limit=${limit}&industry=${k}`, cc) : "", { skip: !k });
-  const rows = r.data?.industry === k ? cleanPushes(r.data.results || []) : [];
+  const rows = r.data?.industry === k ? webInIndustry(cleanPushes(r.data.results || []), k) : [];
   const tags = useTags(rows, limit);
   if (r.loading) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: limit }, (_, i) => <Skeleton key={i} h={170} />)}</div>;
   if (!rows.length) return <BeingAdded what={`for ${String(label || "this industry").toLowerCase()}: no web push placed in it in the last 7 days yet.`} />;

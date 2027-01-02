@@ -116,7 +116,7 @@ function Detail({ k, industry }) {
         <Card>
           <p className="text-sm text-slate-600">Pushes with an offer</p>
           <p className="mt-1 text-3xl font-bold tabular-nums text-slate-950">{pct(cur.offers?.moment)}</p>
-          <p className="text-[12px] text-slate-500">{cur.offers ? `${pct(cur.offers.usual)} on a usual day` : "Too few brands to say"}</p>
+          <p className="text-[12px] text-slate-500">{cur.offers ? `${pct(cur.offers.usual)} on a usual day` : "against a usual day"}</p>
         </Card>
         <Card>
           <p className="text-sm text-slate-600">Pushes naming {m.name}</p>

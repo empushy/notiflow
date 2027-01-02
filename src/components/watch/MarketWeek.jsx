@@ -20,6 +20,7 @@ import { COMING_SOON, pickerMarkets, watchOptions } from "../../utils/marketList
 import { loadCanonMarkets } from "../../utils/trending.js";
 import { cutOff, dateSpan, paceSentence, sparkLabel } from "../../utils/pace";
 import { BUSIEST_HOUR_LABEL, BUSIEST_SLOT_LABEL, windowFoot } from "../../utils/metricHeadline.js";
+import { yearAgoCaveat } from "../../redesign/lib.js";
 
 const stored = () => {
   try {
@@ -91,7 +92,7 @@ function Body({ meta, market }) {
       {s?.finding && (
         <p className="rounded-xl border-l-4 border-pink-700 bg-pink-50/60 px-4 py-3 text-base text-slate-900">
           <span className="mr-2 text-xs font-bold uppercase tracking-wider text-pink-800">What changed</span>
-          {s.finding}
+          {yearAgoCaveat(s.finding)}
         </p>
       )}
       <Intents meta={meta} market={market} label={label} when={when.data || null} summary={s} />

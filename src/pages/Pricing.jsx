@@ -46,7 +46,7 @@ const BY_EMAIL = WATCHLIST_ACTION ? WATCHLIST_ACTION.kind === "invoice" : WATCHL
 const START_LINE = WATCHLIST_ACTION
   ? BY_EMAIL
     ? "Request an invoice: we check we cover your brands, then email it. No contract."
-    : "Secure payment through Stripe. No contract."
+    : "Secure payment through Stripe to EmPushy, the company behind NotiFlow: EmPushy is the name on your card statement. No contract."
   : BY_EMAIL
     ? "Email us to start; we send a payment link. No contract."
     : "Secure payment through Stripe.";

@@ -19,8 +19,9 @@ const PAGE_URL = "https://notiflow.empushy.com/tools/calendar";
 
 function leadText(ev, lead, d0) {
   let s;
-  if (lead == null && ev.named === false) s = "Not enough data: no retail app in our data named it in the years we checked.";
-  else if (lead == null) s = "Not enough data yet to say how early retail starts on this one.";
+  // Persona run 9 (R9-16): what the calendar says about the moment, never a withheld-data note.
+  if (lead == null && ev.named === false) s = "Retail apps rarely name this moment in their pushes: a date to plan around, not a retail push peak.";
+  else if (lead == null) s = "Retail apps have no settled start for this one: plan around the date itself.";
   else if (lead > 0) s = `Retail apps typically start pushing about ${days(lead)} before (median), so around ${fmt.format(addDays(d0, -lead))}.`;
   else if (lead === 0) s = "Retail apps typically name it on the day itself (median).";
   else s = `Retail apps typically start naming it about ${days(-lead)} after this date (median).`;

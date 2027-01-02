@@ -13,7 +13,7 @@
 // week or a date are live output read from api.notiflow.empushy.com on 30 Dec 2026 (shares only, no message text);
 // re-check them against the live API when this file changes.
 
-import { GAPS_WEB, MENTIONS, MENTIONS_R4, MENTIONS_V3, RUN6_WEB, TRENDING, TRENDING_WEEKS } from "../flags.js";
+import { GAPS_WEB, MENTIONS, MENTIONS_R4, MENTIONS_V3, RUN6_WEB, TONE3, TRENDING, TRENDING_WEEKS } from "../flags.js";
 
 import { API_KEY_PATH } from "../utils/pricingPlans.js";
 const METHODOLOGY = { to: "/methodology", label: "Methodology" };
@@ -115,22 +115,25 @@ export const GUIDE_SECTIONS = [
         value: "Helps you pick a send slot that stands out, or one that matches when people expect to hear from brands.",
         example: "If about 30% of a market's pushes land between 18:00 and 20:00, a 12:00 send faces less competition.",
       },
-      {
+      // Persona run 9 (R9-1): tone is the validated tone-3 set, one tone per push on push cards (TONE3), read by a model.
+      ...(TONE3 ? [{
         id: "explore-tone",
-        title: "Tone",
-        to: "/explore/tone",
-        plan: "Free account",
-        what: "The tone families pushes use (excitement, urgency, curiosity, calm, concern) and how the mix shifts.",
-        how: "Open Tone and pick a market. Compare the shares with your own copy.",
-        value: "Shows whether urgency is the market norm or a way to stand out, before you brief a campaign.",
-        example: "Urgency at about 25% of retail pushes in sale weeks and about 10% otherwise: plan urgent copy for sale weeks only.",
-      },
+        title: "Tone of a push",
+        to: "/notifications",
+        plan: "Free, no sign-up",
+        what: "A push card can carry one tone: Urgent, Teaser (it teases something to make you curious) or Informative. It is inferred by NotiFlow's tone model from the push text and marked Inferred.",
+        how: "Open Notifications or a brand page. A push with a tone shows a Tone line under its text, with the Inferred chip. Most pushes carry no tone.",
+        value: "Shows whether a rival leans on urgent or teasing copy, or keeps to plain information, before you brief a campaign.",
+        example: "Illustrative: \"Last chance: 30% off ends tonight\" reads Urgent, \"Something new drops at 9am. Any guesses?\" reads Teaser, and \"Your weekly edit is here\" reads Informative.",
+        limits: "Read it push by push, not as a market share: the model names only these three tones and leaves most pushes without one.",
+        more: { to: "/methodology#model-labels", label: "Methodology: labels read by models" },
+      }] : []),
       {
         id: "explore-rankings",
         title: "Rankings",
         to: "/explore/rankings",
         plan: "Free account: top 3 of each ranking. Watchlist: top 10 and the full CSV",
-        what: "Which brands lead each market on offers, emoji, timing and tone.",
+        what: "Which brands lead each market on offers, emoji and timing.",
         how: "Open Rankings, pick a market and a measure.",
         value: "Names the brands worth studying for a given tactic.",
         example: "In Shopping & beauty, find which brands lean hardest on offers, then open their brand pages to see how often and when.",
@@ -353,9 +356,9 @@ export const GUIDE_SECTIONS = [
         toLabel: "the Sephora cohort",
         plan: "Free (saving a cohort as a Watchlist slot is Watchlist)",
         what: "For a rival we do not track: five to eight similar brands we do track, and how the typical brand among them sends, channel by channel.",
-        how: "1. Search a brand we do not track (Ctrl K or the coverage check), or open Similar brands and type it. 2. Follow \"Here are similar brands we do track\". 3. Read the push and email charts: when they send, offers, tone and subject lines. 4. Signed in, add or remove brands (five to eight) and Save to keep the group as a Watchlist slot.",
+        how: "1. Search a brand we do not track (Ctrl K or the coverage check), or open Similar brands and type it. 2. Follow \"Here are similar brands we do track\". 3. Read the push and email charts: when they send, offers and subject lines. 4. Signed in, add or remove brands (five to eight) and Save to keep the group as a Watchlist slot.",
         value: "Agencies and in-house teams still get a benchmark when a rival is missing, without waiting for us to add it.",
-        example: "Search Sephora, 30 Dec 2026: the cohort is labelled \"Beauty retail, UK and Ireland\". Fewer than 5 brands in this group use push, so push shows the typical Shopping & beauty brand: about 35% of pushes carry an offer and half read as excitement.",
+        example: "Search Sephora, 30 Dec 2026: the cohort is labelled \"Beauty retail, UK and Ireland\". Fewer than 5 brands in this group use push, so push shows the typical Shopping & beauty brand: about 35% of pushes carry an offer.",
         limits: "Members come from the same sector first, then the closest match on what the brands are, their sub-sector, country and channels; well-known names start from a hand-checked group. The charts describe the typical brand in the group, never the brand you searched. A channel used by fewer than 5 brands in the group says so, and push then shows the market view.",
         more: METHODOLOGY,
       },

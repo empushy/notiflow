@@ -297,6 +297,10 @@ export const GAPS_WEB = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_
 // no per-brand pushes-a-day figures or volume ranking, offer copy says it is read by a model, a verify-your-email line
 // when a plan waits on email verification, and no "How sure" without figures on Your brands. Default ON; "0" = run 7 gaps.
 export const RUN8_WEB = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_RUN8_WEB);
+// Persona run 9 fixes (REPLY-2027-01-02-persona-run9, Kieran "Fix all!" 2 Jan 2027): web push feed and home preview
+// keep to the picked industry, signed-in pages stop repeating failing plan calls, one Watchlist brand limit, no
+// withheld-style wording, year-ago lines carry their caveat. Default ON; "0" = the run 8 pages.
+export const RUN9_WEB = RUN8_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_RUN9_WEB);
 export const LICENCE_V12 = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_LICENCE_V12);   // Kieran OK 2 Jan 2027 ("Do 2": Agency B + licence v1.2). Default ON; "0" = v1.1
 
 // Copy check lives under /tracker, so it needs both.
@@ -355,6 +359,7 @@ export const DEFAULT_ON = [
   "RUN8_WEB",
   "DATA_CONTRACT",
   "TONE3",
+  "RUN9_WEB",
 ];
 
 export const FLAGS = {
@@ -431,4 +436,5 @@ export const FLAGS = {
   RUN8_WEB,
   DATA_CONTRACT,
   TONE3,
+  RUN9_WEB,
 };

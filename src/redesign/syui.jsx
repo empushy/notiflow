@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 
-import { API_URL, AGENCY_UI, GAPS_WEB, RUN8_WEB, STRONGYES_WEB } from "../flags.js";
+import { API_URL, AGENCY_UI, GAPS_WEB, RUN8_WEB, RUN9_WEB, STRONGYES_WEB } from "../flags.js";
 import { resendText, verifyState } from "./run8.js";
 import { btn } from "../components/ui/tokens";
 import { COUNTRIES, TIPS, countryApplied, countryLine, isAgency, normCountry, normalizeClients, slugLabel } from "./strongyes.js";
@@ -133,6 +133,7 @@ async function tokenOf(getToken) {
 
 // GET /web/watchlist/me once per visit: {loading, me, agency}. 403 = no paid access (free).
 let meMemo = null;
+let meFlight = null;
 export function useTier() {
   const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
   const [state, setState] = useState(meMemo ? { me: meMemo } : { loading: true });
@@ -142,22 +143,24 @@ export function useTier() {
       setState({ me: null });
       return undefined;
     }
-    if (meMemo) return undefined;
+    if (meMemo) {
+      setState({ me: meMemo });
+      return undefined;
+    }
     let live = true;
-    (async () => {
+    const ask = async () => {
       const token = await tokenOf(getAccessTokenSilently);
-      try {
-        const r = await fetch(`${API_URL}/web/watchlist/me`, { headers: { Authorization: `Bearer ${token}` } });
-        // run 8 (R8-1): a 403 body says why (email_not_verified), so the app can ask the user to verify
-        let j = { access: false };
-        if (r.ok) j = await r.json();
-        else if (RUN8_WEB && r.status === 403) j = { access: false, ...(await r.json().catch(() => ({}))) };
-        meMemo = j;
-        if (live) setState({ me: j });
-      } catch {
-        if (live) setState({ me: null });
-      }
-    })();
+      const r = await fetch(`${API_URL}/web/watchlist/me`, { headers: { Authorization: `Bearer ${token}` } });
+      // run 8 (R8-1): a 403 body says why (email_not_verified), so the app can ask the user to verify
+      let j = { access: false };
+      if (r.ok) j = await r.json();
+      else if (RUN8_WEB && r.status === 403) j = { access: false, ...(await r.json().catch(() => ({}))) };
+      meMemo = j;
+      return j;
+    };
+    // Persona run 9 (R9-10): every component on a page asks at once; one request answers them all (RUN9_WEB).
+    const p = RUN9_WEB ? (meFlight ||= ask().finally(() => { meFlight = null; })) : ask();
+    p.then((j) => live && setState({ me: j }), () => live && setState({ me: null }));
     return () => {
       live = false;
     };
@@ -219,6 +222,7 @@ export function VerifyEmailLine() {
 const CLIENTS_KEY = "nf.agency.clients";
 const listeners = new Set();
 let clientsMemo = null;
+let clientsFlight = null;
 
 function readLocal() {
   try {
@@ -238,9 +242,13 @@ export function useClients() {
     listeners.add(on);
     return () => listeners.delete(on);
   }, []);
+  // Persona run 9 (R9-10): only an Agency caller asks for client sets (everyone else got a 403 on every page), and one
+  // request serves every component on the page (RUN9_WEB).
+  const tier = useTier();
+  const wait = RUN9_WEB && (tier.loading || !tier.agency);
   useEffect(() => {
-    if (!AGENCY_UI || !isAuthenticated || clientsMemo) return;
-    (async () => {
+    if (!AGENCY_UI || !isAuthenticated || clientsMemo || wait || (RUN9_WEB && clientsFlight)) return;
+    clientsFlight = (async () => {
       const token = await tokenOf(getAccessTokenSilently);
       let next = { state: readLocal(), stored: "browser" };
       try {
@@ -251,8 +259,10 @@ export function useClients() {
       }
       clientsMemo = next;
       listeners.forEach((f) => f(next));
-    })();
-  }, [isAuthenticated, getAccessTokenSilently]);
+    })().finally(() => {
+      clientsFlight = null;
+    });
+  }, [isAuthenticated, getAccessTokenSilently, wait]);
   const save = useCallback(
     async (raw) => {
       const state = normalizeClients(raw);
@@ -279,7 +289,8 @@ export function useClients() {
   );
   const st = snap.state || normalizeClients({});
   const active = st.sets.find((s) => s.id === st.active) || null;
-  return { loading: !!snap.loading, state: st, stored: snap.stored, save, active, setActive: (id) => save({ ...st, active: id }) };
+  const notAgency = RUN9_WEB && !tier.loading && !tier.agency;      // nothing to load: the page may say so at once
+  return { loading: !!snap.loading && !notAgency, state: st, stored: snap.stored, save, active, setActive: (id) => save({ ...st, active: id }) };
 }
 
 // Top-bar switcher for agencies: which client's brands the dashboard shows. Hidden for everyone else.

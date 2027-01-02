@@ -19,7 +19,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import Shell, { useIndustry } from "../Shell.jsx";
 import { Card, Label, LoadError, Locked, PushCard, Skeleton, useGet, useTags } from "../ui.jsx";
-import { tagRows } from "../lib.js";
+import { tagRows, webInIndustry } from "../lib.js";
 import { cleanPushes } from "../../utils/starred";
 import { API_URL, GAPS_WEB, RUN7_WEB, STRONGYES_WEB, WEBPUSH_CHANNEL } from "../../flags.js";
 import { BEING_ADDED, mergeLatest } from "../webpush.js";
@@ -323,7 +323,7 @@ export default function Notifications() {
   const [board, setBoard] = useState("");
   const openBoard = boards.boards.find((b) => b.id === board);
   const appLatest = latest.data?.market === industry.key ? cleanPushes(latest.data.notifications || []) : [];
-  const webRows = webLatest.data?.industry === industry.key ? cleanPushes(webLatest.data.results || []) : [];
+  const webRows = webLatest.data?.industry === industry.key ? webInIndustry(cleanPushes(webLatest.data.results || []), industry.key) : [];
   const latestRows = !WEBPUSH_CHANNEL ? appLatest : type === "web push" ? webRows : type === "mobile push" ? appLatest : type === "email" ? [] : mergeLatest(appLatest, webRows);
   const webThin = WEBPUSH_CHANNEL && !q && !openBoard && wantWeb && webLatest.data && !webRows.length;
   const base = openBoard ? openBoard.items : q ? search.rows || [] : latestRows;

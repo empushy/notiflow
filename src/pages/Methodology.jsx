@@ -267,7 +267,7 @@ export default function Methodology() {
         <List
           items={[
             ["Who and when:", "brand or app, store category, market, date, hour and weekday (Irish time)."],
-            ["Copy:", "title and body, length, emoji, questions, personalisation markers, seasonal moments."],
+            ["Copy:", "title and body, length, emoji, questions, seasonal moments."],
             ["Offers:", "offer type, % or amount off, \"up to\", minimum spend, whether a code is used (never the code itself)."],
             ["Patterns:", "template reuse, campaign sequences (beta), repeat-send labels."],
             ["Language:", "a language tag on every push, with an English translation alongside any non-English text."],

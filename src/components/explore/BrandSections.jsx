@@ -206,7 +206,7 @@ export function ExploreCompareSection({ meta, filters, brands = [], searchBrands
         Each brand is one app, or one site for web push.
         {RUN8_WEB ? (
           <>
-            "Name a price, % off or code" is read by NotiFlow's offer model <InferredChip />.{" "}
+            "Name a price, % off or code" is read by NotiFlow's offer model <InferredChip kind="offer" />.{" "}
           </>
         ) : (
           <>"Name a price, % off or code" is found by matching the wording.{" "}</>

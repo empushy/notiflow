@@ -14,10 +14,10 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import WebShell, { RivalLookup } from "../WebShell.jsx";
 import { BrandMark, Label, Spark, useGet } from "../ui.jsx";
-import { growthText, hourCurve, latestIndex, signed, timeOf, vsUsual } from "../lib.js";
+import { growthText, hourCurve, latestIndex, signed, timeOf, vsUsual, webInIndustry, freshFirst } from "../lib.js";
 import { btn } from "../../components/ui/tokens";
 import { cleanPushes } from "../../utils/starred";
-import { WEBPUSH_CHANNEL } from "../../flags.js";
+import { RUN9_WEB, WEBPUSH_CHANNEL } from "../../flags.js";
 import { siteOf } from "../webpush.js";
 
 const REVIEW = [
@@ -53,8 +53,9 @@ function Clock({ curve }) {
 // The newest web push for the preview: shopping & beauty first, any industry when shopping has none this week.
 function useWebPreview() {
   const shop = useGet(WEBPUSH_CHANNEL ? "/web/webpush/latest?limit=1&industry=retail" : "", { skip: !WEBPUSH_CHANNEL });
-  const shopRows = shop.data?.industry === "retail" ? cleanPushes(shop.data.results || []) : [];
-  const needAll = WEBPUSH_CHANNEL && !!shop.data && !shopRows.length;
+  const shopRows = shop.data?.industry === "retail" ? webInIndustry(cleanPushes(shop.data.results || []), "retail") : [];
+  // Persona run 9 (R9-6): the preview sits under Shopping & beauty, so no other industry's site fills it (RUN9_WEB).
+  const needAll = WEBPUSH_CHANNEL && !RUN9_WEB && !!shop.data && !shopRows.length;
   const any = useGet(needAll ? "/web/webpush/latest?limit=1&industry=all" : "", { skip: !needAll });
   const anyRows = any.data?.industry === "all" ? cleanPushes(any.data.results || []) : [];
   return { row: shopRows[0] || anyRows[0] || null, loading: shop.loading || any.loading };
@@ -81,12 +82,13 @@ function WebRow({ n }) {
 
 function Preview() {
   const ov = useGet("/web/explore/overview?sector=retail");
-  const tr = useGet("/web/explore/trending?tab=trending");
+  // Persona run 9 (R9-19): the last 14 days (ends at the data date), not the last full week ("merry christmas" on 2 Jan).
+  const tr = useGet(`/web/explore/trending?tab=trending${RUN9_WEB ? "&window=day" : ""}`);
   const rec = useGet("/web/recent-notifications?limit=3&market=retail");
   const m = (ov.data?.markets || []).find((x) => x.key === "retail");
   const last = latestIndex(m?.weekly_index);
   const ch = last ? vsUsual(last.index) : null;
-  const t = (tr.data?.items || [])[0];
+  const t = freshFirst(tr.data?.items || [])[0];
   const notes = rec.data?.market === "retail" ? cleanPushes(rec.data.notifications || []) : [];
   const webp = useWebPreview();
   return (

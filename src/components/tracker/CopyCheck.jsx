@@ -144,7 +144,8 @@ export function CopyCheckResult({ r }) {
           <p className="mt-1 text-xs text-slate-600">Also named: {O.types.slice(1).map((t) => OFFER_LABELS[t] || t).join(", ")}</p>
         )}
         {O.promo_code_present && <p className="mt-1 text-xs text-slate-600">Asks for a promo code.</p>}
-        <p className="mt-2 text-xs text-slate-500">Read by rules from your original wording ({O.rules}).</p>
+        {/* Persona run 9 (R9-2): the offer is read by the offer model (classifiers are models, never "rules"). */}
+        <p className="mt-2 text-xs text-slate-500">Inferred: read by NotiFlow&rsquo;s offer model from your original wording.</p>
       </Card>
 
       <Card title="Emoji">
@@ -252,7 +253,7 @@ export default function CopyCheck({ getToken }) {
           <button type="submit" disabled={busy || !(title.trim() || body.trim()) || !markets.length} className={btn.primary}>
             {busy ? "Checking..." : "Check copy"}
           </button>
-          <span className="text-xs text-slate-500">Rules only. Your draft is never stored.</span>
+          <span className="text-xs text-slate-500">The offer is read by NotiFlow&rsquo;s offer model. Your draft is never stored.</span>
         </div>
         {error && <p className="text-sm text-amber-800">{error}</p>}
       </form>

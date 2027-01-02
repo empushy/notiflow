@@ -18,7 +18,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import Shell, { useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, DualLine, HBars, Label, Locked, Skeleton, Spark, useGet, useIndustryData } from "../ui.jsx";
 import { hourBand, hourText, industryState, latestIndex, liftText, mainTone, pct, publicBrandsView, sameWindowKpis, shortDate, signed, statusWord, sureFromWeeks, triggerNotes, validatedTriggers, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
-import { DATA_CONTRACT, GAPS_WEB, RUN7_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { DATA_CONTRACT, GAPS_WEB, RUN7_WEB, RUN9_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
 import { CountryNote, CountrySelect, InfoTip, useCountry } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
 import { btn } from "../../components/ui/tokens";
@@ -38,6 +38,7 @@ function Rate({ label, value, note, delta, spark, tip }) {
   );
 }
 
+const TRIGGER_SCOPE = "retail";
 // Offer share by week, this year against the same weeks a year earlier, and the leading triggers.
 function OffersAndTriggers({ data, label }) {
   const ob = data?.offers_by_week;
@@ -51,7 +52,14 @@ function OffersAndTriggers({ data, label }) {
         <p className="mt-2 text-[12px] text-slate-500">{ob?.line || ""} Average brand, each brand counts once.</p>
       </Card>
       <Card title="Leading triggers" action={<Label kind="Inferred" />}>
-        {(RUN7_WEB ? validatedTriggers(tr?.triggers) : tr?.triggers)?.length ? (
+        {/* Persona run 9 (R9-20): the trigger models were checked on shopping pushes; elsewhere (news: "Urgency 0%")
+            the card says where they apply instead of printing shares (RUN9_WEB). */}
+        {RUN9_WEB && data?.key && data.key !== TRIGGER_SCOPE ? (
+          <p className="text-sm text-slate-700">
+            Triggers (urgency, social proof, reward) are read for shopping &amp; beauty pushes, where NotiFlow&rsquo;s push model was checked.{" "}
+            <Link to={`/industries/${TRIGGER_SCOPE}`} className="font-semibold text-pink-700 hover:underline">See them for shopping &amp; beauty</Link>
+          </p>
+        ) : (RUN7_WEB ? validatedTriggers(tr?.triggers) : tr?.triggers)?.length ? (
           <>
             <HBars rows={(RUN7_WEB ? validatedTriggers(tr.triggers) : tr.triggers).slice(0, 6)} label={label + ": share of pushes with each trigger"} />
             <p className="mt-3 text-[12px] text-slate-500">
