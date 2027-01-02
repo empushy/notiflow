@@ -13,8 +13,9 @@ import usePageMeta from "../../components/layout/usePageMeta";
 import { useGet } from "../ui.jsx";
 import { useClients, useTier } from "../syui.jsx";
 import { TZ_LABEL, isThinBrand, slugLabel, whenLocal } from "../strongyes.js";
-import { GAPS_WEB, RUN8_WEB } from "../../flags.js";
+import { GAPS_WEB, R9_RIVALS, RUN8_WEB } from "../../flags.js";
 import { figuresEmpty, isThinBrandR8, sureShown } from "../run8.js";
+import { longBasis, oneSure } from "../run9.js";
 import { dayName, hourBand, pct, shortDate, signed, sureWord, tidyJoin } from "../lib.js";
 import { btn } from "../../components/ui/tokens";
 
@@ -43,7 +44,9 @@ function BriefBrand({ slug }) {
   const thin = RUN8_WEB ? isThinBrandR8(F, P) : isThinBrand(F, P);
   const change = Number.isFinite(pace.data?.pace?.pct) ? pace.data.pace.pct : null;
   const busy = P.timing?.busiest;
-  const sure = RUN8_WEB ? sureShown(sureWord(b?.history), { thin: thin || figuresEmpty(F) }) : sureWord(b?.history);
+  // run 9 (R9-7): the API's one word (coverage/brand brand.sure), the same as the brand page and its summary
+  const sure = R9_RIVALS ? oneSure(b, b?.history, { thin: thin || figuresEmpty(F) }) : RUN8_WEB ? sureShown(sureWord(b?.history), { thin: thin || figuresEmpty(F) }) : sureWord(b?.history);
+  const long = longBasis(fig.data);
   const rows = (pushes.data?.notifications || []).slice(0, 3);
   return (
     <section className="break-inside-avoid border-t border-slate-200 pt-5" aria-label={name}>
@@ -59,6 +62,7 @@ function BriefBrand({ slug }) {
           <Stat label="Pushes with an offer" value={pct(F.offer)} industry={Number.isFinite(M.offer) ? pct(M.offer) : ""} />
           <Stat label="Pushes with an emoji" value={pct(F.emoji)} industry={Number.isFinite(M.emoji) ? pct(M.emoji) : ""} />
           <Stat label="Busiest" value={busy ? `${dayName(busy.weekday)} ${hourBand(busy.hour)}` : "\u2013"} />
+          {long ? <p className="col-span-2 text-[12px] text-slate-600 sm:col-span-4">{name} sends now and then, so its offer, emoji and busiest figures cover the {long}.</p> : null}
         </div>
       ) : b ? (
         <p className="mt-2 text-sm text-slate-700">Weekly averages for {name} switch on once it sends steadily; until then this brief shows what it sent, word for word.</p>

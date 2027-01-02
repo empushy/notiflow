@@ -302,6 +302,10 @@ export const RUN8_WEB = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATU
 // withheld-style wording, year-ago lines carry their caveat. Default ON; "0" = the run 8 pages.
 export const RUN9_WEB = RUN8_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_RUN9_WEB);
 export const LICENCE_V12 = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_LICENCE_V12);   // Kieran OK 2 Jan 2027 ("Do 2": Agency B + licence v1.2). Default ON; "0" = v1.1
+// Persona run 9 R9-5 + R9-7 (REPLY-2027-01-02-persona-run9; Kieran 2 Jan "Fix all!"): a followed brand thin in the
+// 8 weeks shows its last-26-weeks figures (api BRAND_LONG_WINDOW_ENABLED: basis + how sure low), a truly thin one the
+// thin-brand line with its latest push (never "too few"), and one "How sure" word per brand from the API. Default ON; "0" = run 8.
+export const R9_RIVALS = RUN8_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_R9_RIVALS);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -360,6 +364,7 @@ export const DEFAULT_ON = [
   "DATA_CONTRACT",
   "TONE3",
   "RUN9_WEB",
+  "R9_RIVALS",
 ];
 
 export const FLAGS = {
@@ -437,4 +442,5 @@ export const FLAGS = {
   DATA_CONTRACT,
   TONE3,
   RUN9_WEB,
+  R9_RIVALS,
 };

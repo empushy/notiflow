@@ -18,8 +18,9 @@ import Shell, { useIndustry } from "../Shell.jsx";
 import { BrandMark, Card, Chip, Heatmap, HighlightBars, Label, LoadError, Locked, PushCard, Skeleton, Spark, cardCls, useGet, useTags } from "../ui.jsx";
 import { BeforeAfter, CurveCompare, LevelHeatmap, OffersCalendar, PeerStat } from "../brandViz.jsx";
 import { canonicalSlug, dayName, hourBand, hourCurve, pct, ptsDelta, shortDate, signed, statusWord, sureWord, YOY_ROUGH_NOTE } from "../lib.js";
-import { GAPS_WEB, RUN7_WEB, RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { GAPS_WEB, R9_RIVALS, RUN7_WEB, RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
 import { figuresEmpty, isThinBrandR8, sureShown } from "../run8.js";
+import { noWeeksText, oneSure, windowNote } from "../run9.js";
 import { BEING_ASSIGNED } from "../webpush.js";
 import { InfoTip } from "../syui.jsx";
 import NotTracked from "../NotTracked.jsx";
@@ -250,7 +251,7 @@ function SignedInPanels({ slug, name, families, industryLabel, tab = "", setTab 
         <PeerStat row={stats.quiet_share || fallback("quiet_share", "Sent overnight")} />
       </div>
       <p className="mb-4 flex flex-wrap items-center gap-2 text-[12px] text-slate-500">
-        <span>Last 8 weeks. The dark tick is the average {indLow} brand; the chip says where {name} sits among {indLow} brands.</span>
+        <span>{windowNote(fig.data)} The dark tick is the average {indLow} brand{!R9_RIVALS || stats.offer ? `; the chip says where ${name} sits among ${indLow} brands` : ""}.</span>
         <Label kind="Observed" />
       </p>
       </>
@@ -281,7 +282,7 @@ function SignedInPanels({ slug, name, families, industryLabel, tab = "", setTab 
         <Card title={STRONGYES_WEB ? <span className="inline-flex items-center gap-1">8 weeks against its usual week<InfoTip tip="usual" label="What the usual week means" /></span> : "8 weeks against its usual week"} action={<Label kind="Observed" />}>
           {weeks.length ? (
             <HighlightBars label={`${name}: each week against its usual week`} rows={weeks.map((w) => ({ label: w.week, short: shortDate(w.week).split(" ")[0], value: Math.max(0, 100 + w.pct), text: signed(w.pct) }))} usual={100} usualLabel="its usual week" />
-          ) : <p className="text-sm text-slate-600">Weekly figures start after three full weeks of history.</p>}
+          ) : <p className="text-sm text-slate-600">{R9_RIVALS ? noWeeksText(name) : "Weekly figures start after three full weeks of history."}</p>}
         </Card>
         {TONE_HELD ? null : (
           <Card title={`Tone vs ${indLow} peers`} action={<Label kind="Inferred" />}>
@@ -346,7 +347,8 @@ export default function BrandProfile() {
   const figH = useGet(r8In ? `/web/explore/brand?brand=${encodeURIComponent(slug)}` : "", { auth: true, skip: !r8In });
   const profH = useGet(r8In ? `/web/brand-profile?brand=${encodeURIComponent(slug)}` : "", { auth: true, skip: !r8In });
   const thinH = r8In && Boolean(figH.loading || profH.loading || (figH.data && (figuresEmpty(figH.data.figures) || isThinBrandR8(figH.data.figures, profH.data))));
-  const sure = RUN8_WEB ? sureShown(sureWord(b?.history), { thin: thinH }) : sureWord(b?.history);
+  // run 9 (R9-7): the API's one word for the brand (coverage/brand brand.sure), the same word its summary carries
+  const sure = R9_RIVALS ? oneSure(b, b?.history, { thin: thinH }) : RUN8_WEB ? sureShown(sureWord(b?.history), { thin: thinH }) : sureWord(b?.history);
   const chans = (b?.channels || []).map((c) => (c.channel === "mobile_push" ? (WEBPUSH_CHANNEL ? "App push" : "Mobile") : c.channel === "web_push" ? (WEBPUSH_CHANNEL ? "Web push" : "Web") : c.label)).join(" · ");
   const ico = icon.data?.brands?.[0]?.icon;
   const live = when.data?.live;

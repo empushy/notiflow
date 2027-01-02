@@ -22,6 +22,7 @@ import { LoadingState } from "../ui/States";
 import { CSV_TIERS } from "../../utils/pricingPlans.js";
 import { brandMarketLine, possessive } from "../../utils/marketView.js";
 import { GAPS_WEB, MARKET_FALLBACK, RUN8_WEB, TONE_HELD } from "../../flags.js";
+import { longMark } from "../../redesign/run9.js";
 import InferredChip from "./InferredChip";
 
 // One neutral line for a brand with no figure in the window: no threshold, no withheld wording.
@@ -245,7 +246,7 @@ function CompareTable({ meta, filters, rows, tier }) {
   if (!rows.length) return null;
   const market = rows[0].market;
   const cols = [
-    ...rows.map((r) => ({ key: r.brand.key, name: r.brand.name, icon: r.brand.icon, F: r.figures || {}, ramp: r.ramp })),
+    ...rows.map((r) => ({ key: r.brand.key, name: r.brand.name, icon: r.brand.icon, F: r.figures || {}, ramp: r.ramp, mark: longMark(r) })),
     { key: "_market", name: market.key === "all" ? "Average brand" : `Average ${market.label.toLowerCase()} brand`, F: market.figures || {}, avg: true },
   ];
   const families = (TONE_HELD ? [] : meta?.families || []).map((f) => f.key).filter((k) => cols.some((c) => c.F.tone && c.F.tone[k] != null));
@@ -269,6 +270,8 @@ function CompareTable({ meta, filters, rows, tier }) {
                     <Link to={`/watch/${encodeURIComponent(c.key)}`} className="hover:text-pink-700 hover:underline">{c.name}</Link>
                   )}
                 </span>
+                {/* run 9 (R9-5): a brand that sends now and then reads over its last 26 weeks, said in its column */}
+                {c.mark ? <span className="mt-0.5 block text-[11px] font-normal text-slate-500" title="This brand sends now and then: its figures cover its last 26 weeks">{c.mark}, how sure: low</span> : null}
               </th>
             ))}
           </tr>
