@@ -23,8 +23,9 @@ import Shell, { FilterPill, useIndustry } from "../Shell.jsx";
 import { LoadError, BrandMark, Card, Chip, Eyebrow, Heatmap, HighlightBars, Label, Locked, PushCard, Skeleton, Spark, useGet, useIndustryData, useTags } from "../ui.jsx";
 import { BeforeAfter } from "../brandViz.jsx";
 import { dayName, daysUntil, findingsBeside, growthText, hourBand, hourText, latestIndex, liftText, mainTone, momentRow, noveltyReady, pct, ptsDelta, sameWindowKpis, shortDate, signed, statusWord, vsUsual, weekSeries, yearAgoText, yoyNote } from "../lib.js";
-import { GAPS_WEB, RUN7_WEB, RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
+import { GAPS_WEB, R9_RIVALS, RUN7_WEB, RUN8_WEB, STRONGYES_WEB, TONE_HELD, WEBPUSH_CHANNEL } from "../../flags.js";
 import { QUIET_ROW_LINE, brandRowBlank } from "../run8.js";
+import { longMark, noSummaryText, thinRowText } from "../run9.js";
 import { CountryNote, CountrySelect, InfoTip, useBrandName, useClients, useCountry, useTier } from "../syui.jsx";
 import { TZ_LABEL, withCountry } from "../strongyes.js";
 import { useStarred } from "../../components/watch/useStarred";
@@ -60,6 +61,7 @@ function BrandSummary({ names }) {
   const pairQ = useGet(prof.data?.has_pairs ? `/web/brand-profile/pair?brand=${encodeURIComponent(key)}` : "", { auth: true, skip: !prof.data?.has_pairs });
   const s = prof.data?.summary;
   if (prof.loading) return <Skeleton h={120} />;
+  if (!s && R9_RIVALS) return <p className="mt-3 text-[15px] text-slate-700">{noSummaryText(GAPS_WEB ? shown : names[0])} <Link to={`/brands/${key}`} className={btn.link}>Open {GAPS_WEB ? shown : names[0]}</Link></p>;
   if (!s) return <p className="mt-3 text-[15px] text-slate-700">A one-line summary of {GAPS_WEB ? shown : names[0]} appears once it has sent enough in the last 8 weeks. <Link to={`/brands/${key}`} className={btn.link}>Open {GAPS_WEB ? shown : names[0]}</Link></p>;
   return (
     <div className="mt-3">
@@ -154,6 +156,24 @@ function BrandRow({ name, families }) {
   const shown = GAPS_WEB ? fig.data?.brand?.name || prof.data?.brand?.name || label : name;
   // run 8 (R8-6): a quiet brand (no figures in the last 8 weeks) gets one plain line, never "– – – –"
   const quiet = RUN8_WEB && !pace.loading && !fig.loading && !prof.loading && brandRowBlank({ figures: F, change, busy });
+  // run 9 (R9-5): a brand thin even over 26 weeks shows the thin-brand line with its latest push, word for word
+  const latest = useGet(quiet && R9_RIVALS ? `/web/brand-profile/pushes?brand=${encodeURIComponent(key)}&limit=1` : "", { auth: true, skip: !(quiet && R9_RIVALS) });
+  const mark = longMark(fig.data);
+  if (quiet && R9_RIVALS)
+    return (
+      <tr className="border-t border-slate-100" data-thin-brand>
+        <th scope="row" className="py-2.5 pr-3 text-left font-medium">
+          <Link to={`/brands/${key}`} className="inline-flex items-center gap-2 hover:text-pink-700">
+            <BrandMark src={fig.data?.brand?.icon} name={shown} size={28} />
+            <span className="truncate">{shown}</span>
+          </Link>
+        </th>
+        <td colSpan={TONE_HELD ? 5 : 6} className="py-2.5 text-[13px] text-slate-700">
+          {latest.loading ? null : thinRowText(shown, latest.data?.notifications?.[0])}{" "}
+          <Link to={`/brands/${key}#notifications`} className={btn.link}>See what it sent</Link>
+        </td>
+      </tr>
+    );
   if (quiet)
     return (
       <tr className="border-t border-slate-100" data-quiet-brand>
@@ -180,7 +200,7 @@ function BrandRow({ name, families }) {
       <td className="py-2.5 pr-3"><Spark values={weeks.map((w) => (Number.isFinite(w.pct) ? 100 + w.pct : null))} w={90} h={24} area={false} /></td>
       <td className={`py-2.5 pr-3 text-right tabular-nums font-semibold ${toneOf(change)}`}>{change == null ? "\u2013" : signed(change)}</td>
       <td className="py-2.5 pr-3 whitespace-nowrap tabular-nums">{busy ? `${dayName(busy.weekday)} ${hourText(busy.hour)}` : "\u2013"}</td>
-      <td className="py-2.5 pr-3 text-right tabular-nums">{F.withheld ? "\u2013" : pct(F.offer)}</td>
+      <td className="py-2.5 pr-3 text-right tabular-nums">{F.withheld ? "\u2013" : pct(F.offer)}{mark && !F.withheld ? <span className="block text-[11px] font-normal text-slate-500" title="This brand sends now and then: its figures cover the last 26 weeks (how sure we are: low)">{mark}, how sure: low</span> : null}</td>
       {TONE_HELD ? null : <td className="py-2.5 pr-3">{(!F.withheld && mainTone(F.tone, families)) || "\u2013"}</td>}
       <td className="py-2.5"><Chip status={status} /></td>
     </tr>
