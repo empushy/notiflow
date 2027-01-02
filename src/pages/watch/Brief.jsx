@@ -9,7 +9,8 @@ import AppShell from "../../components/layout/AppShell";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
-import { API_URL } from "../../flags.js";
+import { API_URL, RUN9_BRIEF } from "../../flags.js";
+import { briefState, firstBriefLine } from "../../utils/briefState";
 import { FOOTNOTE, QUIET_COMING, QUIET_LINE, briefSections, confidenceText, shortDay, weekRange, watchGet } from "../../utils/comingUp";
 
 function Row({ label, line, conf }) {
@@ -53,6 +54,9 @@ export default function WatchBrief() {
   const b = state.body || {};
   const s = briefSections(b);
   const names = (b.brands || []).map((x) => x.name).join(", ");
+  // Persona run 9 R9-3: a buyer always reads when the first brief arrives, never "There is no brief".
+  const st = briefState(state.status, b);
+  const provisional = RUN9_BRIEF && st.kind === "provisional";
 
   let body;
   if (state.loading) body = <LoadingState label="Loading your brief…" />;
@@ -62,6 +66,25 @@ export default function WatchBrief() {
         <p className="text-base text-slate-800">The weekly brief comes with Watchlist: new offers from the brands you watch, and what they did at this point last year.</p>
         <Link to="/pricing" className={btn.primary}>
           See Watchlist
+        </Link>
+      </section>
+    );
+  else if (RUN9_BRIEF && (st.kind === "first" || st.kind === "no_brands"))
+    body = (
+      <section className="max-w-2xl space-y-3 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        {st.kind === "first" ? (
+          <>
+            <p className="text-lg font-semibold text-slate-950">{firstBriefLine(st.next)}</p>
+            <p className="text-base text-slate-800">
+              It covers {names || "your brands"}: new offers and copy re-sent, Monday to Sunday (UTC), and what they did at
+              this point last year. A new brief follows every Monday.
+            </p>
+          </>
+        ) : (
+          <p className="text-base text-slate-800">Pick up to five brands to get your weekly brief every Monday.</p>
+        )}
+        <Link to="/watch#edit" className={btn.cta}>
+          {st.kind === "first" ? "Change your brands" : "Pick your brands"}&nbsp;→
         </Link>
       </section>
     );
@@ -78,8 +101,17 @@ export default function WatchBrief() {
   else
     body = (
       <>
+        {provisional ? (
+          <p role="status" className="rounded-xl border border-pink-200 bg-pink-50 px-4 py-3 text-base text-slate-900">
+            A first look, from the lines we already have for your brands. {firstBriefLine(st.next, true)}
+          </p>
+        ) : null}
         <Section title="This week">
-          {s.lines.length ? s.lines.map((x, i) => <Row key={`l${i}`} label={x.label} line={x.line} />) : <Row label="This week" line={QUIET_LINE} />}
+          {s.lines.length ? (
+            s.lines.map((x, i) => <Row key={`l${i}`} label={x.label} line={x.line} />)
+          ) : (
+            <Row label="This week" line={provisional ? firstBriefLine(st.next, true) : QUIET_LINE} />
+          )}
         </Section>
         <Section title="Coming up">
           {s.coming.length ? (
@@ -96,7 +128,7 @@ export default function WatchBrief() {
     <AppShell title="Weekly brief" path="/watch/brief" width="max-w-3xl" className="space-y-6">
       <PageHead
         crumbs={[{ to: "/watch", label: "Watch" }, { label: "Weekly brief" }]}
-        title={b.week_start ? `Weekly brief, ${weekRange(b)}` : "Weekly brief"}
+        title={b.week_start && !(provisional && !s.lines.length) ? `Weekly brief, ${weekRange(b)}` : "Weekly brief"}
         purpose={names ? `Your rivals: ${names}.` : "What changed for the brands you watch, and what they did at this point last year."}
       >
         {(b.weeks || []).length > 1 ? (

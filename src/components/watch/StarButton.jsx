@@ -8,11 +8,20 @@ import { btn } from "../ui/tokens";
 import { PLAN_LIMITS, numberWord } from "../../constants.js";
 import { isStarred, starCountText } from "../../utils/starred";
 import { useStarred } from "./useStarred";
-import { RUN7_WEB } from "../../flags.js";
+import { RUN7_WEB, RUN9_BRIEF } from "../../flags.js";
 
 export const UPGRADE_LINE = `Watchlist follows ${numberWord(PLAN_LIMITS.watchlistBrands)} brands, each against its own usual week, with full history.`;
 
-export function UpgradeSheet({ limit = PLAN_LIMITS.freeStars, onClose }) {
+export function UpgradeSheet({ limit = PLAN_LIMITS.freeStars, tier = "free", onClose }) {
+  // Persona run 9 (R9-9): a Watchlist customer's stars are its list of five brands; a full list is not an upgrade.
+  if (RUN9_BRIEF && tier === "paid")
+    return (
+      <Sheet title={`Your Watchlist follows ${numberWord(limit)} brands`} line="Unstar one, or change your list on Watch, to add another." onClose={onClose}>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/watch#edit" className={btn.primary}>Change your list</Link>
+        </div>
+      </Sheet>
+    );
   return (
     <Sheet title={`You have used ${limit} of ${limit} free stars`} line={UPGRADE_LINE} onClose={onClose}>
       <div className="flex flex-wrap gap-3">
@@ -47,7 +56,7 @@ export function useStarSheets() {
     sheet === "signup" ? (
       <SignUpSheet section="star" returnTo={pathname + search} onClose={() => setSheet(null)} />
     ) : sheet === "upgrade" ? (
-      <UpgradeSheet limit={s.limit ?? PLAN_LIMITS.freeStars} onClose={() => setSheet(null)} />
+      <UpgradeSheet limit={s.limit ?? PLAN_LIMITS.freeStars} tier={s.tier} onClose={() => setSheet(null)} />
     ) : null;
   return { onResult, sheets, starred: s };
 }
@@ -71,7 +80,7 @@ export default function StarButton({ brand, compact = false, className = "" }) {
   const on = s.signedIn && isStarred(s.brands, brand);
   if (s.signedIn && s.error === "load" && !compact) return <StarsLoadError onRetry={s.reload} className={className} />;
   // Free accounts see their count before the cap ("2 of 3 free stars"); Watchlist (no limit) sees nothing.
-  const count = s.signedIn && !s.loading ? starCountText(s.brands, s.limit) : null;
+  const count = s.signedIn && !s.loading ? starCountText(s.brands, s.limit, s.tier) : null;
   const label = on ? `Unstar ${brand}` : `Star ${brand}`;
   // Run 7 (bug 1): a star that failed to save (the API refused it) used to leave the button unpressed with no word.
   const [failed, setFailed] = useState(false);

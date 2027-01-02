@@ -4,6 +4,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 import { btn, ruleList, type } from "./tokens";
+import { RUN9_BRIEF } from "../../flags.js";
 import { FINDINGS_CAVEAT, FINDINGS_URL, liveFindings } from "../../utils/findings";
 
 // Each example: a job someone has, what to do, where it lives.
@@ -17,7 +18,9 @@ export const HOW_TO = [
   {
     to: "/watch",
     title: "Watch up to five rivals",
-    body: "Each week, see what each rival sent against its own usual week. Alerts: coming soon.",
+    body: RUN9_BRIEF
+      ? "Each week, see what each rival sent against its own usual week, with a weekly brief every Monday."
+      : "Each week, see what each rival sent against its own usual week. Alerts: coming soon.",
     cta: "Watch your rivals",
   },
   {

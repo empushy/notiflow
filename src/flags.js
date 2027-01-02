@@ -298,6 +298,11 @@ export const GAPS_WEB = STRONGYES_WEB && onByDefault(() => import.meta.env.VITE_
 // when a plan waits on email verification, and no "How sure" without figures on Your brands. Default ON; "0" = run 7 gaps.
 export const RUN8_WEB = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_RUN8_WEB);
 export const LICENCE_V12 = GAPS_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_LICENCE_V12);   // Kieran OK 2 Jan 2027 ("Do 2": Agency B + licence v1.2). Default ON; "0" = v1.1
+// Persona run 9 R9-3 / R9-4 / R9-9 (Kieran 2 Jan 2027 "Fix all!"): one brand list for Watchlist (stars = Watch rivals =
+// tracker picks, limit PLAN_LIMITS.watchlistBrands, the brands over it kept and named), the weekly brief says when the
+// first one arrives (and shows the API's provisional first brief), and nothing promises alerts that are not sent (Watch
+// alert settings hidden, /alerts lands on the brief, no "Alerts: coming soon"). Default ON; "0" = run 8 behaviour.
+export const RUN9_BRIEF = RUN8_WEB && onByDefault(() => import.meta.env.VITE_FEATURE_RUN9_BRIEF);
 
 // Copy check lives under /tracker, so it needs both.
 export const TRACKER_COPY_CHECK = TRACKER && COPY_CHECK;
@@ -355,6 +360,7 @@ export const DEFAULT_ON = [
   "RUN8_WEB",
   "DATA_CONTRACT",
   "TONE3",
+  "RUN9_BRIEF",
 ];
 
 export const FLAGS = {
@@ -431,4 +437,5 @@ export const FLAGS = {
   RUN8_WEB,
   DATA_CONTRACT,
   TONE3,
+  RUN9_BRIEF,
 };

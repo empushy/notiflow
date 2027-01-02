@@ -26,7 +26,8 @@ import SampleLink from "../../components/ui/SampleLink";
 import { NextStep, PageHead } from "../../components/ui/PageHead";
 import { ErrorState, LoadingState } from "../../components/ui/States";
 import { btn } from "../../components/ui/tokens";
-import { API_URL, BRAND_PREVIEW, COMING_UP, EMAIL_LIVE, MENTIONS, TRENDING, WEEKLY_BRIEF } from "../../flags.js";
+import { API_URL, BRAND_PREVIEW, COMING_UP, EMAIL_LIVE, MENTIONS, RUN9_BRIEF, TRENDING, WEEKLY_BRIEF } from "../../flags.js";
+import { useStarred } from "../../components/watch/useStarred";
 import { BrandEmailCard, CoverageBrandBody, useCoverageBrand } from "../../components/watch/BrandPreview";
 import { MAIN_NAV, brandSlug } from "../../nav.js";
 import { brandBySlug, pushRecent, searchBrands } from "../../utils/brands";
@@ -160,6 +161,7 @@ function FirstVisit({ s, onSave, saving }) {
 // the same, their rival pages merged into the rows, plus the rival picker and alert settings.
 function SignedInWatch() {
   const s = useWatchlist();
+  const stars = useStarred();
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [mkt, setMkt] = useState({ key: "", label: "" });
@@ -181,10 +183,15 @@ function SignedInWatch() {
     const r = await s.save("/brands", { brands: list });
     setSaving(false);
     setMsg(r.ok ? "" : "Could not save your rivals.");
+    if (RUN9_BRIEF && r.ok) stars.refresh();        // run 9: stars and rivals are one list
   };
 
   if (s.loading) return <LoadingState label="Loading your rivals…" />;
   const free = s.error === "no_access" && s.reason !== "email_not_verified";
+  // Persona run 9 R9-3: one list. A Watchlist customer with brands on it (starred ones included, some outside the
+  // Watchlist catalogue) gets the brief link and the edit fold, not the first-visit steps.
+  const listed = RUN9_BRIEF ? (s.me?.brands || []).length : pages.length;
+  const extra = RUN9_BRIEF ? s.me?.extra || [] : [];
 
   return (
     <>
@@ -198,7 +205,7 @@ function SignedInWatch() {
       </PageHead>
       <MarketWeek onMarket={onMarket} />
       {COMING_UP && !s.preview && (free || pages.length) ? <ComingUp sector={mkt.key} /> : null}
-      {WEEKLY_BRIEF && !free && !s.error && pages.length ? (
+      {WEEKLY_BRIEF && !free && !s.error && listed ? (
         <p className="text-sm max-sm:text-base text-slate-700">
           Your weekly brief: new offers from your rivals and what is coming up.{" "}
           <Link to="/watch/brief" className={btn.link}>Read the brief&nbsp;→</Link>
@@ -219,15 +226,22 @@ function SignedInWatch() {
       ) : (
         <>
           <StarredRows pages={pages} suffix={suffix} empty={null} />
-          {!pages.length ? (
+          {!listed ? (
             <FirstVisit s={s} onSave={saveBrands} saving={saving} />
           ) : (
             <>
               {msg ? <p className="text-sm max-sm:text-base text-red-800">{msg}</p> : null}
               <Fold id="edit" summary="Add or remove Watchlist rivals" open={typeof window !== "undefined" && window.location.hash === "#edit"}>
                 <Picker search={s.search} picked={s.picked} picks={s.me.brands || []} saving={saving} onSave={saveBrands} />
+                {extra.length ? (
+                  <p className="mt-3 text-sm max-sm:text-base text-slate-700">
+                    Kept but not watched (your plan follows five brands): {extra.map((x) => x.name || x.slug).join(", ")}. To watch one,
+                    remove a brand here, then star it on its page.
+                  </p>
+                ) : null}
               </Fold>
-              {s.me.alerts_enabled ? (
+              {/* Run 9 R9-4: no alert is sent yet (the alert checks failed), so the settings that promised them are hidden. */}
+              {!RUN9_BRIEF && s.me.alerts_enabled ? (
                 <Fold id="alert-settings" summary="Alert settings">
                   <AlertSettings
                     me={s.me}

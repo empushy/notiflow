@@ -109,9 +109,10 @@ test("row 6: free accounts see their star count before the cap", () => {
   assert.equal(starCountText(["Zara", "H&M"], 3), "2 of 3 free stars");
   assert.equal(starCountText(["a", "b", "c", "d"], 3), "3 of 3 free stars");
   assert.equal(starCountText(["a"], null), null); // Watchlist: no limit, no count
-  assert.match(code("./components/watch/StarButton.jsx"), /starCountText\(s\.brands, s\.limit\)/);
-  assert.match(code("./components/watch/StarredRows.jsx"), /starCountText\(s\.brands, s\.limit\)/);
-  assert.match(code("./partials/settings/AccountPanel.jsx"), /starCountText\(list, s\.limit\)/);
+  // run 9: the tier picks "free stars" or "Watchlist brands"
+  assert.match(code("./components/watch/StarButton.jsx"), /starCountText\(s\.brands, s\.limit(, s\.tier)?\)/);
+  assert.match(code("./components/watch/StarredRows.jsx"), /starCountText\(s\.brands, s\.limit(, s\.tier)?\)/);
+  assert.match(code("./partials/settings/AccountPanel.jsx"), /starCountText\(list, s\.limit(, s\.tier)?\)/);
 });
 
 // ------------------------------------------------------------------ row 8: /tracker is Watchlist
