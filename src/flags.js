@@ -236,10 +236,11 @@ export const RUN6_WEB = onByDefault(() => import.meta.env.VITE_FEATURE_RUN6_WEB)
 // shows "Request an invoice" (a pre-filled email the buyer sends). Default ON ("0" = the old email buttons).
 export const CHECKOUT = onByDefault(() => import.meta.env.VITE_FEATURE_CHECKOUT);
 // Public Payment Link URLs (not secrets: they are the buy pages). Empty = invoice fallback. See utils/checkout.js.
+// 2027-01-02: Kieran's live links for watchlist, agency and report are the defaults (no Vercel edit); the env still overrides.
 export const CHECKOUT_URLS = Object.freeze({
-  watchlist: str(() => import.meta.env.VITE_CHECKOUT_URL_WATCHLIST),
-  agency: str(() => import.meta.env.VITE_CHECKOUT_URL_AGENCY),
-  report: str(() => import.meta.env.VITE_CHECKOUT_URL_REPORT),
+  watchlist: str(() => import.meta.env.VITE_CHECKOUT_URL_WATCHLIST, "https://buy.stripe.com/aFa14n3pu1749ai15Pc7u03"),
+  agency: str(() => import.meta.env.VITE_CHECKOUT_URL_AGENCY, "https://buy.stripe.com/cNi4gz7FK6rofyG4i1c7u04"),
+  report: str(() => import.meta.env.VITE_CHECKOUT_URL_REPORT, "https://buy.stripe.com/3cI8wP6BG5nkgCK8yhc7u05"),
   custom: str(() => import.meta.env.VITE_CHECKOUT_URL_CUSTOM),
   api_market: str(() => import.meta.env.VITE_CHECKOUT_URL_API_MARKET),
   api_brands: str(() => import.meta.env.VITE_CHECKOUT_URL_API_BRANDS),

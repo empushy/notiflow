@@ -7,7 +7,7 @@ export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}`;
 // Watchlist checkout (decisions 19 and 20: EUR 99 a month, up to five brands). The www site is unchanged, so the
 // buy buttons go straight to the Stripe Payment Link (public URL). Paste Kieran's buy.stripe.com link here; while it
 // is empty (or not a buy.stripe.com link) every buy button opens an email to us instead.
-export const WATCHLIST_PAYMENT_LINK = "";
+export const WATCHLIST_PAYMENT_LINK = "https://buy.stripe.com/aFa14n3pu1749ai15Pc7u03";  // Kieran 2027-01-02
 export const STRIPE_LINK_RE = /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+$/;
 // Growth copy (audit 2026-12-29 R5): ask for the brands up front so coverage is checked before the payment link.
 export const WATCHLIST_MAILTO_BODY = "The brands I want to follow (up to five):\n1.\n2.\n3.\n4.\n5.\n\nCompany:";

@@ -17,10 +17,18 @@ import { ACADEMIC_PLANS, API_PRICE_BANDS, PLAN_COLUMNS } from "./utils/pricingPl
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const LINK = "https://buy.stripe.com/test_00g5kE";
 
-test("flag on by default; every URL empty outside a build", () => {
+// 2027-01-02: Kieran's live Payment Links are the defaults for watchlist, agency and report; the rest stay empty.
+const LIVE_LINKS = {
+  watchlist: "https://buy.stripe.com/aFa14n3pu1749ai15Pc7u03",
+  agency: "https://buy.stripe.com/cNi4gz7FK6rofyG4i1c7u04",
+  report: "https://buy.stripe.com/3cI8wP6BG5nkgCK8yhc7u05",
+};
+
+test("flag on by default; live links for watchlist, agency, report; every other URL empty outside a build", () => {
   assert.equal(CHECKOUT, true);
   assert.deepEqual(Object.keys(CHECKOUT_URLS).sort(), Object.keys(CHECKOUT_PLANS).sort());
-  for (const v of Object.values(CHECKOUT_URLS)) assert.equal(v, "");
+  for (const [k, v] of Object.entries(CHECKOUT_URLS)) assert.equal(v, LIVE_LINKS[k] || "", k);
+  for (const v of Object.values(LIVE_LINKS)) assert.equal(checkoutUrl(v), v, v);
 });
 
 test("every plan's env name is VITE_CHECKOUT_URL_<KEY>, read in flags.js and pinned in vite.config.js", () => {
@@ -29,7 +37,7 @@ test("every plan's env name is VITE_CHECKOUT_URL_<KEY>, read in flags.js and pin
   assert.ok(cfg.includes("'VITE_FEATURE_CHECKOUT'"));
   for (const [key, p] of Object.entries(CHECKOUT_PLANS)) {
     assert.equal(p.env, `VITE_CHECKOUT_URL_${key.toUpperCase()}`, key);
-    assert.ok(flagsSrc.includes(`import.meta.env.${p.env})`), `${p.env} not read in flags.js`);
+    assert.ok(flagsSrc.includes(`import.meta.env.${p.env})`) || flagsSrc.includes(`import.meta.env.${p.env}, "`), `${p.env} not read in flags.js`);
     assert.ok(cfg.includes(`'${p.env}'`), `${p.env} missing from PUBLIC_ENV`);
   }
 });
